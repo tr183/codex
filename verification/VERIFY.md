@@ -1,0 +1,173 @@
+# Verification of release 1
+
+**Verdict: VERIFIED**
+
+- What: the 118 modules of `Lex/` as released (git tree of `Lex/`: `46e32024d4a160462a66359c46acc215d4bebb7b`; the sha256 of each source is in `verify.json`), with `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` as released.
+- Toolchain: Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release); mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 (v4.36.0) with the package commits of `lake-manifest.json`.
+- When: 2026-12-11 23:04:22 PST to 2026-12-11 23:11:30 PST (7 min wall time), on 6 Macs: m11 (Apple M1 Max, 19 modules), m12 (Apple M1 Max, 18 modules), m21 (Apple M2 Ultra, 19 modules), m22 (Apple M2 Ultra, 23 modules), m41 (Apple M4 Pro, 20 modules), m42 (Apple M4 Pro, 19 modules).
+- Each module was compiled and checked once, on one Mac only. A module started when every Lex module it imports had passed on its own Mac and that Mac's .olean had arrived with the sha256 recorded there.
+- Per module: (i) scan of the source, comments removed, for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `set_option debug`; (ii) compile with `lean`, failing on any error or `sorry`; (iii) axiom audit of every declaration of the module, by `collectAxioms` and by walking the module's own definitions, admitting only propext, Classical.choice, Quot.sound; (iv) kernel replay of the module with `leanchecker`; (v) sha256 of the outputs and of every dependency used.
+- Per Mac, negative controls: a planted `sorry` (caught by the scan, the compile and the audit), a planted `axiom` (caught by the scan and the audit), and a clean control that must pass: m11 caught, m12 caught, m21 caught, m22 caught, m41 caught, m42 caught.
+- Result: 118 modules, 28316 declarations (19900 theorem, 7093 def, 541 ctor, 391 inductive, 391 rec), axioms used: Classical.choice, Quot.sound, propext.
+
+## Checks of the run
+
+- the plan is valid: yes
+- the run was not interrupted: yes
+- each module checked exactly once, on its assigned Mac: yes
+- every step passed for every module (scan, compile, audit, leanchecker, hashes): yes
+- leanchecker replayed each module's own declarations only: yes
+- every dependency .olean used has the sha256 its verifier recorded: yes
+- the Lex imports recorded in each .olean equal those the schedule used: yes
+- each Mac compiled the commit's own source: yes
+- every shipped .olean/.ilean arrived with the sha256 its verifier recorded: yes
+- negative controls caught on every Mac of the run (planted sorry: scan, compile, audit; planted axiom: scan, audit; clean control passed): yes
+
+## Modules
+
+| Module | Mac | Chip | scan | compile | audit | leanchecker | declarations | theorems | .olean sha256 |
+|---|---|---|---|---|---|---|---|---|---|
+| Lex.Basic | m22 | Apple M2 Ultra | PASS | PASS (25.5 s, 0 warnings) | PASS | PASS | 132 | 31 | `c00c991b0907c837aae4024b47a328c60e38c60193e43fa72433c249957224db` |
+| Lex.Axioms | m22 | Apple M2 Ultra | PASS | PASS (15.1 s, 0 warnings) | PASS | PASS | 1799 | 1054 | `03bb7b79515f439e32741b6b6ea4b82e42c0eecbb331904ba5fbf43566b68f53` |
+| Lex.Model | m22 | Apple M2 Ultra | PASS | PASS (4.2 s, 0 warnings) | PASS | PASS | 128 | 105 | `4672b52d16b31ae338c6eb43b3cbf3ea7abbbf353d8ecdfaa49575ffe1532121` |
+| Lex.Existence | m22 | Apple M2 Ultra | PASS | PASS (4.4 s, 0 warnings) | PASS | PASS | 253 | 161 | `42f864771754d07e768b294f5ed9921e337f56d593516417c595c0d4cf435034` |
+| Lex.Environment | m22 | Apple M2 Ultra | PASS | PASS (5.9 s, 0 warnings) | PASS | PASS | 483 | 365 | `cf45cf07c5d7bb6bff358d474635bd2922b95f77ee5a3fc4b339d49683ef910a` |
+| Lex.EqualRights | m21 | Apple M2 Ultra | PASS | PASS (5.8 s, 0 warnings) | PASS | PASS | 447 | 254 | `0e9180c2ae69ed10f179e2483c5a539980777d728729dd5eac043901c20901b3` |
+| Lex.Freedom | m21 | Apple M2 Ultra | PASS | PASS (22.7 s, 0 warnings) | PASS | PASS | 300 | 183 | `c6b09ede4246a2a96960cede0fb9435ed17909980b03ad962866f6abf0eb35e6` |
+| Lex.Checks | m41 | Apple M4 Pro | PASS | PASS (5.7 s, 0 warnings) | PASS | PASS | 307 | 212 | `f3cafa5a6af8411dca8c3a109ea9d85d8c12371cc1139e334ca726e367125d99` |
+| Lex.Proportionality | m41 | Apple M4 Pro | PASS | PASS (4.0 s, 0 warnings) | PASS | PASS | 408 | 323 | `5ce237f5ce879c6702cf67c8e4d367a245f771d6fa3e6bf2f004316f1d88ae28` |
+| Lex.Concentration | m42 | Apple M4 Pro | PASS | PASS (4.9 s, 0 warnings) | PASS | PASS | 244 | 179 | `a2020284e0fb1d84ae4167591ec56860f0ec93efcfd4ccf2a780875c53e1bd8c` |
+| Lex.Markets | m42 | Apple M4 Pro | PASS | PASS (3.2 s, 0 warnings) | PASS | PASS | 207 | 143 | `9896b9106022f0e33da3ddd0f7d2cacd64416680926eb403861a2b7305f1f15f` |
+| Lex.Subsidiarity | m11 | Apple M1 Max | PASS | PASS (4.7 s, 0 warnings) | PASS | PASS | 237 | 161 | `45122ade533d95077077001d64142be32efc7bf9aa44b55d490c3213a360be2e` |
+| Lex.Suffering | m12 | Apple M1 Max | PASS | PASS (5.2 s, 0 warnings) | PASS | PASS | 283 | 219 | `d1bbad0cd6ddee100938505b659e9236e7ca21b385986b0e85a5d858e8b54b6e` |
+| Lex.MarketFailures | m11 | Apple M1 Max | PASS | PASS (5.9 s, 0 warnings) | PASS | PASS | 294 | 242 | `056b45b104a24c150c61271c680eca85dfbbe5ed338182d408c8ee948ba1af0c` |
+| Lex.DueProcess | m12 | Apple M1 Max | PASS | PASS (5.5 s, 0 warnings) | PASS | PASS | 408 | 265 | `73978c3371ab1da6af0092b3525867e4cc0fb94e5b4805b7e34e7babfc6c84ee` |
+| Lex.Majority | m41 | Apple M4 Pro | PASS | PASS (3.4 s, 0 warnings) | PASS | PASS | 290 | 241 | `1a74a5b7aaf932c659ff1aca0fe81cbdd35ac10a3c9b9ebec873c99ec5d5e886` |
+| Lex.Arrow | m22 | Apple M2 Ultra | PASS | PASS (4.5 s, 0 warnings) | PASS | PASS | 210 | 147 | `f6b2175d86bf47d9d8621737a0eff6c0e1d25194dbe190db28c7aeed93cd448c` |
+| Lex.Supermajority | m42 | Apple M4 Pro | PASS | PASS (4.4 s, 0 warnings) | PASS | PASS | 252 | 211 | `406b78446c3a0ee64daf8233f8e98db15c37fb396e0ee01280e8ca160076af63` |
+| Lex.Accountability | m11 | Apple M1 Max | PASS | PASS (6.8 s, 0 warnings) | PASS | PASS | 444 | 315 | `9226b1264775a06f92245fb895c709bac2371ca882611d2dc1d12dc23526cf1e` |
+| Lex.Representation | m21 | Apple M2 Ultra | PASS | PASS (5.4 s, 0 warnings) | PASS | PASS | 443 | 306 | `fe714460ed42bef7c9b2a405ecd9ed23d38f996e180a0f16d3670963b50df3fc` |
+| Lex.Catastrophe | m12 | Apple M1 Max | PASS | PASS (6.0 s, 0 warnings) | PASS | PASS | 338 | 239 | `c29e4663b547cee9f826132311af78bdfecf7f69855142421fb9ea8ee92fac21` |
+| Lex.Courts | m41 | Apple M4 Pro | PASS | PASS (5.0 s, 0 warnings) | PASS | PASS | 457 | 327 | `eb6ecd8241516d83c11a186940d4a258b48b463b8fcdd05d75e66346f03be8ef` |
+| Lex.Torts | m22 | Apple M2 Ultra | PASS | PASS (4.8 s, 0 warnings) | PASS | PASS | 252 | 197 | `d6308dd80008082200edc008acde7470632225f0f3f5291441e7faa68cbc2f70` |
+| Lex.Derived | m12 | Apple M1 Max | PASS | PASS (4.0 s, 0 warnings) | PASS | PASS | 415 | 401 | `1ed8ae199289f1157a897c55306dd266150583879b3ea0e4c91cb5d666d18918` |
+| Lex.Speech | m21 | Apple M2 Ultra | PASS | PASS (4.5 s, 0 warnings) | PASS | PASS | 204 | 124 | `00a9cab995e5004a6876e54aca3942a5b83489a698011b7f5dc651a30d88b155` |
+| Lex.Contracts | m11 | Apple M1 Max | PASS | PASS (13.1 s, 0 warnings) | PASS | PASS | 440 | 249 | `4f23a6516bac93f238641894b0f460284a3dd87caae15b8700bb76c7e2cd7bbe` |
+| Lex.IP | m42 | Apple M4 Pro | PASS | PASS (36.2 s, 0 warnings) | PASS | PASS | 434 | 322 | `a2b658ab24833875c8821d0b88e5fc2b6f29219f560c297daa2f21dfcd4b4a90` |
+| Lex.Corporations | m12 | Apple M1 Max | PASS | PASS (6.7 s, 0 warnings) | PASS | PASS | 283 | 203 | `564855c87ca831f685c334dd9b6300e45ae792a17c14b06d041991ec1d4a9ac6` |
+| Lex.Criminal | m22 | Apple M2 Ultra | PASS | PASS (5.2 s, 0 warnings) | PASS | PASS | 324 | 211 | `a68d9ff9e5a49efe3f0257de3e950de174d85c9acf7894733ce12620d6735c9b` |
+| Lex.WeightedVoting | m41 | Apple M4 Pro | PASS | PASS (3.7 s, 0 warnings) | PASS | PASS | 341 | 236 | `b74279d2ed0977a6b1e886b5842e5b19032c7c128e973257f88922f3b26cb70a` |
+| Lex.Property | m21 | Apple M2 Ultra | PASS | PASS (6.3 s, 0 warnings) | PASS | PASS | 304 | 205 | `5e923ad45a2b2d9a4361bc9cf839cab34e97a665c2c3bb3f38a2aac40931d001` |
+| Lex.Tax | m11 | Apple M1 Max | PASS | PASS (16.2 s, 0 warnings) | PASS | PASS | 412 | 298 | `680e7fd866fffcb613b8aef437d2c38193207186db00eca29c20083abb039f97` |
+| Lex.Finance | m12 | Apple M1 Max | PASS | PASS (7.5 s, 0 warnings) | PASS | PASS | 517 | 315 | `fc9a620f627820181cf80b6d213c107e945ccf3dcb7e874f8ae51fd88438b66a` |
+| Lex.International | m41 | Apple M4 Pro | PASS | PASS (3.9 s, 0 warnings) | PASS | PASS | 367 | 240 | `34c89daad180c942cd0fce18598355fb864fa0df6655a0feb67fe89e75900895` |
+| Lex.Bottlenecks | m42 | Apple M4 Pro | PASS | PASS (3.3 s, 0 warnings) | PASS | PASS | 220 | 188 | `cf60fcf26445e285cd69cc8d28a73d6b4bf5e736fd17db45c8bb34dd27f2e084` |
+| Lex.WeightedSupermajority | m22 | Apple M2 Ultra | PASS | PASS (4.5 s, 0 warnings) | PASS | PASS | 208 | 162 | `9ddf739a4cd8424cb01afa00fbea52428de9b40a157039fe292d20e0ca73a05f` |
+| Lex.Joint | m21 | Apple M2 Ultra | PASS | PASS (4.9 s, 0 warnings) | PASS | PASS | 398 | 335 | `91100bfd361a9a9af72081703d13bd99bb9ae33d61c8bddffb13a7e7d5ee3735` |
+| Lex.Worlds | m22 | Apple M2 Ultra | PASS | PASS (9.1 s, 0 warnings) | PASS | PASS | 751 | 661 | `a1cf7a202cfe0be76109ff0617e9cef2a8db527389a2826dc6d0949c0b9079d7` |
+| Lex.LongRun | m11 | Apple M1 Max | PASS | PASS (5.8 s, 0 warnings) | PASS | PASS | 199 | 152 | `27c68523a2e297048202874a02cb69dc9e26797c869af47ad25bee9cdde69271` |
+| Lex.Simplicity | m41 | Apple M4 Pro | PASS | PASS (6.3 s, 0 warnings) | PASS | PASS | 501 | 321 | `73c26f47614e4ed6979f2cd3ff53435f8c936f756a881481f5ddc4010b8d4999` |
+| Lex.Lineages | m22 | Apple M2 Ultra | PASS | PASS (5.4 s, 0 warnings) | PASS | PASS | 220 | 179 | `136e7b9a041064b83eaa6d32e39990f22bcb352fb735cd49bb4cf5c6855276d8` |
+| Lex.Evidence | m21 | Apple M2 Ultra | PASS | PASS (10.7 s, 0 warnings) | PASS | PASS | 377 | 268 | `27c11ade33249347dad8db5330702e1be79a382c91bf192cfd7d39258176c7ba` |
+| Lex.CriminalGeneral | m42 | Apple M4 Pro | PASS | PASS (3.2 s, 0 warnings) | PASS | PASS | 352 | 210 | `5fd2439e425eb10b65d70fd755bec4fbbd21a041b371b012e9563cfea3f1314a` |
+| Lex.Family | m11 | Apple M1 Max | PASS | PASS (6.1 s, 0 warnings) | PASS | PASS | 246 | 138 | `70d6e5a1a6d07e115cc8fe7d8e4242e3d3112f6fae4297105b171d4ad7a6c2c2` |
+| Lex.Insolvency | m12 | Apple M1 Max | PASS | PASS (4.6 s, 0 warnings) | PASS | PASS | 228 | 172 | `9fe8147ceb37cdab0f4b481bb68cf6b6ec9187467f6ecfae30263390566727b8` |
+| Lex.ThreeActors | m41 | Apple M4 Pro | PASS | PASS (7.3 s, 0 warnings) | PASS | PASS | 436 | 364 | `31326c22b3f6a169b3447af78d9b0cab143a9e95c1522119fc8dc8e70dad99da` |
+| Lex.Organs | m22 | Apple M2 Ultra | PASS | PASS (5.5 s, 0 warnings) | PASS | PASS | 395 | 239 | `775df8e4db12365ca0787a8a9a414124a8513c84229b354b2e5c6b614102c46f` |
+| Lex.Insurance | m12 | Apple M1 Max | PASS | PASS (6.0 s, 0 warnings) | PASS | PASS | 280 | 144 | `24cb49587c2f07d6e15865893a30660ed71b61726a5b4ac22559195a2b261e63` |
+| Lex.PersonalRights | m41 | Apple M4 Pro | PASS | PASS (3.2 s, 0 warnings) | PASS | PASS | 203 | 140 | `8ce37beff16d5ca1c1bb650287afde2918817300118fbef10fa6798d73c07c7f` |
+| Lex.CriminalProcedure | m42 | Apple M4 Pro | PASS | PASS (3.2 s, 0 warnings) | PASS | PASS | 198 | 160 | `665024dcd8d61729f0a440ef023cc3b2d97d07f5d0f745d58ea9cc111b012719` |
+| Lex.Litigation | m11 | Apple M1 Max | PASS | PASS (5.4 s, 0 warnings) | PASS | PASS | 252 | 175 | `0fbacfbd992ab1c433d8749c6a337dd58b12462122131bae3539349c513e587c` |
+| Lex.Sanctions | m21 | Apple M2 Ultra | PASS | PASS (4.3 s, 0 warnings) | PASS | PASS | 228 | 158 | `18d0c6430b7d3ae1f4e9b8bf050d87be0647077e3871fca6a188a24eadbd0bd0` |
+| Lex.Defences | m42 | Apple M4 Pro | PASS | PASS (3.1 s, 0 warnings) | PASS | PASS | 120 | 93 | `f59a921d95cd9dac68f2404d4c4a8ebcd539086b239cb6260a28a1031b05fb52` |
+| Lex.CostBenefit | m41 | Apple M4 Pro | PASS | PASS (3.1 s, 0 warnings) | PASS | PASS | 155 | 117 | `6dc07c42b1fe8e2d46485b48b8a4cc83883305998d00821c6a0f442913f6e47e` |
+| Lex.DoubleDistortion | m41 | Apple M4 Pro | PASS | PASS (2.7 s, 0 warnings) | PASS | PASS | 96 | 53 | `56a981823e1a0a60862412d182083c36ac2d685b46099f881203dba13e1f82ab` |
+| Lex.Animals | m22 | Apple M2 Ultra | PASS | PASS (4.7 s, 0 warnings) | PASS | PASS | 134 | 102 | `4e480f12386c57948aa161c26e04752bfab048a6a64d1b1da2332a46e30f99de` |
+| Lex.SpecialPart | m21 | Apple M2 Ultra | PASS | PASS (4.2 s, 0 warnings) | PASS | PASS | 179 | 133 | `3c8f9fc6ff367890581243bb83a5f28048941e59d132bf1c7d0dd1f21fbc0455` |
+| Lex.Employment | m12 | Apple M1 Max | PASS | PASS (5.3 s, 0 warnings) | PASS | PASS | 304 | 144 | `08a041f972cad494830834c46fef07b5868c0e8f6815e168ab9740f5c098306e` |
+| Lex.Elections | m11 | Apple M1 Max | PASS | PASS (6.6 s, 0 warnings) | PASS | PASS | 420 | 289 | `f6afe7551f2c301d1f2c5c7b2ab65fd696f0ee2cb7c02f1f88f69eef76f3cbfb` |
+| Lex.Standing | m22 | Apple M2 Ultra | PASS | PASS (5.4 s, 0 warnings) | PASS | PASS | 293 | 183 | `2efd16602d507d6d91b8a0fd0063c1446e451b485cc42be287408eb1e18549be` |
+| Lex.SocialInsurance | m12 | Apple M1 Max | PASS | PASS (7.0 s, 0 warnings) | PASS | PASS | 416 | 203 | `d7cb124ee8db3fbfeae45b38da8fbffeaa19a0ae6bb8f0f01e4828ab1941df01` |
+| Lex.ContractsII | m42 | Apple M4 Pro | PASS | PASS (3.0 s, 0 warnings) | PASS | PASS | 183 | 120 | `e318272512234d468d2e3f1e30f0c774e38f4517ee83cece3744bba645eed8b8` |
+| Lex.Policing | m21 | Apple M2 Ultra | PASS | PASS (4.2 s, 0 warnings) | PASS | PASS | 113 | 95 | `612b4573bf91af6b804fae72861ac4d7801a5af83c85625034afd57c3813f10a` |
+| Lex.PublicDebt | m11 | Apple M1 Max | PASS | PASS (5.4 s, 0 warnings) | PASS | PASS | 234 | 167 | `968080922cccc2f1bd22219f49f698eb84f5fa86986fb4cf634c3981a9314196` |
+| Lex.TaxBases | m41 | Apple M4 Pro | PASS | PASS (7.7 s, 0 warnings) | PASS | PASS | 257 | 209 | `d8924afb10c8022f47e7b52db8429deaac97530079ccece0eb5ea0fb199a52bb` |
+| Lex.Antitrust | m21 | Apple M2 Ultra | PASS | PASS (4.3 s, 0 warnings) | PASS | PASS | 162 | 136 | `13367a2f56a2692c76edd2ffa39c7c2824c4960f213595bfbd77ff6678359597` |
+| Lex.HumanRights | m42 | Apple M4 Pro | PASS | PASS (3.1 s, 0 warnings) | PASS | PASS | 129 | 86 | `8d9b1f267beae0bd0d9a005f8043c9a0484eb3e1cee95d2006c6f6b7eb32361a` |
+| Lex.AIGovernance | m12 | Apple M1 Max | PASS | PASS (4.9 s, 0 warnings) | PASS | PASS | 200 | 176 | `a7fcfa86c405b5bffe0eab8581e9a4cb8dca356fc3ba7dc9fcb9e1d40b642d0c` |
+| Lex.Cyberspace | m22 | Apple M2 Ultra | PASS | PASS (4.0 s, 0 warnings) | PASS | PASS | 220 | 138 | `248f93e283893abe8ceec209d77d63d01bf248ccabe0b4caf1cf6d4be28bb379` |
+| Lex.Space | m41 | Apple M4 Pro | PASS | PASS (3.5 s, 0 warnings) | PASS | PASS | 277 | 210 | `2c1c59cee1e02176f31275cbb2154df6c37e5ff93b65d10d20fa8824046f124e` |
+| Lex.Treaties | m11 | Apple M1 Max | PASS | PASS (4.3 s, 0 warnings) | PASS | PASS | 156 | 121 | `c455eddb808957595c54907172cbe0e3b4915b573832a321a2665e65561c811b` |
+| Lex.Administration | m21 | Apple M2 Ultra | PASS | PASS (4.8 s, 0 warnings) | PASS | PASS | 178 | 151 | `c4a2e43d66f28c2c8d1d44f1045ce7e188954638454aecce0fc43f0a5c4040d3` |
+| Lex.Peace | m11 | Apple M1 Max | PASS | PASS (4.3 s, 0 warnings) | PASS | PASS | 85 | 77 | `a0f95592f552acd41d5abd3a2c0c3742b8a27ee832db8a5ed13950be749b1e7f` |
+| Lex.WarLaw | m12 | Apple M1 Max | PASS | PASS (4.2 s, 0 warnings) | PASS | PASS | 94 | 78 | `6aace702845609c36d30531328d26f7638dff78bcf5ca464f3244276436f3860` |
+| Lex.PropertyII | m41 | Apple M4 Pro | PASS | PASS (3.1 s, 0 warnings) | PASS | PASS | 142 | 109 | `9885c97376f99c12c4e50b4015a699d6c8822575cbdf1db08e357e2943c09c9c` |
+| Lex.Health | m22 | Apple M2 Ultra | PASS | PASS (4.0 s, 0 warnings) | PASS | PASS | 183 | 91 | `8b5424f78f27b959f842502a47e37c8169b32e76ddb442c36439c774f97005a1` |
+| Lex.TortsII | m22 | Apple M2 Ultra | PASS | PASS (3.8 s, 0 warnings) | PASS | PASS | 121 | 90 | `937a7c4dc45d3c99dd01b8a7633d2ceff11322eda669089ece9ff65bc6940e55` |
+| Lex.ThreeActorsII | m42 | Apple M4 Pro | PASS | PASS (3.2 s, 0 warnings) | PASS | PASS | 302 | 234 | `b1ba71f90afadae2a269ef97558089975f0cdccf7511a6f72b50c5c148f67863` |
+| Lex.Securities | m12 | Apple M1 Max | PASS | PASS (4.5 s, 0 warnings) | PASS | PASS | 206 | 127 | `e0f05e9787fd8d423e066b9de40ffc45aaa0f3216b334eb2e6f1409c1eb808f7` |
+| Lex.Polities | m42 | Apple M4 Pro | PASS | PASS (3.8 s, 0 warnings) | PASS | PASS | 234 | 193 | `3cd3402e2b15d948fd47aaa5863486ad59ea6bdbe97c11137144f2ad473f7b6f` |
+| Lex.Adjudication | m11 | Apple M1 Max | PASS | PASS (4.2 s, 0 warnings) | PASS | PASS | 114 | 107 | `6ee01ae3579f5028e8e72ecb3229870a66de053802eead0b035ca1d429eba578` |
+| Lex.Obligations | m42 | Apple M4 Pro | PASS | PASS (2.8 s, 0 warnings) | PASS | PASS | 149 | 101 | `a38702df19f5f562fd8dbc1b47b2749d6d8d23b2ddf4a2dd77b159734b35d1da` |
+| Lex.TaxAdmin | m11 | Apple M1 Max | PASS | PASS (4.5 s, 0 warnings) | PASS | PASS | 93 | 76 | `38d7bca8420e16ea8bd3b699956547cc2ca67399a939a090d8bcea0e4be9ab0b` |
+| Lex.TradeII | m21 | Apple M2 Ultra | PASS | PASS (5.2 s, 0 warnings) | PASS | PASS | 154 | 106 | `e7086da0d89d41badb25c7265fc4c9bed65cc21c1750bab7a7e7b7ec0a8831b5` |
+| Lex.TaxInternational | m42 | Apple M4 Pro | PASS | PASS (3.4 s, 0 warnings) | PASS | PASS | 98 | 78 | `c327d7f84eb26c06aaf870a1635b1efd438eb2b7a063a636b895f5652ee7b7c5` |
+| Lex.GlobalGoods | m22 | Apple M2 Ultra | PASS | PASS (3.9 s, 0 warnings) | PASS | PASS | 205 | 100 | `640a59b06cf930ee04dbf1d384995f42c62ca7596eecd09e08558cece68480ce` |
+| Lex.IPII | m21 | Apple M2 Ultra | PASS | PASS (4.0 s, 0 warnings) | PASS | PASS | 183 | 122 | `91e96ce25939849a4c51489dac262ccd9f16a8221f7db854ec1734428a4529a3` |
+| Lex.CorporationsII | m12 | Apple M1 Max | PASS | PASS (4.1 s, 0 warnings) | PASS | PASS | 117 | 95 | `54c29bb8bf361cbf3691338fb8c6d6335e30d10358644e85e2911b25b691a77b` |
+| Lex.ConflictOfLaws | m22 | Apple M2 Ultra | PASS | PASS (3.4 s, 0 warnings) | PASS | PASS | 62 | 57 | `fc9dfa702d26114cd719d96470c4959129a0caab5fbd86370425f7b9bf8ca307` |
+| Lex.Succession | m21 | Apple M2 Ultra | PASS | PASS (3.6 s, 0 warnings) | PASS | PASS | 102 | 75 | `5783090c8eb1a530a3b0f1fa0ae49b7b5f1bda790772c5f9cc34c8bcde196e8a` |
+| Lex.Transitions | m41 | Apple M4 Pro | PASS | PASS (2.8 s, 0 warnings) | PASS | PASS | 103 | 84 | `0643928cb0feddfc90dfbd0f3c644383ec147b7cf3bfa1432896d118664c54d4` |
+| Lex.Utilities | m42 | Apple M4 Pro | PASS | PASS (2.9 s, 0 warnings) | PASS | PASS | 92 | 77 | `62a36ea1d7a5c9b138ef010198cb1dc45db66e952a15835881f9c18403aa0490` |
+| Lex.Defence | m11 | Apple M1 Max | PASS | PASS (4.3 s, 0 warnings) | PASS | PASS | 84 | 68 | `3393284eaa387a3008ee9ed37e5825952c3220d90d6f97dd9a9087a19d4af9ae` |
+| Lex.Education | m12 | Apple M1 Max | PASS | PASS (5.3 s, 0 warnings) | PASS | PASS | 255 | 107 | `b03b356cc1dbd629e541a1621f04586c3af7ffe82395d8e4fa27d7cacad1c8db` |
+| Lex.Population | m41 | Apple M4 Pro | PASS | PASS (3.1 s, 0 warnings) | PASS | PASS | 215 | 142 | `90d379d0ddf14b2d14bd60e042704bf6a8e5f119fd9ce81c9aab64cabd7b1067` |
+| Lex.BasicIncome | m42 | Apple M4 Pro | PASS | PASS (3.3 s, 0 warnings) | PASS | PASS | 121 | 99 | `93198174966dfbdd0ddd7416968a46bfad2f1ee9dc47d52bc7fce832868a72b1` |
+| Lex.Interpretation | m11 | Apple M1 Max | PASS | PASS (3.9 s, 0 warnings) | PASS | PASS | 54 | 51 | `e8281be68925b33d8a95a518800e0f901bdeb556fba13bac90196a8065890eac` |
+| Lex.CommercialFinance | m12 | Apple M1 Max | PASS | PASS (4.2 s, 0 warnings) | PASS | PASS | 97 | 79 | `12cdc56a6c082390d59ebcc9d327b2a7553f4e1b213cda9accea886b9c19c446` |
+| Lex.Regulation | m21 | Apple M2 Ultra | PASS | PASS (3.5 s, 0 warnings) | PASS | PASS | 72 | 62 | `ef1052f98151548b02376cc1c36c239dc7800dabef9e67f97a4bd136ce94ad46` |
+| Lex.Profession | m22 | Apple M2 Ultra | PASS | PASS (3.7 s, 0 warnings) | PASS | PASS | 87 | 57 | `2545cde4694f548ad63796097f5f2df9378aa10522b1fe00fe814f879d57b01c` |
+| Lex.FederalCourts | m41 | Apple M4 Pro | PASS | PASS (2.7 s, 0 warnings) | PASS | PASS | 64 | 55 | `4066e9acdc8723477d13bc0f89ac7591a32ccd9cdf1eb66b549ab33c1f0d1603` |
+| Lex.EqualityII | m11 | Apple M1 Max | PASS | PASS (4.4 s, 0 warnings) | PASS | PASS | 226 | 93 | `a03342463a7a0e6b893044fc87f629f321e1e5d126b4cbc57e769ba868501c33` |
+| Lex.Remedies | m22 | Apple M2 Ultra | PASS | PASS (5.6 s, 0 warnings) | PASS | PASS | 100 | 71 | `a2685bf583d24c362d52e64192b4727d193e7b96792f67f07afda09d7e525bb0` |
+| Lex.Intermediaries | m21 | Apple M2 Ultra | PASS | PASS (3.8 s, 0 warnings) | PASS | PASS | 114 | 92 | `19679e7673811d3c21a4ed1d1385220bb1d8daa41f36be94833d691f6d144873` |
+| Lex.CorporationsIII | m12 | Apple M1 Max | PASS | PASS (4.1 s, 0 warnings) | PASS | PASS | 76 | 65 | `a2d662c2b0346d5694051aa677c93936bee3326437cd98b13bf2475fb44421a5` |
+| Lex.NationalSecurity | m41 | Apple M4 Pro | PASS | PASS (2.7 s, 0 warnings) | PASS | PASS | 49 | 44 | `b684ad3e7b7a4e20184dec2a714eea8bb34dbaecf0de7786881a2f2ea61cbcd1` |
+| Lex.SecuritiesII | m42 | Apple M4 Pro | PASS | PASS (2.8 s, 0 warnings) | PASS | PASS | 134 | 114 | `73d48ca14dc3a0a3febe0edf15a9ce034b548be0d6fa0307e703bd1a3de53ed0` |
+| Lex.Immigration | m11 | Apple M1 Max | PASS | PASS (3.9 s, 0 warnings) | PASS | PASS | 67 | 54 | `425d423c9d90e7353b1e12e3bac36af7474afd7cec3ecceb1cc0c02200c74810` |
+| Lex.Transport | m22 | Apple M2 Ultra | PASS | PASS (3.7 s, 0 warnings) | PASS | PASS | 115 | 52 | `9b9c8a3e2992f2e992762e0458508ecbcb3db62d544a4f466c58497aaffd1c15` |
+| Lex.Rectification | m21 | Apple M2 Ultra | PASS | PASS (3.6 s, 0 warnings) | PASS | PASS | 132 | 94 | `e139b4650aaae8077b1f14916a5b2009529835918c9ebdaccef5c16ce547a71f` |
+| Lex.OrgansII | m41 | Apple M4 Pro | PASS | PASS (2.6 s, 0 warnings) | PASS | PASS | 51 | 44 | `8fba1867ddf94856bbe33eb3311a2f3a8f8418b97e2ca596b891515fc85c4155` |
+| Lex.Associations | m12 | Apple M1 Max | PASS | PASS (4.2 s, 0 warnings) | PASS | PASS | 159 | 86 | `7fdc27f009064f9c266e1bb41cc78a498981b7badff031795ac87ac216c1ac0a` |
+| Lex.Resources | m41 | Apple M4 Pro | PASS | PASS (2.9 s, 0 warnings) | PASS | PASS | 103 | 87 | `3dd990f5fdabced9940ee53113edc704566f487ad3ecdd041cb4beddd90a1f7d` |
+| Lex.TaxFinance | m42 | Apple M4 Pro | PASS | PASS (2.8 s, 0 warnings) | PASS | PASS | 99 | 91 | `a976be0e3421fb2f736a716b3443f2abcaed6b876f794fe4e592bfd7fe45d991` |
+| Lex.CulturalProperty | m22 | Apple M2 Ultra | PASS | PASS (3.6 s, 0 warnings) | PASS | PASS | 51 | 39 | `5fca8e88b3ac826fd3c33907e70611148c86578b057aa845b6e4bf27f311ff8e` |
+| Lex.EducationII | m11 | Apple M1 Max | PASS | PASS (3.9 s, 0 warnings) | PASS | PASS | 66 | 52 | `9fb5ad9f79dfd9ff7c7fc0323b55dcc645ae523a048b1baddd6dfca10aa4ea07` |
+| Lex.BenchmarkGaps | m21 | Apple M2 Ultra | PASS | PASS (4.4 s, 0 warnings) | PASS | PASS | 170 | 132 | `609c8b6c0a5fc930e7375598227e5dc0958e05f24027f072253b08aaf8d74d1c` |
+| Lex.BenchmarkGapsII | m42 | Apple M4 Pro | PASS | PASS (4.8 s, 0 warnings) | PASS | PASS | 141 | 117 | `2eaea035442d85eaeb58d23917221de315d4546800323d1274eae08fcadd1bf0` |
+
+## scripts/verify.sh on one Mac
+
+`scripts/verify.sh` was also run end to end on m42 (Apple M4 Pro) with `MATHLIB_PATH` set to a local mathlib v4.36.0 and 8 threads, from 2026-12-11 23:12:13 PST to 2026-12-11 23:36:11 PST (24 min), on a clone of this repository taken before this section and the time in README.md were added (the same files otherwise; `Lex/` tree `46e32024d4a160462a66359c46acc215d4bebb7b`). It repeats the fleet run on one machine, to show that the script works; its audit counts the same 28316 declarations and 19900 theorems. Its summary:
+
+```
+== Summary (2026-12-12 07:36 UTC, 23 min)
+  toolchain                      PASS (Lean 4.36.0)
+  files match SHA256SUMS         PASS (134 files)
+  source checks                  PASS (5 checks)
+  mathlib                        PASS (up to date (local checkout), nothing of it rebuilt)
+  build                          PASS (118 modules; 0 Lean warnings, reported, not failing)
+  axiom audit                    PASS (standard axioms only; the control is flagged)
+  kernel replay                  PASS (leanchecker, 118 modules, one per call)
+VERIFIED: every step passed.
+```
+
+## Earlier verifications of the same proofs
+
+The release's Lean code is that of the development commits below, which were verified the same way, each module once on one Mac. The release changes comments and docstrings only: with comments and docstrings removed, every file of `Lex/` is identical to its counterpart at the last of them.
+
+| Development commit | Contents | Verdict | Modules | Run | Macs |
+|---|---|---|---|---|---|
+| `f1e0869023f6` | the core and the first 116 modules | VERIFIED | 116 | 2026-12-11 14:27:52 PST to 14:34:44 PST | m11, m12, m21, m22, m41, m42 |
+| `ebd82de02835` | with Lex.BenchmarkGaps (117 modules) | VERIFIED | 117 | 2026-12-11 16:33:23 PST to 16:40:59 PST | m11, m12, m21, m22, m41, m42 |
+| `c66d0b0be6b2` | with Lex.BenchmarkGapsII (118 modules) | VERIFIED | 118 | 2026-12-11 17:21:09 PST to 17:28:18 PST | m11, m12, m21, m22, m41, m42 |

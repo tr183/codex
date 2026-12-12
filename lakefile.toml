@@ -1,0 +1,12 @@
+name = "lex"
+description = "Laws for a society of humans, AIs, merged beings and animals with standing, derived in Lean from a social contract under a veil of ignorance"
+defaultTargets = ["Lex"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Lex"
+globs = ["Lex.+"]

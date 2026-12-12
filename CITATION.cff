@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "codex: Lean 4 formalization"
+authors:
+  - family-names: "Reichelt"
+    given-names: "Thibault"
+license: Apache-2.0
+repository-code: "https://github.com/tr183/codex"
+version: "1"
+date-released: "2026-12-12"

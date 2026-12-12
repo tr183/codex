@@ -1,0 +1,280 @@
+# codex
+
+Lean 4 statements and proofs for the Codex (in full, *Codex Veli*, "the Code of the Veil"): a legal code in thirteen
+volumes derived from one axiom, a social contract made behind a veil of ignorance.
+
+The volumes are to be published separately. This repository holds the Lean development on which they rest and the
+means to check it.
+
+## What is here
+
+The one normative axiom is `Contract.Justified` (`Lex.Axioms`): a law is justified when it is feasible and no feasible
+law is superior to it, where `l` is superior to `l'` when every chooser behind the veil weakly prefers `l` and some
+chooser strictly, over every long enough horizon. Behind the veil one knows neither the state of the world (which
+actors are bad) nor which being one is. A chooser values a law by the expected value of φ(welfare), for a family of
+choosers φ that are increasing and concave (`Lex.Chooser`): φ the identity is Harsanyi's utilitarian chooser, and ever
+more concave φ approach Rawls's maximin in the limit. "Every chooser" in a docstring means the whole family, Harsanyi
+and Rawls at once; where a result holds for fewer choosers, the docstring says which. The other axioms are premises
+about the world, stated as fields of structures (`World`, `Contract`, and the institutions) or as named premise
+structures, never as Lean `axiom` declarations; each theorem names the premises it uses. `Lex.Model` gives a model in
+which every axiom holds, and `Lex.Joint` shows that the premise bundles of the whole code hold together in one model.
+
+Each article of the code carries a status, and the docstrings use the same words:
+
+- DERIVED: every law the contract does not reject satisfies it, under the premises named.
+- TIE-BREAK: it chooses among the laws the contract does not reject (the cascade below the veil, `Contract.Cascade`:
+  protection from suffering, freedom, checks, equal rights, the sustainability floor, majority weighted by standing)
+  and never overrides the contract.
+- PRIORITY RULE: a rule ranked above the contract, binding only where its derivation fails: the paternalism rules,
+  the rule against torture and the rule against killing an innocent to save others, in that order (`Contract.TRules`).
+- DEFAULT: where the contract and the cascade leave a choice to the legislature, the admissible set is derived and
+  the code states a default within it, which the legislature may change within that set.
+- NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
+
+The package has 118 modules in one library, `Lex` (155,572 lines of Lean). Their source states 9,560 theorems
+(`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
+modules hold 28,316 declarations, 19,900 of them theorems (counts of the kernel's constants, auxiliary ones
+included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
+principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
+`Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
+one theorem each citing the module theorem that proves it; `Lex.Joint` imports everything. Article numbers in the
+docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volumes.
+
+| Module | Subject |
+| --- | --- |
+| `Lex.AIGovernance` | Frontier AI and other dangerous capabilities. |
+| `Lex.Accountability` | How office-holders are held to account: elections, terms, removal, and emergency powers. |
+| `Lex.Adjudication` | Judges and courts as institutions, derived from the veil. |
+| `Lex.Administration` | Liability of the polity for honest error and wrongful acts (compensation from general revenue, the office's Hand rule), compensation for wrongful conviction and detention and the standard of proof, access to the records of offices and reasons for their acts, standing for review, the standard of review (deference by error and capture rates), the civil service (budgets set by ano |
+| `Lex.Animals` | What animals with standing are owed beyond freedom from suffering. |
+| `Lex.Antitrust` | Competition law beyond the core's monopoly, caps and mergers, derived from the veil. |
+| `Lex.Arrow` | Deciding among three or more options. |
+| `Lex.Associations` | Private associations and union representation. |
+| `Lex.Axioms` | The axiom system. |
+| `Lex.Basic` | The sorts of the axiom system. |
+| `Lex.BasicIncome` | Does the code need a basic income? |
+| `Lex.BenchmarkGaps` | Questions that a comparison with national law found the derivations had never asked. |
+| `Lex.BenchmarkGapsII` | Four questions found by comparing the code with the law-and-economics literature. |
+| `Lex.Bottlenecks` | Control of dangerous capabilities at bottlenecks. |
+| `Lex.Catastrophe` | Irreversible harm across generations, and where the veil then puts the cap on force and computation. |
+| `Lex.Checks` | Checks and balances, clauses (a) and (b) of P3, derived from the veil. |
+| `Lex.CommercialFinance` | Secured transactions, mortgages, receivables, payments and the bankruptcy interface. |
+| `Lex.Concentration` | Where the veil puts the cap on concentrated power. |
+| `Lex.ConflictOfLaws` | Which polity's law governs a case that touches several, which polity's courts hear it, when one polity gives effect to another's judgments, how a child taken across a border is returned, which polity may prosecute, and when a being is handed to another polity's courts. |
+| `Lex.Contracts` | Contract law (the civil-law chapter). |
+| `Lex.ContractsII` | The rest of the law of contract. |
+| `Lex.Corporations` | Legal entities and corporations, the civil-law chapter. |
+| `Lex.CorporationsII` | Partnerships; distributions and fraudulent transfers; non-profits and cooperatives; entities with no beings behind them; owners beyond the residual and codetermination. |
+| `Lex.CorporationsIII` | Directors' duty of care and the business judgment rule; voting, proxy contests and derivative suits; controlling shareholders, freeze-outs and executive pay; competition among polities' corporate laws. |
+| `Lex.CostBenefit` | The cost–benefit method, derived from the veil. |
+| `Lex.Courts` | The court system and procedures, derived from the veil. |
+| `Lex.Criminal` | The criminal-law chapter, derived from the veil. |
+| `Lex.CriminalGeneral` | The general part of criminal law, derived from the veil. |
+| `Lex.CriminalProcedure` | Criminal procedure, derived from the veil. |
+| `Lex.CulturalProperty` | Restitution of stolen and looted cultural property (good-faith purchase, limitation, the discovery rule), export bans and national treasures against purchase options, moral rights in works of art, resale royalties (droit de suite). |
+| `Lex.Cyberspace` | Where beings that live in cyberspace are governed, what they own, how their hosting, security, taxes, data, moves and copies are ruled, and how polities act against offences and operations across their borders. |
+| `Lex.Defence` | Armed forces under civilian control, deployment by concurrence, national consent and the pooled force, conscription as a tax in kind, conscientious objection, strikes in the armed forces, and resistance as a last resort. |
+| `Lex.Defences` | Justifications and excuses, derived from the veil. |
+| `Lex.Derived` | The headline results in one place. |
+| `Lex.DoubleDistortion` | Redistribute through the tax system, not through legal rules (Kaplow and Shavell 1994), and where the veil agrees or differs. |
+| `Lex.DueProcess` | The rule of law and criminal procedure, derived from the veil. |
+| `Lex.Education` | Education. |
+| `Lex.EducationII` | Rights within schools and universities (Article 006.76). |
+| `Lex.Elections` | The vote, representation and its finance. |
+| `Lex.Employment` | Labour law. |
+| `Lex.Environment` | When the contract under the veil protects Earth's environment. |
+| `Lex.EqualRights` | P1 (equal rights) derived from the contract under the veil. |
+| `Lex.EqualityII` | Remedial and affirmative measures, indirect discrimination, accommodation, legal sex and sex-separated settings. |
+| `Lex.Evidence` | The law of evidence, derived from the veil. |
+| `Lex.Existence` | The order of the veil, the existence of justified laws, and the independence of six of the code's principles from the veil. |
+| `Lex.Family` | The family. |
+| `Lex.FederalCourts` | Levels of government in conflict, and courts of several levels, derived from the veil. |
+| `Lex.Finance` | Financial stability (laws against market failures). |
+| `Lex.Freedom` | P7 (freedom) restated as an ex ante weighing and derived from the veil; paternalism as the code settles it. |
+| `Lex.GlobalGoods` | Global public goods and their institutions. |
+| `Lex.Health` | Health law derived from the veil. |
+| `Lex.HumanRights` | The constitution's rights for every being in every polity; review above the polity; exhaustion of local remedies as subsidiarity; derogation in emergencies, never from the rights ranked above the contract; individual complaint; refugees (non-refoulement a fortiori from the migration weighing, exclusion by conduct only, burden sharing by tradable quotas with transfers, displacement |
+| `Lex.IP` | Intellectual property (civil law). |
+| `Lex.IPII` | Intellectual property, second part. |
+| `Lex.Immigration` | The procedure of admission, removal and detention, and the schemes that ration labour migration where a restriction stands. |
+| `Lex.Insolvency` | Insolvency, credit and the enforcement of judgments. |
+| `Lex.Insurance` | Insurance markets and insurance law. |
+| `Lex.Intermediaries` | The liability of intermediaries (hosts, platforms, search, networks) for what their users publish; the moderation of platforms and due process for their users; the allocation of radio spectrum and the non-discrimination of traffic by networks (net neutrality). |
+| `Lex.International` | International (and interplanetary) law. |
+| `Lex.Interpretation` | Interpretation and conflicts of norms, derived from the veil on an error-cost model of courts. |
+| `Lex.Joint` | The core's premise bundles, version 2 and versions 3 to 8 (the whole code, the 116 modules that `Lex.Derived` imports), hold together in one model, with module models for what is not a statement about one contract. |
+| `Lex.Lineages` | The life events of a lineage (forking, emancipation, merging, deletion, suspension, restoration), the identity of copies for acts, self-ownership and the controller, recusal and benches, and one estate and one grant per lineage. |
+| `Lex.Litigation` | Civil litigation, derived from the veil. |
+| `Lex.LongRun` | Verification against prohibition for a recurring irreversible hazard. |
+| `Lex.Majority` | Deciding between two options. |
+| `Lex.MarketFailures` | Market failures, their least restrictive corrections, and the test for regulation. |
+| `Lex.Markets` | The welfare theorems, and what the veil makes of free markets. |
+| `Lex.Model` | A model of the axiom system. |
+| `Lex.NationalSecurity` | State secrecy and classification, secrets in court and secret courts, military justice, investment screening and emergency economic powers, derived from the veil. |
+| `Lex.Obligations` | Agency, unjust enrichment, rescue. |
+| `Lex.Organs` | The organs of the polity. |
+| `Lex.OrgansII` | Clemency and pardon; legislative inquiry. |
+| `Lex.Peace` | Non-intervention and its limits, self-defence of a polity, the causes of war and their remedies, the credibility of collective security under the caps on force, and economic sanctions. |
+| `Lex.PersonalRights` | Dignity as rules against standards under G; life and the integrity of body and substrate; torture; slavery and forced labour; conscience and neutrality; mental integrity; assembly and association; end of life; abuse of rights and forfeiture; the liberal paradox. |
+| `Lex.Policing` | Search and the warrant, thresholds of suspicion for each measure, mass surveillance and the data it gathers, force by officials (necessity, recording, review), entrapment, interrogation without coercion, robots using force in policing, and strikes by the police. |
+| `Lex.Polities` | The formation, size, borders and membership of polities, the right to leave, and fiscal federalism. |
+| `Lex.Population` | Copy counts, the veil over variable populations, population principles, procreative and creative liberty, no creation below the floor, and abortion. |
+| `Lex.Profession` | The duties of counsel and the regulation of legal services, AI included. |
+| `Lex.Property` | Property, the commons, Coase, environmental trusteeship, takings, data. |
+| `Lex.PropertyII` | Original acquisition, finders, good-faith purchase, registries, adverse possession, servitudes and the dead hand, zoning, tenancy, congestion charges. |
+| `Lex.Proportionality` | P2, the principle of proportionality, and sanctions proportional to harm. |
+| `Lex.PublicDebt` | The budget and public debt, the audit of public accounts, seigniorage, user charges, and sovereign debt. |
+| `Lex.Rectification` | Rectification of past injustice, indigenous peoples, transitional justice. |
+| `Lex.Regulation` | How offices make rules and decide on single beings, and when courts review them. |
+| `Lex.Remedies` | Interim relief, protection orders, coercive enforcement of non-money orders, contempt, and declaratory relief. |
+| `Lex.Representation` | The beings who hold positions behind the veil but cannot vote. |
+| `Lex.Resources` | Water rights, electricity markets and transmission, agricultural support and public lands, derived from the veil. |
+| `Lex.Sanctions` | The law of sanctions, derived from the veil. |
+| `Lex.Securities` | Securities markets, takeovers, run-prone non-banks and cross-border bank resolution. |
+| `Lex.SecuritiesII` | Private enforcement of securities law, offerings and exemptions, auditors, funds and pension plans, derivatives and market infrastructure. |
+| `Lex.Simplicity` | Simplicity of the law, derived from the veil as a corollary of efficiency (P6). |
+| `Lex.SocialInsurance` | Social insurance, old-age provision and the safety net. |
+| `Lex.Space` | Resources, orbits, liability, planetary protection and colonies, derived from the veil. |
+| `Lex.SpecialPart` | The special part of criminal law, the catalog of offences, derived from the veil. |
+| `Lex.Speech` | Freedom of expression and information, and privacy, derived from the veil. |
+| `Lex.Standing` | Who holds standing, and how much. |
+| `Lex.Subsidiarity` | P4 (subsidiarity) derived from the veil. |
+| `Lex.Succession` | Intestacy, testamentary freedom, dependants' maintenance, formalities, trusts and fiduciaries, the dead hand (perpetuities and cy-près), spendthrift trusts, succession in lineages, beings that need not die, deletion and estates. |
+| `Lex.Suffering` | Protection from pain and suffering (P5). |
+| `Lex.Supermajority` | Which voting threshold a constitution should require. |
+| `Lex.Tax` | Tax law. |
+| `Lex.TaxAdmin` | The administration of taxes, derived from the veil. |
+| `Lex.TaxBases` | The design of the actual taxes. |
+| `Lex.TaxFinance` | The taxation of financial instruments and of carried interest (Article 007.44). |
+| `Lex.TaxInternational` | International taxation (topics 007.36, 008.28, 008.32 in part). |
+| `Lex.ThreeActors` | The model results that G3 excludes, restated with three actors (a repair module). |
+| `Lex.ThreeActorsII` | G3 forms of the two-actor models of Contracts, Torts, IP, Corporations, Freedom, Speech, International, LongRun and Bottlenecks. |
+| `Lex.Torts` | Liability for accidents and harm. |
+| `Lex.TortsII` | The second torts module. |
+| `Lex.TradeII` | The law of trade, standards, investment and money across borders, and the border adjustment of harm charges. |
+| `Lex.Transitions` | Legal change. |
+| `Lex.Transport` | Carriage of goods and passengers, and maritime private law. |
+| `Lex.Treaties` | The law of treaties, their enforcement, international organizations, the rank of treaties in a polity's law, immunities, and treaties that bind the future. |
+| `Lex.Utilities` | The regulation of network industries (electricity, gas, water, telecommunications, rail), derived from the veil. |
+| `Lex.WarLaw` | The law of armed conflict (jus in bello) and international crimes, derived from the veil. |
+| `Lex.WeightedSupermajority` | Supermajorities, entrenchment, unamendability and the duty to act, with votes weighted by standing. |
+| `Lex.WeightedVoting` | Collective decisions with votes weighted by standing. |
+| `Lex.Worlds` | The shared model builders. |
+
+## How it was made
+
+Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
+a small world, built from the shared model builders, in which the premise fails and the conclusion fails with it
+(for example `Litigation.premiseM_needed`, `Sanctions.equal_deterrence_needed`); `Lex.Existence` shows that six of the
+code's principles are independent of the veil. Laws the derivation rejects are stated as theorems too (a law is not
+justified, or another is superior to it), and so are the places where the choosers split.
+
+The final verification compiled each module once, on one of six Macs, with its dependencies' compiled files shipped
+from the Macs that verified them and checked by SHA-256 on arrival; no module was checked twice. For each module:
+(i) a scan of the source, comments removed, for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`,
+`extern`, `unsafe` and `set_option debug`; (ii) a compile with no error and no `sorry`; (iii) an axiom audit of every
+declaration of the module (only `propext`, `Classical.choice` and `Quot.sound` admitted); (iv) a kernel replay of
+the module with `leanchecker`. On each Mac a planted `sorry` and a planted `axiom` had to be caught, and a clean
+control had to pass. The record is in `verification/`.
+
+## Verify
+
+Lean 4.36.0 and mathlib v4.36.0 (fc4f59e577feb1a4956671bc04ac18aaaf8cd842):
+
+```
+scripts/verify.sh                                   # mathlib from GitHub and its cache
+MATHLIB_PATH=/path/to/mathlib4 scripts/verify.sh    # a mathlib v4.36.0 already built
+```
+
+It checks the files against `SHA256SUMS`, scans the sources, builds every module with no `sorry`, runs the axiom
+audit (`audit/Audit.lean`, every declaration of every module) and its control (`audit/AuditCtl.lean`, a planted
+`sorry` and axiom that must be flagged), replays every module in the kernel with `leanchecker`, and prints `VERIFIED`
+only if every step passes. On one machine it took 24 minutes (an Apple M4 Pro, 8 threads, with
+`MATHLIB_PATH`).
+
+## Credit
+
+The docstrings credit the results they restate or build on; the Lean here is our own. The choosers behind the veil
+run from Harsanyi's utilitarian to Rawls's maximin (in the limit). `Lex.Arrow` proves Arrow's impossibility theorem
+by Geanakoplos's pivotal voter, and `Lex.Majority` proves May's theorem (1952). By module, the works the docstrings
+cite by author and year:
+
+- `Lex.AIGovernance`: Armstrong, Bostrom and Shulman 2016.
+- `Lex.Accountability`: Barro 1973; Ferejohn 1986.
+- `Lex.Administration`: Hart, Shleifer and Vishny 1997; Leland 1979; Myerson 1981; Niskanen 1971; Shapiro 1986; Vickrey 1961.
+- `Lex.Antitrust`: Farrell and Saloner 1985; Katz and Shapiro 1985; Motta and Polo 2003; Rasmusen, Ramseyer and Wiley 1991; Rochet and Tirole 2003; Schmalensee 1981; Segal and Whinston 2000; Spagnolo 2004; Spengler 1950; Varian 1985; Whinston 1990.
+- `Lex.Arrow`: Moulin 1980.
+- `Lex.Associations`: Buchanan 1965; Hirschman 1970.
+- `Lex.Axioms`: Arrow 1973; Arrow and Fisher 1974; Besley and Coate 1992; Henry 1974; Nichols and Zeckhauser 1982; Phelps 1972.
+- `Lex.BasicIncome`: Saez 2002.
+- `Lex.BenchmarkGapsII`: Bulow and Rogoff 1989; Eaton and Gersovitz 1981; Farhi and Werning 2010; Grossman and Lai 2004; Kaplow 2012.
+- `Lex.Bottlenecks`: the paper "Enforcement at Bottlenecks under a Veil of Ignorance" (2026), whose architecture it
+  derives from the code's own premises.
+- `Lex.CommercialFinance`: Baird and Jackson 1984; Jackson and Kronman 1979; Scott 1986.
+- `Lex.ContractsII`: Aghion and Bolton 1987; Bebchuk and Shavell 1991; Goetz and Scott 1977; Hirshleifer 1971; Kronman 1978; Posner 1977; Shavell 1994.
+- `Lex.CorporationsII`: Ayres and Gertner 1989; Goetz and Scott 1985; Hansmann 1980; Hansmann 1996; Hart and Zingales 2017; Jensen 1986.
+- `Lex.CorporationsIII`: Bebchuk 1992; Cary 1974; Romano 1985; Winter 1977.
+- `Lex.CostBenefit`: Adler 2012; Fullerton and Kinnaman 1995; Roberts and Spence 1976; Shavell 1984; Weitzman 1974.
+- `Lex.Criminal`: Becker 1968; Kaplow 2011; Png 1986.
+- `Lex.CriminalGeneral`: Becker 1968; Calfee and Craswell 1986; Kaplow 1992; Shavell 1985; Shavell 1990; Shavell 1993; Stigler 1970.
+- `Lex.CriminalProcedure`: Grossman and Katz 1983; Landes 1973.
+- `Lex.CulturalProperty`: Merryman 1986; Solow 1998.
+- `Lex.Cyberspace`: Buchanan 1965; Tiebout 1956.
+- `Lex.Defence`: Oi 1967.
+- `Lex.Defences`: Egelhoff 1996.
+- `Lex.DoubleDistortion`: Kaplow and Shavell 1994.
+- `Lex.DueProcess`: Kaplow and Shavell 1989; Seidmann and Stein 2000.
+- `Lex.Education`: Chapman 2006; Epple and Romano 1998; Loury 1981.
+- `Lex.EducationII`: Carmichael 1988; Cullen 2003.
+- `Lex.Elections`: Balinski and Young 1982; Penrose 1946; Tullock 1967.
+- `Lex.Employment`: Akerlof 1976; Arrow 1973; Becker 1957; Becker 1964; Coate and Loury 1993; Epstein 1984; Grout 1984; Klein, Crawford and Alchian 1978; Landers, Rebitzer and Taylor 1996; Manning 2003; Phelps 1972; Robinson 1933; Rosen 1986; Williamson 1985.
+- `Lex.Environment`: Dasgupta and Heal 1974; Solow 1974.
+- `Lex.EqualityII`: Acemoglu and Angrist 2001; Coate and Loury 1993; Fryer and Loury 2005; Jolls 2000; Summers 1989.
+- `Lex.Evidence`: Hay and Spier 1997; Kaplow 2012; Kaplow and Shavell 1989; Lempert 1977; Sanchirico 2001; Seidmann and Stein 2000.
+- `Lex.Family`: Becker 1973; Boskin and Sheshinski 1983; Cohen 1987; Peters 1986; Weiss and Willis 1985.
+- `Lex.FederalCourts`: Bebchuk 1992; Cary 1974; Romano 1985; Winter 1977.
+- `Lex.Finance`: Barro and Gordon 1983; Diamond and Dybvig 1983; Kydland and Prescott 1977; Merton 1977.
+- `Lex.GlobalGoods`: Barrett 1994; Gordon 1954; Hirshleifer 1983; Nordhaus 2015; Olson and Zeckhauser 1966; Sandler 2004.
+- `Lex.Health`: Arrow 1963; Brito, Sheshinski and Intriligator 1991; Geoffard and Philipson 1997; Peltzman 1973.
+- `Lex.IP`: Nordhaus 1969; Scotchmer 1991.
+- `Lex.IPII`: Friedman, Landes and Posner 1991; Gilbert and Shapiro 1990; Green and Scotchmer 1995; Grossman and Lai 2004; Klein and Leffler 1981; Klemperer 1990; Landes and Posner 1987; Lemley and Shapiro 2007; Scotchmer 1991; Shapiro 2001.
+- `Lex.Insolvency`: Aghion, Hart and Moore 1992; Bebchuk 1988; Bebchuk and Fried 1996; Jackson 1982; Jackson 1985.
+- `Lex.Insurance`: Hirshleifer 1971; Miyazaki 1977; Pauly 1968; Rothschild and Stiglitz 1976; Shavell 1979; Wilson 1977.
+- `Lex.Intermediaries`: Hamdani 2002; Kraakman 1986.
+- `Lex.Interpretation`: Ayres and Gertner 1989; Elhauge 2008; Kaplow 1992; Landes and Posner 1975; Rodriguez and Weingast 2003.
+- `Lex.Litigation`: Bebchuk 1984; Dye 1985; Gould 1973; Grossman 1981; Katz 1987; Landes 1971; Milgrom 1981; Polinsky and Che 1991; Priest and Klein 1984; Rosenberg and Shavell 1985; Shavell 1982; Shavell 1989; Spier 1994.
+- `Lex.Obligations`: Landes and Posner 1978.
+- `Lex.Organs`: Shepsle 1979.
+- `Lex.Peace`: Fearon 1995; Powell 2006.
+- `Lex.PersonalRights`: Oi 1967; Sen 1970.
+- `Lex.Polities`: Alesina and Spolaore 1997; Qian and Weingast 1997.
+- `Lex.Profession`: Kaplow and Shavell 1989; Leland 1979; Stigler 1971.
+- `Lex.PropertyII`: Baird and Jackson 1984; Barzel 1968; Lueck 1995; Vickrey 1963.
+- `Lex.Proportionality`: Stigler 1970.
+- `Lex.PublicDebt`: Barro 1974; Barro 1979; Buchanan 1963; Bulow and Rogoff 1989; Diamond 1965; Krueger 2002.
+- `Lex.Rectification`: Anderson and Parker 2008; Dippel 2014; Waldron 1992.
+- `Lex.Regulation`: Kaplow 1992.
+- `Lex.Remedies`: Leubsdorf 1978; Lichtman 2003; Priest and Klein 1984.
+- `Lex.Resources`: Burness and Quirk 1979; Gardner 1987; Tullock 1975.
+- `Lex.Sanctions`: Becker 1968; Becker and Stigler 1974; Kaplow and Shavell 1994; Landes and Posner 1975; Motta and Polo 2003; Polinsky and Shavell 1991; Polinsky and Shavell 1998; Spagnolo 2004.
+- `Lex.Securities`: Bebchuk 1994; Easterbrook and Fischel 1981; Glosten and Milgrom 1985; Grossman 1981; Grossman and Hart 1980; Grossman and Stiglitz 1980; Leland 1992; Milgrom 1981.
+- `Lex.SecuritiesII`: Bhattacharya and Pfleiderer 1985; Budish, Cramton and Shim 2015; Choi 2000; Coffee 2006; Duffie and Zhu 2011; Gabaix and Laibson 2006; Kraakman 1986; Langbein 1995; Romano 1998; Shavell 1982.
+- `Lex.Simplicity`: Kaplow 1992; Kaplow 1995.
+- `Lex.SocialInsurance`: Aaron 1966; Baily 1978; Breyer 1989; Buchanan 1975; Chetty 2006; Coate 1995; Diamond and Mirrlees 1971; Madrian and Shea 2001; Samuelson 1958; Summers 1989; Yaari 1965.
+- `Lex.Space`: Barzel 1968; Kessler and Cour-Palais 1978; Rao, Burgess and Kaffine 2020; Vickrey 1961.
+- `Lex.SpecialPart`: Basu 2011; Buccirossi and Spagnolo 2006; Posner 1985; Shavell 1985; Stigler 1970.
+- `Lex.TaxAdmin`: Allingham and Sandmo 1972; Becker 1968; Kaplow 1992; Kaplow and Shavell 1994; Kleven, Kreiner and Saez 2016; Kydland and Prescott 1977; Weisbach 2002.
+- `Lex.TaxBases`: Atkinson and Stiglitz 1976; Auerbach 1991; Brown 1948; Diamond and Mirrlees 1971; Guerreiro, Rebelo and Teles 2022; Harberger 1962; Keen and Mintz 2004; Kopczuk 2003; Saez 2002; Sandmo 1975; Stiglitz 1982.
+- `Lex.TaxFinance`: Auerbach 1991; Constantinides 1983; Domar and Musgrave 1944; Fleischer 2008; Kaplow 1994; Schizer 2001; Shakow 1986; Weisbach 1999; Weisbach 2004.
+- `Lex.TaxInternational`: Desai and Hines 2003; McLure 1980.
+- `Lex.Torts`: Brown 1973; Posner and Rosenfield 1977; Shavell 1980.
+- `Lex.TortsII`: Cook and Graham 1977; Friedman 1982; Kornhauser and Revesz 1989; Landes and Posner 1980; Polinsky and Shavell 1998; Shavell 1985; Sykes 1984.
+- `Lex.TradeII`: Bagwell and Staiger 1999; Johnson 1953; Mundell 1961; Sykes 1991.
+- `Lex.Transitions`: Kaplow 1986; Kydland and Prescott 1977.
+- `Lex.Transport`: Bebchuk and Shavell 1991.
+- `Lex.Treaties`: Posner and Sykes 2011; Rosendorff and Milner 2001.
+- `Lex.Utilities`: Averch and Johnson 1962; Baron and Myerson 1982; Boiteux 1956; Laffont and Tirole 1993; Ramsey 1927.
+
+## License
+
+Apache License 2.0 (see `LICENSE` and `NOTICE`).
