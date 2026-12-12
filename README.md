@@ -39,9 +39,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 137 modules in one library, `Lex` (168,888 lines of Lean). Their source states 10,319 theorems
+The package has 145 modules in one library, `Lex` (174,287 lines of Lean). Their source states 10,775 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 30,350 declarations, 21,355 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 31,247 declarations, 22,090 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -68,6 +68,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.BequestFinite` | The bequest economy of Article X8(2)–(3) with finitely many families, each giver counting its heir's share of its own tax. |
 | `Lex.BequestJoint` | One altruistic bequest economy for the whole range of Article X8(2)–(3). |
 | `Lex.Bottlenecks` | Control of dangerous capabilities at bottlenecks. |
+| `Lex.Bridges` | General bridges from a chooser's optimum, a family of laws and the order of decision to the veil's verdict, and fixed welfare shifts from unequal starting levels. |
 | `Lex.BurdensFunds` | The burden of proof with unequal costs of proof, and the fine with a full-compensation fund, for every chooser. |
 | `Lex.Catastrophe` | Irreversible harm across generations, and where the veil then puts the cap on force and computation. |
 | `Lex.Checks` | Checks and balances, clauses (a) and (b) of P3, derived from the veil. |
@@ -123,6 +124,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.International` | International (and interplanetary) law. |
 | `Lex.Interpretation` | Interpretation and conflicts of norms, derived from the veil on an error-cost model of courts. |
 | `Lex.Joint` | The core's premise bundles, version 2 and versions 3 to 8 (the whole code, the 116 modules that `Lex.Derived` imports), hold together in one model, with module models for what is not a statement about one contract. |
+| `Lex.JointSociety` | One model of a whole society in which the core, humans-only and animal-welfare premises, the domain limits and several subject premises hold together. |
 | `Lex.Lineages` | The life events of a lineage (forking, emancipation, merging, deletion, suspension, restoration), the identity of copies for acts, self-ownership and the controller, recusal and benches, and one estate and one grant per lineage. |
 | `Lex.Litigation` | Civil litigation, derived from the veil. |
 | `Lex.LongRun` | Verification against prohibition for a recurring irreversible hazard. |
@@ -186,6 +188,12 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.WeightedSupermajority` | Supermajorities, entrenchment, unamendability and the duty to act, with votes weighted by standing. |
 | `Lex.WeightedVoting` | Collective decisions with votes weighted by standing. |
 | `Lex.WithinRules` | The derived principles for a law justified only within the ranked rules (Article 22(3)), and the guarantees of the ranked rules (Article 24(4)). |
+| `Lex.Witnesses` | Imports the five parts below: every headline theorem of `Lex.Derived` with hypotheses that can hold together is shown not to be vacuous. |
+| `Lex.WitnessesA` | Non-vacuity witnesses, first part: the principles, the cascade and the order of decision, votes and social choice, courts, civil and criminal law. |
+| `Lex.WitnessesB` | Non-vacuity witnesses, second part: finance, bottlenecks, the long run, tax, courts and juries, the order of decision, the core's tools. |
+| `Lex.WitnessesC` | Non-vacuity witnesses, third part. |
+| `Lex.WitnessesD` | Non-vacuity witnesses, fourth part: the transfers premise and allocation, in small three-being models and in the joint model. |
+| `Lex.WitnessesE` | Non-vacuity witnesses, fifth part: conflict of laws, transitions, population, the last chapters' premises, the reform and error tools, the benchmark questions. |
 | `Lex.Worlds` | The shared model builders. |
 
 ## Release 2
@@ -287,6 +295,28 @@ and `lean-toolchain`. They prove the conditions a second prepublication review a
 The four modules are, byte for byte, those of a development commit that was verified in full (all 136 modules of the
 commit, each once, on one of six Macs); the record is in `verification/`.
 
+## Release 5
+
+Release 5 adds eight modules; the 137 modules of release 4 are unchanged, as are `lakefile.toml`, `lake-manifest.json`
+and `lean-toolchain`. None of them is imported by `Lex.Derived` or `Lex.Joint`. They are of three kinds.
+
+- General bridge lemmas, in `Lex.Bridges`, for every chooser: a law that some chooser values strictly above every
+  other feasible law is justified; a weak utilitarian optimum can be rejected (a model shows an unequal law that ties
+  with an equal one for the utilitarian, while every chooser prefers the equal one); a law justified within a family
+  is justified in the whole set when every law outside the family is weakly worse than one inside it; a justified law
+  survives the order of decision when each ranked rule and each step is met or met by no law; and fixed welfare shifts
+  from unequal starting levels are compared exactly for two beings, and by a transport condition for any number.
+- One model of a whole society, in `Lex.JointSociety`: a single world and contract in which the core premises, the
+  humans-only and animal-welfare premises, the domain limits and the premise structures of several subject modules
+  hold together. Its docstring lists what the model does not carry, and why.
+- Non-vacuity witnesses, in `Lex.WitnessesA` to `Lex.WitnessesE`, collected by `Lex.Witnesses`: for 371 of the 372
+  headline theorems of `Lex.Derived`, some model meets every hypothesis at once, either by a theorem
+  `<headline>_nonvacuous` or by a model elsewhere in the package. The one left out, `badMinority_not_two`, has the
+  conclusion `False` by design. Where a witness is degenerate, its docstring says so.
+
+The eight modules are, byte for byte, those of a development commit that was verified in full (all 144 modules of the
+commit, each once, on one of six Macs); the record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -303,7 +333,8 @@ declaration of the module (only `propext`, `Classical.choice` and `Quot.sound` a
 the module with `leanchecker`. On each Mac a planted `sorry` and a planted `axiom` had to be caught, and a clean
 control had to pass. The record is in `verification/`. The module added in release 2 was compiled, audited and replayed
 once, on one Mac (see "Release 2"); the modules added in release 3 were verified in the same way as release 1's, each
-once, on one of six Macs (see "Release 3"), and so were those added in release 4 (see "Release 4").
+once, on one of six Macs (see "Release 3"), and so were those added in releases 4 and 5 (see "Release 4" and
+"Release 5").
 
 ## Verify
 

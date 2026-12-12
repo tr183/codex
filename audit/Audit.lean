@@ -141,6 +141,14 @@ import Lex.RetreatRegion
 import Lex.BurdensFunds
 import Lex.ExportRenewal
 import Lex.BequestFinite
+import Lex.Bridges
+import Lex.JointSociety
+import Lex.WitnessesA
+import Lex.WitnessesB
+import Lex.WitnessesC
+import Lex.WitnessesD
+import Lex.WitnessesE
+import Lex.Witnesses
 
 open Lean Elab Command
 

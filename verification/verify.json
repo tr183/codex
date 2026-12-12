@@ -4933,5 +4933,397 @@
     "secs": 9.6
    }
   ]
+ },
+ "release_5": {
+  "verdict": "VERIFIED",
+  "lex_tree": "22225d240871438d2ca41584fa94bcf0bbad4f31",
+  "added": [
+   "Lex.Bridges",
+   "Lex.JointSociety",
+   "Lex.WitnessesA",
+   "Lex.WitnessesB",
+   "Lex.WitnessesC",
+   "Lex.WitnessesD",
+   "Lex.WitnessesE",
+   "Lex.Witnesses"
+  ],
+  "unchanged": "the 137 modules of release 4: their blobs in the git tree of Lex/ are identical to release 4's (tree 3fc55add2eb7a6978c6a47d3bab75f671ebde077), as are lakefile.toml, lake-manifest.json and lean-toolchain; they were not re-verified, and their records above stand",
+  "rule": "each module verified once, on one Mac only",
+  "development_commit": "11652b8e0800c2d7c9a7938a2f87fac2c739e83c",
+  "development_lex_tree": "efdb80e0b805ade5152e0591fcc0521ae168dbe1",
+  "identity": "each of the 8 added files is byte for byte the file of the development commit (same sha256 and git blob as the run recorded); lakefile.toml, lake-manifest.json and lean-toolchain are byte for byte the commit's. The commit's other 136 modules: the 18 added in releases 3 and 4, byte for byte the released files, and release 1's 118 in their development form, which, with comments and docstrings removed, are identical to the released files",
+  "run_id": "20261212-071004-8ec0af",
+  "run_started": "2026-12-12 07:10:04 PST",
+  "run_ended": "2026-12-12 07:18:03 PST",
+  "wall_secs": 479,
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "run_scope": "all 144 module files of the development commit, each once, on its assigned Mac (m11, m12, m21, m22, m41, m42); Lex.AghionBolton is not part of that commit",
+  "macs": {
+   "m11": {
+    "chip": "Apple M1 Max",
+    "modules": 23,
+    "negative_controls": "caught"
+   },
+   "m12": {
+    "chip": "Apple M1 Max",
+    "modules": 22,
+    "negative_controls": "caught"
+   },
+   "m21": {
+    "chip": "Apple M2 Ultra",
+    "modules": 23,
+    "negative_controls": "caught"
+   },
+   "m22": {
+    "chip": "Apple M2 Ultra",
+    "modules": 26,
+    "negative_controls": "caught"
+   },
+   "m41": {
+    "chip": "Apple M4 Pro",
+    "modules": 25,
+    "negative_controls": "caught"
+   },
+   "m42": {
+    "chip": "Apple M4 Pro",
+    "modules": 25,
+    "negative_controls": "caught"
+   }
+  },
+  "checks": [
+   {
+    "check": "the plan is valid",
+    "ok": true
+   },
+   {
+    "check": "the run was not interrupted",
+    "ok": true
+   },
+   {
+    "check": "each module checked exactly once, on its assigned Mac",
+    "ok": true
+   },
+   {
+    "check": "every step passed for every module (scan, compile, audit, leanchecker, hashes)",
+    "ok": true
+   },
+   {
+    "check": "leanchecker replayed each module's own declarations only",
+    "ok": true
+   },
+   {
+    "check": "every dependency .olean used has the sha256 its verifier recorded",
+    "ok": true
+   },
+   {
+    "check": "the Lex imports recorded in each .olean equal those the schedule used",
+    "ok": true
+   },
+   {
+    "check": "each Mac compiled the commit's own source",
+    "ok": true
+   },
+   {
+    "check": "every shipped .olean/.ilean arrived with the sha256 its verifier recorded",
+    "ok": true
+   },
+   {
+    "check": "negative controls caught on every Mac of the run (planted sorry: scan, compile, audit; planted axiom: scan, audit; clean control passed)",
+    "ok": true
+   }
+  ],
+  "modules": 145,
+  "declarations": 31247,
+  "theorems": 22090,
+  "by_kind": {
+   "ctor": 571,
+   "def": 7750,
+   "inductive": 418,
+   "rec": 418,
+   "theorem": 22090
+  },
+  "added_declarations": 897,
+  "added_by_kind": {
+   "ctor": 5,
+   "def": 147,
+   "inductive": 5,
+   "rec": 5,
+   "theorem": 735
+  },
+  "totals_method": "release 4's totals plus the 8 added modules' (the constants each module's .olean lists, by kind, as the run's audit counted them); the same run counted 30103 declarations for the other 136 modules of the commit, which with Lex.AghionBolton's 247 (release 2's record) give release 4's 30350",
+  "results": [
+   {
+    "module": "Lex.Bridges",
+    "mac": "m12",
+    "chip": "Apple M1 Max",
+    "source_sha256": "1fb6262fd5a993978930ec19d28e7420bef3cfe329f0704e34ac3fab3ded6f8e",
+    "git_blob": "e576643968af561f10b118de7492081680509cac",
+    "started": "2026-12-12 07:17:36 PST",
+    "ended": "2026-12-12 07:17:54 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 9.7,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 108,
+    "by_kind": {
+     "ctor": 3,
+     "def": 26,
+     "inductive": 3,
+     "rec": 3,
+     "theorem": 73
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.Bridges"
+    ],
+    "deps": "PASS",
+    "deps_used": 122,
+    "olean_sha256": "104770c2dab3afd9ad765d6ec92134f4267ba15dcc34314ed5efe9200ed8d9de",
+    "ilean_sha256": "3a03800f7e8326f71de796db3eb043289f9126a4257031fab67686ae683d14cf",
+    "secs": 18.4
+   },
+   {
+    "module": "Lex.JointSociety",
+    "mac": "m21",
+    "chip": "Apple M2 Ultra",
+    "source_sha256": "0ee8e2d60286f8acfd486896cea84baf09374fcb827db873d2f661e93e041fc5",
+    "git_blob": "f32cd1884b9c2ae2da8c08dc73a84550f134a8fa",
+    "started": "2026-12-12 07:17:22 PST",
+    "ended": "2026-12-12 07:17:39 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 7.4,
+    "warnings": 58,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 399,
+    "by_kind": {
+     "ctor": 2,
+     "def": 85,
+     "inductive": 2,
+     "rec": 2,
+     "theorem": 308
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.JointSociety"
+    ],
+    "deps": "PASS",
+    "deps_used": 119,
+    "olean_sha256": "d5fcb26632cfa54ee7678427ce6353c936eaed01845bc77daeeaeb510cb286c6",
+    "ilean_sha256": "b6247c2175067dcb8ef37c1e38e8a6c8b7e7161aa0734ba8b236ac35eb35d37f",
+    "secs": 16.2
+   },
+   {
+    "module": "Lex.WitnessesA",
+    "mac": "m42",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "140fba636779baf1af39ebc6505f66e59f049ec4259114c5d80c34f3cc0acabb",
+    "git_blob": "a291b132e9180d5ac731e2b91eb6fbf2b2e4e132",
+    "started": "2026-12-12 07:17:03 PST",
+    "ended": "2026-12-12 07:17:12 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 2.6,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 65,
+    "by_kind": {
+     "def": 4,
+     "theorem": 61
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.WitnessesA"
+    ],
+    "deps": "PASS",
+    "deps_used": 118,
+    "olean_sha256": "f3ee2b08f868c13e44f3811b4693ff9937026f884f37e7f125a77ffbebf117e5",
+    "ilean_sha256": "a3af2d1f35c90128abbb1d89440a3e24d05a274a4763319acc5c7fead240f204",
+    "secs": 8.7
+   },
+   {
+    "module": "Lex.WitnessesB",
+    "mac": "m22",
+    "chip": "Apple M2 Ultra",
+    "source_sha256": "f947c228d6e4e470887437bb6cf99dc5c48e281c8d22a4d79974d7702d8e2e0f",
+    "git_blob": "2509388f8253e0c71eded600443a9205bdafc35f",
+    "started": "2026-12-12 07:17:16 PST",
+    "ended": "2026-12-12 07:17:29 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.0,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 96,
+    "by_kind": {
+     "def": 13,
+     "theorem": 83
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.WitnessesB"
+    ],
+    "deps": "PASS",
+    "deps_used": 118,
+    "olean_sha256": "ca6c5876c14885e1df66d15435a034e092f42fa89af39546d72cf1c73827370f",
+    "ilean_sha256": "ed5f207347a4fea7855e9d59fc78bd0ad0f57722ca16bc1139e20835a945a09a",
+    "secs": 12.8
+   },
+   {
+    "module": "Lex.WitnessesC",
+    "mac": "m41",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "69878009514457bb68ee09839ab11277fc2f26d7acb9d823aca03003c7d48f93",
+    "git_blob": "466ddb5dfcb00986a161a1d8f772073f2863af78",
+    "started": "2026-12-12 07:17:13 PST",
+    "ended": "2026-12-12 07:17:23 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.2,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 99,
+    "by_kind": {
+     "def": 9,
+     "theorem": 90
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.WitnessesC"
+    ],
+    "deps": "PASS",
+    "deps_used": 118,
+    "olean_sha256": "a85ddab42fb43e9f614c4087f65968bffb214904bd04c3b57fb36a47a7a2e7a0",
+    "ilean_sha256": "7ed56a1e2303c6816049da70fccec797152875a52a4c2a7f1e76a7565e4e1c3d",
+    "secs": 10.2
+   },
+   {
+    "module": "Lex.WitnessesD",
+    "mac": "m11",
+    "chip": "Apple M1 Max",
+    "source_sha256": "eb9d4a9ac49cae3532d889489b979044fed1c9ed5cccdab01d69f1e4f8efaf83",
+    "git_blob": "8ca7b42e7eea4df53c041da3a86672fb89d363c8",
+    "started": "2026-12-12 07:17:16 PST",
+    "ended": "2026-12-12 07:17:30 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.5,
+    "warnings": 2,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 70,
+    "by_kind": {
+     "def": 4,
+     "theorem": 66
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.WitnessesD"
+    ],
+    "deps": "PASS",
+    "deps_used": 118,
+    "olean_sha256": "f13324ea2cf57f4192b0bf43d0ea28b5e8b98a9237dd531281d75152277598ed",
+    "ilean_sha256": "39951b518c1604d8ef4b6572a6a3f68f6576079c689796fc31848b4772db5964",
+    "secs": 13.5
+   },
+   {
+    "module": "Lex.WitnessesE",
+    "mac": "m12",
+    "chip": "Apple M1 Max",
+    "source_sha256": "d048ec93f240a951784ad513298d983e7f79e7c95d5e6f6b188d3f35e6fcba52",
+    "git_blob": "4dd842d87d7639884d76f4541a4f3b9abe48d44c",
+    "started": "2026-12-12 07:17:22 PST",
+    "ended": "2026-12-12 07:17:35 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.9,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 60,
+    "by_kind": {
+     "def": 6,
+     "theorem": 54
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.WitnessesE"
+    ],
+    "deps": "PASS",
+    "deps_used": 118,
+    "olean_sha256": "8d779057bc9fe0bfbe694609bcf7dd633f2a75ac8e1f68c898c8a1115406f5b6",
+    "ilean_sha256": "9ccdbbd12f36f138b08f8a9767e5bcd6e4778cdef043363f2e288279ba9b646c",
+    "secs": 12.6
+   },
+   {
+    "module": "Lex.Witnesses",
+    "mac": "m42",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "8d3a561ec5edf5a0a4b672becdaca05d951986fab1e055c034ab5c804f2b8a27",
+    "git_blob": "aa7aff6f788b6e889f2a81fa02dc89036ceaf210",
+    "started": "2026-12-12 07:17:36 PST",
+    "ended": "2026-12-12 07:17:44 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 2.4,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 0,
+    "by_kind": {},
+    "axioms_used": [],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.Witnesses"
+    ],
+    "deps": "PASS",
+    "deps_used": 123,
+    "olean_sha256": "2c74fb9d8ad646f25ac0e7ad746e5c168bb9cf2b8880cbff8f1ee44b8f49b373",
+    "ilean_sha256": "641ee4d45ed9d3bf6de6694bc60b957b52f6446ea3e276d31a572eb9752bda2e",
+    "secs": 8.4
+   }
+  ]
  }
 }
