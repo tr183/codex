@@ -1,6 +1,6 @@
-# Verification of releases 1 and 2
+# Verification of releases 1, 2 and 3
 
-Release 2 adds one module, `Lex.AghionBolton`, verified once on one Mac; the other 118 modules are those of release 1, unchanged, and were not re-verified. Its record is in "Release 2" at the end. Everything before it is the record of release 1.
+Release 2 adds one module, `Lex.AghionBolton`, verified once on one Mac; the other 118 modules are those of release 1, unchanged, and were not re-verified. Its record is in "Release 2". Release 3 adds fourteen modules, verified each once, on one of six Macs; the 119 modules of release 2 are unchanged and were not re-verified. Its record is in "Release 3" at the end. Everything before "Release 2" is the record of release 1.
 
 **Verdict (release 1): VERIFIED**
 
@@ -194,3 +194,36 @@ The release's Lean code is that of the development commits below, which were ver
 | Module | Mac | Chip | scan | compile | audit | leanchecker | declarations | theorems | .olean sha256 |
 |---|---|---|---|---|---|---|---|---|---|
 | Lex.AghionBolton | m41 | Apple M4 Pro | PASS | PASS (4 s, 0 warnings) | PASS | PASS | 247 | 165 | `012e65df907729634d8e8ca1fdf8615a85fa07fa8893f3187ed0135a85b650c0` |
+
+## Release 3
+
+**Verdict: VERIFIED**
+
+- What: 14 added modules, `Lex.RegulationMenu`, `Lex.CorrelatedBenches`, `Lex.AppealsOscillating`, `Lex.BequestJoint`, `Lex.WithinRules`, `Lex.HumansOnly`, `Lex.ForceDefence`, `Lex.ChecksOrder`, `Lex.QuickWins`, `Lex.CoreInstances`, `Lex.ConstPremises`, `Lex.StandardsBurdens`, `Lex.TermsEmergencies`, `Lex.VotingMath` (the sha256 of each source is in `verify.json`, under `release_3`). Git tree of `Lex/` in release 3: `0917db4bd4881006aac630ad458ac7c8787038e9`.
+- The other 119 modules: unchanged from release 2. Comparing the git trees of `Lex/` (release 2 `16ad5cc6d65b251d07d9a005afa5d304a3abc57b`, release 3 `0917db4bd4881006aac630ad458ac7c8787038e9`), the only differences are the 14 added files; every other blob is identical, as are `lake-manifest.json` and `lean-toolchain`. `lakefile.toml` changes in its `description` only. The 119 were not re-verified: each module is verified once, and their records above stand.
+- Where they come from: each added file is byte for byte the file of development commit `aa976607a2d0422871391cf5801177485777e17b` (same sha256 and git blob as the run below recorded), and `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are byte for byte that commit's. The commit holds 132 modules: the 14 and the 118 of release 1 in their development form, which, with comments and docstrings removed, are identical to the released files (`Lex.AghionBolton` is not part of it).
+- The run: the whole commit, all 132 module files, each compiled and checked once, on its assigned Mac, by the procedure of release 1 (scan, compile, axiom audit, `leanchecker`, sha256 of the outputs and of every dependency used; a module started when every Lex module it imports had passed on its own Mac and that Mac's .olean had arrived with the sha256 recorded there). 2026-12-12 04:43:45 PST to 2026-12-12 04:51:55 PST (8 min wall time), on 6 Macs: m11 (Apple M1 Max, 21 modules), m12 (Apple M1 Max, 20 modules), m21 (Apple M2 Ultra, 21 modules), m22 (Apple M2 Ultra, 25 modules), m41 (Apple M4 Pro, 23 modules), m42 (Apple M4 Pro, 22 modules). Toolchain: Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release); mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 (v4.36.0).
+- Checks of the run: the plan is valid; the run was not interrupted; each module checked exactly once, on its assigned Mac; every step passed for every module (scan, compile, audit, leanchecker, hashes); leanchecker replayed each module's own declarations only; every dependency .olean used has the sha256 its verifier recorded; the Lex imports recorded in each .olean equal those the schedule used; each Mac compiled the commit's own source; every shipped .olean/.ilean arrived with the sha256 its verifier recorded: yes, each.
+- Negative controls, per Mac (a planted `sorry` caught by the scan, the compile and the audit; a planted `axiom` caught by the scan and the audit; a clean control passed): m11 caught, m12 caught, m21 caught, m22 caught, m41 caught, m42 caught.
+- Axioms used by the 14 modules: propext, Classical.choice, Quot.sound; no other.
+- The same run counted, for the 118 modules of release 1 in their development form, 28316 declarations (19900 theorems), as release 1's record does.
+- Scan of the release 3 tree with `scripts/check_sources.py` (133 modules, comments removed; the scanner's controls caught; no import cycle; `audit/Audit.lean` imports all 133): PASS. `audit/Audit.lean` now imports the 14 modules, so `scripts/verify.sh` audits them with the release's procedure.
+- Declarations of the 14: 1427 (1029 theorem, 353 def, 15 ctor, 15 inductive, 15 rec), the constants each module's .olean lists, as the run's audit counted them.
+- Release 3 in all: 133 modules, 29990 declarations (21094 theorem, 7516 def, 562 ctor, 409 inductive, 409 rec): release 2's totals plus the 14 modules'.
+
+| Module | Mac | Chip | scan | compile | audit | leanchecker | declarations | theorems | .olean sha256 |
+|---|---|---|---|---|---|---|---|---|---|
+| Lex.RegulationMenu | m11 | Apple M1 Max | PASS | PASS (4.0 s, 0 warnings) | PASS | PASS | 42 | 37 | `1da4943f1e297d63b9771ee1c946ba745038a7afbb6063ab59e297371e232793` |
+| Lex.CorrelatedBenches | m42 | Apple M4 Pro | PASS | PASS (2.8 s, 0 warnings) | PASS | PASS | 57 | 52 | `20056cbeb63463a3c552f588c281a3d441054d1e28610437d7386c456f2777ff` |
+| Lex.AppealsOscillating | m41 | Apple M4 Pro | PASS | PASS (2.9 s, 0 warnings) | PASS | PASS | 88 | 83 | `72e1d3db1e2d4ac43d8bdadf68b76ecaf8406e1afb54053bf0e4ceb7a37d124e` |
+| Lex.BequestJoint | m21 | Apple M2 Ultra | PASS | PASS (4.3 s, 0 warnings) | PASS | PASS | 66 | 61 | `18511d3e9d6978d6117d655621e6feeb35b0b2d6e008dda695a43ee10a6c08d9` |
+| Lex.WithinRules | m22 | Apple M2 Ultra | PASS | PASS (3.7 s, 0 warnings) | PASS | PASS | 76 | 60 | `f675e2b39ec673d3e19572ac9dd440195baf9118d71fc2bdb09d350606800fca` |
+| Lex.HumansOnly | m12 | Apple M1 Max | PASS | PASS (6.8 s, 0 warnings) | PASS | PASS | 157 | 112 | `0bc0e4cb15a0008d2d4be3252f378cb40bfc25f743c87f2125070bdde373ace3` |
+| Lex.ForceDefence | m21 | Apple M2 Ultra | PASS | PASS (3.9 s, 0 warnings) | PASS | PASS | 43 | 30 | `8f115a63f5c1ca18bf76f7bf08084a8fd14fad0ed452cee44dfe775fdf4aaf8b` |
+| Lex.ChecksOrder | m41 | Apple M4 Pro | PASS | PASS (2.7 s, 0 warnings) | PASS | PASS | 93 | 58 | `748e70deb8d904d5f85018b438e1c54bdb29d9542034734ba5142d0a75ed39e6` |
+| Lex.QuickWins | m42 | Apple M4 Pro | PASS | PASS (2.7 s, 0 warnings) | PASS | PASS | 43 | 36 | `f62fb0a5149fbd2daf6382344f75634bebfa65ed6eb7829cb49b34ad9e456901` |
+| Lex.CoreInstances | m22 | Apple M2 Ultra | PASS | PASS (4.0 s, 0 warnings) | PASS | PASS | 38 | 30 | `664eafd3dd98035325bacaf7c2bdd64192904a9fa9f9a50ba9f6f0071e2f31f3` |
+| Lex.ConstPremises | m41 | Apple M4 Pro | PASS | PASS (2.9 s, 0 warnings) | PASS | PASS | 122 | 84 | `7fb02cc760c6348ded68d1ac6dceaf78a2034e7982498b683bab3f33c62af0b4` |
+| Lex.StandardsBurdens | m42 | Apple M4 Pro | PASS | PASS (3.6 s, 0 warnings) | PASS | PASS | 165 | 102 | `33a7e564cba840861c307cc1b562edcdfca0f9dc89b1290a946f0980916f9d81` |
+| Lex.TermsEmergencies | m11 | Apple M1 Max | PASS | PASS (6.4 s, 0 warnings) | PASS | PASS | 288 | 175 | `5b014b957ffc6fe70a62a623602174ee5864b6d6089aa7a3c01f458bed96fb88` |
+| Lex.VotingMath | m12 | Apple M1 Max | PASS | PASS (8.4 s, 0 warnings) | PASS | PASS | 149 | 109 | `fb14c19af4471995649f7d9c2bf07cd258f8297f5a37ac8d0485452ad204d806` |

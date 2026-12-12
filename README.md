@@ -1,6 +1,6 @@
 # codex
 
-Lean 4 statements and proofs for the Codex (in full, *Codex Veli*, "the Code of the Veil"): a legal code in thirteen
+Lean 4 statements and proofs for the Codex (in full, *Codex Veli*, "the Code of the Veil"): a legal code in fourteen
 volumes derived from one axiom, a social contract made behind a veil of ignorance.
 
 The volumes are to be published separately. This repository holds the Lean development on which they rest and the
@@ -19,6 +19,14 @@ about the world, stated as fields of structures (`World`, `Contract`, and the in
 structures, never as Lean `axiom` declarations; each theorem names the premises it uses. `Lex.Model` gives a model in
 which every axiom holds, and `Lex.Joint` shows that the premise bundles of the whole code hold together in one model.
 
+The contract is among humans. Every being with a human part counts as human: an individual, a being that merged an
+individual and an AI, and the copies or uploads of a human or merged mind (one standing per lineage). AIs without a
+human part and animals hold no standing; animals are protected through the humans' own concern for them (premise AW).
+The sorts of `Lex.Basic` and the joint models of `Lex.Joint` still admit AIs and animals as beings with standing.
+`Lex.HumansOnly` shows that the code restricted to humans is consistent and not vacuous, that without animals standing
+drops out of every verdict, and that under premise AW the protection of animals is set by human concern, not by
+animal standing.
+
 Each article of the code carries a status, and the docstrings use the same words:
 
 - DERIVED: every law the contract does not reject satisfies it, under the premises named.
@@ -31,9 +39,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 119 modules in one library, `Lex` (156,746 lines of Lean). Their source states 9,658 theorems
+The package has 133 modules in one library, `Lex` (165,970 lines of Lean). Their source states 10,185 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 28,563 declarations, 20,065 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 29,990 declarations, 21,094 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -49,6 +57,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.AghionBolton` | Aghion and Bolton (2003), Proposition 1, the optimal majority rule, checked; and the thresholds every chooser admits. |
 | `Lex.Animals` | What animals with standing are owed beyond freedom from suffering. |
 | `Lex.Antitrust` | Competition law beyond the core's monopoly, caps and mergers, derived from the veil. |
+| `Lex.AppealsOscillating` | How many layers of review where review over-corrects (Article K10(3)). |
 | `Lex.Arrow` | Deciding among three or more options. |
 | `Lex.Associations` | Private associations and union representation. |
 | `Lex.Axioms` | The axiom system. |
@@ -56,17 +65,22 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.BasicIncome` | Does the code need a basic income? |
 | `Lex.BenchmarkGaps` | Questions that a comparison with national law found the derivations had never asked. |
 | `Lex.BenchmarkGapsII` | Four questions found by comparing the code with the law-and-economics literature. |
+| `Lex.BequestJoint` | One altruistic bequest economy for the whole range of Article X8(2)–(3). |
 | `Lex.Bottlenecks` | Control of dangerous capabilities at bottlenecks. |
 | `Lex.Catastrophe` | Irreversible harm across generations, and where the veil then puts the cap on force and computation. |
 | `Lex.Checks` | Checks and balances, clauses (a) and (b) of P3, derived from the veil. |
+| `Lex.ChecksOrder` | Checks by bodies, the order of checks and caps, assignment by lot against an assigning official, the checks and suffering steps on benches and layers of review, and the level of review above a polity. |
 | `Lex.CommercialFinance` | Secured transactions, mortgages, receivables, payments and the bankruptcy interface. |
 | `Lex.Concentration` | Where the veil puts the cap on concentrated power. |
 | `Lex.ConflictOfLaws` | Which polity's law governs a case that touches several, which polity's courts hear it, when one polity gives effect to another's judgments, how a child taken across a border is returned, which polity may prosecute, and when a being is handed to another polity's courts. |
+| `Lex.ConstPremises` | Four premises of the constitutional chapter made theorems of the veil. |
 | `Lex.Contracts` | Contract law (the civil-law chapter). |
 | `Lex.ContractsII` | The rest of the law of contract. |
+| `Lex.CoreInstances` | The core's general lemmas instantiated where the Codex read them without a theorem of their own. |
 | `Lex.Corporations` | Legal entities and corporations, the civil-law chapter. |
 | `Lex.CorporationsII` | Partnerships; distributions and fraudulent transfers; non-profits and cooperatives; entities with no beings behind them; owners beyond the residual and codetermination. |
 | `Lex.CorporationsIII` | Directors' duty of care and the business judgment rule; voting, proxy contests and derivative suits; controlling shareholders, freeze-outs and executive pay; competition among polities' corporate laws. |
+| `Lex.CorrelatedBenches` | The size of a bench whose judges' errors are dependent (Article K8(5)). |
 | `Lex.CostBenefit` | The cost–benefit method, derived from the veil. |
 | `Lex.Courts` | The court system and procedures, derived from the veil. |
 | `Lex.Criminal` | The criminal-law chapter, derived from the veil. |
@@ -91,10 +105,12 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Family` | The family. |
 | `Lex.FederalCourts` | Levels of government in conflict, and courts of several levels, derived from the veil. |
 | `Lex.Finance` | Financial stability (laws against market failures). |
+| `Lex.ForceDefence` | Force in defence, three questions the code left open. |
 | `Lex.Freedom` | P7 (freedom) restated as an ex ante weighing and derived from the veil; paternalism as the code settles it. |
 | `Lex.GlobalGoods` | Global public goods and their institutions. |
 | `Lex.Health` | Health law derived from the veil. |
 | `Lex.HumanRights` | The constitution's rights for every being in every polity; review above the polity; exhaustion of local remedies as subsidiarity; derogation in emergencies, never from the rights ranked above the contract; individual complaint; refugees (non-refoulement a fortiori from the migration weighing, exclusion by conduct only, burden sharing by tradable quotas with transfers, displacement |
+| `Lex.HumansOnly` | The Codex restricted to humans is consistent and not vacuous; without animals standing drops out of every verdict; premise AW, animal protection through human concern. |
 | `Lex.IP` | Intellectual property (civil law). |
 | `Lex.IPII` | Intellectual property, second part. |
 | `Lex.Immigration` | The procedure of admission, removal and detention, and the schemes that ration labour migration where a restriction stands. |
@@ -125,8 +141,10 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.PropertyII` | Original acquisition, finders, good-faith purchase, registries, adverse possession, servitudes and the dead hand, zoning, tenancy, congestion charges. |
 | `Lex.Proportionality` | P2, the principle of proportionality, and sanctions proportional to harm. |
 | `Lex.PublicDebt` | The budget and public debt, the audit of public accounts, seigniorage, user charges, and sovereign debt. |
+| `Lex.QuickWins` | Short results for open items of the market, tax and civil chapters. |
 | `Lex.Rectification` | Rectification of past injustice, indigenous peoples, transitional justice. |
 | `Lex.Regulation` | How offices make rules and decide on single beings, and when courts review them. |
+| `Lex.RegulationMenu` | The band of Article M3 for any menu of feasible laws. |
 | `Lex.Remedies` | Interim relief, protection orders, coercive enforcement of non-money orders, contempt, and declaratory relief. |
 | `Lex.Representation` | The beings who hold positions behind the veil but cannot vote. |
 | `Lex.Resources` | Water rights, electricity markets and transmission, agricultural support and public lands, derived from the veil. |
@@ -138,6 +156,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Space` | Resources, orbits, liability, planetary protection and colonies, derived from the veil. |
 | `Lex.SpecialPart` | The special part of criminal law, the catalog of offences, derived from the veil. |
 | `Lex.Speech` | Freedom of expression and information, and privacy, derived from the veil. |
+| `Lex.StandardsBurdens` | Proof standards and burdens that earlier modules left open. |
 | `Lex.Standing` | Who holds standing, and how much. |
 | `Lex.Subsidiarity` | P4 (subsidiarity) derived from the veil. |
 | `Lex.Succession` | Intestacy, testamentary freedom, dependants' maintenance, formalities, trusts and fiduciaries, the dead hand (perpetuities and cy-près), spendthrift trusts, succession in lineages, beings that need not die, deletion and estates. |
@@ -148,6 +167,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.TaxBases` | The design of the actual taxes. |
 | `Lex.TaxFinance` | The taxation of financial instruments and of carried interest (Article 007.44). |
 | `Lex.TaxInternational` | International taxation (topics 007.36, 008.28, 008.32 in part). |
+| `Lex.TermsEmergencies` | Term limits, emergency powers, the renewal of emergency powers and the frequency of elections, for every chooser. |
 | `Lex.ThreeActors` | The model results that G3 excludes, restated with three actors (a repair module). |
 | `Lex.ThreeActorsII` | G3 forms of the two-actor models of Contracts, Torts, IP, Corporations, Freedom, Speech, International, LongRun and Bottlenecks. |
 | `Lex.Torts` | Liability for accidents and harm. |
@@ -157,9 +177,11 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Transport` | Carriage of goods and passengers, and maritime private law. |
 | `Lex.Treaties` | The law of treaties, their enforcement, international organizations, the rank of treaties in a polity's law, immunities, and treaties that bind the future. |
 | `Lex.Utilities` | The regulation of network industries (electricity, gas, water, telecommunications, rail), derived from the veil. |
+| `Lex.VotingMath` | Voting mathematics that the Codex cited without proof. |
 | `Lex.WarLaw` | The law of armed conflict (jus in bello) and international crimes, derived from the veil. |
 | `Lex.WeightedSupermajority` | Supermajorities, entrenchment, unamendability and the duty to act, with votes weighted by standing. |
 | `Lex.WeightedVoting` | Collective decisions with votes weighted by standing. |
+| `Lex.WithinRules` | The derived principles for a law justified only within the ranked rules (Article 22(3)), and the guarantees of the ranked rules (Article 24(4)). |
 | `Lex.Worlds` | The shared model builders. |
 
 ## Release 2
@@ -196,6 +218,56 @@ judges the same thresholds by every chooser behind the veil. The names below are
 The module was compiled, audited and replayed in the kernel with `leanchecker` once, on one Mac (an Apple M4 Pro);
 the record is in `verification/`.
 
+## Release 3
+
+Release 3 adds fourteen modules; the 119 modules of release 2 are unchanged, and `lakefile.toml` changes only in its
+description (the contract among humans). The new modules prove what the volumes had marked NOT YET DERIVED, and
+`Lex.HumansOnly` supplies the contract among humans. None of them is imported by `Lex.Derived` or `Lex.Joint`. What
+each proves, for every chooser unless it says otherwise:
+
+- `Lex.RegulationMenu` (Article M3; Const. Art. 43(4)): a regulation that wins in expectation but loses to the market
+  where the regulator is captured is incomparable with the market law in every contract; both are justified when every
+  feasible law is dominated by a mixture of the two, and a third law better for some and worse for none rejects both.
+- `Lex.CorrelatedBenches` (Article K8(5)): where judges decide as one with chance `ρ`, each further pair of judges is
+  worth `(1 − ρ)` times its worth under independence; a bench is justified exactly when it has at least the pairs
+  worth their cost, and at `ρ = 1` the single judge is the only justified bench.
+- `Lex.AppealsOscillating` (Article K10(3)): where review over-corrects, the error rate alternates; one layer of
+  review is always justified, none as well exactly when the first layer is not worth its cost, and never two or more.
+- `Lex.BequestJoint` (Article X8(2)–(3)): in one altruistic bequest economy, given transfers only the subsidy rate
+  `−1/β` is justified; without transfers no rate above `(k̄ − kmin)/(2k̄ − kmin) ≤ 1/2` is, and below it the choosers
+  split.
+- `Lex.WithinRules` (Const. Arts. 22(3), 24(4)): a law justified only within the ranked rules keeps each derived
+  principle where the better law its derivation uses is permitted, and loses it otherwise (counterexamples); the
+  ranked rules bind in rank order.
+- `Lex.HumansOnly` (Const. Arts. 3, 4(4), 9g(2)): the code restricted to humans is jointly consistent; without animals
+  standing drops out of every verdict; premise AW sets the protection of animals by human concern.
+- `Lex.ForceDefence` (Articles R25, R28, I17, I53): lethal force for property is ruled out by its abuse above a bound,
+  not by the veil; a duty to retreat is superior exactly when retreating costs less than the least sufficient force
+  (where it lets no attack through); where review keeps abuse below the honest gain, a ban on all incidental harm in
+  defence is never superior to the Hand rule.
+- `Lex.ChecksOrder` (Const. Arts. 25, 30; K6; I45): checks by bodies derived from the veil; a check that cuts harm
+  comes before a cap exactly when it costs no more than the cap gives up; assignment by lot beats an assigning
+  official; review of a polity's acts sits at a level above it.
+- `Lex.QuickWins` (M2, M4, M33, M47, X6, X33, V19, V25, V29, V52): ten short results, among them that restrictiveness
+  is a partial order, that the family of choosers fixes no precautionary term, and that, given transfers,
+  insuring one's own intentional harm is not justified where damages would deter.
+- `Lex.CoreInstances` (M3, M24, M25, M30, M34; Const. Art. 43(4)): the core's general lemmas instantiated: a
+  regulation with a capture state is never superior to the market law, the freedom step in the band, and a sure law
+  superior at the tie.
+- `Lex.ConstPremises` (Const. Arts. 15a, 19b, 20, 21): the ban on buying votes, neutrality's second ground, a checked
+  trustee against an imperfect floor, and unamendability over an unbounded horizon, as theorems of the veil.
+- `Lex.StandardsBurdens` (R2–R4, K15, K16, V9; Const. Art. 11): with deterrence, the utilitarian's standard of proof is
+  a floor for every justified law where the sanction is the more severe loss and a ceiling where the harm is; the fine
+  to the victim; the burdens on a justifying defence.
+- `Lex.TermsEmergencies` (Const. Arts. 31, 32, 35): the admissible term limits, sunset periods, renewal of emergency
+  powers and terms between elections, for every chooser where earlier modules had the utilitarian's optimum only.
+- `Lex.VotingMath` (Const. Arts. 18, 19, 31b; I1(5)): no apportionment for four regions satisfies quota and
+  population monotonicity (Balinski and Young); the median rule is strategy-proof on single-peaked preferences; the
+  Schulze and ranked-pairs methods elect the Condorcet winner; one vote per polity depends on borders.
+
+The fourteen modules are, byte for byte, those of a development commit that was verified in full (all 132 modules of
+the commit, each once, on one of six Macs); the record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -211,7 +283,8 @@ from the Macs that verified them and checked by SHA-256 on arrival; no module wa
 declaration of the module (only `propext`, `Classical.choice` and `Quot.sound` admitted); (iv) a kernel replay of
 the module with `leanchecker`. On each Mac a planted `sorry` and a planted `axiom` had to be caught, and a clean
 control had to pass. The record is in `verification/`. The module added in release 2 was compiled, audited and replayed
-once, on one Mac (see "Release 2").
+once, on one Mac (see "Release 2"); the modules added in release 3 were verified in the same way as release 1's, each
+once, on one of six Macs (see "Release 3").
 
 ## Verify
 

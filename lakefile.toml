@@ -1,5 +1,5 @@
 name = "lex"
-description = "Laws for a society of humans, AIs, merged beings and animals with standing, derived in Lean from a social contract under a veil of ignorance"
+description = "Laws for a society of humans (individuals, merged beings, copies of human minds), derived in Lean from a social contract under a veil of ignorance"
 defaultTargets = ["Lex"]
 
 [[require]]

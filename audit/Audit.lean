@@ -123,6 +123,20 @@ import Lex.TaxFinance
 import Lex.EducationII
 import Lex.Derived
 import Lex.Joint
+import Lex.RegulationMenu
+import Lex.CorrelatedBenches
+import Lex.AppealsOscillating
+import Lex.BequestJoint
+import Lex.WithinRules
+import Lex.HumansOnly
+import Lex.ForceDefence
+import Lex.ChecksOrder
+import Lex.QuickWins
+import Lex.CoreInstances
+import Lex.ConstPremises
+import Lex.StandardsBurdens
+import Lex.TermsEmergencies
+import Lex.VotingMath
 
 open Lean Elab Command
 
