@@ -137,6 +137,10 @@ import Lex.ConstPremises
 import Lex.StandardsBurdens
 import Lex.TermsEmergencies
 import Lex.VotingMath
+import Lex.RetreatRegion
+import Lex.BurdensFunds
+import Lex.ExportRenewal
+import Lex.BequestFinite
 
 open Lean Elab Command
 

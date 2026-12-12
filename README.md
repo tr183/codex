@@ -39,9 +39,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 133 modules in one library, `Lex` (165,970 lines of Lean). Their source states 10,185 theorems
+The package has 137 modules in one library, `Lex` (168,888 lines of Lean). Their source states 10,319 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 29,990 declarations, 21,094 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 30,350 declarations, 21,355 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -65,8 +65,10 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.BasicIncome` | Does the code need a basic income? |
 | `Lex.BenchmarkGaps` | Questions that a comparison with national law found the derivations had never asked. |
 | `Lex.BenchmarkGapsII` | Four questions found by comparing the code with the law-and-economics literature. |
+| `Lex.BequestFinite` | The bequest economy of Article X8(2)–(3) with finitely many families, each giver counting its heir's share of its own tax. |
 | `Lex.BequestJoint` | One altruistic bequest economy for the whole range of Article X8(2)–(3). |
 | `Lex.Bottlenecks` | Control of dangerous capabilities at bottlenecks. |
+| `Lex.BurdensFunds` | The burden of proof with unequal costs of proof, and the fine with a full-compensation fund, for every chooser. |
 | `Lex.Catastrophe` | Irreversible harm across generations, and where the veil then puts the cap on force and computation. |
 | `Lex.Checks` | Checks and balances, clauses (a) and (b) of P3, derived from the veil. |
 | `Lex.ChecksOrder` | Checks by bodies, the order of checks and caps, assignment by lot against an assigning official, the checks and suffering steps on benches and layers of review, and the level of review above a polity. |
@@ -102,6 +104,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.EqualityII` | Remedial and affirmative measures, indirect discrimination, accommodation, legal sex and sex-separated settings. |
 | `Lex.Evidence` | The law of evidence, derived from the veil. |
 | `Lex.Existence` | The order of the veil, the existence of justified laws, and the independence of six of the code's principles from the veil. |
+| `Lex.ExportRenewal` | The charge on exports in a general linear market (Article X33(2)(a)), and the renewal of emergency powers when concurrence has a cost (Const. Art. 35(4)). |
 | `Lex.Family` | The family. |
 | `Lex.FederalCourts` | Levels of government in conflict, and courts of several levels, derived from the veil. |
 | `Lex.Finance` | Financial stability (laws against market failures). |
@@ -148,6 +151,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Remedies` | Interim relief, protection orders, coercive enforcement of non-money orders, contempt, and declaratory relief. |
 | `Lex.Representation` | The beings who hold positions behind the veil but cannot vote. |
 | `Lex.Resources` | Water rights, electricity markets and transmission, agricultural support and public lands, derived from the veil. |
+| `Lex.RetreatRegion` | The duty to retreat: the exact region in which every chooser agrees, unequal starting levels, and polities read through their members (Articles R25(5), I17(5)). |
 | `Lex.Sanctions` | The law of sanctions, derived from the veil. |
 | `Lex.Securities` | Securities markets, takeovers, run-prone non-banks and cross-border bank resolution. |
 | `Lex.SecuritiesII` | Private enforcement of securities law, offerings and exemptions, auditors, funds and pension plans, derivatives and market infrastructure. |
@@ -268,6 +272,21 @@ each proves, for every chooser unless it says otherwise:
 The fourteen modules are, byte for byte, those of a development commit that was verified in full (all 132 modules of
 the commit, each once, on one of six Macs); the record is in `verification/`.
 
+## Release 4
+
+Release 4 adds four modules; the 133 modules of release 3 are unchanged, as are `lakefile.toml`, `lake-manifest.json`
+and `lean-toolchain`. They prove the conditions a second prepublication review asked for. None of them is imported by
+`Lex.Derived` or `Lex.Joint`. What each proves, for every chooser unless it says otherwise:
+
+- `Lex.RetreatRegion` (Articles R25(5), I17(5)): the exact chooser regions for a duty to retreat, also for polities.
+- `Lex.BurdensFunds` (V9(6), K16d(1), R4(6)–(8)): burdens of proof with unequal costs; fines with a compensation fund.
+- `Lex.ExportRenewal` (X33(2)(a); Const. Art. 35(4)): the export charge in a general linear market; emergency renewal
+  with a cost of concurrence.
+- `Lex.BequestFinite` (X8(2)(d)): bequest taxes with finitely many families sharing the rebate.
+
+The four modules are, byte for byte, those of a development commit that was verified in full (all 136 modules of the
+commit, each once, on one of six Macs); the record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -284,7 +303,7 @@ declaration of the module (only `propext`, `Classical.choice` and `Quot.sound` a
 the module with `leanchecker`. On each Mac a planted `sorry` and a planted `axiom` had to be caught, and a clean
 control had to pass. The record is in `verification/`. The module added in release 2 was compiled, audited and replayed
 once, on one Mac (see "Release 2"); the modules added in release 3 were verified in the same way as release 1's, each
-once, on one of six Macs (see "Release 3").
+once, on one of six Macs (see "Release 3"), and so were those added in release 4 (see "Release 4").
 
 ## Verify
 
