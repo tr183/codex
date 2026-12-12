@@ -149,6 +149,7 @@ import Lex.WitnessesC
 import Lex.WitnessesD
 import Lex.WitnessesE
 import Lex.Witnesses
+import Lex.RankedRules
 
 open Lean Elab Command
 

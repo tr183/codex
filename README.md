@@ -39,9 +39,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 145 modules in one library, `Lex` (174,287 lines of Lean). Their source states 10,775 theorems
+The package has 146 modules in one library, `Lex` (175,173 lines of Lean). Their source states 10,805 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 31,247 declarations, 22,090 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 31,448 declarations, 22,191 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -147,6 +147,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Proportionality` | P2, the principle of proportionality, and sanctions proportional to harm. |
 | `Lex.PublicDebt` | The budget and public debt, the audit of public accounts, seigniorage, user charges, and sovereign debt. |
 | `Lex.QuickWins` | Short results for open items of the market, tax and civil chapters. |
+| `Lex.RankedRules` | The three ranked rules (against torture, hard paternalism and irreversible surrender, and killing an innocent as a means) derived from the veil for every chooser under named premises, with the models that mark where each still binds as a priority rule. |
 | `Lex.Rectification` | Rectification of past injustice, indigenous peoples, transitional justice. |
 | `Lex.Regulation` | How offices make rules and decide on single beings, and when courts review them. |
 | `Lex.RegulationMenu` | The band of Article M3 for any menu of feasible laws. |
@@ -317,6 +318,23 @@ and `lean-toolchain`. None of them is imported by `Lex.Derived` or `Lex.Joint`. 
 The eight modules are, byte for byte, those of a development commit that was verified in full (all 144 modules of the
 commit, each once, on one of six Macs); the record is in `verification/`.
 
+## Release 6
+
+Release 6 adds one module, `Lex.RankedRules`; the 145 modules of release 5 are unchanged, as are `lakefile.toml`,
+`lake-manifest.json` and `lean-toolchain`. It imports only `Lex.Bridges`, and neither `Lex.Derived` nor `Lex.Joint`
+imports it. It derives the three rules the code ranks above the contract (Const. Arts. 7(1) and (5), 9c(3), 24(1))
+from the veil, for every chooser, under named premises, each with a witness model in which the premises hold: the ban
+on torture where torture's yield is unreliable (premise U), or where its losses are deep and its expected harm exceeds
+its expected prevention; the ban on killing an innocent to save others where the permission does not lower the death
+toll (premise T); the ban on hard paternalism where the being knows its own state, or can reverse its choice, and
+nobody else is affected; and the refusal to enforce an irreversible surrender where damages make the counterparty
+whole. Counterexample models mark where each derivation fails and the rule binds only as a priority rule: the ticking
+bomb with reliable information, the bare trolley, the irreversible gamble on which the choosers split, and the
+judgment-proof promisor.
+
+The module is, byte for byte, that of a development commit that was verified in full (all 145 modules of the commit,
+each once, on one of six Macs); the record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -333,8 +351,8 @@ declaration of the module (only `propext`, `Classical.choice` and `Quot.sound` a
 the module with `leanchecker`. On each Mac a planted `sorry` and a planted `axiom` had to be caught, and a clean
 control had to pass. The record is in `verification/`. The module added in release 2 was compiled, audited and replayed
 once, on one Mac (see "Release 2"); the modules added in release 3 were verified in the same way as release 1's, each
-once, on one of six Macs (see "Release 3"), and so were those added in releases 4 and 5 (see "Release 4" and
-"Release 5").
+once, on one of six Macs (see "Release 3"), and so were those added in releases 4, 5 and 6 (see "Release 4",
+"Release 5" and "Release 6").
 
 ## Verify
 

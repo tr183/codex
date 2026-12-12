@@ -5325,5 +5325,156 @@
     "secs": 8.4
    }
   ]
+ },
+ "release_6": {
+  "verdict": "VERIFIED",
+  "lex_tree": "8993059b22c9948ac141c1f0bd1bb991718eb566",
+  "added": [
+   "Lex.RankedRules"
+  ],
+  "unchanged": "the 145 modules of release 5: their blobs in the git tree of Lex/ are identical to release 5's (tree 22225d240871438d2ca41584fa94bcf0bbad4f31), as are lakefile.toml, lake-manifest.json and lean-toolchain; they were not re-verified for this release, and their records above stand",
+  "rule": "each module verified once, on one Mac only",
+  "development_commit": "54596a243f045da8a6af73c0ec60d7acedc11ba3",
+  "development_lex_tree": "f096550033b65c709e0e3f69c9abad0709614c79",
+  "identity": "the added file is byte for byte the file of the development commit (same sha256 and git blob as the run recorded); lakefile.toml, lake-manifest.json and lean-toolchain are byte for byte the commit's. The commit's other 144 modules are those of release 5's development commit (11652b8e0800c2d7c9a7938a2f87fac2c739e83c), unchanged: the 26 added in releases 3 to 5, byte for byte the released files, and release 1's 118 in their development form, which, with comments and docstrings removed, are identical to the released files",
+  "run_id": "20261212-133321-c82c55",
+  "run_started": "2026-12-12 13:33:21 PST",
+  "run_ended": "2026-12-12 13:41:44 PST",
+  "wall_secs": 504,
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "run_scope": "all 145 module files of the development commit, each once, on its assigned Mac (m11, m12, m21, m22, m41, m42); Lex.AghionBolton is not part of that commit. The run compiled and checked the 144 modules of release 5 that the commit holds as well, each once; only Lex.RankedRules is recorded here as verified for release 6",
+  "macs": {
+   "m11": {
+    "chip": "Apple M1 Max",
+    "modules": 23,
+    "negative_controls": "caught"
+   },
+   "m12": {
+    "chip": "Apple M1 Max",
+    "modules": 22,
+    "negative_controls": "caught"
+   },
+   "m21": {
+    "chip": "Apple M2 Ultra",
+    "modules": 23,
+    "negative_controls": "caught"
+   },
+   "m22": {
+    "chip": "Apple M2 Ultra",
+    "modules": 27,
+    "negative_controls": "caught"
+   },
+   "m41": {
+    "chip": "Apple M4 Pro",
+    "modules": 25,
+    "negative_controls": "caught"
+   },
+   "m42": {
+    "chip": "Apple M4 Pro",
+    "modules": 25,
+    "negative_controls": "caught"
+   }
+  },
+  "checks": [
+   {
+    "check": "the plan is valid",
+    "ok": true
+   },
+   {
+    "check": "the run was not interrupted",
+    "ok": true
+   },
+   {
+    "check": "each module checked exactly once, on its assigned Mac",
+    "ok": true
+   },
+   {
+    "check": "every step passed for every module (scan, compile, audit, leanchecker, hashes)",
+    "ok": true
+   },
+   {
+    "check": "leanchecker replayed each module's own declarations only",
+    "ok": true
+   },
+   {
+    "check": "every dependency .olean used has the sha256 its verifier recorded",
+    "ok": true
+   },
+   {
+    "check": "the Lex imports recorded in each .olean equal those the schedule used",
+    "ok": true
+   },
+   {
+    "check": "each Mac compiled the commit's own source",
+    "ok": true
+   },
+   {
+    "check": "every shipped .olean/.ilean arrived with the sha256 its verifier recorded",
+    "ok": true
+   },
+   {
+    "check": "negative controls caught on every Mac of the run (planted sorry: scan, compile, audit; planted axiom: scan, audit; clean control passed)",
+    "ok": true
+   }
+  ],
+  "modules": 146,
+  "declarations": 31448,
+  "theorems": 22191,
+  "by_kind": {
+   "ctor": 576,
+   "def": 7835,
+   "inductive": 423,
+   "rec": 423,
+   "theorem": 22191
+  },
+  "added_declarations": 201,
+  "added_by_kind": {
+   "ctor": 5,
+   "def": 85,
+   "inductive": 5,
+   "rec": 5,
+   "theorem": 101
+  },
+  "totals_method": "release 5's totals plus the added module's (the constants its .olean lists, by kind, as the run's audit counted them); the same run counted 31000 declarations for the other 144 modules of the commit, which with Lex.AghionBolton's 247 (release 2's record) give release 5's 31247",
+  "results": [
+   {
+    "module": "Lex.RankedRules",
+    "mac": "m22",
+    "chip": "Apple M2 Ultra",
+    "source_sha256": "cb06aa5b1ae98496fcc61fad7b5272178f8f20625ebc259ffe8707f46be40322",
+    "git_blob": "87a17bed2ca5e329dec70404fb30df5553cf7921",
+    "started": "2026-12-12 13:41:13 PST",
+    "ended": "2026-12-12 13:41:26 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.2,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 201,
+    "by_kind": {
+     "ctor": 5,
+     "def": 85,
+     "inductive": 5,
+     "rec": 5,
+     "theorem": 101
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.RankedRules"
+    ],
+    "deps": "PASS",
+    "deps_used": 123,
+    "olean_sha256": "630c145182b881c74d5cf88097f24e4f47850744b4d854738cd79407e0b7567d",
+    "ilean_sha256": "4be63cd98451ef7a74698bdf9b19d56d54ee517ac3e8c4954596a75170e785c4",
+    "secs": 12.6
+   }
+  ]
  }
 }
