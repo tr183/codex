@@ -31,9 +31,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 118 modules in one library, `Lex` (155,572 lines of Lean). Their source states 9,560 theorems
+The package has 119 modules in one library, `Lex` (156,746 lines of Lean). Their source states 9,658 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 28,316 declarations, 19,900 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 28,563 declarations, 20,065 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -46,6 +46,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Accountability` | How office-holders are held to account: elections, terms, removal, and emergency powers. |
 | `Lex.Adjudication` | Judges and courts as institutions, derived from the veil. |
 | `Lex.Administration` | Liability of the polity for honest error and wrongful acts (compensation from general revenue, the office's Hand rule), compensation for wrongful conviction and detention and the standard of proof, access to the records of offices and reasons for their acts, standing for review, the standard of review (deference by error and capture rates), the civil service (budgets set by ano |
+| `Lex.AghionBolton` | Aghion and Bolton (2003), Proposition 1, the optimal majority rule, checked; and the thresholds every chooser admits. |
 | `Lex.Animals` | What animals with standing are owed beyond freedom from suffering. |
 | `Lex.Antitrust` | Competition law beyond the core's monopoly, caps and mergers, derived from the veil. |
 | `Lex.Arrow` | Deciding among three or more options. |
@@ -161,6 +162,40 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.WeightedVoting` | Collective decisions with votes weighted by standing. |
 | `Lex.Worlds` | The shared model builders. |
 
+## Release 2
+
+Release 2 adds one module, `Lex.AghionBolton`; the other 118 modules are unchanged from release 1. It imports only
+mathlib and `Lex.Basic`, and is not imported by `Lex.Derived` or `Lex.Joint`. It formalizes Proposition 1 of
+P. Aghion and P. Bolton, "Incomplete Social Contracts", *Journal of the European Economic Association* 1 (2003)
+38–67 (Sections 2.4–3.2: Lemma 1, equations (1)–(5), Proposition 1 and the comparative statics after it), and then
+judges the same thresholds by every chooser behind the veil. The names below are in `Lex.AghionBolton.Econ`.
+
+- Lemma 1 is derived, not assumed: equation (1) is the chance-weighted sum of the payoffs over the four positions
+  behind the veil (fortunate or harmed, in the coalition or in the minority) (`value1_id`), equation (2) likewise
+  (`value0_id`), and the paper's `Π` is the veil's utilitarian value (`P_eq_veil`). Proposition 1 is proved as an
+  exact argmax over the rules in `(0, 1]` (`opt_iff`, `opt_iff_mstar`, `prop1_interior`, `prop1_unanimity`).
+- A sign error in the printed condition (5) and in the display of `Π¹(m*)`: the bracket printed as
+  `b(1 − m̂) + w m̂ − c` should be `b(1 − m̂) + c − w m̂`, which is `(1 − m*)(w(1 − λ) + b)` (`P1_mstar`; `cond5` is
+  the corrected condition, `cond5printed` the printed one; `printed_P1_mstar_wrong`). Counterexample to the printed
+  proposition (`printed_prop1_fails`): `m̂ = 1/2`, `B = 11/6`, `b = w = 1`, `c = 1/4`, `λ = 1/2`. A1 and (4) hold and
+  the printed (5) fails, so the printed proposition selects unanimity; but `m* = 5/6` is the unique optimum, with
+  `Π(m*) = 13/12 > 1 = Π(1)`.
+- Hypotheses added: `λ < 1`, unstated in the paper (in `Hyp`); "(4) implies `m* < 1`" holds only with (4) strict
+  (`mstar_lt_one_iff`; at equality `m* = 1`, `mstar_eq_one_of_cond4_eq`); and Proposition 1 needs the budget half of
+  assumption A1 (`prop1_needs_budget`: without it, (4) and (5) can hold while `m*` is strictly worse than unanimity).
+- The Codex's verdict, for every chooser (Harsanyi and Rawls at once), under A1: a threshold in `(0, 1]` is justified
+  if and only if it is unanimity, or it is `m*` with (4) strict and the corrected (5) holding (`justified_iff`).
+  Unanimity is always justified (`unanimity_justified`). `m*` is justified if and only if the corrected (5) holds
+  (`mstar_justified`; when (5) fails, unanimity is superior to it, `mstar_rejected`). `m*` is never superior to
+  unanimity (`mstar_not_superior`): the utilitarian strictly prefers `m*` exactly when (5) holds
+  (`utilitarian_prefers_mstar_iff`), while every cautious chooser `min · k` with `−b < k ≤ w` strictly prefers unanimity whenever `m* < 1`
+  (`cautious_prefers_unanimity`). Every other threshold is rejected for every chooser: a rule other than `m*` that
+  produces the good is rejected by `m*` (`good_rejected`), and a rule short of unanimity that does not produce it is
+  rejected by unanimity (`nogood_rejected`).
+
+The module was compiled, audited and replayed in the kernel with `leanchecker` once, on one Mac (an Apple M4 Pro);
+the record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -175,7 +210,8 @@ from the Macs that verified them and checked by SHA-256 on arrival; no module wa
 `extern`, `unsafe` and `set_option debug`; (ii) a compile with no error and no `sorry`; (iii) an axiom audit of every
 declaration of the module (only `propext`, `Classical.choice` and `Quot.sound` admitted); (iv) a kernel replay of
 the module with `leanchecker`. On each Mac a planted `sorry` and a planted `axiom` had to be caught, and a clean
-control had to pass. The record is in `verification/`.
+control had to pass. The record is in `verification/`. The module added in release 2 was compiled, audited and replayed
+once, on one Mac (see "Release 2").
 
 ## Verify
 
@@ -189,7 +225,7 @@ MATHLIB_PATH=/path/to/mathlib4 scripts/verify.sh    # a mathlib v4.36.0 already 
 It checks the files against `SHA256SUMS`, scans the sources, builds every module with no `sorry`, runs the axiom
 audit (`audit/Audit.lean`, every declaration of every module) and its control (`audit/AuditCtl.lean`, a planted
 `sorry` and axiom that must be flagged), replays every module in the kernel with `leanchecker`, and prints `VERIFIED`
-only if every step passes. On one machine it took 24 minutes (an Apple M4 Pro, 8 threads, with
+only if every step passes. On one machine it took 24 minutes for release 1's 118 modules (an Apple M4 Pro, 8 threads, with
 `MATHLIB_PATH`).
 
 ## Credit
@@ -202,6 +238,8 @@ cite by author and year:
 - `Lex.AIGovernance`: Armstrong, Bostrom and Shulman 2016.
 - `Lex.Accountability`: Barro 1973; Ferejohn 1986.
 - `Lex.Administration`: Hart, Shleifer and Vishny 1997; Leland 1979; Myerson 1981; Niskanen 1971; Shapiro 1986; Vickrey 1961.
+- `Lex.AghionBolton`: Aghion and Bolton 2003 (P. Aghion and P. Bolton, "Incomplete Social Contracts", *Journal of the
+  European Economic Association* 1 (2003) 38–67), whose Proposition 1 it checks.
 - `Lex.Antitrust`: Farrell and Saloner 1985; Katz and Shapiro 1985; Motta and Polo 2003; Rasmusen, Ramseyer and Wiley 1991; Rochet and Tirole 2003; Schmalensee 1981; Segal and Whinston 2000; Spagnolo 2004; Spengler 1950; Varian 1985; Whinston 1990.
 - `Lex.Arrow`: Moulin 1980.
 - `Lex.Associations`: Buchanan 1965; Hirschman 1970.

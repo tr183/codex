@@ -3977,5 +3977,72 @@
    "  kernel replay                  PASS (leanchecker, 118 modules, one per call)",
    "VERIFIED: every step passed."
   ]
+ },
+ "release_2": {
+  "verdict": "VERIFIED",
+  "lex_tree": "16ad5cc6d65b251d07d9a005afa5d304a3abc57b",
+  "added": [
+   "Lex.AghionBolton"
+  ],
+  "unchanged": "the other 118 modules: their blobs in the git tree of Lex/ are identical to release 1's (tree 46e32024d4a160462a66359c46acc215d4bebb7b), as are lakefile.toml, lake-manifest.json and lean-toolchain; they were not re-verified, and their record above stands",
+  "rule": "each module verified once, on one Mac only",
+  "modules": 119,
+  "declarations": 28563,
+  "theorems": 20065,
+  "by_kind": {
+   "ctor": 547,
+   "def": 7163,
+   "inductive": 394,
+   "rec": 394,
+   "theorem": 20065
+  },
+  "totals_method": "release 1's totals (the sum over its 118 modules of the constants each module's .olean lists) plus Lex.AghionBolton's",
+  "result": {
+   "module": "Lex.AghionBolton",
+   "mac": "m41",
+   "chip": "Apple M4 Pro",
+   "source_sha256": "81438b7c61345d9ba96afa74a71e8c11d65dcfb53349e9368eaa853305c0f3b9",
+   "run_started": "2026-12-11 23:22:25 PST",
+   "run_ended": "2026-12-11 23:22:36 PST",
+   "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+   "imports": [
+    "Mathlib",
+    "Lex.Basic"
+   ],
+   "lex_basic_used": "compiled fresh on the same Mac from a development copy of Lex/Basic.lean (sha256 e389859bf13a9feb31a29fe512deac74f48241bcb6cd9166343527491440b8ca) whose code, comments and docstrings removed, is identical to the released Lex/Basic.lean; compiled, it holds 132 declarations, 31 of them theorems, as in release 1",
+   "scan": "PASS (scripts/check_sources.py on the release 2 tree)",
+   "compile": "PASS",
+   "compile_secs": 4,
+   "compile_rc": 0,
+   "messages": 0,
+   "warnings": 0,
+   "sorry": 0,
+   "audit": "PASS",
+   "audit_method": "every constant in namespace Lex.AghionBolton, by collectAxioms; and #print axioms on 37 main theorems",
+   "audit_result": "247 declarations in namespace Lex.AghionBolton; axioms used: propext, Classical.choice, Quot.sound; declarations using others: 0",
+   "declarations": 247,
+   "by_kind": {
+    "ctor": 6,
+    "def": 70,
+    "inductive": 3,
+    "rec": 3,
+    "theorem": 165
+   },
+   "by_kind_method": "the constants Lex.AghionBolton's .olean lists, by kind, counted as audit/Audit.lean counts them (measured afterwards on the same Mac from the same .olean; all 247 are in namespace Lex.AghionBolton)",
+   "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "leanchecker": "PASS",
+   "leanchecker_rc": 0,
+   "replayed": [
+    "Lex.AghionBolton"
+   ],
+   "olean_sha256": "012e65df907729634d8e8ca1fdf8615a85fa07fa8893f3187ed0135a85b650c0",
+   "ilean_sha256": "e9b674467af381ed872ae5c0ccdd6a5d47ca8dd19334978bee73d05924bf02fc",
+   "secs": 11
+  }
  }
 }

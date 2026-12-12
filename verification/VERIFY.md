@@ -1,6 +1,8 @@
-# Verification of release 1
+# Verification of releases 1 and 2
 
-**Verdict: VERIFIED**
+Release 2 adds one module, `Lex.AghionBolton`, verified once on one Mac; the other 118 modules are those of release 1, unchanged, and were not re-verified. Its record is in "Release 2" at the end. Everything before it is the record of release 1.
+
+**Verdict (release 1): VERIFIED**
 
 - What: the 118 modules of `Lex/` as released (git tree of `Lex/`: `46e32024d4a160462a66359c46acc215d4bebb7b`; the sha256 of each source is in `verify.json`), with `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` as released.
 - Toolchain: Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release); mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 (v4.36.0) with the package commits of `lake-manifest.json`.
@@ -171,3 +173,24 @@ The release's Lean code is that of the development commits below, which were ver
 | `f1e0869023f6` | the core and the first 116 modules | VERIFIED | 116 | 2026-12-11 14:27:52 PST to 14:34:44 PST | m11, m12, m21, m22, m41, m42 |
 | `ebd82de02835` | with Lex.BenchmarkGaps (117 modules) | VERIFIED | 117 | 2026-12-11 16:33:23 PST to 16:40:59 PST | m11, m12, m21, m22, m41, m42 |
 | `c66d0b0be6b2` | with Lex.BenchmarkGapsII (118 modules) | VERIFIED | 118 | 2026-12-11 17:21:09 PST to 17:28:18 PST | m11, m12, m21, m22, m41, m42 |
+
+## Release 2
+
+**Verdict: VERIFIED**
+
+- What: `Lex/AghionBolton.lean` (sha256 `81438b7c61345d9ba96afa74a71e8c11d65dcfb53349e9368eaa853305c0f3b9`), which imports only mathlib and `Lex.Basic`. Git tree of `Lex/` in release 2: `16ad5cc6d65b251d07d9a005afa5d304a3abc57b`.
+- The other 118 modules: unchanged from release 1. Comparing the git trees of `Lex/` (release 1 `46e32024d4a160462a66359c46acc215d4bebb7b`, release 2 `16ad5cc6d65b251d07d9a005afa5d304a3abc57b`), the only difference is the added `AghionBolton.lean`; every other blob is identical, as are `lakefile.toml`, `lake-manifest.json` and `lean-toolchain`. They were not re-verified: each module is verified once, on one Mac, and their record above stands.
+- Toolchain: Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release); mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 (v4.36.0).
+- Where and when: m41 (Apple M4 Pro), 2026-12-11 23:22:25 PST to 23:22:36 PST, one run, in a fresh build directory. `Lex.Basic` was compiled fresh in the same run from a development copy whose code (comments and docstrings removed) is identical to the released `Lex/Basic.lean`; compiled, it holds the same 132 declarations (31 theorems) as in release 1.
+- Scan: `scripts/check_sources.py` on the release 2 tree (119 modules, comments removed, for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `set_option debug`; the scanner's controls caught): PASS.
+- Compile: `lean`, rc 0, 4 s, no messages (no error, warning or `sorry`).
+- Axiom audit: rc 0, 3 s. Every constant in namespace `Lex.AghionBolton`, by `collectAxioms`: 247 declarations; axioms used: propext, Classical.choice, Quot.sound; declarations using any other: 0. `#print axioms` on the 37 main theorems: `[propext, Classical.choice, Quot.sound]` each. `audit/Audit.lean` now imports the module, so `scripts/verify.sh` audits it with the release's procedure.
+- Kernel replay: `leanchecker --verbose Lex.AghionBolton`, rc 0, 2 s, replaying `Lex.AghionBolton` only.
+- Negative controls: none were run anew for this module; those of m41 (a planted `sorry` and a planted `axiom` caught, a clean control passed) are in the release 1 record above.
+- Declarations: 247 (165 theorem, 70 def, 6 ctor, 3 inductive, 3 rec), the constants the module's .olean lists, counted as `audit/Audit.lean` counts them (measured afterwards on the same Mac from the same .olean; all 247 are in namespace `Lex.AghionBolton`).
+- Outputs: `.olean` sha256 `012e65df907729634d8e8ca1fdf8615a85fa07fa8893f3187ed0135a85b650c0`, `.ilean` sha256 `e9b674467af381ed872ae5c0ccdd6a5d47ca8dd19334978bee73d05924bf02fc`.
+- Release 2 in all: 119 modules, 28563 declarations (20065 theorem, 7163 def, 547 ctor, 394 inductive, 394 rec): release 1's totals plus this module's.
+
+| Module | Mac | Chip | scan | compile | audit | leanchecker | declarations | theorems | .olean sha256 |
+|---|---|---|---|---|---|---|---|---|---|
+| Lex.AghionBolton | m41 | Apple M4 Pro | PASS | PASS (4 s, 0 warnings) | PASS | PASS | 247 | 165 | `012e65df907729634d8e8ca1fdf8615a85fa07fa8893f3187ed0135a85b650c0` |
