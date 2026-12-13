@@ -5518,5 +5518,840 @@
   ],
   "negative_controls": "caught on every Mac",
   "source_scan": "PASS"
+ },
+ "release_8": {
+  "verdict": "VERIFIED",
+  "lex_tree": "e9983115c4681ec1daabe7b63963c798373d1298",
+  "added": [
+   "Lex.StopLoss",
+   "Lex.EqualizeBound",
+   "Lex.CourtsChain",
+   "Lex.CopiesPair",
+   "Lex.SharesGain",
+   "Lex.SharesGainII",
+   "Lex.MarketGaps",
+   "Lex.MarketGapsII",
+   "Lex.MarketGapsIII",
+   "Lex.CourtsGaps",
+   "Lex.CivilGaps",
+   "Lex.CivilGapsII",
+   "Lex.TaxGaps",
+   "Lex.TaxGaps2",
+   "Lex.IntlGaps",
+   "Lex.IntlGaps2",
+   "Lex.ConstGaps",
+   "Lex.ConstGapsII",
+   "Lex.ConstGapsIII",
+   "Lex.CriminalGaps"
+  ],
+  "unchanged": "the 146 modules of release 7: their blobs in the git tree of Lex/ are identical to release 7's (tree a861bfd1492c44a2485c861a72dd8b0b9c40bb45), as are lakefile.toml, lake-manifest.json and lean-toolchain; they were not re-verified for this release, and their records above stand",
+  "rule": "each module verified once, on one Mac only",
+  "development_commit": "5a0e6d0f38aebab08cc5adfeabbcb2cf1dc0459e",
+  "development_lex_tree": "4b476c91bbb9f3615a26f6252a95a70707db62b4",
+  "identity": "each of the 20 added files is byte for byte the file of the development commit (same sha256 and git blob as the run recorded); lakefile.toml, lake-manifest.json and lean-toolchain are byte for byte the commit's. The commit's other 145 modules are those of release 7's development commit (7aafefac54524582941f8ddff01934ea34425358), unchanged: the 27 added or changed in releases 3 to 7, byte for byte the released files, and release 1's 118 in their development form, which, with comments and docstrings removed, are identical to the released files",
+  "run_id": "20261212-184036-7b6841",
+  "run_started": "2026-12-12 18:40:36 PST",
+  "run_ended": "2026-12-12 18:51:17 PST",
+  "wall_secs": 641,
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "run_scope": "all 165 module files of the development commit, each once, on its assigned Mac (m11, m12, m21, m22, m41, m42); Lex.AghionBolton is not part of that commit. The run compiled and checked the 145 modules of release 7 that the commit holds as well, each once; only the 20 added modules are recorded here as verified for release 8",
+  "macs": {
+   "m11": {
+    "chip": "Apple M1 Max",
+    "modules": 27,
+    "negative_controls": "caught"
+   },
+   "m12": {
+    "chip": "Apple M1 Max",
+    "modules": 25,
+    "negative_controls": "caught"
+   },
+   "m21": {
+    "chip": "Apple M2 Ultra",
+    "modules": 26,
+    "negative_controls": "caught"
+   },
+   "m22": {
+    "chip": "Apple M2 Ultra",
+    "modules": 29,
+    "negative_controls": "caught"
+   },
+   "m41": {
+    "chip": "Apple M4 Pro",
+    "modules": 30,
+    "negative_controls": "caught"
+   },
+   "m42": {
+    "chip": "Apple M4 Pro",
+    "modules": 28,
+    "negative_controls": "caught"
+   }
+  },
+  "checks": [
+   {
+    "check": "the plan is valid",
+    "ok": true
+   },
+   {
+    "check": "the run was not interrupted",
+    "ok": true
+   },
+   {
+    "check": "each module checked exactly once, on its assigned Mac",
+    "ok": true
+   },
+   {
+    "check": "every step passed for every module (scan, compile, audit, leanchecker, hashes)",
+    "ok": true
+   },
+   {
+    "check": "leanchecker replayed each module's own declarations only",
+    "ok": true
+   },
+   {
+    "check": "every dependency .olean used has the sha256 its verifier recorded",
+    "ok": true
+   },
+   {
+    "check": "the Lex imports recorded in each .olean equal those the schedule used",
+    "ok": true
+   },
+   {
+    "check": "each Mac compiled the commit's own source",
+    "ok": true
+   },
+   {
+    "check": "every shipped .olean/.ilean arrived with the sha256 its verifier recorded",
+    "ok": true
+   },
+   {
+    "check": "negative controls caught on every Mac of the run (planted sorry: scan, compile, audit; planted axiom: scan, audit; clean control passed)",
+    "ok": true
+   }
+  ],
+  "modules": 166,
+  "declarations": 33201,
+  "theorems": 23457,
+  "by_kind": {
+   "ctor": 608,
+   "def": 8236,
+   "inductive": 450,
+   "rec": 450,
+   "theorem": 23457
+  },
+  "added_declarations": 1753,
+  "added_by_kind": {
+   "ctor": 32,
+   "def": 401,
+   "inductive": 27,
+   "rec": 27,
+   "theorem": 1266
+  },
+  "totals_method": "release 7's totals (release 6's) plus the 20 added modules' (the constants each module's .olean lists, by kind, as the run's audit counted them); the same run counted 31201 declarations for the other 145 modules of the commit, which with Lex.AghionBolton's 247 (release 2's record) give release 7's 31448",
+  "results": [
+   {
+    "module": "Lex.StopLoss",
+    "mac": "m11",
+    "chip": "Apple M1 Max",
+    "source_sha256": "efaec32d32d5d0eb3b94cc5812708a460d1d937bf280a7abb13278f0a0031da2",
+    "git_blob": "2a64433ac0296cccf9681615a7c22e89401ef189",
+    "started": "2026-12-12 18:50:27 PST",
+    "ended": "2026-12-12 18:50:40 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.3,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 48,
+    "by_kind": {
+     "def": 11,
+     "theorem": 37
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.StopLoss"
+    ],
+    "deps": "PASS",
+    "deps_used": 123,
+    "olean_sha256": "2fe5fe9da228db2100a20aceb130bb0175cb3809b1d818e66fd76753e1a27ca6",
+    "ilean_sha256": "22f7717bc68e9de6f81a3aa204ddf0c064cff80b0aff11f360297c404d051641",
+    "secs": 13.0
+   },
+   {
+    "module": "Lex.EqualizeBound",
+    "mac": "m11",
+    "chip": "Apple M1 Max",
+    "source_sha256": "05df9370f098ccf7d866cf4be4419f483cf5f37cf472b0f7eb64fb00560eed70",
+    "git_blob": "facd08a3115469012820de26abd0e479c0e6ecdc",
+    "started": "2026-12-12 18:48:47 PST",
+    "ended": "2026-12-12 18:49:00 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.0,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 14,
+    "by_kind": {
+     "def": 1,
+     "theorem": 13
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.EqualizeBound"
+    ],
+    "deps": "PASS",
+    "deps_used": 20,
+    "olean_sha256": "25bcb9880c86877f776dcb4c8f4e736bd7bf8d7e222664a02bc4f2107a10e916",
+    "ilean_sha256": "6ba071e285dcc6b88e46bb5d0a057bba7375bc809a056e5d0f8b93a9ce504a9c",
+    "secs": 12.2
+   },
+   {
+    "module": "Lex.CourtsChain",
+    "mac": "m42",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "2eff409859b5d331e75af45c3f2e1acb4007bfc52089dde5e6ae7709d133d423",
+    "git_blob": "75efa0c165e98955f2be5ad43da47eada73f1ed8",
+    "started": "2026-12-12 18:43:55 PST",
+    "ended": "2026-12-12 18:44:04 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.1,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 274,
+    "by_kind": {
+     "ctor": 6,
+     "def": 99,
+     "inductive": 3,
+     "rec": 3,
+     "theorem": 163
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.CourtsChain"
+    ],
+    "deps": "PASS",
+    "deps_used": 5,
+    "olean_sha256": "b10730c1b979ad9f71de1a31d3f8633656ae53b3a0eb65ba90971704ef762a3d",
+    "ilean_sha256": "1282395843846366176b716844a531b44ba1c2e15f3a577153234b5c6d0d6c04",
+    "secs": 9.0
+   },
+   {
+    "module": "Lex.CopiesPair",
+    "mac": "m41",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "8c4bf1174226754fe0277d030e5f33c48874f384beae2c3651faa2aa03f54c0b",
+    "git_blob": "6a06fc7743ca35e4baade55dc6959535462fb6dc",
+    "started": "2026-12-12 18:50:37 PST",
+    "ended": "2026-12-12 18:50:47 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.6,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 193,
+    "by_kind": {
+     "ctor": 5,
+     "def": 35,
+     "inductive": 5,
+     "rec": 5,
+     "theorem": 143
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.CopiesPair"
+    ],
+    "deps": "PASS",
+    "deps_used": 123,
+    "olean_sha256": "7669b957646cbc7000207922be9519ab6386dc312d1eb59849768fa0e5e36e4c",
+    "ilean_sha256": "1d25e238a55e3c3e3f4c6381e61e6a6bfeb55ff830596612d1fedd388794b798",
+    "secs": 9.8
+   },
+   {
+    "module": "Lex.SharesGain",
+    "mac": "m12",
+    "chip": "Apple M1 Max",
+    "source_sha256": "8551e0cd7759c962f8938deb9ccde38112e8b45c16c1672ed92146d12a1678c2",
+    "git_blob": "3edb91f4ef67d22d2af6b87c6736513a73a00968",
+    "started": "2026-12-12 18:43:50 PST",
+    "ended": "2026-12-12 18:44:03 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.4,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 129,
+    "by_kind": {
+     "def": 12,
+     "theorem": 117
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.SharesGain"
+    ],
+    "deps": "PASS",
+    "deps_used": 2,
+    "olean_sha256": "4f8fad904941279a0cc43de2fbb9e40271409a37bce551eabe8a7e1c5da0ef6e",
+    "ilean_sha256": "38a2be8f47b272aa04abe9da90b8d0deb085ec817890c643dc6cdd29fc108420",
+    "secs": 12.5
+   },
+   {
+    "module": "Lex.SharesGainII",
+    "mac": "m12",
+    "chip": "Apple M1 Max",
+    "source_sha256": "d51e157a370d094d4e76fb2eecd3cd56bc3cca2fd970e8915d59e1d554014b7b",
+    "git_blob": "13babd09e420663ab93447b1f782befd105a47f2",
+    "started": "2026-12-12 18:49:02 PST",
+    "ended": "2026-12-12 18:49:15 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.4,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 131,
+    "by_kind": {
+     "theorem": 131
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.SharesGainII"
+    ],
+    "deps": "PASS",
+    "deps_used": 96,
+    "olean_sha256": "71c45fd44c80b108f01e1ade19ec6835cdb93c77d7e4cb90cec0caa5138db2e6",
+    "ilean_sha256": "c2db494135f1aa071d42ea930574795d8f890705da89a04e7f1a7643228b855f",
+    "secs": 13.2
+   },
+   {
+    "module": "Lex.MarketGaps",
+    "mac": "m21",
+    "chip": "Apple M2 Ultra",
+    "source_sha256": "9b5b27f6dc5bf98b7c74a3206ce8d234f78251e6cf1d35b80fd53ea738994ffb",
+    "git_blob": "10f3af2ed625f2b6be6cb562f8f19059e6ff9007",
+    "started": "2026-12-12 18:49:48 PST",
+    "ended": "2026-12-12 18:49:59 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.8,
+    "warnings": 2,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 75,
+    "by_kind": {
+     "def": 21,
+     "theorem": 54
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.MarketGaps"
+    ],
+    "deps": "PASS",
+    "deps_used": 19,
+    "olean_sha256": "d08db3806918510eb486d25218b64b78fac94351ec494ac4363e10f48bc875fe",
+    "ilean_sha256": "4e06428289a3b3e29f21b6bbe57b236336deb53a7997c8e85ff847d195f27404",
+    "secs": 11.1
+   },
+   {
+    "module": "Lex.MarketGapsII",
+    "mac": "m21",
+    "chip": "Apple M2 Ultra",
+    "source_sha256": "11d87273c48acd8f6e93fc263459aacba7b6ccf95a277a48f665b64d2fdea3db",
+    "git_blob": "8cb53e99f87fef5c0e710b96032710f18ef669b1",
+    "started": "2026-12-12 18:48:06 PST",
+    "ended": "2026-12-12 18:48:18 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.6,
+    "warnings": 2,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 23,
+    "by_kind": {
+     "def": 3,
+     "theorem": 20
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.MarketGapsII"
+    ],
+    "deps": "PASS",
+    "deps_used": 49,
+    "olean_sha256": "284fcd564417cc5986d4aba06ebb8180ad3597ba1d2eba2ae8e72e775e68e25a",
+    "ilean_sha256": "3dd5b14cba9ea1ceae6afc256f02285e3a783354b82c35ee99278b11f4e5fd71",
+    "secs": 12.1
+   },
+   {
+    "module": "Lex.MarketGapsIII",
+    "mac": "m21",
+    "chip": "Apple M2 Ultra",
+    "source_sha256": "24c7aebca19a5f326010965fef1e0360faee9e9d1d896b13c2dc70b983a6176e",
+    "git_blob": "ae6eb8ab6fca1de477e3ede0ad588e0af55e76d4",
+    "started": "2026-12-12 18:48:19 PST",
+    "ended": "2026-12-12 18:48:30 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.6,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 29,
+    "by_kind": {
+     "def": 4,
+     "theorem": 25
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.MarketGapsIII"
+    ],
+    "deps": "PASS",
+    "deps_used": 51,
+    "olean_sha256": "5765dd9572e9724096e492d6c7ec4b861dd5f036ef9cf18088ad69b63512d9b9",
+    "ilean_sha256": "3d6a210f6db74f97919023f14b59df2a8fcb59ef632c50569b78d98d78f66dff",
+    "secs": 11.6
+   },
+   {
+    "module": "Lex.CourtsGaps",
+    "mac": "m22",
+    "chip": "Apple M2 Ultra",
+    "source_sha256": "a8c576e31ad0dce3c18ed9bed4a4e56284a53e691e803996d8526df509239d95",
+    "git_blob": "ab887faff9cb47160946bcb7ffacd8c433965f5e",
+    "started": "2026-12-12 18:50:17 PST",
+    "ended": "2026-12-12 18:50:30 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.2,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 82,
+    "by_kind": {
+     "def": 9,
+     "theorem": 73
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.CourtsGaps"
+    ],
+    "deps": "PASS",
+    "deps_used": 27,
+    "olean_sha256": "fe2acf249f434ea49de8500c2994e53332a4a74ff86bc3dfdbfda66d75da027b",
+    "ilean_sha256": "8a0d93bdb917083be9666de8e2a049a34d5c8844459dc5263cbec543464b7ec8",
+    "secs": 12.7
+   },
+   {
+    "module": "Lex.CivilGaps",
+    "mac": "m22",
+    "chip": "Apple M2 Ultra",
+    "source_sha256": "724dfaf358d0ea882f2b2934a8980bb2949397cfae9a2bbe58d30679486ba5d5",
+    "git_blob": "1db149690458a444c9f2215f70909c68fe3393f0",
+    "started": "2026-12-12 18:49:32 PST",
+    "ended": "2026-12-12 18:49:45 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.4,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 49,
+    "by_kind": {
+     "ctor": 3,
+     "def": 11,
+     "inductive": 3,
+     "rec": 3,
+     "theorem": 29
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.CivilGaps"
+    ],
+    "deps": "PASS",
+    "deps_used": 18,
+    "olean_sha256": "5ff72c887d3324d7b39637b12349a98454025b3b3d09acacdd6654efb26809c6",
+    "ilean_sha256": "203b51b3419b354c80868c8ff08c0d1d49f622c6e9bb4314da978bca62749f4d",
+    "secs": 12.9
+   },
+   {
+    "module": "Lex.CivilGapsII",
+    "mac": "m42",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "c5869bb315d01307b0c8162366d353245f86f541067616e08d09500dcf42b8bf",
+    "git_blob": "ebafbb90d6cf177525293a3515c1e364a3c6a160",
+    "started": "2026-12-12 18:48:32 PST",
+    "ended": "2026-12-12 18:48:41 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 2.7,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 164,
+    "by_kind": {
+     "ctor": 8,
+     "def": 43,
+     "inductive": 6,
+     "rec": 6,
+     "theorem": 101
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.CivilGapsII"
+    ],
+    "deps": "PASS",
+    "deps_used": 65,
+    "olean_sha256": "abd366eed2441c02c4279ecd28f5f7574d9f94895016f890d50b57c9d7f76958",
+    "ilean_sha256": "b191be731c16b409144596d1d3006c25424e9d73fd0cddec684e803b30c7f97f",
+    "secs": 8.6
+   },
+   {
+    "module": "Lex.TaxGaps",
+    "mac": "m41",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "75c9d016e4fbe5aa1c367e6f6e02886b20c1e9c200357f28f8a2f468c8768be4",
+    "git_blob": "664b753e8c29b66e3e89bfa673a453624f992331",
+    "started": "2026-12-12 18:50:57 PST",
+    "ended": "2026-12-12 18:51:07 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.3,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 70,
+    "by_kind": {
+     "ctor": 1,
+     "def": 10,
+     "inductive": 1,
+     "rec": 1,
+     "theorem": 57
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.TaxGaps"
+    ],
+    "deps": "PASS",
+    "deps_used": 123,
+    "olean_sha256": "e0d4fb59604c3e64a5c829c3e8a9398cc0a3f4601abed82cc3d500f22b8017cc",
+    "ilean_sha256": "b11ec47089b9042099e9f1db665ab79e06d1e19351c5b3c30498b8d04ad1e652",
+    "secs": 10.4
+   },
+   {
+    "module": "Lex.TaxGaps2",
+    "mac": "m41",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "0fc289c80110d24363e741ab778e8e3b6c4419b8a3dd656eb3dd942035006228",
+    "git_blob": "77e3ceaf69a253320e9d8d7a12765af11c7636fe",
+    "started": "2026-12-12 18:48:18 PST",
+    "ended": "2026-12-12 18:48:26 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 2.6,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 7,
+    "by_kind": {
+     "theorem": 7
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.TaxGaps2"
+    ],
+    "deps": "PASS",
+    "deps_used": 59,
+    "olean_sha256": "c348c4b1aebb4d86e398a6d7c21d219142dc691ffb2820d32f71a2dee78b6d2d",
+    "ilean_sha256": "63e2fb4475987f0b58a4f8cded289b7fcf686d89e98c4ab9ca6d8487f03422e6",
+    "secs": 8.4
+   },
+   {
+    "module": "Lex.IntlGaps",
+    "mac": "m41",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "b590691d0994ae4a03d2768f9ac39eb5ebb541db895a7d4ed6e72ca0d3f73f6a",
+    "git_blob": "959482055f08bcabd2e09e47abd700642cd2b4e8",
+    "started": "2026-12-12 18:50:27 PST",
+    "ended": "2026-12-12 18:50:36 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 2.9,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 122,
+    "by_kind": {
+     "ctor": 3,
+     "def": 36,
+     "inductive": 3,
+     "rec": 3,
+     "theorem": 77
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.IntlGaps"
+    ],
+    "deps": "PASS",
+    "deps_used": 123,
+    "olean_sha256": "742f473fcbe178b91bec86280ebe6f53954e9e50513935efd4a74e73cc073d96",
+    "ilean_sha256": "97ffa2b6f64a1558da4f165b4c70d99ff5480e36a1e42a4fa01fde4e0fd5709d",
+    "secs": 8.9
+   },
+   {
+    "module": "Lex.IntlGaps2",
+    "mac": "m41",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "5b821ac2f0e3cafc7826401c47dc3548010089be59e6c492244e85b351365eb3",
+    "git_blob": "91fe22df4d850fcaae31b53eb83457b5cee1ae39",
+    "started": "2026-12-12 18:50:48 PST",
+    "ended": "2026-12-12 18:50:56 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 2.5,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 23,
+    "by_kind": {
+     "def": 2,
+     "theorem": 21
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.IntlGaps2"
+    ],
+    "deps": "PASS",
+    "deps_used": 124,
+    "olean_sha256": "ec244c69a9433d783ae8a9d58c78f72893a22fba46b19d8d886f3467f5206c83",
+    "ilean_sha256": "d7fd924d0eb2a726d41c3d7980872789fb36efadec9d4afbf2766325d48625c1",
+    "secs": 8.5
+   },
+   {
+    "module": "Lex.ConstGaps",
+    "mac": "m11",
+    "chip": "Apple M1 Max",
+    "source_sha256": "f3b61c61b315adecd6820eb90acee745b97fad62648afd5d37f5017131508983",
+    "git_blob": "2c302013be5054c49e19ed1736abf2ad2fd5056e",
+    "started": "2026-12-12 18:50:07 PST",
+    "ended": "2026-12-12 18:50:20 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.9,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 34,
+    "by_kind": {
+     "def": 4,
+     "theorem": 30
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.ConstGaps"
+    ],
+    "deps": "PASS",
+    "deps_used": 120,
+    "olean_sha256": "26fe233df615239b163bef5713084682765aec9be169d5923c65b04ca6db3870",
+    "ilean_sha256": "f020faaa783c2cf81994c533989a538eec6a9fccfb3e72ee4632d1ad765e6c3c",
+    "secs": 12.5
+   },
+   {
+    "module": "Lex.ConstGapsII",
+    "mac": "m11",
+    "chip": "Apple M1 Max",
+    "source_sha256": "d2fad33247bb38c88d2ab18ad136c07f32028b1c696f061c767376e0c997c1c5",
+    "git_blob": "41dc476c94feb3d269c92fc6a56e7c23b442b974",
+    "started": "2026-12-12 18:49:02 PST",
+    "ended": "2026-12-12 18:49:14 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.1,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 33,
+    "by_kind": {
+     "def": 4,
+     "theorem": 29
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.ConstGapsII"
+    ],
+    "deps": "PASS",
+    "deps_used": 31,
+    "olean_sha256": "af4c5d2808172f52b8f58ed9e86deda8a049ace2d1b38e4fc4b71d711f6828d8",
+    "ilean_sha256": "7d2eee00e8dddeec4adf959a881656e648a560986324d96269a246574230ea1c",
+    "secs": 12.4
+   },
+   {
+    "module": "Lex.ConstGapsIII",
+    "mac": "m12",
+    "chip": "Apple M1 Max",
+    "source_sha256": "fdad0461b07c0541f5a7a3a6bcefbb7d1b8abf96a91350311cabcab7fa8112ab",
+    "git_blob": "967e683e0cbc98aee58859524c119e121a87c148",
+    "started": "2026-12-12 18:48:47 PST",
+    "ended": "2026-12-12 18:49:00 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.0,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 26,
+    "by_kind": {
+     "ctor": 1,
+     "def": 6,
+     "inductive": 1,
+     "rec": 1,
+     "theorem": 17
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.ConstGapsIII"
+    ],
+    "deps": "PASS",
+    "deps_used": 61,
+    "olean_sha256": "cc01479ccc1a4c203633f270d8295b259c1d182059101445bcda0aa38bfd20a1",
+    "ilean_sha256": "06d78b1018d6a485aaa2159f8f76327b0aa788dcb5f8499615264c32698f9f43",
+    "secs": 12.4
+   },
+   {
+    "module": "Lex.CriminalGaps",
+    "mac": "m42",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "da49ae0234b1af378e7dbb3305ae51e87ccd93449ee15fde71f50aebce3651a6",
+    "git_blob": "75698fcc5ce5085aa9beac3b662b1fad704ab1fe",
+    "started": "2026-12-12 18:47:36 PST",
+    "ended": "2026-12-12 18:47:46 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.8,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 227,
+    "by_kind": {
+     "ctor": 5,
+     "def": 90,
+     "inductive": 5,
+     "rec": 5,
+     "theorem": 122
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.CriminalGaps"
+    ],
+    "deps": "PASS",
+    "deps_used": 36,
+    "olean_sha256": "4938bb1c0f616525ee1d334ac2e5fd6e28e676ae860ef68761c9fe88d481449a",
+    "ilean_sha256": "0709d69f5159d3fb261b8e274ddc09318c647fde5240f5711bc328048f5c7c06",
+    "secs": 9.8
+   }
+  ]
  }
 }

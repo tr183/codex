@@ -150,6 +150,26 @@ import Lex.WitnessesD
 import Lex.WitnessesE
 import Lex.Witnesses
 import Lex.RankedRules
+import Lex.StopLoss
+import Lex.EqualizeBound
+import Lex.CourtsChain
+import Lex.CopiesPair
+import Lex.SharesGain
+import Lex.SharesGainII
+import Lex.MarketGaps
+import Lex.MarketGapsII
+import Lex.MarketGapsIII
+import Lex.CourtsGaps
+import Lex.CivilGaps
+import Lex.CivilGapsII
+import Lex.TaxGaps
+import Lex.TaxGaps2
+import Lex.IntlGaps
+import Lex.IntlGaps2
+import Lex.ConstGaps
+import Lex.ConstGapsII
+import Lex.ConstGapsIII
+import Lex.CriminalGaps
 
 open Lean Elab Command
 

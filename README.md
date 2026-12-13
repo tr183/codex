@@ -39,9 +39,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 146 modules in one library, `Lex` (175,173 lines of Lean). Their source states 10,805 theorems
+The package has 166 modules in one library, `Lex` (188,113 lines of Lean). Their source states 11,535 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 31,448 declarations, 22,191 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 33,201 declarations, 23,457 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -73,12 +73,18 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Catastrophe` | Irreversible harm across generations, and where the veil then puts the cap on force and computation. |
 | `Lex.Checks` | Checks and balances, clauses (a) and (b) of P3, derived from the veil. |
 | `Lex.ChecksOrder` | Checks by bodies, the order of checks and caps, assignment by lot against an assigning official, the checks and suffering steps on benches and layers of review, and the level of review above a polity. |
+| `Lex.CivilGaps` | Open points of the civil chapter: piercing, the sorting rule, the commons, caps on hours. |
+| `Lex.CivilGapsII` | Open points of the civil chapter: easy rescue, exceptions, exclusions, priority, creditors, whistleblowers, lockouts, common control, lineage estates, forks after an act. |
 | `Lex.CommercialFinance` | Secured transactions, mortgages, receivables, payments and the bankruptcy interface. |
 | `Lex.Concentration` | Where the veil puts the cap on concentrated power. |
 | `Lex.ConflictOfLaws` | Which polity's law governs a case that touches several, which polity's courts hear it, when one polity gives effect to another's judgments, how a child taken across a border is returned, which polity may prosecute, and when a being is handed to another polity's courts. |
+| `Lex.ConstGaps` | Open points of the constitution: animal protection over the menu, panels, the reviewed trustee, the declassifier under G3. |
+| `Lex.ConstGapsII` | Open points of the constitution: regulation curtailing a protected being, both laws justified on a wider menu, terms, limits and sunsets through the cascade. |
+| `Lex.ConstGapsIII` | Open points of the constitution: renewal of emergency powers at a cost, derogation with an independent declarer, the in-work credit. |
 | `Lex.ConstPremises` | Four premises of the constitutional chapter made theorems of the veil. |
 | `Lex.Contracts` | Contract law (the civil-law chapter). |
 | `Lex.ContractsII` | The rest of the law of contract. |
+| `Lex.CopiesPair` | The veil's verdict on a pair of beings of unequal chances, as copies of lineages of unequal size: fraud, transfers, liability, divisions, pools. |
 | `Lex.CoreInstances` | The core's general lemmas instantiated where the Codex read them without a theorem of their own. |
 | `Lex.Corporations` | Legal entities and corporations, the civil-law chapter. |
 | `Lex.CorporationsII` | Partnerships; distributions and fraudulent transfers; non-profits and cooperatives; entities with no beings behind them; owners beyond the residual and codetermination. |
@@ -86,7 +92,10 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.CorrelatedBenches` | The size of a bench whose judges' errors are dependent (Article K8(5)). |
 | `Lex.CostBenefit` | The cost–benefit method, derived from the veil. |
 | `Lex.Courts` | The court system and procedures, derived from the veil. |
+| `Lex.CourtsChain` | Appeal chains whose levels differ (full review, review of the cases appealed, a summary level), their costs, and the veil's choice among them. |
+| `Lex.CourtsGaps` | Open points of the courts chapter: measures on uncertain evidence, overruling, incapacitation, collateral review, settlement offers, arbitral review, challenges, published votes, choice of fact-finder. |
 | `Lex.Criminal` | The criminal-law chapter, derived from the veil. |
+| `Lex.CriminalGaps` | Open points of the criminal chapter: exceptions with deep losses, fines to victims and funds, entity fines, penal labour, solicitation. |
 | `Lex.CriminalGeneral` | The general part of criminal law, derived from the veil. |
 | `Lex.CriminalProcedure` | Criminal procedure, derived from the veil. |
 | `Lex.CulturalProperty` | Restitution of stolen and looted cultural property (good-faith purchase, limitation, the discovery rule), export bans and national treasures against purchase options, moral rights in works of art, resale royalties (droit de suite). |
@@ -103,6 +112,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Environment` | When the contract under the veil protects Earth's environment. |
 | `Lex.EqualRights` | P1 (equal rights) derived from the contract under the veil. |
 | `Lex.EqualityII` | Remedial and affirmative measures, indirect discrimination, accommodation, legal sex and sex-separated settings. |
+| `Lex.EqualizeBound` | The equal split of the largest total is justified; a model for the double distortion's headline. |
 | `Lex.Evidence` | The law of evidence, derived from the veil. |
 | `Lex.Existence` | The order of the veil, the existence of justified laws, and the independence of six of the code's principles from the veil. |
 | `Lex.ExportRenewal` | The charge on exports in a general linear market (Article X33(2)(a)), and the renewal of emergency powers when concurrence has a cost (Const. Art. 35(4)). |
@@ -123,6 +133,8 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Intermediaries` | The liability of intermediaries (hosts, platforms, search, networks) for what their users publish; the moderation of platforms and due process for their users; the allocation of radio spectrum and the non-discrimination of traffic by networks (net neutrality). |
 | `Lex.International` | International (and interplanetary) law. |
 | `Lex.Interpretation` | Interpretation and conflicts of norms, derived from the veil on an error-cost model of courts. |
+| `Lex.IntlGaps` | Open points of the international chapter: affected beings from welfare, misattributed operations, moving hardware, indivisible stakes, border adjustments, force on a host's territory, extinction. |
+| `Lex.IntlGaps2` | Open points of the international chapter: occupation, detention of prisoners on hardware, refugees' choice, abatement over generations. |
 | `Lex.Joint` | The core's premise bundles, version 2 and versions 3 to 8 (the whole code, the 116 modules that `Lex.Derived` imports), hold together in one model, with module models for what is not a statement about one contract. |
 | `Lex.JointSociety` | One model of a whole society in which the core, humans-only and animal-welfare premises, the domain limits and several subject premises hold together. |
 | `Lex.Lineages` | The life events of a lineage (forking, emancipation, merging, deletion, suspension, restoration), the identity of copies for acts, self-ownership and the controller, recusal and benches, and one estate and one grant per lineage. |
@@ -130,6 +142,9 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.LongRun` | Verification against prohibition for a recurring irreversible hazard. |
 | `Lex.Majority` | Deciding between two options. |
 | `Lex.MarketFailures` | Market failures, their least restrictive corrections, and the test for regulation. |
+| `Lex.MarketGaps` | Open points of the market chapter: the freedom step where the curtailed being is also protected, home instruction, minimum wage, mergers. |
+| `Lex.MarketGapsII` | Open points of the market chapter: the equal split of the largest total, a kind rule against no control, prudence. |
+| `Lex.MarketGapsIII` | Open points of the market chapter: self-preferencing by a gatekeeper, a cap's reset and capture, state aid. |
 | `Lex.Markets` | The welfare theorems, and what the veil makes of free markets. |
 | `Lex.Model` | A model of the axiom system. |
 | `Lex.NationalSecurity` | State secrecy and classification, secrets in court and secret courts, military justice, investment screening and emergency economic powers, derived from the veil. |
@@ -158,6 +173,8 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Sanctions` | The law of sanctions, derived from the veil. |
 | `Lex.Securities` | Securities markets, takeovers, run-prone non-banks and cross-border bank resolution. |
 | `Lex.SecuritiesII` | Private enforcement of securities law, offerings and exemptions, auditors, funds and pension plans, derivatives and market infrastructure. |
+| `Lex.SharesGain` | A local, bounded transfers premise (`Contract.SharesGain`) in place of the global, unbounded one, with a model where only the local one holds. |
+| `Lex.SharesGainII` | The modules' "given transfers" rejections re-proved under `SharesGain`. |
 | `Lex.Simplicity` | Simplicity of the law, derived from the veil as a corollary of efficiency (P6). |
 | `Lex.SocialInsurance` | Social insurance, old-age provision and the safety net. |
 | `Lex.Space` | Resources, orbits, liability, planetary protection and colonies, derived from the veil. |
@@ -165,6 +182,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Speech` | Freedom of expression and information, and privacy, derived from the veil. |
 | `Lex.StandardsBurdens` | Proof standards and burdens that earlier modules left open. |
 | `Lex.Standing` | Who holds standing, and how much. |
+| `Lex.StopLoss` | The stop-loss test: every chooser weakly prefers one law to another exactly when every cutoff chooser does, at finitely many cutoffs. |
 | `Lex.Subsidiarity` | P4 (subsidiarity) derived from the veil. |
 | `Lex.Succession` | Intestacy, testamentary freedom, dependants' maintenance, formalities, trusts and fiduciaries, the dead hand (perpetuities and cy-près), spendthrift trusts, succession in lineages, beings that need not die, deletion and estates. |
 | `Lex.Suffering` | Protection from pain and suffering (P5). |
@@ -173,6 +191,8 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.TaxAdmin` | The administration of taxes, derived from the veil. |
 | `Lex.TaxBases` | The design of the actual taxes. |
 | `Lex.TaxFinance` | The taxation of financial instruments and of carried interest (Article 007.44). |
+| `Lex.TaxGaps` | Open points of the tax chapter: the budget in real resources and copies, transfers per child, the export charge, shared taxes, amnesty and hardship, the annual tax's base. |
+| `Lex.TaxGaps2` | The lower end of the inheritance rate with unequal families, without transfers. |
 | `Lex.TaxInternational` | International taxation (topics 007.36, 008.28, 008.32 in part). |
 | `Lex.TermsEmergencies` | Term limits, emergency powers, the renewal of emergency powers and the frequency of elections, for every chooser. |
 | `Lex.ThreeActors` | The model results that G3 excludes, restated with three actors (a repair module). |
@@ -343,6 +363,82 @@ proof changed; the other 145 modules, `lakefile.toml`, `lake-manifest.json` and 
 module is, byte for byte, that of a development commit that was verified in full (all 145 modules of the commit, each
 once, on one of six Macs); the record is in `verification/`.
 
+## Release 8
+
+Release 8 adds twenty modules; the 146 modules of release 7 are unchanged, as are `lakefile.toml`,
+`lake-manifest.json` and `lean-toolchain`. None of them is imported by `Lex.Derived` or `Lex.Joint`. They are of four
+kinds; what each proves is for every chooser unless it says otherwise.
+
+- The stop-loss test, in `Lex.StopLoss`: every chooser weakly prefers one law to another exactly when every cutoff
+  chooser `min (·, t)` does, and only the finitely many welfare levels the two laws give need to be tried as cutoffs.
+  Where every being belongs to a generation up to some horizon, `Prefers`, `Superior` and `Justified` reduce to
+  finitely many linear inequalities; for any number of beings the test is necessary, and sufficient when it holds
+  uniformly in the cutoff. It makes exact the fixed-shift step of `Lex.Bridges` for any number of shifted beings. A
+  three-being model, `(1, 2, 4)` against `(0, 3, 3)`, shows it at work.
+- Core lemmas for chains, lineages and transfers:
+  - `Lex.EqualizeBound`: a law that gives every member of a group of equal chances the same welfare, at a level no
+    feasible law's group total can exceed per member, and leaves nobody outside the group worse off, is justified.
+    With it, the headline of `Lex.DoubleDistortion` has a model in which all its hypotheses hold.
+  - `Lex.CourtsChain` (Const. Art. 12a(2); Articles K9, K10): appeal chains whose levels differ (full review, review
+    of the cases appealed, a summary level that confirms or remits). Review that makes more errors than it catches
+    hurts at every number of layers; a stage lowers the error exactly when the error entering it is above its own
+    level, and helps or hurts in a chain by the product of the later stages' slopes; among any family of costed
+    procedures the justified ones are characterized exactly. In a court model where full review over-corrects, only
+    full review followed by a summary level is justified.
+  - `Lex.CopiesPair`: the veil's verdict on a pair of beings of unequal chances, as copies of lineages of unequal size
+    are (a copy in a lineage of `k` weighs `1/k`): exact conditions for a pair moved on an event; fraud on a copy
+    victim, where enforcement can be superior to voidability; transfers to and from copies (superior when the payer
+    weighs less, never every chooser's when it weighs more); liability of one copy; divisions of an estate when a
+    merger is undone; insurance pools of lineages of unequal size. Models show each case.
+- A bounded transfers premise:
+  - `Lex.SharesGain`: the core's premise `Contract.Transfers` makes every member's feasible welfare unbounded, so it
+    cannot hold beside a fixed present environment or a member that cannot suffer. The local premise
+    `Contract.SharesGain` asks only that the gain of one law over another can be shared within the group by one
+    feasible law, every member ending no worse off; its transfers are bounded by the two laws. `Transfers` implies it,
+    and a model holds it beside both premises that defeat `Transfers`.
+  - `Lex.SharesGainII`: each "given transfers" rejection of the earlier modules re-proved under `SharesGain`, as a
+    new theorem whose name ends in `_of_sharesGain` (or `_of_sharesSure`) in the namespace of the original; each
+    implies its original.
+- Results for open points of the chapters, each with its counterexamples where the choosers split:
+  - `Lex.MarketGaps`, `Lex.MarketGapsII`, `Lex.MarketGapsIII` (market failures): the freedom step where the curtailed
+    being is also protected, exactly; home instruction, a minimum wage in the monopsony band, mergers without
+    transfers; the equal split of the largest total; a kind rule, never superior to no control, which the veil does
+    not exclude by itself (a model where it, its mirror, no control and control of both are all justified); no chooser
+    is prudent everywhere, and the choosers split on prudence; self-preferencing by a gatekeeper; a cap's reset and
+    the regulator's capture; state aid where polities value a producer differently, where aid at the full Pigou
+    charge can lose to the race.
+  - `Lex.CourtsGaps` (courts): one threshold form for measures, detention and interim relief; overruling;
+    incapacitation below the abuse bound; collateral review; offers of settlement; review of arbitral awards;
+    peremptory challenges; publication of votes; choice of fact-finder, each by an exact condition.
+  - `Lex.CivilGaps`, `Lex.CivilGapsII` (civil law): piercing where it deters in no state; the sorting rule; the
+    commons; caps on hours; damages for a failure of easy rescue; exclusions with unequal gains; purchase-money
+    priority; creditors who cannot spread risk, where a cautious chooser can reject protection; liability against
+    property rules; whistleblowers and lockouts; a model of common control; lineage estates; a fork history from
+    which the identity of an act's doer and its later copies is built.
+  - `Lex.TaxGaps`, `Lex.TaxGaps2` (tax): the two-type results with the budget in real resources and copies among the
+    taxpayers, where laissez-faire can be justified; transfers per child where the children are copies; the export
+    charge with any demand; shared taxes; amnesty and hardship relief; the base of the annual tax; and, without
+    transfers, no Pareto argument fixing the lower end of the inheritance rate where families are unequal (two rates
+    both undominated in a two-family example).
+  - `Lex.IntlGaps`, `Lex.IntlGaps2` (international law): the beings a task affects, defined from welfare;
+    misattributed operations; hardware that moves faster than a decision; indivisible stakes and courts; border
+    adjustments in Barrett's model; force on a host's territory; extinction; occupation, read as guardianship only;
+    detention of prisoners who run on hardware; refugees' choice of destination in the quota market; abatement over
+    generations, which the generation that abates gains nothing from.
+  - `Lex.ConstGaps`, `Lex.ConstGapsII`, `Lex.ConstGapsIII` (the constitution): animal protection over the whole menu
+    and through the cascade; a panel against a single checker; the trustee's veto under a fallible court; the
+    declassifier under G3; a regulation curtailing a being it protects; market law and regulation both justified over
+    a wider menu; terms, term limits and sunsets through the cascade; renewal of emergency powers at a cost; derogation
+    with an independent declarer; and an in-work credit with a taxed high earner, to which a floor paid from the same
+    tax is superior.
+  - `Lex.CriminalGaps` (criminal law): exceptions with deep losses, where below the abuse bound both laws are
+    justified and the choosers split; never convicting, with the fine paid to the victim; a fine with a victims' fund
+    and many payers, where the one-payer test fails (model); entity fine against a sanction in person; penal labour;
+    solicitation as its own offence.
+
+The twenty modules are, byte for byte, those of a development commit that was verified in full (all 165 modules of
+the commit, each once, on one of six Macs); the record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -360,7 +456,8 @@ the module with `leanchecker`. On each Mac a planted `sorry` and a planted `axio
 control had to pass. The record is in `verification/`. The module added in release 2 was compiled, audited and replayed
 once, on one Mac (see "Release 2"); the modules added in release 3 were verified in the same way as release 1's, each
 once, on one of six Macs (see "Release 3"), and so were those added in releases 4, 5 and 6 (see "Release 4",
-"Release 5" and "Release 6"), and the module changed in release 7 (see "Release 7").
+"Release 5" and "Release 6"), the module changed in release 7 (see "Release 7") and the modules added in release 8
+(see "Release 8").
 
 ## Verify
 
