@@ -40,9 +40,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 266 modules in one library, `Lex` (206,912 lines of Lean). Their source states 12,589 theorems
+The package has 268 modules in one library, `Lex` (207,093 lines of Lean). Their source states 12,598 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 35,510 declarations, 25,247 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 35,535 declarations, 25,270 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -251,6 +251,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.RankedRules` | The three ranked rules (against torture, hard paternalism and irreversible surrender, and killing an innocent as a means) derived from the veil for every chooser under named premises, with the models that mark where each still binds as a priority rule. |
 | `Lex.Recount` | The cascade's suffering step does not count copies. |
 | `Lex.Rectification` | Rectification of past injustice, indigenous peoples, transitional justice. |
+| `Lex.RecurringMenus` | A justified law on a compact menu whose laws' futures recur alike; improvements no single threshold chooser sees at every horizon. |
 | `Lex.Regulation` | How offices make rules and decide on single beings, and when courts review them. |
 | `Lex.RegulationMenu` | The band of Article M3 for any menu of feasible laws. |
 | `Lex.Remedies` | Interim relief, protection orders, coercive enforcement of non-money orders, contempt, and declaratory relief. |
@@ -317,6 +318,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.WitnessesD` | Non-vacuity witnesses, fourth part: the transfers premise and allocation, in small three-being models and in the joint model. |
 | `Lex.WitnessesE` | Non-vacuity witnesses, fifth part: conflict of laws, transitions, population, the last chapters' premises, the reform and error tools, the benchmark questions. |
 | `Lex.Worlds` | The shared model builders. |
+| `Lex.WrongfulConvictions` | The least deterring fine where those who did not offend may also be convicted. |
 
 ## Release 2
 
@@ -910,6 +912,26 @@ and `lean-toolchain`. None is imported by `Lex.Derived` or `Lex.Joint`.
 The three modules were verified in one run, with every module they import, and are identical to the files verified. The
 record is in `verification/`.
 
+## Release 17
+
+Release 17 adds two modules; the 266 modules of release 16 are unchanged, as are `lakefile.toml`, `lake-manifest.json`
+and `lean-toolchain`. Neither is imported by `Lex.Derived` or `Lex.Joint`.
+
+- Existence (`Lex.RecurringMenus`). On a nonempty compact menu, with welfare continuous in the law, a justified law exists
+  if the laws' futures recur from a common generation on with a common period (`exists_justified_of_repeats`); it is
+  enough that the differences between the laws' values to one strictly concave chooser recur
+  (`exists_justified_of_recurs`), and laws that agree beyond a generation are a case (`recurs_of_agreeBeyond`). This is
+  the positive side of `LongHorizon.compact_no_justified`. It is not shown that each law not justified is beaten by a
+  justified one. An example shows two improvements that no single threshold chooser strictly prefers both of
+  (`thresholds_alternate`).
+- Wrongful convictions (`Lex.WrongfulConvictions`; Criminal Chapter, Article R4). Where those who did not offend are
+  convicted with some chance, the fine that deters depends on the difference the offence makes to the chance of
+  conviction (`deters_iff`) and rises with wrongful convictions (`fine_mono`); without that difference no fine deters
+  (`no_fine_deters`).
+
+The two modules were verified in one run, with every module they import, and are identical to the files verified. The
+record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -932,7 +954,8 @@ once, on one of six Macs (see "Release 3"), and so were those added in releases 
 release 10 (see "Release 10"), the module added in release 11 (see "Release 11"), the modules added in release 12 (see "Release 12"), the modules added or
 changed in release 13 (see "Release 13"), the modules added in
 release 14 (see "Release 14"), the modules added in
-release 15 (see "Release 15") and the modules added in release 16 (see "Release 16").
+release 15 (see "Release 15"), the modules added in release 16
+(see "Release 16") and the modules added in release 17 (see "Release 17").
 
 ## Verify
 

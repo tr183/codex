@@ -270,6 +270,8 @@ import Lex.VeilCheck
 import Lex.DeterrenceMargin
 import Lex.LongHorizon
 import Lex.Robustness
+import Lex.RecurringMenus
+import Lex.WrongfulConvictions
 
 open Lean Elab Command
 
