@@ -5476,5 +5476,47 @@
     "secs": 12.6
    }
   ]
+ },
+ "release_7": {
+  "verdict": "VERIFIED",
+  "lex_tree": "a861bfd1492c44a2485c861a72dd8b0b9c40bb45",
+  "changed": [
+   "Lex.RankedRules"
+  ],
+  "change": "comments only; no declaration, statement or proof changed",
+  "unchanged": "the 145 other modules of release 6: their blobs in the git tree of Lex/ are identical to release 6's (tree 8993059b22c9948ac141c1f0bd1bb991718eb566), as are lakefile.toml, lake-manifest.json and lean-toolchain; they were not re-verified for this release",
+  "rule": "each module verified once, on one Mac only",
+  "development_commit": "7aafefac54524582941f8ddff01934ea34425358",
+  "files": {
+   "Lex/RankedRules.lean": {
+    "sha256": "240a0570f496a02a0bebcc3dfaa6bb6afe43ff9ec585f9da85e5d784edf8f4c5",
+    "git_blob": "332d9a5075c654b308a202d895388f81e22f0f63",
+    "mac": "m22",
+    "olean_sha256": "630c145182b881c74d5cf88097f24e4f47850744b4d854738cd79407e0b7567d",
+    "declarations": 201
+   }
+  },
+  "run_id": "20261212-165602-522494",
+  "run_started": "2026-12-12 16:56:02 PST",
+  "run_ended": "2026-12-12 17:05:19 PST",
+  "wall_secs": 556,
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "run_scope": "all 145 module files of the development commit, each once on its assigned Mac",
+  "macs": {
+   "m11": 23,
+   "m12": 22,
+   "m21": 23,
+   "m22": 27,
+   "m41": 25,
+   "m42": 25
+  },
+  "axioms_used": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "negative_controls": "caught on every Mac",
+  "source_scan": "PASS"
  }
 }

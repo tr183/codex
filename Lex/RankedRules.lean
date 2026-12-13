@@ -18,8 +18,8 @@ WHAT IS DERIVED
    torture rule under premise U, `torture_rule_idle`; for the rule against killing an innocent under premise T,
    `sacrifice_rule_idle`.
 
-1. **Torture** (§1, Article 9c; T's hint: "torture results being unreliable, everyone would agree to live in a world
-   without it").
+1. **Torture** (§1, Article 9c: because torture's results are unreliable, everyone would agree to live in a world
+   without it).
    - `Torture`: what torture does to anyone other than its victim, it does through the information it yields
      (`avert`, increasing in the net actionable information `info`, true leads less the harm of acting on false ones);
      it does its victim a harm `pain ≥ 0`, positive somewhere.
@@ -79,7 +79,7 @@ WHAT IS DERIVED
      deeper than the being's gain from leaving, the veil itself prefers enforcement for every chooser, and the law
      that does not enforce is not justified. Beyond the premises the rule overrides the contract.
 
-RECOMMENDED STATUS (details in reviews/ranked_rules/RESULTS.md)
+STATUS IN THE CODE (Articles 7, 9c, 24 and their notes)
 - Torture: DERIVED under U (every chooser), and under deep losses with expected harm above expected prevention;
   beyond them (the reliable ticking bomb below the abuse bound) the priority rule is kept as a backstop.
 - Killing an innocent: DERIVED where the permission does not lower the death toll (every chooser); NOT REJECTED by

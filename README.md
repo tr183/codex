@@ -335,6 +335,14 @@ judgment-proof promisor.
 The module is, byte for byte, that of a development commit that was verified in full (all 145 modules of the commit,
 each once, on one of six Macs); the record is in `verification/`.
 
+## Release 7
+
+Release 7 changes comments only, in one module, `Lex.RankedRules`: its header no longer refers to a file outside this
+repository and states the unreliability of torture's results in the module's own words. No declaration, statement or
+proof changed; the other 145 modules, `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are unchanged. The
+module is, byte for byte, that of a development commit that was verified in full (all 145 modules of the commit, each
+once, on one of six Macs); the record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -352,7 +360,7 @@ the module with `leanchecker`. On each Mac a planted `sorry` and a planted `axio
 control had to pass. The record is in `verification/`. The module added in release 2 was compiled, audited and replayed
 once, on one Mac (see "Release 2"); the modules added in release 3 were verified in the same way as release 1's, each
 once, on one of six Macs (see "Release 3"), and so were those added in releases 4, 5 and 6 (see "Release 4",
-"Release 5" and "Release 6").
+"Release 5" and "Release 6"), and the module changed in release 7 (see "Release 7").
 
 ## Verify
 

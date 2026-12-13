@@ -1,6 +1,6 @@
-# Verification of releases 1 to 6
+# Verification of releases 1 to 7
 
-Release 2 adds one module, `Lex.AghionBolton`, verified once on one Mac; the other 118 modules are those of release 1, unchanged, and were not re-verified. Its record is in "Release 2". Release 3 adds fourteen modules, verified each once, on one of six Macs; the 119 modules of release 2 are unchanged and were not re-verified. Its record is in "Release 3". Release 4 adds four modules, verified each once, on one of six Macs; the 133 modules of release 3 are unchanged and were not re-verified. Its record is in "Release 4". Release 5 adds eight modules, verified each once, on one of six Macs; the 137 modules of release 4 are unchanged and were not re-verified. Its record is in "Release 5". Release 6 adds one module, `Lex.RankedRules`, verified once on one Mac; the 145 modules of release 5 are unchanged and were not re-verified for this release. Its record is in "Release 6" at the end. Everything before "Release 2" is the record of release 1.
+Release 2 adds one module, `Lex.AghionBolton`, verified once on one Mac; the other 118 modules are those of release 1, unchanged, and were not re-verified. Its record is in "Release 2". Release 3 adds fourteen modules, verified each once, on one of six Macs; the 119 modules of release 2 are unchanged and were not re-verified. Its record is in "Release 3". Release 4 adds four modules, verified each once, on one of six Macs; the 133 modules of release 3 are unchanged and were not re-verified. Its record is in "Release 4". Release 5 adds eight modules, verified each once, on one of six Macs; the 137 modules of release 4 are unchanged and were not re-verified. Its record is in "Release 5". Release 6 adds one module, `Lex.RankedRules`, verified once on one Mac; the 145 modules of release 5 are unchanged and were not re-verified for this release. Its record is in "Release 6". Release 7 changes comments only in `Lex.RankedRules`, verified once on one Mac; the other 145 modules are unchanged and were not re-verified for this release. Its record is in "Release 7" at the end. Everything before "Release 2" is the record of release 1.
 
 **Verdict (release 1): VERIFIED**
 
@@ -299,3 +299,17 @@ The release's Lean code is that of the development commits below, which were ver
 | Module | Mac | Chip | scan | compile | audit | leanchecker | declarations | theorems | .olean sha256 |
 |---|---|---|---|---|---|---|---|---|---|
 | Lex.RankedRules | m22 | Apple M2 Ultra | PASS | PASS (4.2 s, 0 warnings) | PASS | PASS | 201 | 101 | `630c145182b881c74d5cf88097f24e4f47850744b4d854738cd79407e0b7567d` |
+
+## Release 7
+
+**Verdict: VERIFIED**
+
+- What: 1 changed module, `Lex.RankedRules`, comments only (the sha256 of its source is in `verify.json`, under `release_7`). Git tree of `Lex/` in release 7: `a861bfd1492c44a2485c861a72dd8b0b9c40bb45`.
+- The other 145 modules: unchanged from release 6. Comparing the git trees of `Lex/` (release 6 `8993059b22c9948ac141c1f0bd1bb991718eb566`, release 7 `a861bfd1492c44a2485c861a72dd8b0b9c40bb45`), the only difference is the changed file; every other blob is identical, as are `lakefile.toml`, `lake-manifest.json` and `lean-toolchain`. The 145 were not re-verified for this release: each module is verified once, and their records above stand.
+- Where it comes from: the changed file is byte for byte the file of development commit `7aafefac54524582941f8ddff01934ea34425358` (sha256 `240a0570f496a02a0bebcc3dfaa6bb6afe43ff9ec585f9da85e5d784edf8f4c5`, git blob `332d9a5075c654b308a202d895388f81e22f0f63`), and `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are byte for byte that commit's. The commit differs from release 6's development commit `54596a243f045da8a6af73c0ec60d7acedc11ba3` in comments only.
+- The run: the whole commit, all 145 module files, each compiled and checked once, on its assigned Mac, by the procedure of release 1. 2026-12-12 16:56:02 PST to 2026-12-12 17:05:19 PST (9 min wall time), on 6 Macs: m11 (Apple M1 Max, 23 modules), m12 (Apple M1 Max, 22 modules), m21 (Apple M2 Ultra, 23 modules), m22 (Apple M2 Ultra, 27 modules), m41 (Apple M4 Pro, 25 modules), m42 (Apple M4 Pro, 25 modules). Toolchain: Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release); mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 (v4.36.0).
+- Checks of the run: the plan is valid; the run was not interrupted; each module checked exactly once, on its assigned Mac; every step passed for every module (scan, compile, audit, leanchecker, hashes); every dependency .olean used has the sha256 its verifier recorded; each Mac compiled the commit's own source: yes, each.
+- Negative controls, per Mac (a planted `sorry` caught by the scan, the compile and the audit; a planted `axiom` caught by the scan and the audit; a clean control passed): m11 caught, m12 caught, m21 caught, m22 caught, m41 caught, m42 caught.
+- Axioms used by the module: propext, Classical.choice, Quot.sound; no other. 201 declarations, as in release 6.
+- Warnings: none; no error, no `sorry`.
+- Scan of the release 7 tree with `scripts/check_sources.py` (146 modules, comments removed; the scanner's controls caught; no import cycle; `audit/Audit.lean` imports all 146): PASS.
