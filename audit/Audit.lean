@@ -244,6 +244,9 @@ import Lex.JointAllII
 import Lex.JointAllIIBound
 import Lex.JointAllIIMore
 import Lex.JointAllIIAudit
+import Lex.Review4.Inheritance
+import Lex.Review4.Threshold
+import Lex.Review4.RestrictedTrial
 
 open Lean Elab Command
 

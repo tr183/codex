@@ -39,9 +39,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 240 modules in one library, `Lex` (198,304 lines of Lean). Their source states 12,061 theorems
+The package has 243 modules in one library, `Lex` (198,956 lines of Lean). Their source states 12,111 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 34,207 declarations, 24,324 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 34,353 declarations, 24,422 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -244,6 +244,9 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Representation` | The beings who hold positions behind the veil but cannot vote. |
 | `Lex.Resources` | Water rights, electricity markets and transmission, agricultural support and public lands, derived from the veil. |
 | `Lex.RetreatRegion` | The duty to retreat: the exact region in which every chooser agrees, unequal starting levels, and polities read through their members (Articles R25(4), I17(5)). |
+| `Lex.Review4.Inheritance` | A finite-family inheritance example on `Lex.BequestFinite`'s definitions: a rate no other rate Pareto-dominates that every chooser still rejects (Article X8(2)(d)). |
+| `Lex.Review4.RestrictedTrial` | Trials in which only admissible verdict rules are feasible: the prosecution's burden of persuasion re-proved over admissible rules. |
+| `Lex.Review4.Threshold` | A tie on a chooser's threshold: the no-ties hypothesis of `DueProcess.Trial.threshold_justified` cannot be dropped. |
 | `Lex.Sanctions` | The law of sanctions, derived from the veil. |
 | `Lex.Securities` | Securities markets, takeovers, run-prone non-banks and cross-border bank resolution. |
 | `Lex.SecuritiesII` | Private enforcement of securities law, offerings and exemptions, auditors, funds and pension plans, derivatives and market infrastructure. |
@@ -578,6 +581,39 @@ The added modules and the 112 whose comments changed are those of a development 
 commit's files in comments and docstrings only, and with comments and docstrings removed are identical to them. The
 record is in `verification/`.
 
+## Release 10
+
+Release 10 adds three modules, in a subdirectory `Lex/Review4/` (the modules `Lex.Review4.*`), and corrects the
+docstrings of two modules of release 9, `Lex.Bounded.Contracts` and `Lex.Bounded.MarketGapsII`; the other 238 modules
+are unchanged, as are `lakefile.toml`, `lake-manifest.json` and `lean-toolchain`. None of the added modules is
+imported by `Lex.Derived` or `Lex.Joint`. They answer points raised by an outside review of 13 December 2026.
+
+- `Lex.Review4.Inheritance` (Article X8(2)(d)): the lower end of the inheritance rate, on `Lex.BequestFinite`'s own
+  definitions, for two families of unequal capacity with the equilibrium gifts. Going from the rate −10 to −2 both
+  heirs lose, so the move is no Pareto improvement, and −10 is a rate that no other rate Pareto-dominates
+  (`TaxGaps2.undominated_low_rates` applies). Yet every chooser weakly prefers −2, the utilitarian strictly, so −2 is
+  superior to −10 in the core's sense and every chooser rejects −10: superiority behind the veil and Pareto dominance
+  answer different questions (`veil_not_pareto`). The comparison is of the four positions (each heir, each giver) with
+  equal chances; no core contract with a rate menu is built.
+- `Lex.Review4.Threshold`: the hypothesis that no evidence sits exactly on a chooser's threshold (`hties`) cannot be
+  dropped from `DueProcess.Trial.threshold_justified`. In a model in which every axiom holds, the utilitarian is tied
+  on the only evidence, so its threshold rule acquits; every chooser weakly prefers conviction and one strictly, so
+  that rule is not justified (`hties_needed`). A selection among one chooser's tied optima must itself be undominated.
+- `Lex.Review4.RestrictedTrial`: trials in which only admissible verdict rules are feasible (a rule that, say,
+  convicts where a raised defence was not disproved is off the menu), under the premise that removing a conviction
+  from an admissible rule leaves it admissible. The favourable balanced-verdict result, that the prosecution bears the
+  burden of persuasion (`StandardsBurdens.balanced_acquits`), is re-proved there, with the floor it rests on; the
+  mirror results (the ceiling, and the accused bearing the burden) are proved only where the rule with the added
+  conviction is admissible, an explicit hypothesis. Every unrestricted trial is a restricted one with every rule
+  admissible, and the results there are the unrestricted ones.
+- `Lex.Bounded.Contracts`, `Lex.Bounded.MarketGapsII`: docstrings only. They now say that the remaining hypotheses
+  are stated in each declaration, and name the reach hypothesis (`hreach`) that the results needing an exact scheme
+  carry. No declaration, statement or proof changed.
+
+The five added or changed modules are byte for byte or, with comments and docstrings removed, identical to those of a
+development commit that was verified in full (all 242 modules of the commit, each once, on one of six Macs). The
+record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -596,7 +632,8 @@ control had to pass. The record is in `verification/`. The module added in relea
 once, on one Mac (see "Release 2"); the modules added in release 3 were verified in the same way as release 1's, each
 once, on one of six Macs (see "Release 3"), and so were those added in releases 4, 5 and 6 (see "Release 4",
 "Release 5" and "Release 6"), the module changed in release 7 (see "Release 7"), the modules added in release 8
-(see "Release 8") and the modules added or changed in release 9 (see "Release 9").
+(see "Release 8"), the modules added or changed in release 9 (see "Release 9") and the modules added or changed in
+release 10 (see "Release 10").
 
 ## Verify
 

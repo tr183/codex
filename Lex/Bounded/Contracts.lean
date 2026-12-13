@@ -2,8 +2,7 @@
 Lex.Bounded.Contracts: the results of `Lex.Contracts` that assume the transfers premise, re-proved under transfers within reach.
 
 Each theorem is the theorem of the same name in `Lex.Contracts` with the hypothesis `Contract.Transfers C G` replaced by
-`Contract.BoundedTransfers C G` (`Lex.BoundedTransfers`) and every other hypothesis unchanged, unless its docstring
-says otherwise. The proofs are the originals, with each core step replaced by its bounded form.
+`Contract.BoundedTransfers C G` (`Lex.BoundedTransfers`) with the remaining hypotheses stated explicitly in each declaration; some results add a target-reach hypothesis (`hreach`). The proofs are the originals, with each core step replaced by its bounded form.
 -/
 import Lex.Contracts
 import Lex.BoundedTransfers
@@ -24,7 +23,7 @@ open Classical in
 /-- **The pair can share a gain under the one transfers premise.** If lump-sum transfers between `bu` and `se` can be
 added to every feasible law (`Contract.BoundedTransfers C {bu, se}`), then for every feasible `lE` and every `lX` some law
 `lC` gives each of the two its welfare under `lX` plus half of what `lE` adds to their total, and every other being its
-welfare under `lE` (`Compensable`). -/
+welfare under `lE` (`Compensable`), provided both half-gain targets are `WithinReach` in every state (`hreach`). -/
 theorem compensable_of_transfers {bu se : W.Being} (h : BoundedTransfers C {bu, se}) (hne : bu ≠ se) {lX lE : C.Law}
     (hlE : lE ∈ C.feasible)
     (hreach : ∀ s,

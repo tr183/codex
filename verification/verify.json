@@ -13945,5 +13945,322 @@
     "secs": 17.8
    }
   ]
+ },
+ "release_10": {
+  "verdict": "VERIFIED",
+  "lex_tree": "bfd83ab0e24b8e94dd115d377b464549da2389a7",
+  "added": [
+   "Lex.Review4.Inheritance",
+   "Lex.Review4.Threshold",
+   "Lex.Review4.RestrictedTrial"
+  ],
+  "changed": [
+   "Lex.Bounded.Contracts",
+   "Lex.Bounded.MarketGapsII"
+  ],
+  "change": "docstrings only in the changed modules: they say that the remaining hypotheses are stated in each declaration, and name the reach hypothesis (hreach) of the results that need an exact scheme; no declaration, statement or proof changed",
+  "unchanged": "the other 238 modules of release 9: their blobs in the git tree of Lex/ are identical to release 9's (tree 70482ca85ec28b1b68460a9714e5e0cbd090a652), as are lakefile.toml, lake-manifest.json and lean-toolchain; they were not re-verified for this release, and their records above stand",
+  "rule": "each module verified once, on one Mac only",
+  "development_commit": "7093d159d5990ac0d34741dd2e8735ab6160bcc4",
+  "development_lex_tree": "03ffac23af18e786ab462678d955d457a113e4e6",
+  "identity": "of the 5 added or changed files, 3 (Lex.Review4.Threshold, Lex.Bounded.Contracts, Lex.Bounded.MarketGapsII) are byte for byte the files of the development commit (same sha256 and git blob as the run recorded); the other 2 (Lex.Review4.Inheritance, Lex.Review4.RestrictedTrial, both added) differ from the commit's files in comments only, and with comments and docstrings removed (scripts/check_sources.py's stripper; blank lines and trailing spaces ignored) are identical to them. Every one of the 242 modules of the commit is, so compared, identical to the released file of the same name; Lex.AghionBolton is not part of the commit. lakefile.toml, lake-manifest.json and lean-toolchain are byte for byte the commit's. The .olean and .ilean sha256 below are those of the commit's files; a file whose comments differ compiles to an .olean that may differ in its docstrings and source positions",
+  "byte_identical": 3,
+  "comments_differ": [
+   "Lex.Review4.Inheritance",
+   "Lex.Review4.RestrictedTrial"
+  ],
+  "run_id": "20261212-231212-3bcb1b",
+  "run_started": "2026-12-12 23:12:12 PST",
+  "run_ended": "2026-12-12 23:24:10 PST",
+  "wall_secs": 719,
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "run_scope": "all 242 module files of the development commit, each once, on its assigned Mac (m11, m12, m21, m22, m41, m42); Lex.AghionBolton is not part of that commit. The run compiled and checked the 237 unchanged modules that the commit holds as well, each once; only the 3 added and 2 changed modules are recorded here as verified for release 10",
+  "macs": {
+   "m11": {
+    "chip": "Apple M1 Max",
+    "modules": 37,
+    "negative_controls": "caught"
+   },
+   "m12": {
+    "chip": "Apple M1 Max",
+    "modules": 42,
+    "negative_controls": "caught"
+   },
+   "m21": {
+    "chip": "Apple M2 Ultra",
+    "modules": 36,
+    "negative_controls": "caught"
+   },
+   "m22": {
+    "chip": "Apple M2 Ultra",
+    "modules": 40,
+    "negative_controls": "caught"
+   },
+   "m41": {
+    "chip": "Apple M4 Pro",
+    "modules": 47,
+    "negative_controls": "caught"
+   },
+   "m42": {
+    "chip": "Apple M4 Pro",
+    "modules": 40,
+    "negative_controls": "caught"
+   }
+  },
+  "checks": [
+   {
+    "check": "the plan is valid",
+    "ok": true
+   },
+   {
+    "check": "the run was not interrupted",
+    "ok": true
+   },
+   {
+    "check": "each module checked exactly once, on its assigned Mac",
+    "ok": true
+   },
+   {
+    "check": "every step passed for every module (scan, compile, audit, leanchecker, hashes)",
+    "ok": true
+   },
+   {
+    "check": "leanchecker replayed each module's own declarations only",
+    "ok": true
+   },
+   {
+    "check": "every dependency .olean used has the sha256 its verifier recorded",
+    "ok": true
+   },
+   {
+    "check": "the Lex imports recorded in each .olean equal those the schedule used",
+    "ok": true
+   },
+   {
+    "check": "each Mac compiled the commit's own source",
+    "ok": true
+   },
+   {
+    "check": "every shipped .olean/.ilean arrived with the sha256 its verifier recorded",
+    "ok": true
+   },
+   {
+    "check": "negative controls caught on every Mac of the run (planted sorry: scan, compile, audit; planted axiom: scan, audit; clean control passed)",
+    "ok": true
+   }
+  ],
+  "modules": 243,
+  "declarations": 34353,
+  "theorems": 24422,
+  "by_kind": {
+   "ctor": 612,
+   "def": 8411,
+   "inductive": 454,
+   "rec": 454,
+   "theorem": 24422
+  },
+  "added_declarations": 146,
+  "added_by_kind": {
+   "ctor": 3,
+   "def": 39,
+   "inductive": 3,
+   "rec": 3,
+   "theorem": 98
+  },
+  "totals_method": "release 9's totals plus the 3 added modules' (the constants each module's .olean lists, by kind, as the run's audit counted them); the changed modules' declarations are unchanged (Lex.Bounded.Contracts 2, Lex.Bounded.MarketGapsII 1). The same run counted 33960 declarations for the commit's other 239 modules, which with Lex.AghionBolton's 247 (release 2's record) give release 9's 34207",
+  "results": [
+   {
+    "module": "Lex.Review4.Inheritance",
+    "kind": "added",
+    "mac": "m41",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "2abc3a3a0cdb1c57660b873e4e7b21f623919cdb1cdcc43350bcdc9008840d7c",
+    "git_blob": "ce9810848d70ceb203e07624ccacf57c1ff893af",
+    "released_sha256": "feaf6653de63ebdbaf3f894986f84c8e3ea01c5f0878e7a8735490a8f177755f",
+    "released_git_blob": "b01ce1800b010fa4dade5599e2f945899b023e06",
+    "released_identity": "differs in comments only; identical with comments and docstrings removed",
+    "started": "2026-12-12 23:20:54 PST",
+    "ended": "2026-12-12 23:21:02 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 2.6,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 29,
+    "by_kind": {
+     "def": 5,
+     "theorem": 24
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.Review4.Inheritance"
+    ],
+    "deps": "PASS",
+    "deps_used": 60,
+    "olean_sha256": "fdfcc12dd112e268f17d41b8352770fcefa11fa27f9e25cdf9c9cbaa6f1b55d0",
+    "ilean_sha256": "25e5b6b4a57ec08831a00f132b0bcc20e0985d49cb453401c7515c2f893c5292",
+    "secs": 8.4
+   },
+   {
+    "module": "Lex.Review4.Threshold",
+    "kind": "added",
+    "mac": "m12",
+    "chip": "Apple M1 Max",
+    "source_sha256": "26ca356e6b29f3fc43179e1c76bc90bccfe67e1ef51f322e30e88eb82530cfe0",
+    "git_blob": "0677040a728c1488f1269e1bdbde544d4befc20a",
+    "released_sha256": "26ca356e6b29f3fc43179e1c76bc90bccfe67e1ef51f322e30e88eb82530cfe0",
+    "released_git_blob": "0677040a728c1488f1269e1bdbde544d4befc20a",
+    "released_identity": "byte for byte the development file",
+    "started": "2026-12-12 23:22:44 PST",
+    "ended": "2026-12-12 23:22:56 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.1,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 37,
+    "by_kind": {
+     "def": 3,
+     "theorem": 34
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.Review4.Threshold"
+    ],
+    "deps": "PASS",
+    "deps_used": 4,
+    "olean_sha256": "ceaeb64fedfd44ddfb3de8b7194f4ae5022a044d618d931294de161f03b61ed3",
+    "ilean_sha256": "43834ab5d46c6d8f7f23f6d8c9c41c33336e04f8cd1327b41a31a0a05ea9c056",
+    "secs": 12.2
+   },
+   {
+    "module": "Lex.Review4.RestrictedTrial",
+    "kind": "added",
+    "mac": "m42",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "c8879dd3559bb6bbc106784f966cbacbdf4667fc1d643e57edaaaa335b6c58f2",
+    "git_blob": "6491ad76f84841e7467c6e727a3f634a88fbc32c",
+    "released_sha256": "d654029ee7d87833c240f4754bd6f6e1992bf22c7c7c825f8864c506c02da914",
+    "released_git_blob": "2361e624cc49b69e6c229ce140bd0e6b43bff201",
+    "released_identity": "differs in comments only; identical with comments and docstrings removed",
+    "started": "2026-12-12 23:20:27 PST",
+    "ended": "2026-12-12 23:20:35 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 2.7,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 80,
+    "by_kind": {
+     "ctor": 3,
+     "def": 31,
+     "inductive": 3,
+     "rec": 3,
+     "theorem": 40
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.Review4.RestrictedTrial"
+    ],
+    "deps": "PASS",
+    "deps_used": 4,
+    "olean_sha256": "3fd95eb54f9a34ebe9a801707c1f67ca153a6b1fde39a9b54cd3f2fba7487f85",
+    "ilean_sha256": "5ffe67e32c80641312b40fd87ab54aefb0f70b0a0644860ef890bc7f58654074",
+    "secs": 8.4
+   },
+   {
+    "module": "Lex.Bounded.Contracts",
+    "kind": "changed (docstrings only)",
+    "mac": "m41",
+    "chip": "Apple M4 Pro",
+    "source_sha256": "8d0e8a3adaae8a29629e4ad65cf13b5842d45cf16c33dc2df233a9fc9b276b7f",
+    "git_blob": "43b50163bca607e690ba87b5df8d570963c24b90",
+    "released_sha256": "8d0e8a3adaae8a29629e4ad65cf13b5842d45cf16c33dc2df233a9fc9b276b7f",
+    "released_git_blob": "43b50163bca607e690ba87b5df8d570963c24b90",
+    "released_identity": "byte for byte the development file",
+    "started": "2026-12-12 23:19:44 PST",
+    "ended": "2026-12-12 23:19:52 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 2.4,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 2,
+    "by_kind": {
+     "theorem": 2
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.Bounded.Contracts"
+    ],
+    "deps": "PASS",
+    "deps_used": 5,
+    "olean_sha256": "3c4dd454709bd1d4f59bf243429cb6c33d29748bef66d071732afa09a88a9756",
+    "ilean_sha256": "e6d171515dc07aa4dc1d322491e05cfab4221bdab8a0a7fe3c8d98ae82ecdef7",
+    "secs": 8.0
+   },
+   {
+    "module": "Lex.Bounded.MarketGapsII",
+    "kind": "changed (docstrings only)",
+    "mac": "m12",
+    "chip": "Apple M1 Max",
+    "source_sha256": "2e750bfcf7b5cfb6441534aa30edc476e27cfc1ab05841d5bf97b055c5d43a74",
+    "git_blob": "bc64b5b31c61eb78cafcb52a711920bdbf8a50e4",
+    "released_sha256": "2e750bfcf7b5cfb6441534aa30edc476e27cfc1ab05841d5bf97b055c5d43a74",
+    "released_git_blob": "bc64b5b31c61eb78cafcb52a711920bdbf8a50e4",
+    "released_identity": "byte for byte the development file",
+    "started": "2026-12-12 23:20:44 PST",
+    "ended": "2026-12-12 23:20:56 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.6,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 1,
+    "by_kind": {
+     "theorem": 1
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.Bounded.MarketGapsII"
+    ],
+    "deps": "PASS",
+    "deps_used": 52,
+    "olean_sha256": "a209b6fd0fe8ec59d7761e3009861de34034957d939cc68d83706bb72d091a25",
+    "ilean_sha256": "eb7d8bba60e0cff010d7151578f40ebd243e8aad8910b456d784b75f1e1d58d4",
+    "secs": 11.9
+   }
+  ]
  }
 }

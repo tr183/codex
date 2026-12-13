@@ -2,8 +2,7 @@
 Lex.Bounded.MarketGapsII: the results of `Lex.MarketGapsII` that assume the transfers premise, re-proved under transfers within reach.
 
 Each theorem is the theorem of the same name in `Lex.MarketGapsII` with the hypothesis `Contract.Transfers C G` replaced by
-`Contract.BoundedTransfers C G` (`Lex.BoundedTransfers`) and every other hypothesis unchanged, unless its docstring
-says otherwise. The proofs are the originals, with each core step replaced by its bounded form.
+`Contract.BoundedTransfers C G` (`Lex.BoundedTransfers`) with the remaining hypotheses stated explicitly in each declaration; some results add a target-reach hypothesis (`hreach`). The proofs are the originals, with each core step replaced by its bounded form.
 -/
 import Lex.MarketGapsII
 import Lex.BoundedTransfers
@@ -23,7 +22,7 @@ open Lex.Contract (BoundedTransfers)
 /-- **The equal split of the largest total is justified, given transfers within reach (Part VII).** Under the core's transfers
 premise for `G` (nonempty, one chance for its beings), let `lmax` be a feasible law whose total for `G` is in each
 state at least that of every feasible law, and which gives every being outside `G` at least what any feasible law
-gives it. Then some feasible law gives each being of `G` exactly the equal share `total / |G|` of `lmax`'s total in
+gives it. Assume also that this equal-share target is `WithinReach` for every member in every state (`hreach`). Then some feasible law gives each being of `G` exactly the equal share `total / |G|` of `lmax`'s total in
 every state, and every such law is justified. -/
 theorem equal_split_of_largest_justified {lmax : C.Law} {w0 : ℝ} (hT : Contract.BoundedTransfers C G)
     (hG : G.Nonempty) (hch : ∀ b ∈ G, C.chance b = w0) (hmax : lmax ∈ C.feasible)
