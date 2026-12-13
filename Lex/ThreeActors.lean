@@ -221,7 +221,7 @@ theorem mir_value {T : ℕ} (hT : 1 ≤ T) (φ : ℝ → ℝ) (A : Tax.Alloc) :
 theorem Astar_justified : mirC.Justified Tax.Models.Astar := by
   refine ⟨Tax.Models.Astar_admissible, fun A' hA' hsup => ?_⟩
   obtain ⟨hpref, φ, hφ, hlt⟩ := hsup
-  obtain ⟨T, hT, hT1⟩ := ((hpref (fun z => min z (2 / 3)) (chooser_min _)).and
+  obtain ⟨T, hT, hT1⟩ := ((hpref.apply (fun z => min z (2 / 3)) (chooser_min _)).and
     (Filter.eventually_ge_atTop 1)).exists
   rw [mir_value hT1, mir_value hT1] at hT
   have hUL : Tax.UL Tax.Models.vLq Tax.Models.Astar = 2 / 3 := by
@@ -271,7 +271,7 @@ theorem R0q_justified : mirC.Justified Tax.Models.R0q := by
       norm_num [Tax.Models.R0q, Tax.UL, Tax.UH, Tax.Models.vLq, Tax.Models.vHq, Tax.Budget],
     fun A' hA' hsup => ?_⟩
   obtain ⟨hpref, φ, hφ, hlt⟩ := hsup
-  obtain ⟨T, ⟨hT1, hT2⟩, hT3⟩ := (((hpref id chooser_id).and (hpref (fun z => min z (5 / 8)) (chooser_min _))).and
+  obtain ⟨T, ⟨hT1, hT2⟩, hT3⟩ := (((hpref.apply id chooser_id).and (hpref.apply (fun z => min z (5 / 8)) (chooser_min _))).and
     (Filter.eventually_ge_atTop 1)).exists
   rw [mir_value hT3, mir_value hT3] at hT1 hT2
   have hUL : Tax.UL Tax.Models.vLq Tax.Models.R0q = 5 / 8 := by norm_num [Tax.UL, Tax.Models.R0q, Tax.Models.vLq]
@@ -419,7 +419,7 @@ theorem ns_value {T : ℕ} (hT : 1 ≤ T) (φ : ℝ → ℝ) (A : Tax.SAlloc) :
 theorem Ans_justified : nsC.Justified Tax.Models.Ans := by
   refine ⟨Tax.Models.Ans_admissible, fun A' hA' hsup => ?_⟩
   obtain ⟨hpref, φ, hφ, hlt⟩ := hsup
-  obtain ⟨T, hT, hT1⟩ := ((hpref (fun z => min z (155 / 12)) (chooser_min _)).and
+  obtain ⟨T, hT, hT1⟩ := ((hpref.apply (fun z => min z (155 / 12)) (chooser_min _)).and
     (Filter.eventually_ge_atTop 1)).exists
   rw [ns_value hT1, ns_value hT1] at hT
   have hUL : Tax.SUL Tax.Models.vLq Tax.Models.hq Tax.Models.Ans = 155 / 12 := by
@@ -478,7 +478,7 @@ theorem he_value {T : ℕ} (hT : 1 ≤ T) (φ : ℝ → ℝ) (p : ℝ × ℝ) :
 theorem he_justified : heC.Justified (3 / 8, 1) := by
   refine ⟨⟨by norm_num, by norm_num, by norm_num, by norm_num⟩, fun p' hp' hsup => ?_⟩
   obtain ⟨hpref, φ, hφ, hlt⟩ := hsup
-  obtain ⟨T, hT, hT1⟩ := ((hpref (fun z => min z (57 / 32)) (chooser_min _)).and
+  obtain ⟨T, hT, hT1⟩ := ((hpref.apply (fun z => min z (57 / 32)) (chooser_min _)).and
     (Filter.eventually_ge_atTop 1)).exists
   rw [he_value hT1, he_value hT1] at hT
   have hL : Tax.Models.wHe (3 / 8, 1) 0 0 = 57 / 32 := by
@@ -2359,7 +2359,7 @@ theorem selfRegarding_needed :
       rw [value_id, value_id]
       norm_num [Fintype.sum_prod_type, Fin.sum_univ_three]
   · obtain rfl := hfree b x hx
-    obtain ⟨T, h1⟩ := (hsup.1 id chooser_id).exists
+    obtain ⟨T, h1⟩ := (Contract.PrefersP.apply hsup.1 id chooser_id).exists
     have e : Contract.valueP (hpC kd hna fun _ b => if b = 0 then 1 else if b = 1 then -3 else 0) T id
         ((hpC kd hna fun _ b => if b = 0 then 1 else if b = 1 then -3 else 0).welfare false) =
         (hpC kd hna fun _ b => if b = 0 then 1 else if b = 1 then -3 else 0).value T id false := rfl
@@ -2695,8 +2695,7 @@ theorem prefers_larger_fine (hrep : P.rep = 0) {L L' : P.San} (hp : L.1.2 = 0) (
   have h0 : ∀ L₀ : P.San, commits P L₀ (0, false) := fun _ => Or.inl rfl
   have h1 : ¬ commits P L (0, true) := fun h => h.elim (fun h' => Bool.noConfusion h') (fun h' => h' hd)
   have h1' : ¬ commits P L' (0, true) := fun h => h.elim (fun h' => Bool.noConfusion h') (fun h' => h' hd')
-  intro φ hφ
-  refine Filter.Eventually.of_forall fun T => ?_
+  refine Contract.Prefers.of_forall fun T φ hφ => ?_
   rw [value_eq, value_eq, wel_none P L _ 0 h1, wel_none P L _ 1 h1, wel_none P L' _ 0 h1',
     wel_none P L' _ 1 h1', wel_off P L false (h0 L), wel_vic P L false (h0 L),
     wel_off P L' false (h0 L'), wel_vic P L' false (h0 L'), hrep, hp, hp']

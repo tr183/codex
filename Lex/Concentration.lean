@@ -679,11 +679,11 @@ theorem prefers_iff {l l' : C.Law} {g w g' w' : ℝ} (hl : E.Gives l g w) (hl' :
     C.Prefers l l' ↔ ∀ φ, Chooser φ → lv φ E.p g' w' ≤ lv φ E.p g w := by
   constructor
   · intro h φ hφ
-    obtain ⟨T, hT, hpos⟩ := ((h φ hφ).and E.eventually_weight_pos).exists
+    obtain ⟨T, hT, hpos⟩ := ((h.apply φ hφ).and E.eventually_weight_pos).exists
     rw [E.value_eq hl', E.value_eq hl] at hT
     exact le_of_mul_le_mul_left hT hpos
-  · intro h φ hφ
-    exact Filter.Eventually.of_forall fun T => by
+  · intro h
+    exact Filter.Eventually.of_forall fun T φ hφ => by
       rw [E.value_eq hl', E.value_eq hl]
       exact mul_le_mul_of_nonneg_left (h φ hφ) (weight_nonneg C T)
 
@@ -998,7 +998,7 @@ being gets `g` when the decision is right and `w` when it is wrong, wrong with c
 theorem prefers_of_lv {l l' : C.Law} (E E' : Exposure C) {g w g' w' : ℝ} (hl : E.Gives l g w)
     (hl' : E'.Gives l' g' w')
     (h : ∀ φ, Chooser φ → lv φ E'.p g' w' ≤ lv φ E.p g w) : C.Prefers l l' :=
-  fun φ hφ => Filter.Eventually.of_forall fun T => by
+  Filter.Eventually.of_forall fun T φ hφ => by
     rw [E.value_eq hl, E'.value_eq hl']
     exact mul_le_mul_of_nonneg_left (h φ hφ) (weight_nonneg C T)
 

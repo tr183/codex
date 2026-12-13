@@ -270,7 +270,7 @@ theorem announced_not_superior {lDes lAnn : C.Law} {o : W.Being} {G : Finset W.B
     {hon : C.State → ℝ} (hE : Contract.Exception C lDes lAnn o G A hon)
     (hlt : Contract.pBad C o * A < Contract.honestTotal C o hon) : ¬ C.Superior lAnn lDes := by
   rintro ⟨hpref, -⟩
-  obtain ⟨T, h1, h2⟩ := ((hpref id chooser_id).and hE.netGain_eq).exists
+  obtain ⟨T, h1, h2⟩ := ((hpref.apply id chooser_id).and hE.netGain_eq).exists
   have h3 := Contract.value_id_sub (C := C) lDes lAnn T
   linarith
 
@@ -303,7 +303,7 @@ theorem announced_not_superior_below {lDes lAnn : C.Law} {o : W.Being} {G : Fins
     (hA : 0 < A) (h0 : 0 ≤ h) (hm : 0 < Contract.mass C)
     (hb : Contract.pBad C o / Contract.mass C < h / (h + A)) : ¬ C.Superior lAnn lDes := by
   rintro ⟨hpref, -⟩
-  obtain ⟨T, h1, h2⟩ := ((hpref id chooser_id).and ((util_designation_iff hE hh hA h0 hm).2 hb)).exists
+  obtain ⟨T, h1, h2⟩ := ((hpref.apply id chooser_id).and ((util_designation_iff hE hh hA h0 hm).2 hb)).exists
   linarith
 
 /-- **Under G3, with abuse at most the honest gain, announced criteria are never superior** (every chooser; Courts

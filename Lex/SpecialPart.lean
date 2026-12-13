@@ -999,7 +999,7 @@ theorem harassment_model :
       C.Superior lA lS ∧ C.Justified lA ∧ ¬ C.Justified lS := by
   let C := mk3 (kd := kd) (hna := hna) Unit Bool Unit wBH (fun _ _ _ => ()) (fun _ _ => True)
   have hsup : C.Superior true false := by
-    refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+    refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
       Filter.Eventually.of_forall fun T => ?_⟩
     · rw [mk3_value, mk3_value]
       simp [Fintype.sum_prod_type, Fin.sum_univ_three, wBH]

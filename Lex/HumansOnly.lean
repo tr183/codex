@@ -581,13 +581,13 @@ theorem value_eq_average (hN : NoAnimals W) (hG : Contract.CopiesShareGen W) (T 
 
 /-- **Without animals the veil's preference is the plain value's** (every chooser, premise CG). -/
 theorem prefers_iff_plain (hN : NoAnimals W) (hG : Contract.CopiesShareGen W) (b₀ : W.Being) (l l' : C.Law) :
-    C.Prefers l l' ↔ ∀ φ, Chooser φ → ∀ᶠ T in atTop, plainValue C T φ l' ≤ plainValue C T φ l := by
+    C.Prefers l l' ↔ ∀ᶠ T in atTop, ∀ φ, Chooser φ → plainValue C T φ l' ≤ plainValue C T φ l := by
   have hσ := standing_pos C b₀
   simp only [Contract.Prefers, value_eq_plain C hN hG b₀, mul_le_mul_iff_of_pos_left hσ]
 
 /-- **Without animals the veil's strict verdict is the plain value's** (every chooser, premise CG). -/
 theorem superior_iff_plain (hN : NoAnimals W) (hG : Contract.CopiesShareGen W) (b₀ : W.Being) (l l' : C.Law) :
-    C.Superior l l' ↔ (∀ φ, Chooser φ → ∀ᶠ T in atTop, plainValue C T φ l' ≤ plainValue C T φ l) ∧
+    C.Superior l l' ↔ (∀ᶠ T in atTop, ∀ φ, Chooser φ → plainValue C T φ l' ≤ plainValue C T φ l) ∧
       ∃ φ, Chooser φ ∧ ∀ᶠ T in atTop, plainValue C T φ l' < plainValue C T φ l := by
   have hσ := standing_pos C b₀
   rw [Contract.Superior, prefers_iff_plain C hN hG b₀]

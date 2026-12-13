@@ -317,7 +317,7 @@ theorem compensated_superior :
       ¬ (spaceC Bool Set.univ wRet fun _ _ => 2).Justified false ∧
       BadMinority (spaceC Bool Set.univ wRet fun _ _ => 2) := by
   have hsup : (spaceC Bool Set.univ wRet fun _ _ => 2).Superior true false := by
-    refine ⟨fun φ hφ => Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩, fun x => min x 0, chooser_min 0,
+    refine ⟨Filter.eventually_atTop.2 ⟨1, fun T hT φ hφ => ?_⟩, fun x => min x 0, chooser_min 0,
       Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩⟩
     · rw [spaceC_value hT, spaceC_value hT, wRet_total, wRet_total]
       simp only [Bool.false_eq_true, ↓reduceIte]
@@ -422,7 +422,7 @@ theorem royalty_consistent :
       ¬ (spaceC Bool Set.univ wRoy fun _ _ => 2).Justified true ∧
       BadMinority (spaceC Bool Set.univ wRoy fun _ _ => 2) := by
   have hsup : (spaceC Bool Set.univ wRoy fun _ _ => 2).Superior false true := by
-    refine ⟨fun φ hφ => Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩, fun x => min x 0, chooser_min 0,
+    refine ⟨Filter.eventually_atTop.2 ⟨1, fun T hT φ hφ => ?_⟩, fun x => min x 0, chooser_min 0,
       Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩⟩
     · rw [spaceC_value hT, spaceC_value hT, wRoy_total, wRoy_total]
       simp only [Bool.false_eq_true, ↓reduceIte]

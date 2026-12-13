@@ -254,6 +254,13 @@ import Lex.VeilAnimals
 import Lex.Review5
 import Lex.Review7
 import Lex.Review6
+import Lex.UniformHorizon
+import Lex.ModelCertify
+import Lex.Recount
+import Lex.Mergers
+import Lex.ContinuumExistence
+import Lex.StatusLifts
+import Lex.FoundationsGaps
 
 open Lean Elab Command
 

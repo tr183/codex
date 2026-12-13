@@ -734,7 +734,7 @@ theorem finder_consistent :
       ¬ (spaceC Bool Set.univ wFind fun _ _ => 2).Justified false ∧
       BadMinority (spaceC Bool Set.univ wFind fun _ _ => 2) := by
   have hsup : (spaceC Bool Set.univ wFind fun _ _ => 2).Superior true false := by
-    refine ⟨fun φ hφ => Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩, id, chooser_id,
+    refine ⟨Filter.eventually_atTop.2 ⟨1, fun T hT φ hφ => ?_⟩, id, chooser_id,
       Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩⟩
     · rw [spaceC_value hT, spaceC_value hT]
       simp only [wFind_state, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,

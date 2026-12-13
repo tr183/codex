@@ -130,7 +130,7 @@ theorem Regulation.not_superior_of_capture (hR : Contract.Regulation C G lf lr b
       exact le_rfl
   obtain ⟨b0, hb0⟩ := hG
   rintro ⟨hp, -⟩
-  obtain ⟨T, hT, hT0⟩ := ((hp φ hφ).and (eventually_ge_atTop (W.gen b0))).exists
+  obtain ⟨T, hT, hT0⟩ := ((hp.apply φ hφ).and (eventually_ge_atTop (W.gen b0))).exists
   have key : C.value T φ lr < C.value T φ lf := by
     rw [Contract.value_eq, Contract.value_eq]
     exact Finset.sum_lt_sum (fun b _ => mul_le_mul_of_nonneg_left (hall b) (C.chance_pos b).le)
@@ -145,7 +145,7 @@ theorem Regulation.incomparable (hR : Contract.Regulation C G lf lr base m y) (h
     (hgt : (∑ s ∈ C.states, C.prob s) * m < ∑ s ∈ C.states, C.prob s * y s) {s0 : C.State} (hs0 : y s0 < m) :
     ¬ C.Superior lf lr ∧ ¬ C.Superior lr lf := by
   refine ⟨fun ⟨hp, _⟩ => ?_, Regulation.not_superior_of_capture hR hG hs0⟩
-  obtain ⟨T, h1, h2⟩ := ((hp id chooser_id).and (hR.utilitarian hG hgt)).exists
+  obtain ⟨T, h1, h2⟩ := ((hp.apply id chooser_id).and (hR.utilitarian hG hgt)).exists
   exact absurd h1 (not_le.2 h2)
 
 /-- **Both are justified where they are the only feasible laws** (Chapter 5, Article M3(1), (2)). The general form

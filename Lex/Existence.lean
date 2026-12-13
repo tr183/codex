@@ -359,7 +359,7 @@ variable {σ}
 utilitarian sum is higher. -/
 theorem superior_of_sum {l l' : σ.L} (hw : ∀ φ, Chooser φ → σ.sum φ l' ≤ σ.sum φ l)
     (hs : σ.sum id l' < σ.sum id l) : σ.contract.Superior l l' :=
-  ⟨fun φ hφ => Filter.eventually_atTop.2 ⟨1, fun T hT => by
+  ⟨Filter.eventually_atTop.2 ⟨1, fun T hT φ hφ => by
       rw [σ.value_eq hT, σ.value_eq hT]; exact hw φ hφ⟩,
     id, chooser_id, Filter.eventually_atTop.2 ⟨1, fun T hT => by
       rw [σ.value_eq hT, σ.value_eq hT]; exact hs⟩⟩

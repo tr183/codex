@@ -114,7 +114,8 @@ open Concentration (lv exposure_p_eq)
 open Catastrophe (Hazard genW genW_nonneg)
 open Contract (Continues lot_two)
 open LongRun (Recurs FreshLeaks LeakBound IndependentLeaks Leaky Sure survival not_summable_of_ge
-  not_summable_of_eventually_ge OpenRelease dying_prefers_recurring dying_util_better)
+  not_summable_of_eventually_ge OpenRelease dying_prefers_recurring dying_prefers_recurring_uniform
+  dying_util_better)
 
 /-! ## 1. The training run above a threshold as the bottleneck (006.59(a)) -/
 
@@ -396,7 +397,7 @@ continuing future, controlled access is superior, however much the release gives
 theorem controlled_access_superior {Z Z' : Hazard C} {lR lC : C.Law} {gR gC w Q ρ : ℝ} {ε : ℕ → ℝ} {n₀ : ℕ}
     (hO : OpenRelease Z ε ρ n₀) (hF : Continues C) (hVR : Leaky Z lR gR w) (hVC : Leaky Z' lC gC w)
     (hwR : w ≤ gR) (hwC : w < gC) (hQ : ∀ n, Z'.q n ≤ Q) (hQ1 : Q < 1) : C.Superior lC lR :=
-  ⟨fun _ hφ => dying_prefers_recurring hO.recurs hF hVR hVC hwR hwC hQ hQ1 hφ, id, chooser_id,
+  ⟨dying_prefers_recurring_uniform hO.recurs hF hVR hVC hwR hwC hQ hQ1, id, chooser_id,
     dying_util_better hO.recurs hF hVR hVC hwR hwC hQ hQ1⟩
 
 /-- **(d) Release is then not justified** wherever controlled access is feasible. -/
@@ -1031,7 +1032,7 @@ being, with bad actors a minority, the treaty that caps, verifies and shares per
 chooser weakly, the utilitarian strictly), the treaty is justified, and the race is not. -/
 theorem race_model : BadMinority CR ∧ CR.Superior true false ∧ CR.Justified true ∧ ¬ CR.Justified false := by
   have hsup : CR.Superior true false := by
-    refine ⟨fun φ hφ => Eventually.of_forall fun T => race_model_prefers hφ T, id, chooser_id,
+    refine ⟨Eventually.of_forall fun T φ hφ => race_model_prefers hφ T, id, chooser_id,
       Eventually.of_forall fun T => ?_⟩
     rw [Worlds.mk3_value, Worlds.mk3_value]
     simp [wRace, Fintype.sum_prod_type, Fin.sum_univ_succ]

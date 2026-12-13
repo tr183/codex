@@ -604,7 +604,7 @@ theorem cCur_value (T : ℕ) (φ : ℝ → ℝ) (l : Bool) :
 /-- In the curtailment model the curtailment is superior to the liberty, for every chooser: the liberty's gain `1` to
 individual `0` is worth less than individual `1`'s loss `2` from the same level. -/
 theorem cCur_superior : CCur.Superior false true := by
-  refine ⟨fun φ hφ => Eventually.of_forall fun T => ?_, id, chooser_id, Eventually.of_forall fun T => ?_⟩
+  refine ⟨Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, Eventually.of_forall fun T => ?_⟩
   · rw [cCur_value, cCur_value]
     have h1 := Contract.chooser_incr hφ (a := -3) (b := -2) (c := -1) (d := 0) (by norm_num) (by norm_num) (by norm_num)
     have h2 := hφ.1 (show (-2 : ℝ) ≤ -1 by norm_num)

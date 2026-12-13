@@ -111,8 +111,8 @@ theorem lt_iff (T : ℕ) (φ : ℝ → ℝ) (l l' : C.Law) :
 /-- Every chooser's weak preference is unchanged by a lift. -/
 theorem prefers_iff (l l' : C.Law) : C'.Prefers (h.e l) (h.e l') ↔ C.Prefers l l' := by
   unfold Contract.Prefers
-  exact forall_congr' fun φ => forall_congr' fun _ =>
-    Filter.eventually_congr (Filter.Eventually.of_forall fun T => h.le_iff T φ l' l)
+  exact Filter.eventually_congr (Filter.Eventually.of_forall fun T =>
+    forall_congr' fun φ => forall_congr' fun _ => h.le_iff T φ l' l)
 
 /-- **Superiority is unchanged by a lift.** -/
 theorem superior_iff (l l' : C.Law) : C'.Superior (h.e l) (h.e l') ↔ C.Superior l l' := by

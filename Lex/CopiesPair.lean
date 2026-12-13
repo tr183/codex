@@ -185,16 +185,18 @@ structure PairOn (C : Contract W) (l l' : C.Law) (E : C.State → Prop) (a d : W
 
 variable {l l' : C.Law} {E : C.State → Prop} {a d : W.Being} {ba bd f c : ℝ}
 
-/-- Over every long enough horizon the difference of worth is the event's weight times the pair's weighted rise. -/
-theorem PairOn.value_sub (h : PairOn C l l' E a d ba bd f c) (φ : ℝ → ℝ) :
-    ∀ᶠ T in atTop, C.value T φ l - C.value T φ l' =
+/-- Over every long enough horizon (one for every valuation) the difference of worth is the event's weight times
+the pair's weighted rise. -/
+theorem PairOn.value_sub_unif (h : PairOn C l l' E a d ba bd f c) :
+    ∀ᶠ T in atTop, ∀ φ : ℝ → ℝ, C.value T φ l - C.value T φ l' =
       (emass C E * C.chance a) * (φ (ba + f) - φ (ba + f - f)) -
         (emass C E * C.chance d) * (φ bd - φ (bd - c)) := by
   classical
   have hS : ∀ s b, b ∉ ({a, d} : Finset W.Being) → C.welfare l s b = C.welfare l' s b := fun s b hb => by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb
     exact h.rest s b hb.1 hb.2
-  refine (Contract.eventually_value_sub _ hS φ).mono fun T hT => ?_
+  refine (Filter.eventually_ge_atTop (({a, d} : Finset W.Being).sup W.gen)).mono fun T hT' φ => ?_
+  have hT := Contract.value_sub_eq_delta _ hS φ fun _ hb => (Finset.le_sup hb).trans hT'
   rw [hT, add_sub_cancel_right]
   unfold Contract.delta emass
   have key : ∀ s ∈ C.states, ∑ b ∈ ({a, d} : Finset W.Being),
@@ -210,6 +212,13 @@ theorem PairOn.value_sub (h : PairOn C l l' E a d ba bd f c) (φ : ℝ → ℝ) 
   rw [Finset.sum_congr rfl key, ← Finset.sum_mul]
   ring
 
+/-- Over every long enough horizon the difference of worth is the event's weight times the pair's weighted rise. -/
+theorem PairOn.value_sub (h : PairOn C l l' E a d ba bd f c) (φ : ℝ → ℝ) :
+    ∀ᶠ T in atTop, C.value T φ l - C.value T φ l' =
+      (emass C E * C.chance a) * (φ (ba + f) - φ (ba + f - f)) -
+        (emass C E * C.chance d) * (φ bd - φ (bd - c)) :=
+  h.value_sub_unif.mono fun _ hT => hT φ
+
 /-- **Exact, for every chooser and any two chances.** For a pair moved on an event: every chooser weakly prefers `l`
 exactly when `GainCovers (chance a) (chance d) f c (ba + f) bd` (no loss at stake, or the gainer starts no higher than
 the loser ends and `chance d · c ≤ chance a · (f − (ba + f − bd)⁺)`); weakly prefers `l'` exactly when the reverse
@@ -223,7 +232,7 @@ theorem PairOn.exact (h : PairOn C l l' E a d ba bd f c) :
         ¬ GainCovers (C.chance a) (C.chance d) f c (ba + f) bd) := by
   have hm := emass_pos (C := C) h.happens
   have k := RetreatRegion.superior_iff_of_eq (mul_pos hm (C.chance_pos a)).le (mul_pos hm (C.chance_pos d)).le
-    h.gain h.loss (wA := ba + f) (wD := bd) h.value_sub
+    h.gain h.loss (wA := ba + f) (wD := bd) h.value_sub_unif
   simp only [Bridges.Shift.gainCovers_smul hm] at k
   exact k
 
@@ -430,8 +439,7 @@ theorem PairsW.pair (h : PairsW C l l' a d) {φ : ℝ → ℝ} (hφ : Chooser φ
 /-- **Every chooser weakly prefers `l'`** (any number of states, any chances, any amounts). -/
 theorem PairsW.prefers (h : PairsW C l l' a d) : C.Prefers l' l := by
   classical
-  intro φ hφ
-  refine (Contract.eventually_mem_pairs a d).mono fun T hT => ?_
+  refine (Contract.eventually_mem_pairs a d).mono fun T hT φ hφ => ?_
   unfold Contract.value
   refine Finset.sum_le_sum fun s _ => ?_
   have hw : ∀ b, 0 ≤ C.prob s * C.chance b := fun b => (mul_pos (C.prob_pos s) (C.chance_pos b)).le
@@ -505,7 +513,7 @@ theorem transfer_not_prefers_of_chance_lt (h : Transfer C lN lS p r t) (hch : C.
   have hS : ∀ s b, b ∉ ({p, r} : Finset W.Being) → C.welfare lS s b = C.welfare lN s b := fun s b hb => by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb
     exact hsame s b hb.1 hb.2
-  obtain ⟨T, h1, h2⟩ := ((hP id chooser_id).and (Contract.eventually_value_sub _ hS id)).exists
+  obtain ⟨T, h1, h2⟩ := ((hP.apply id chooser_id).and (Contract.eventually_value_sub _ hS id)).exists
   have hd : Contract.delta C {p, r} id lS lN = ∑ s ∈ C.states, C.prob s * ((C.chance r - C.chance p) * t s) := by
     unfold Contract.delta
     refine Finset.sum_congr rfl fun s _ => ?_
@@ -559,7 +567,7 @@ theorem payer_prefers_iff (hC : Torts.Compensation C l l' k R y d) :
   have hS : ∀ s b, b ∉ insert k R → C.welfare l' s b = C.welfare l s b := hC.out
   constructor
   · intro hP
-    obtain ⟨T, h1, h2⟩ := ((hP id chooser_id).and (Contract.eventually_value_sub _ hS id)).exists
+    obtain ⟨T, h1, h2⟩ := ((hP.apply id chooser_id).and (Contract.eventually_value_sub _ hS id)).exists
     have := hC.gap_id
     linarith
   · intro hU
@@ -739,7 +747,7 @@ theorem perPolicy_not_prefers (h : PerPolicy C G lR lP v) (hpos : 0 < ∑ b ∈ 
     ¬ C.Prefers lP lR := by
   intro hP
   have hS : ∀ s b, b ∉ G → C.welfare lP s b = C.welfare lR s b := fun s b hb => (h.others s b hb).symm
-  obtain ⟨T, h1, h2⟩ := ((hP id chooser_id).and (Contract.eventually_value_sub _ hS id)).exists
+  obtain ⟨T, h1, h2⟩ := ((hP.apply id chooser_id).and (Contract.eventually_value_sub _ hS id)).exists
   have hd : Contract.delta C G id lP lR = -∑ b ∈ G, C.chance b * margin C lR v b := by
     unfold Contract.delta margin
     rw [Finset.sum_comm, ← Finset.sum_neg_distrib]

@@ -252,8 +252,7 @@ shares `l` and `m` out evenly, every chooser weakly prefers `lsh` to `l` (Jensen
 valued as `l` is). -/
 theorem prefers_shares {b b' : W.Being} (hc : C.chance b = C.chance b') {l m lsh : C.Law}
     (hm : Mirrors C b b' l m) (hs : Shares C l m lsh) : C.Prefers lsh l := by
-  intro φ hφ
-  refine Filter.eventually_atTop.2 ⟨max (W.gen b) (W.gen b'), fun T hT => ?_⟩
+  refine Filter.eventually_atTop.2 ⟨max (W.gen b) (W.gen b'), fun T hT φ hφ => ?_⟩
   have h := value_shares_ge hs hφ T
   rw [value_mirror hc hm φ (le_of_max_le_left hT) (le_of_max_le_right hT)] at h
   linarith
@@ -567,12 +566,15 @@ beings of equal chance, a law is superior to `l` exactly when it is superior to 
 theorem superior_mirror_iff {b b' : W.Being} (hc : C.chance b = C.chance b') {l m : C.Law}
     (hm : Mirrors C b b' l m) (l' : C.Law) : C.Superior l' l ↔ C.Superior l' m := by
   have key : ∀ φ, ∀ᶠ T in Filter.atTop, C.value T φ m = C.value T φ l := eventually_value_mirror hc hm
+  have keyU : ∀ᶠ T in Filter.atTop, ∀ φ, C.value T φ m = C.value T φ l :=
+    Filter.eventually_atTop.2 ⟨max (W.gen b) (W.gen b'), fun _ hT φ =>
+      value_mirror hc hm φ (le_of_max_le_left hT) (le_of_max_le_right hT)⟩
   constructor
   · rintro ⟨hp, φ, hφ, hs⟩
-    refine ⟨fun ψ hψ => ((hp ψ hψ).and (key ψ)).mono fun T ⟨h1, h2⟩ => h2 ▸ h1, φ, hφ,
+    refine ⟨(hp.and keyU).mono fun T ⟨h1, h2⟩ ψ hψ => (h2 ψ) ▸ h1 ψ hψ, φ, hφ,
       (hs.and (key φ)).mono fun T ⟨h1, h2⟩ => h2 ▸ h1⟩
   · rintro ⟨hp, φ, hφ, hs⟩
-    refine ⟨fun ψ hψ => ((hp ψ hψ).and (key ψ)).mono fun T ⟨h1, h2⟩ => h2 ▸ h1, φ, hφ,
+    refine ⟨(hp.and keyU).mono fun T ⟨h1, h2⟩ ψ hψ => (h2 ψ) ▸ h1 ψ hψ, φ, hφ,
       (hs.and (key φ)).mono fun T ⟨h1, h2⟩ => h2 ▸ h1⟩
 
 /-- **(c) No reason can make the veil favour one of two interchangeable beings over the other.** If `l` is
@@ -1261,7 +1263,7 @@ theorem copies_ne : copies (W := world cap) 0 ≠ copies (W := world cap) 2 :=
 /-- Every chooser weakly prefers giving the good to the individual over giving it to the copy, and the
 utilitarian strictly. -/
 theorem superior_h_a : C.Superior .h .a := by
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
     Filter.Eventually.of_forall fun T => ?_⟩
   · have hm : φ 0 ≤ φ 1 := hφ.1 zero_le_one
     rw [value_eq, value_eq]
@@ -1372,7 +1374,7 @@ noncomputable abbrev C : Contract (world cap) :=
 /-- Withholding the right from the powerful individual is superior to giving it to both: every chooser weakly
 prefers it (concavity), and `min (·, 1/2)` strictly. -/
 theorem superior_r0_e : C.Superior .r0 .e := by
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, fun z => min z (1 / 2), chooser_min _,
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, fun z => min z (1 / 2), chooser_min _,
     Filter.Eventually.of_forall fun T => ?_⟩
   · have hm := chooser_mid hφ 0 1
     rw [value_eq, value_eq]
@@ -1384,7 +1386,7 @@ theorem superior_r0_e : C.Superior .r0 .e := by
 /-- It is superior to withholding the right from the merged being instead (monotonicity; the utilitarian
 strictly). -/
 theorem superior_r0_r1 : C.Superior .r0 .r1 := by
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
     Filter.Eventually.of_forall fun T => ?_⟩
   · have hm : φ 0 ≤ φ (1 / 2) := hφ.1 (by norm_num)
     rw [value_eq, value_eq]
@@ -1395,7 +1397,7 @@ theorem superior_r0_r1 : C.Superior .r0 .r1 := by
 
 /-- And to withholding it from both. -/
 theorem superior_r0_n : C.Superior .r0 .n := by
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
     Filter.Eventually.of_forall fun T => ?_⟩
   · have hm : φ (1 / 2) ≤ φ 1 := hφ.1 (by norm_num)
     rw [value_eq, value_eq]

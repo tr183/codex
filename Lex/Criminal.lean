@@ -264,7 +264,7 @@ theorem superior {r : R} (hd : D.Deters r) (hs : D.HarmSevere) (hp : D.Pays r) :
   have hχV := C.chance_pos D.victim
   have hh := D.harm_pos
   unfold Pays at hp
-  refine ⟨fun φ hφ => hev.mono fun T hT => ?_, id, chooser_id, hev.mono fun T hT => ?_⟩
+  refine ⟨hev.mono fun T hT φ hφ => ?_, id, chooser_id, hev.mono fun T hT => ?_⟩
   · have e := D.value_sub_eq φ hT.1 hT.2 hd
     have hch := DueProcess.chord_le hφ D.harm_pos D.pen_pos hs.finish hs.start
     have hLV : 0 ≤ φ D.wV - φ (D.wV - D.harm) := sub_nonneg.2 (hφ.1 (by linarith))
@@ -1380,7 +1380,7 @@ theorem selfRegarding_needed :
       rw [value_id, value_id]
       simp
   · obtain rfl := hfree b x hx
-    obtain ⟨T, h1⟩ := (hsup.1 id chooser_id).exists
+    obtain ⟨T, h1⟩ := (Contract.PrefersP.apply hsup.1 id chooser_id).exists
     have e : Contract.valueP (hpC kd hna fun _ b => if b = 0 then 1 else -3) T id
         ((hpC kd hna fun _ b => if b = 0 then 1 else -3).welfare false) =
         (hpC kd hna fun _ b => if b = 0 then 1 else -3).value T id false := rfl
@@ -1770,8 +1770,7 @@ theorem prefers_larger_fine (hrep : P.rep = 0) {L L' : P.San} (hp : L.1.2 = 0) (
   have h0 : ∀ L₀ : P.San, P.commits L₀ (0, false) := fun _ => Or.inl rfl
   have h1 : ¬ P.commits L (0, true) := fun h => h.elim (fun h' => Bool.noConfusion h') (fun h' => h' hd)
   have h1' : ¬ P.commits L' (0, true) := fun h => h.elim (fun h' => Bool.noConfusion h') (fun h' => h' hd')
-  intro φ hφ
-  refine Filter.Eventually.of_forall fun T => ?_
+  refine Contract.Prefers.of_forall fun T φ hφ => ?_
   rw [P.value_eq, P.value_eq, P.wel_none L _ 0 h1, P.wel_none L _ 1 h1, P.wel_none L' _ 0 h1',
     P.wel_none L' _ 1 h1', P.wel_off L 0 false (h0 L), P.wel_vic L 0 false 1 (h0 L) (by decide),
     P.wel_off L' 0 false (h0 L'), P.wel_vic L' 0 false 1 (h0 L') (by decide), hrep, hp, hp']

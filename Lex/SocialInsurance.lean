@@ -824,7 +824,7 @@ theorem ward_stands {compt : C.State → W.Being → Prop} {l l' : C.Law} {b : W
     exact Freedom.judged_of_not_capable (hb s)
   rw [hj]
   intro hp
-  obtain ⟨T, h1, h2⟩ := ((hp φ hφ).and h).exists
+  obtain ⟨T, h1, h2⟩ := ((hp.apply φ hφ).and h).exists
   rw [value_eq_valueP, value_eq_valueP] at h2
   linarith
 
@@ -1123,7 +1123,7 @@ theorem s_results : cS.Superior .mand .free ∧ cS.Justified .mand ∧ ¬ cS.Jus
     (∀ compt : cS.State → worldK.Being → Prop,
       ¬ cS.PrefersP (cS.judged compt .mand .free 1) (cS.welfare .mand)) ∧ BadMinority cS := by
   have hsup : cS.Superior .mand .free := by
-    refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+    refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
       Filter.Eventually.of_forall fun T => ?_⟩
     · rw [mk_value, mk_value]
       simp only [Fin.sum_univ_three, wS]

@@ -542,7 +542,7 @@ theorem split_card_pos (T : ℕ) : (0 : ℝ) < (World.upto (W := Subsidiarity.Mo
 /-- Not every chooser prefers level `0`'s law: the utilitarian strictly prefers level `1`'s. -/
 theorem split_not_prefers01 : ¬ split.Prefers 0 1 := by
   intro h
-  obtain ⟨T, hT⟩ := (h id chooser_id).exists
+  obtain ⟨T, hT⟩ := (h.apply id chooser_id).exists
   rw [split_value, split_value] at hT
   have := split_card_pos T
   simp only [splitF, id] at hT
@@ -552,7 +552,7 @@ theorem split_not_prefers01 : ¬ split.Prefers 0 1 := by
 /-- Not every chooser prefers level `1`'s law: the cautious chooser `min (·) 1` strictly prefers level `0`'s. -/
 theorem split_not_prefers10 : ¬ split.Prefers 1 0 := by
   intro h
-  obtain ⟨T, hT⟩ := (h (fun x => min x 1) (chooser_min 1)).exists
+  obtain ⟨T, hT⟩ := (h.apply (fun x => min x 1) (chooser_min 1)).exists
   rw [split_value, split_value] at hT
   have := split_card_pos T
   simp only [splitF] at hT

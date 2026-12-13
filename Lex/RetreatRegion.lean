@@ -148,16 +148,16 @@ section Values
 
 variable {W : World} {C : Contract W}
 
-/-- Where two laws differ only for the beings `G s` in each state, the difference of their worth to a chooser, over
-every long enough horizon, is the weighted difference over those beings. -/
-theorem value_sub_local {l l' : C.Law} (G : C.State → Finset W.Being)
-    (hout : ∀ s b, b ∉ G s → C.welfare l s b = C.welfare l' s b) (φ : ℝ → ℝ) :
-    ∀ᶠ T in atTop, C.value T φ l - C.value T φ l' =
+/-- Where two laws differ only for the beings `G s` in each state, the difference of their worth to every valuation,
+over every long enough horizon (one horizon for all valuations), is the weighted difference over those beings. -/
+theorem value_sub_local_unif {l l' : C.Law} (G : C.State → Finset W.Being)
+    (hout : ∀ s b, b ∉ G s → C.welfare l s b = C.welfare l' s b) :
+    ∀ᶠ T in atTop, ∀ φ : ℝ → ℝ, C.value T φ l - C.value T φ l' =
       ∑ s ∈ C.states, ∑ b ∈ G s, C.prob s * C.chance b * (φ (C.welfare l s b) - φ (C.welfare l' s b)) := by
   have hev : ∀ᶠ T in atTop, ∀ s ∈ C.states, ∀ b ∈ G s, b ∈ W.upto T :=
     (Filter.eventually_all_finset _).2 fun s _ => (Filter.eventually_all_finset _).2 fun b _ =>
       (eventually_ge_atTop (W.gen b)).mono fun T hT => W.mem_upto.2 hT
-  refine hev.mono fun T hT => ?_
+  refine hev.mono fun T hT φ => ?_
   unfold Contract.value
   rw [← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun s hs => ?_
@@ -165,17 +165,25 @@ theorem value_sub_local {l l' : C.Law} (G : C.State → Finset W.Being)
     rw [hout s b hb]; ring)]
   exact Finset.sum_congr rfl fun b _ => by ring
 
-/-- If the difference of worth is eventually a number `D φ` for each chooser, every chooser weakly prefers `l` to `l'`
-exactly when `D φ ≥ 0` for all of them. -/
+/-- Where two laws differ only for the beings `G s` in each state, the difference of their worth to a chooser, over
+every long enough horizon, is the weighted difference over those beings. -/
+theorem value_sub_local {l l' : C.Law} (G : C.State → Finset W.Being)
+    (hout : ∀ s b, b ∉ G s → C.welfare l s b = C.welfare l' s b) (φ : ℝ → ℝ) :
+    ∀ᶠ T in atTop, C.value T φ l - C.value T φ l' =
+      ∑ s ∈ C.states, ∑ b ∈ G s, C.prob s * C.chance b * (φ (C.welfare l s b) - φ (C.welfare l' s b)) :=
+  (value_sub_local_unif G hout).mono fun _ hT => hT φ
+
+/-- If the difference of worth is eventually (over one horizon for all valuations) a number `D φ` for each valuation,
+every chooser weakly prefers `l` to `l'` exactly when `D φ ≥ 0` for all of them. -/
 theorem prefers_iff_of_eq {l l' : C.Law} {D : (ℝ → ℝ) → ℝ}
-    (hD : ∀ φ, ∀ᶠ T in atTop, C.value T φ l - C.value T φ l' = D φ) :
+    (hD : ∀ᶠ T in atTop, ∀ φ, C.value T φ l - C.value T φ l' = D φ) :
     C.Prefers l l' ↔ ∀ φ, Chooser φ → 0 ≤ D φ := by
   constructor
   · intro h φ hφ
-    obtain ⟨T, h1, h2⟩ := ((h φ hφ).and (hD φ)).exists
-    linarith
-  · intro h φ hφ
-    exact (hD φ).mono fun T hT => by linarith [h φ hφ]
+    obtain ⟨T, h1, h2⟩ := ((h.apply φ hφ).and hD).exists
+    linarith [h2 φ]
+  · intro h
+    exact hD.mono fun T hT φ hφ => by linarith [h φ hφ, hT φ]
 
 /-- ... and some chooser strictly prefers `l` exactly when `D φ > 0` for some chooser. -/
 theorem strict_iff_of_eq {l l' : C.Law} {D : (ℝ → ℝ) → ℝ}
@@ -192,13 +200,17 @@ theorem strict_iff_of_eq {l l' : C.Law} {D : (ℝ → ℝ) → ℝ}
 (loss)` as in `gain_covers_iff`, then `l` is superior to `l'` exactly when `GainCovers P Q f c wA wD` holds and the
 reverse comparison `GainCovers Q P c f wD wA` fails. -/
 theorem superior_iff_of_eq {l l' : C.Law} {P Q f c wA wD : ℝ} (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hf : 0 ≤ f) (hc : 0 ≤ c)
-    (hD : ∀ φ, ∀ᶠ T in atTop, C.value T φ l - C.value T φ l' =
+    (hD : ∀ᶠ T in atTop, ∀ φ, C.value T φ l - C.value T φ l' =
       P * (φ wA - φ (wA - f)) - Q * (φ wD - φ (wD - c))) :
     (C.Prefers l l' ↔ GainCovers P Q f c wA wD) ∧ (C.Prefers l' l ↔ GainCovers Q P c f wD wA) ∧
       (C.Superior l l' ↔ GainCovers P Q f c wA wD ∧ ¬ GainCovers Q P c f wD wA) ∧
       (C.Superior l' l ↔ GainCovers Q P c f wD wA ∧ ¬ GainCovers P Q f c wA wD) := by
-  have hD' : ∀ φ, ∀ᶠ T in atTop, C.value T φ l' - C.value T φ l =
-      Q * (φ wD - φ (wD - c)) - P * (φ wA - φ (wA - f)) := fun φ => (hD φ).mono fun T hT => by linarith
+  have hD' : ∀ᶠ T in atTop, ∀ φ, C.value T φ l' - C.value T φ l =
+      Q * (φ wD - φ (wD - c)) - P * (φ wA - φ (wA - f)) := hD.mono fun T hT φ => by linarith [hT φ]
+  have hDφ : ∀ φ, ∀ᶠ T in atTop, C.value T φ l - C.value T φ l' =
+      P * (φ wA - φ (wA - f)) - Q * (φ wD - φ (wD - c)) := fun φ => hD.mono fun T hT => hT φ
+  have hDφ' : ∀ φ, ∀ᶠ T in atTop, C.value T φ l' - C.value T φ l =
+      Q * (φ wD - φ (wD - c)) - P * (φ wA - φ (wA - f)) := fun φ => hD'.mono fun T hT => hT φ
   have e1 : C.Prefers l l' ↔ GainCovers P Q f c wA wD := by
     rw [prefers_iff_of_eq hD, ← gain_covers_iff hP hQ hf hc]
     exact forall_congr' fun φ => imp_congr_right fun _ => sub_nonneg
@@ -206,11 +218,11 @@ theorem superior_iff_of_eq {l l' : C.Law} {P Q f c wA wD : ℝ} (hP : 0 ≤ P) (
     rw [prefers_iff_of_eq hD', ← gain_covers_iff hQ hP hc hf]
     exact forall_congr' fun φ => imp_congr_right fun _ => sub_nonneg
   have s1 : (∃ φ, Chooser φ ∧ ∀ᶠ T in atTop, C.value T φ l' < C.value T φ l) ↔ ¬ C.Prefers l' l := by
-    rw [strict_iff_of_eq hD, prefers_iff_of_eq hD']
+    rw [strict_iff_of_eq hDφ, prefers_iff_of_eq hD']
     push Not
     exact exists_congr fun φ => and_congr_right fun _ => sub_pos.symm.trans (by constructor <;> intro h <;> linarith)
   have s2 : (∃ φ, Chooser φ ∧ ∀ᶠ T in atTop, C.value T φ l < C.value T φ l') ↔ ¬ C.Prefers l l' := by
-    rw [strict_iff_of_eq hD', prefers_iff_of_eq hD]
+    rw [strict_iff_of_eq hDφ', prefers_iff_of_eq hD]
     push Not
     exact exists_congr fun φ => and_congr_right fun _ => by constructor <;> intro h <;> linarith
   refine ⟨e1, e2, ?_, ?_⟩
@@ -296,9 +308,9 @@ theorem foughtMass_le {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD
 /-- **The worth of the duty, exactly.** For every valuation `φ`, over every long enough horizon, the duty to retreat is
 worth to `φ`, beyond standing, the fought weight times `φ`'s rise over the attacker's force cost, less the attack weight
 times its rise over the defender's retreat cost. -/
-theorem value_sub_eq {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD : ℝ}
-    (h : RetreatAt C lS lR att vic c f wA wD) (φ : ℝ → ℝ) :
-    ∀ᶠ T in atTop, C.value T φ lR - C.value T φ lS =
+theorem value_sub_eq_unif {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD : ℝ}
+    (h : RetreatAt C lS lR att vic c f wA wD) :
+    ∀ᶠ T in atTop, ∀ φ : ℝ → ℝ, C.value T φ lR - C.value T φ lS =
       foughtMass C lS lR att vic c f wA wD * (φ wA - φ (wA - f)) -
         attackMass C lS lR att vic c f wA wD * (φ wD - φ (wD - c)) := by
   classical
@@ -306,8 +318,8 @@ theorem value_sub_eq {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD 
     intro s b hb
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb
     exact (h.others s b hb.1 hb.2).symm
-  refine (value_sub_local (fun s => {att s, vic s}) hout φ).mono fun T hT => ?_
-  rw [hT]
+  refine (value_sub_local_unif (fun s => {att s, vic s}) hout).mono fun T hT φ => ?_
+  rw [hT φ]
   have hs : ∀ s, ∑ b ∈ ({att s, vic s} : Finset W.Being),
       C.prob s * C.chance b * (φ (C.welfare lR s b) - φ (C.welfare lS s b)) =
       (if FoughtAt C lS lR att vic c f wA wD s then C.prob s * C.chance (att s) else 0) * (φ wA - φ (wA - f)) -
@@ -332,6 +344,14 @@ theorem value_sub_eq {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD 
     ← Finset.sum_filter, ← Finset.sum_filter]
   rfl
 
+/-- `value_sub_eq_unif` for one valuation. -/
+theorem value_sub_eq {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD : ℝ}
+    (h : RetreatAt C lS lR att vic c f wA wD) (φ : ℝ → ℝ) :
+    ∀ᶠ T in atTop, C.value T φ lR - C.value T φ lS =
+      foughtMass C lS lR att vic c f wA wD * (φ wA - φ (wA - f)) -
+        attackMass C lS lR att vic c f wA wD * (φ wD - φ (wD - c)) :=
+  (value_sub_eq_unif h).mono fun _ hT => hT φ
+
 /-- **A duty to retreat, exactly, at any starting levels (every chooser; Article R25(4)).** Write `F` for the fought
 weight, `M` for the attack weight (`F ≤ M`; the share of attacks fought is `F / M`). Every chooser weakly prefers the
 duty exactly when `GainCovers F M f c wA wD`; every chooser weakly prefers standing exactly when
@@ -350,7 +370,7 @@ theorem retreat_exact {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD
       (C.Superior lS lR ↔ GainCovers (attackMass C lS lR att vic c f wA wD) (foughtMass C lS lR att vic c f wA wD)
         c f wD wA ∧ ¬ GainCovers (foughtMass C lS lR att vic c f wA wD) (attackMass C lS lR att vic c f wA wD)
         f c wA wD) :=
-  superior_iff_of_eq foughtMass_nonneg (foughtMass_nonneg.trans foughtMass_le) hf hc (value_sub_eq h)
+  superior_iff_of_eq foughtMass_nonneg (foughtMass_nonneg.trans foughtMass_le) hf hc (value_sub_eq_unif h)
 
 /-- **The duty to retreat at a common baseline: every chooser (Article R25(4)).** Where attacker and defender start
 level (`wA = wD = w`), every chooser weakly prefers the duty exactly when `c · M ≤ f · F`: the retreat cost is at most
@@ -594,9 +614,9 @@ theorem sum_members {G : Finset W.Being} {k : ℕ} (hk : G.card = k) {g : W.Bein
 /-- **The worth of a polity's duty to retreat, exactly, for its members.** For every valuation `φ`, over every long
 enough horizon, the duty is worth to `φ`, beyond standing, `n` times the fought weight times `φ`'s rise over a member's
 share `a` of the force, less `m` times the attack weight times its rise over a member's share `d` of the retreat. -/
-theorem group_value_sub_eq {lS lR : C.Law} {A D : C.State → Finset W.Being} {n m : ℕ} {κ : C.State → ℝ}
-    {a d wA wD : ℝ} (h : RetreatGroup C lS lR A D n m κ a d wA wD) (φ : ℝ → ℝ) :
-    ∀ᶠ T in atTop, C.value T φ lR - C.value T φ lS =
+theorem group_value_sub_eq_unif {lS lR : C.Law} {A D : C.State → Finset W.Being} {n m : ℕ} {κ : C.State → ℝ}
+    {a d wA wD : ℝ} (h : RetreatGroup C lS lR A D n m κ a d wA wD) :
+    ∀ᶠ T in atTop, ∀ φ : ℝ → ℝ, C.value T φ lR - C.value T φ lS =
       (n * groupFoughtMass C lS lR A D κ a d wA wD) * (φ wA - φ (wA - a)) -
         (m * groupAttackMass C lS lR A D κ a d wA wD) * (φ wD - φ (wD - d)) := by
   classical
@@ -604,8 +624,8 @@ theorem group_value_sub_eq {lS lR : C.Law} {A D : C.State → Finset W.Being} {n
     intro s b hb
     rw [Finset.mem_union, not_or] at hb
     exact (h.others s b hb.1 hb.2).symm
-  refine (value_sub_local (fun s => A s ∪ D s) hout φ).mono fun T hT => ?_
-  rw [hT]
+  refine (value_sub_local_unif (fun s => A s ∪ D s) hout).mono fun T hT φ => ?_
+  rw [hT φ]
   have hs : ∀ s, ∑ b ∈ A s ∪ D s, C.prob s * C.chance b * (φ (C.welfare lR s b) - φ (C.welfare lS s b)) =
       n * ((if GroupFought C lS lR A D a d wA wD s then C.prob s * κ s else 0) * (φ wA - φ (wA - a))) -
       m * ((if GroupFought C lS lR A D a d wA wD s ∨ GroupLet C lS lR A D d wA wD s then C.prob s * κ s else 0) *
@@ -634,6 +654,14 @@ theorem group_value_sub_eq {lS lR : C.Law} {A D : C.State → Finset W.Being} {n
     ← Finset.sum_mul, ← Finset.sum_mul, ← Finset.sum_filter, ← Finset.sum_filter]
   unfold groupFoughtMass groupAttackMass
   ring
+
+/-- `group_value_sub_eq_unif` for one valuation. -/
+theorem group_value_sub_eq {lS lR : C.Law} {A D : C.State → Finset W.Being} {n m : ℕ} {κ : C.State → ℝ}
+    {a d wA wD : ℝ} (h : RetreatGroup C lS lR A D n m κ a d wA wD) (φ : ℝ → ℝ) :
+    ∀ᶠ T in atTop, C.value T φ lR - C.value T φ lS =
+      (n * groupFoughtMass C lS lR A D κ a d wA wD) * (φ wA - φ (wA - a)) -
+        (m * groupAttackMass C lS lR A D κ a d wA wD) * (φ wD - φ (wD - d)) :=
+  (group_value_sub_eq_unif h).mono fun _ hT => hT φ
 
 theorem groupFoughtMass_nonneg {lS lR : C.Law} {A D : C.State → Finset W.Being} {n m : ℕ} {κ : C.State → ℝ}
     {a d wA wD : ℝ} (h : RetreatGroup C lS lR A D n m κ a d wA wD) : 0 ≤ groupFoughtMass C lS lR A D κ a d wA wD :=
@@ -667,7 +695,7 @@ theorem group_retreat_exact {lS lR : C.Law} {A D : C.State → Finset W.Being} {
         (m * groupAttackMass C lS lR A D κ a d wA wD) a d wA wD) :=
   superior_iff_of_eq (mul_nonneg (Nat.cast_nonneg n) (groupFoughtMass_nonneg h))
     (mul_nonneg (Nat.cast_nonneg m) ((groupFoughtMass_nonneg h).trans (groupFoughtMass_le h))) ha hd
-    (group_value_sub_eq h)
+    (group_value_sub_eq_unif h)
 
 /-- **Polities at a common baseline (every chooser; Article I17(5)).** Where every member starts at `w`, every chooser
 weakly prefers the duty exactly when `m d M ≤ n a F` (the polities' total costs, `c = m d` and `f = n a`, satisfy the

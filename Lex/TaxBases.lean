@@ -1502,7 +1502,7 @@ schedule's welfare profile does. Its top type is undistorted and its lower types
 theorem s3_justified : s3C.Justified (c3, y3) ∧ BadMinority s3C := by
   refine ⟨⟨s3_admissible, fun l' hl' hsup => ?_⟩, econS_badMinority⟩
   obtain ⟨hpref, φ, hφ, hlt⟩ := hsup
-  obtain ⟨T, hT, hT1⟩ := ((hpref _ (chooser_min (5 / 6))).and (Filter.eventually_ge_atTop 1)).exists
+  obtain ⟨T, hT, hT1⟩ := ((hpref.apply _ (chooser_min (5 / 6))).and (Filter.eventually_ge_atTop 1)).exists
   rw [econS_value hT1, econS_value hT1] at hT
   simp only [Fin.sum_univ_three, w3] at hT
   have hS := s3_shape
@@ -1710,7 +1710,7 @@ prefers it, the utilitarian strictly, so no tax is not justified. Where every bu
 loss (`excise_loss`). -/
 theorem excise_internality : eC.Superior (1 / 2) 0 ∧ ¬ eC.Justified 0 ∧ BadMinority eC := by
   have hsup : eC.Superior (1 / 2) 0 := by
-    refine ⟨fun φ hφ => Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩, id, chooser_id,
+    refine ⟨Filter.eventually_atTop.2 ⟨1, fun T hT φ hφ => ?_⟩, id, chooser_id,
       Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩⟩
     · rw [econS_value hT, econS_value hT]
       simp only [Fin.sum_univ_three, wE]

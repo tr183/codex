@@ -861,6 +861,55 @@ theorem eventually_prefers {φ : ℝ → ℝ} (hφ : Chooser φ) {M Rx Ex Ry Ey 
     have := key T
     nlinarith [mul_nonneg (hRy T) hay]
 
+/-- **The chord bound.** For a chooser, the gain from a catastrophe outcome `wx` to any no-lower welfare `gx` is at
+most `K = max 1 ((gx - wx) / (wy - wx))` times the gain from `wx` to a better catastrophe outcome `wy`: monotonicity
+when `gx ≤ wy`, concavity (slopes fall) when `wy < gx`. `K` does not depend on the chooser. -/
+theorem chooser_chord_bound {φ : ℝ → ℝ} (hφ : Chooser φ) {gx wx wy : ℝ} (hw : wx < wy) :
+    φ gx - φ wx ≤ max 1 ((gx - wx) / (wy - wx)) * (φ wy - φ wx) := by
+  have hδ : 0 ≤ φ wy - φ wx := sub_nonneg.2 (hφ.1 hw.le)
+  rcases le_or_gt gx wy with h | h
+  · have := hφ.1 h
+    nlinarith [le_max_left 1 ((gx - wx) / (wy - wx))]
+  · have hs := hφ.2.slope_anti_adjacent (Set.mem_univ wx) (Set.mem_univ gx) hw h
+    have hd : 0 < wy - wx := sub_pos.2 hw
+    have hd' : 0 < gx - wy := sub_pos.2 h
+    rw [div_le_div_iff₀ hd' hd] at hs
+    have hK : (gx - wx) / (wy - wx) * (φ wy - φ wx) ≤ max 1 ((gx - wx) / (wy - wx)) * (φ wy - φ wx) :=
+      mul_le_mul_of_nonneg_right (le_max_right _ _) hδ
+    have e : (gx - wx) / (wy - wx) * (φ wy - φ wx) * (wy - wx) = (gx - wx) * (φ wy - φ wx) := by
+      field_simp
+    have : φ gx - φ wx ≤ (gx - wx) / (wy - wx) * (φ wy - φ wx) := by
+      rw [← mul_le_mul_iff_of_pos_right hd, e]
+      nlinarith
+    linarith
+
+/-- **`eventually_prefers`, with one horizon for every chooser.** In the configuration of `eventually_prefers`,
+the horizon past which every chooser weakly prefers `y` is the same for all choosers: by `chooser_chord_bound`, the
+share `ε = 1 / max 1 ((gx - wx) / (wy - wx))` of positions before a catastrophe serves every chooser at once. -/
+theorem eventually_prefers_uniform {M Rx Ex Ry Ey : ℕ → ℝ} {gx wx gy wy : ℝ}
+    (hx : ∀ T, Rx T + Ex T = M T) (hy : ∀ T, Ry T + Ey T = M T) (hRx : ∀ T, 0 ≤ Rx T) (hRy : ∀ T, 0 ≤ Ry T)
+    (hsmall : ∀ ε > 0, ∀ᶠ T in Filter.atTop, Rx T ≤ ε * M T) (_hwx : wx ≤ gx) (hwy : wy ≤ gy) (hw : wx < wy) :
+    ∀ᶠ T in Filter.atTop, ∀ φ, Chooser φ → Rx T * φ gx + Ex T * φ wx ≤ Ry T * φ gy + Ey T * φ wy := by
+  set K := max 1 ((gx - wx) / (wy - wx)) with hKdef
+  have hK1 : 1 ≤ K := le_max_left _ _
+  have hK0 : 0 < K := by linarith
+  filter_upwards [hsmall _ (one_div_pos.2 hK0)] with T hT φ hφ
+  have key : Ry T * φ gy + Ey T * φ wy - (Rx T * φ gx + Ex T * φ wx) =
+      Ry T * (φ gy - φ wy) - Rx T * (φ gx - φ wx) + M T * (φ wy - φ wx) := by
+    rw [show Ex T = M T - Rx T by linarith [hx T], show Ey T = M T - Ry T by linarith [hy T]]
+    ring
+  have hay : 0 ≤ φ gy - φ wy := sub_nonneg.2 (hφ.1 hwy)
+  have hδ : 0 ≤ φ wy - φ wx := sub_nonneg.2 (hφ.1 hw.le)
+  have hc := chooser_chord_bound (gx := gx) hφ hw
+  rw [← hKdef] at hc
+  have hRK : Rx T * K ≤ M T := by
+    have := mul_le_mul_of_nonneg_right hT hK0.le
+    rwa [mul_assoc, mul_comm (M T), ← mul_assoc, one_div_mul_cancel hK0.ne', one_mul] at this
+  have h1 : Rx T * (φ gx - φ wx) ≤ Rx T * (K * (φ wy - φ wx)) := mul_le_mul_of_nonneg_left hc (hRx T)
+  have h2 : Rx T * K * (φ wy - φ wx) ≤ M T * (φ wy - φ wx) := mul_le_mul_of_nonneg_right hRK hδ
+  have := key
+  nlinarith [mul_nonneg (hRy T) hay]
+
 /-- **Strictly, for a chooser who cares about the catastrophe.** In the configuration of `eventually_prefers`, if
 `φ` is increasing and values `y`'s catastrophe outcome strictly more (`φ wx < φ wy`), and the horizon's weight is
 eventually positive, then over every long enough horizon `φ` strictly prefers `y`. -/
@@ -906,6 +955,18 @@ theorem eventually_cautious {φ : ℝ → ℝ} (hφ : Chooser φ) {c q : ℕ →
     (by linarith : G y - H y ≤ G y) hw] with T hT
   rw [genValue_eq, genValue_eq]
   exact hT
+
+/-- **`eventually_cautious`, with one horizon for every chooser** (from `eventually_prefers_uniform`). -/
+theorem eventually_cautious_uniform {c q : ℕ → ℝ} {p : ℝ} {G H : ℝ → ℝ}
+    (hc : ∀ n, 0 ≤ c n) (hW : Filter.Tendsto (mass c) Filter.atTop Filter.atTop) (hp : 0 < p) (hp1 : p ≤ 1)
+    (hq1 : ∀ n, q n ≤ 1) (hr : ∀ n, 1 - q n ≤ (1 - p) ^ (n + 1)) {x y : ℝ} (hHx : 0 ≤ H x) (hHy : 0 ≤ H y)
+    (hw : G x - H x < G y - H y) :
+    ∀ᶠ T in Filter.atTop, ∀ φ, Chooser φ → genValue φ c q G H T x ≤ genValue φ c q G H T y := by
+  filter_upwards [eventually_prefers_uniform (safe_add_exposed c q) (safe_add_exposed c q) (safe_nonneg hc hq1)
+    (safe_nonneg hc hq1) (fun ε hε => safe_small hc hW hp hp1 hr hε) (by linarith : G x - H x ≤ G x)
+    (by linarith : G y - H y ≤ G y) hw] with T hT φ hφ
+  rw [genValue_eq, genValue_eq]
+  exact hT φ hφ
 
 /-- **The strict version of `eventually_cautious`**, for every increasing chooser that values the less bad
 catastrophe strictly more (the utilitarian among them). -/
@@ -1184,11 +1245,11 @@ theorem superior_of_worse {p : ℝ} (hA : Accumulates Z p) (hC : Continues C) {x
     rw [e]; exact hC
   have hs := Z.stateMass_pos
   have hq1 : ∀ n, Z.q n ≤ 1 := fun n => (Z.q_mem n).2
-  refine ⟨fun φ hφ => ?_, id, chooser_id, ?_⟩
-  · filter_upwards [eventually_cautious hφ (genW_nonneg C) hW hA.p_pos hA.p_le hq1 hA.bound hHx hHy hw]
-      with T hT
+  refine ⟨?_, id, chooser_id, ?_⟩
+  · filter_upwards [eventually_cautious_uniform (genW_nonneg C) hW hA.p_pos hA.p_le hq1 hA.bound hHx hHy hw]
+      with T hT φ hφ
     rw [K.value_eq hx, K.value_eq hy]
-    exact mul_le_mul_of_nonneg_left hT hs.le
+    exact mul_le_mul_of_nonneg_left (hT φ hφ) hs.le
   · filter_upwards [eventually_cautious_strict monotone_id (genW_nonneg C) hW hA.p_pos hA.p_le hq1 hA.bound
       hHx hHy hw] with T hT
     rw [K.value_eq hx, K.value_eq hy]

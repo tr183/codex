@@ -283,7 +283,18 @@ chooser's strictly larger. -/
 theorem superior_iff (r r' : Finset E) :
     C.Superior (T.law r) (T.law r') ↔
       (∀ φ, Chooser φ → T.gain φ r' ≤ T.gain φ r) ∧ ∃ φ, Chooser φ ∧ T.gain φ r' < T.gain φ r := by
-  simp only [Contract.Superior, Contract.Prefers, T.eventually_le_iff, T.eventually_lt_iff]
+  -- The horizon past both parties does not depend on the chooser, so the uniform preference is the gains' order.
+  have hpref : C.Prefers (T.law r) (T.law r') ↔ ∀ φ, Chooser φ → T.gain φ r' ≤ T.gain φ r := by
+    constructor
+    · intro h φ hφ
+      exact (T.eventually_le_iff φ r r').1 (h.apply φ hφ)
+    · intro h
+      refine Filter.eventually_atTop.2 ⟨max (W.gen T.claimant) (W.gen T.defendant), fun n hn φ hφ => ?_⟩
+      rw [T.value_eq φ (le_of_max_le_left hn) (le_of_max_le_right hn) r,
+        T.value_eq φ (le_of_max_le_left hn) (le_of_max_le_right hn) r']
+      linarith [h φ hφ]
+  rw [Contract.Superior, hpref]
+  simp only [T.eventually_lt_iff]
 
 /-- **For every chooser, its threshold rule is the best civil rule** (every chooser; indeed every valuation). -/
 theorem best [Fintype E] (φ : ℝ → ℝ) (r : Finset E) : T.gain φ r ≤ T.gain φ (T.thr φ) :=

@@ -422,7 +422,7 @@ theorem verdict3 {w : Bool → Fin 3 → Fin 3 → ℝ} {hw : ∀ l s b, w l s b
     (hid : ∑ s : Fin 3, ∑ b : Fin 3, w (!l) s b < ∑ s : Fin 3, ∑ b : Fin 3, w l s b) :
     (mk3 Bool w hw).Superior l (!l) ∧ (mk3 Bool w hw).Justified l ∧ ¬ (mk3 Bool w hw).Justified (!l) := by
   have hs : (mk3 Bool w hw).Superior l (!l) :=
-    ⟨fun φ hφ => Filter.Eventually.of_forall fun T => by rw [value_mk3, value_mk3]; exact h φ hφ,
+    ⟨Filter.Eventually.of_forall fun T φ hφ => by rw [value_mk3, value_mk3]; exact h φ hφ,
       id, chooser_id, Filter.Eventually.of_forall fun T => by rw [value_mk3, value_mk3]; exact hid⟩
   exact ⟨hs, justified_bool chooser_id hid, Contract.not_justified_of_superior (Set.mem_univ _) hs⟩
 

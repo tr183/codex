@@ -271,7 +271,7 @@ theorem fewer_superior_of_eq (Lad : Courts.Ladder C) (hB : 0 < Lad.perRung) {m n
       · unfold Contract.expect
         refine le_of_eq (Finset.sum_congr rfl fun s _ => ?_)
         rw [Lad.other n hn s b hb hj, Lad.other m hm s b hb hj]
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id, ?_⟩
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, ?_⟩
   · rw [Contract.value_eq, Contract.value_eq]
     exact Finset.sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hle φ hφ b) (C.chance_pos b).le
   · refine (Lad.reform m n hmn.le hn).eventually_value_id_sub.mono fun T hT => ?_

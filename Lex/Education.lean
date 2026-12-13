@@ -518,7 +518,7 @@ noncomputable abbrev cL1 : Contract worldK := mk LL Set.univ wL1
 `icl_ge_mortgage` with `p = 1`, `q = 2`, `yL = 6`, `yH = 15`, `K = 3`, `θ = 1/4`; the cautious `min (·, 9/2)`
 strictly). -/
 theorem l1_icl_superior : cL1.Superior .icl .mort := by
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, fun x => min x (9 / 2), chooser_min _,
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, fun x => min x (9 / 2), chooser_min _,
     Filter.Eventually.of_forall fun T => ?_⟩
   · rw [mk_value, mk_value]
     have key := icl_ge_mortgage hφ (p := 1) (q := 2) (yL := 6) (yH := 15) (K := 3) (θ := 1 / 4) (by norm_num)

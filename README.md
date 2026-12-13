@@ -10,14 +10,15 @@ means to check it.
 
 The one normative axiom is `Contract.Justified` (`Lex.Axioms`): a law is justified when it is feasible and no feasible
 law is superior to it, where `l` is superior to `l'` when every chooser behind the veil weakly prefers `l` and some
-chooser strictly, over every long enough horizon. Behind the veil one knows neither the state of the world (which
-actors are bad) nor which being one is. A chooser values a law by the expected value of φ(welfare), for a family of
-choosers φ that are increasing and concave (`Lex.Chooser`): φ the identity is Harsanyi's utilitarian chooser, and ever
-more concave φ approach Rawls's maximin in the limit. "Every chooser" in a docstring means the whole family, Harsanyi
-and Rawls at once; where a result holds for fewer choosers, the docstring says which. The other axioms are premises
-about the world, stated as fields of structures (`World`, `Contract`, and the institutions) or as named premise
-structures, never as Lean `axiom` declarations; each theorem names the premises it uses. `Lex.Model` gives a model in
-which every axiom holds, and `Lex.Joint` shows that the premise bundles of the whole code hold together in one model.
+chooser strictly, over every long enough horizon, the horizon the same for every chooser. Behind the veil one knows
+neither the state of the world (which actors are bad) nor which being one is. A chooser values a law by the expected
+value of φ(welfare), for a family of choosers φ that are increasing and concave (`Lex.Chooser`): φ the identity is
+Harsanyi's utilitarian chooser, and ever more concave φ approach Rawls's maximin in the limit. "Every chooser" in a
+docstring means the whole family, Harsanyi and Rawls at once; where a result holds for fewer choosers, the docstring
+says which. The other axioms are premises about the world, stated as fields of structures (`World`, `Contract`, and the
+institutions) or as named premise structures, never as Lean `axiom` declarations; each theorem names the premises it
+uses. `Lex.Model` gives a model in which every axiom holds, and `Lex.Joint` shows that the premise bundles of the whole
+code hold together in one model.
 
 The contract is among humans. Every being with a human part counts as human: an individual, a being that merged an
 individual and an AI, and the copies or uploads of a human or merged mind (one standing per lineage). AIs without a
@@ -39,9 +40,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 250 modules in one library, `Lex` (201,754 lines of Lean). Their source states 12,250 theorems
+The package has 257 modules in one library, `Lex` (203,764 lines of Lean). Their source states 12,370 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 34,729 declarations, 24,669 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 34,964 declarations, 24,846 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -142,6 +143,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.ConstGapsII` | Open points of the constitution: regulation curtailing a protected being, both laws justified on a wider menu, terms, limits and sunsets through the cascade. |
 | `Lex.ConstGapsIII` | Open points of the constitution: renewal of emergency powers at a cost, derogation with an independent declarer, the in-work credit. |
 | `Lex.ConstPremises` | Four premises of the constitutional chapter made theorems of the veil. |
+| `Lex.ContinuumExistence` | Justified laws on a compact menu of laws with continuous welfare. |
 | `Lex.Contracts` | Contract law (the civil-law chapter). |
 | `Lex.ContractsII` | The rest of the law of contract. |
 | `Lex.CopiesPair` | The veil's verdict on a pair of beings of unequal chances, as copies of lineages of unequal size: fraud, transfers, liability, divisions, pools. |
@@ -187,6 +189,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.FederalCourts` | Levels of government in conflict, and courts of several levels, derived from the veil. |
 | `Lex.Finance` | Financial stability (laws against market failures). |
 | `Lex.ForceDefence` | Force in defence, three questions the code left open. |
+| `Lex.FoundationsGaps` | Exit, risk-sharing between units and a costly rotation: what moves the veil between levels of government, and when equal rights by rotation are derived. |
 | `Lex.Freedom` | P7 (freedom) restated as an ex ante weighing and derived from the veil; paternalism as the code settles it. |
 | `Lex.GlobalGoods` | Global public goods and their institutions. |
 | `Lex.Health` | Health law derived from the veil. |
@@ -221,7 +224,9 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.MarketGapsII` | Open points of the market chapter: the equal split of the largest total, a kind rule against no control, prudence. |
 | `Lex.MarketGapsIII` | Open points of the market chapter: self-preferencing by a gatekeeper, a cap's reset and capture, state aid. |
 | `Lex.Markets` | The welfare theorems, and what the veil makes of free markets. |
+| `Lex.Mergers` | A merger of humans, copies included: the merged being's share of standing, and no new lineage by merger. |
 | `Lex.Model` | A model of the axiom system. |
+| `Lex.ModelCertify` | The veil's test across admitted models of the world when no probability over them is agreed (Article 140(3)). |
 | `Lex.NationalSecurity` | State secrecy and classification, secrets in court and secret courts, military justice, investment screening and emergency economic powers, derived from the veil. |
 | `Lex.Obligations` | Agency, unjust enrichment, rescue. |
 | `Lex.Organs` | The organs of the polity. |
@@ -238,6 +243,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.PublicDebt` | The budget and public debt, the audit of public accounts, seigniorage, user charges, and sovereign debt. |
 | `Lex.QuickWins` | Short results for open items of the market, tax and civil chapters. |
 | `Lex.RankedRules` | The three ranked rules (against torture, hard paternalism and irreversible surrender, and killing an innocent as a means) derived from the veil for every chooser under named premises, with the models that mark where each still binds as a priority rule. |
+| `Lex.Recount` | The cascade's suffering step does not count copies. |
 | `Lex.Rectification` | Rectification of past injustice, indigenous peoples, transitional justice. |
 | `Lex.Regulation` | How offices make rules and decide on single beings, and when courts review them. |
 | `Lex.RegulationMenu` | The band of Article M3 for any menu of feasible laws. |
@@ -263,6 +269,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Speech` | Freedom of expression and information, and privacy, derived from the veil. |
 | `Lex.StandardsBurdens` | Proof standards and burdens that earlier modules left open. |
 | `Lex.Standing` | Who holds standing, and how much. |
+| `Lex.StatusLifts` | Theorems for four statuses: a settlement releasing a third party, polities that differ, a sellers' cartel facing a monopsony, liability for insecure products. |
 | `Lex.StopLoss` | The stop-loss test: every chooser weakly prefers one law to another exactly when every cutoff chooser does, at finitely many cutoffs. |
 | `Lex.Subsidiarity` | P4 (subsidiarity) derived from the veil. |
 | `Lex.Succession` | Intestacy, testamentary freedom, dependants' maintenance, formalities, trusts and fiduciaries, the dead hand (perpetuities and cy-près), spendthrift trusts, succession in lineages, beings that need not die, deletion and estates. |
@@ -284,6 +291,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Transitions` | Legal change. |
 | `Lex.Transport` | Carriage of goods and passengers, and maritime private law. |
 | `Lex.Treaties` | The law of treaties, their enforcement, international organizations, the rank of treaties in a polity's law, immunities, and treaties that bind the future. |
+| `Lex.UniformHorizon` | The uniform horizon order: one horizon for every chooser, against the earlier order in which the horizon could depend on the chooser. |
 | `Lex.Utilities` | The regulation of network industries (electricity, gas, water, telecommunications, rail), derived from the veil. |
 | `Lex.VeilAnimals` | The veil's own verdict on animal-use bans, the burden of proof on a balanced record, and confiscated proceeds of crime. |
 | `Lex.VeilChoices` | Dignity apart from welfare, and incapacitation under criteria made after the act, put to the veil's test. |
@@ -718,6 +726,68 @@ The added modules are those of a development commit that was verified in full (a
 once, on one of six Macs): 1 byte for byte, the other 5 differing in comments only and identical to it with comments
 and docstrings removed. The record is in `verification/`.
 
+## Release 13
+
+Release 13 changes the core's order of preference and adds seven modules, `Lex.UniformHorizon`, `Lex.ModelCertify`,
+`Lex.Recount`, `Lex.Mergers`, `Lex.ContinuumExistence`, `Lex.StatusLifts` and `Lex.FoundationsGaps`. The core and 72
+other modules change with the order; the other 177 modules of release 12 are unchanged, as are `lakefile.toml`,
+`lake-manifest.json` and `lean-toolchain`. None of the added modules is imported by `Lex.Derived` or `Lex.Joint`.
+
+- One horizon for every chooser. A chooser compares two laws over a horizon of generations, and a law is preferred
+  when it is weakly preferred over every long enough horizon. Until this release the long enough horizon could
+  depend on the chooser: `Contract.Prefers` read "for every chooser, beyond some horizon". An outside review of 13
+  December 2026 found that this admits a law beaten for the worst off at every horizon: `Lex.UniformHorizon` gives
+  a law superior in that order although, at every horizon, the chooser that cares only for the worst off
+  (`min (·, w)` at that horizon's lowest level) strictly prefers the other. `Contract.Prefers`, `Contract.PrefersP`
+  and `OpenVeil.Prefers` now read "beyond some horizon, for every chooser": one horizon for every chooser. The
+  strict half of superiority is unchanged in form (some one chooser strictly, beyond a horizon of its own).
+  `Superior` is still a strict partial order and `Prefers` a preorder.
+- What it changes. The new order implies the old (`UniformHorizon.prefers_old`, `superior_old`), so a law superior
+  now was superior before: every "`l` is justified" result stays true, and every rejection had to be re-proved.
+  Every module was re-proved under the new order; no statement was found false. Three proofs needed a new argument,
+  a bound on each chooser that does not depend on the chooser (`Catastrophe.chooser_chord_bound`, giving
+  `Catastrophe.eventually_prefers_uniform`, `Catastrophe.eventually_cautious_uniform` and
+  `LongRun.dying_prefers_recurring_uniform`); `Catastrophe.superior_of_worse`, `Bottlenecks.control_superior_longrun`
+  and `AIGovernance.controlled_access_superior` keep their statements. The other repairs give each producer of a
+  preference one horizon for all choosers. Statements that restate the order changed with it:
+  `HumansOnly.prefers_iff_plain` and `superior_iff_plain` (their right-hand sides);
+  `Proportionality.Settled` (now: the uniform preference, or some chooser strictly against it);
+  `ConstPremises.superior_iff_twoOutcome` (a hypothesis) and `ConstPremises.rejects_of_sorted` (its conclusion, now
+  stronger); `CostBenefit.prefers_of_weighted` (a hypothesis); `RetreatRegion.prefers_iff_of_eq` and
+  `superior_iff_of_eq` (a hypothesis). No declaration was renamed; the per-chooser lemmas are kept, and lemmas
+  giving a horizon free of the chooser are added beside them.
+- The added modules:
+  - `Lex.UniformHorizon`: the earlier order as `OldPrefers` and `OldSuperior`, that the new order implies it, and
+    the review's example, in which the converse fails.
+  - `Lex.ModelCertify` (Constitution Article 140(3)): where several models of the world are admitted and no
+    probability over them is agreed, each chooser holds some prior over them. A law is preferred by every chooser
+    with every prior exactly when it is preferred by every chooser in every model, and it is certified (some chooser
+    with some prior strictly) exactly when moreover some chooser strictly prefers it in one model; the former
+    model-by-model test is stronger than this. Where a prior is agreed, the models form one lottery.
+  - `Lex.Recount`: the cascade's step against suffering compares beings one at a time, so the number of copies
+    faring alike cannot change its verdict: a law passes the step in one society exactly when the corresponding law
+    does in a society with other copy counts.
+  - `Lex.Mergers`: a merged being that continues a lineage holds that lineage's share of standing, the same as each
+    other copy, so a rule summing the merging humans' standings would add standing; a merger forms no new lineage,
+    and standing never grows by merger.
+  - `Lex.ContinuumExistence`: on a compact menu of laws with continuous welfare, the laws agreeing beyond some
+    generation, a justified law exists, and every feasible law is justified or beaten by a justified law; the proof
+    goes through one strictly concave chooser that no superior law can tie. Without such agreement, a law maximising
+    that chooser's value at every long enough horizon is justified; whether one exists is not derived.
+  - `Lex.StatusLifts`: four statuses lifted, given transfers within reach: a settlement may not release a third
+    party's claim where the lost deterrence costs something; local tax rates are rejected for a common rise among
+    polities that differ; a sellers' cartel facing a monopsony buyer is rejected where competition law can bring the
+    buyer to the efficient quantity, and the uncorrected monopsony otherwise; a regime without liability for insecure
+    products is rejected where some security is worth its cost.
+  - `Lex.FoundationsGaps`: two things that move the veil between levels of government with no premise that harm
+    grows with reach: exit (a being under a bad local holder may leave for less than the harm) and risk-sharing
+    between units (by Jensen); and a costly rotation of unequal positions, preferred by every chooser only when it
+    costs nothing, rejected when its cost exceeds half the gap, and splitting the choosers in between.
+
+The added and changed modules are those of a development commit that was verified in full (all 256 modules of the
+commit, each once, on one of six Macs): byte for byte, or with comments and docstrings removed identical to it. The
+record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -737,8 +807,8 @@ once, on one Mac (see "Release 2"); the modules added in release 3 were verified
 once, on one of six Macs (see "Release 3"), and so were those added in releases 4, 5 and 6 (see "Release 4",
 "Release 5" and "Release 6"), the module changed in release 7 (see "Release 7"), the modules added in release 8
 (see "Release 8"), the modules added or changed in release 9 (see "Release 9"), the modules added or changed in
-release 10 (see "Release 10"), the module added in release 11 (see "Release 11") and the modules added in release 12
-(see "Release 12").
+release 10 (see "Release 10"), the module added in release 11 (see "Release 11"), the modules added in release 12 (see "Release 12") and the modules added or
+changed in release 13 (see "Release 13").
 
 ## Verify
 

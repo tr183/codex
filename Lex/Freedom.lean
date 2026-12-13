@@ -168,13 +168,13 @@ theorem valueP_mono {w v : C.State → W.Being → ℝ} (h : ∀ s b, w s b ≤ 
 /-- Raising a superior profile keeps it superior. -/
 theorem SuperiorP.mono {w v w' : C.State → W.Being → ℝ} (hs : SuperiorP C w w') (h : ∀ s b, w s b ≤ v s b) :
     SuperiorP C v w' := by
-  refine ⟨fun φ hφ => (hs.1 φ hφ).mono fun T hT => hT.trans (valueP_mono h hφ T), ?_⟩
+  refine ⟨hs.1.mono fun T hT φ hφ => (hT φ hφ).trans (valueP_mono h hφ T), ?_⟩
   obtain ⟨φ, hφ, hev⟩ := hs.2
   exact ⟨φ, hφ, hev.mono fun T hT => hT.trans_le (valueP_mono h hφ T)⟩
 
 /-- A profile no lower for anyone anywhere is weakly preferred by every chooser. -/
 theorem prefersP_of_le {w w' : C.State → W.Being → ℝ} (h : ∀ s b, w' s b ≤ w s b) : PrefersP C w w' :=
-  fun _ hφ => Filter.Eventually.of_forall fun T => valueP_mono h hφ T
+  Filter.Eventually.of_forall fun T _ hφ => valueP_mono h hφ T
 
 /- **Pareto for profiles** (a profile better for some being in some state and worse for none is superior):
 `Contract.superiorP_of_le`. -/
@@ -350,10 +350,10 @@ theorem maxFreedom_of_misuse (h : MisuseRisk C) (l : C.Law) : C.MaxFreedom l := 
 /-- A feasible law weakly preferred by every chooser to a justified law is itself justified. -/
 theorem justified_of_prefers {l l' : C.Law} (h : C.Justified l) (hf : l' ∈ C.feasible) (hp : C.Prefers l' l) :
     C.Justified l' := by
-  refine ⟨hf, fun l'' hl'' hs => h.2 l'' hl'' ⟨fun φ hφ => ?_, ?_⟩⟩
-  · exact ((hs.1 φ hφ).and (hp φ hφ)).mono fun T hT => hT.2.trans hT.1
+  refine ⟨hf, fun l'' hl'' hs => h.2 l'' hl'' ⟨?_, ?_⟩⟩
+  · exact (hs.1.and hp).mono fun T hT φ hφ => (hT.2 φ hφ).trans (hT.1 φ hφ)
   · obtain ⟨φ, hφ, hev⟩ := hs.2
-    exact ⟨φ, hφ, (hev.and (hp φ hφ)).mono fun T hT => hT.2.trans_lt hT.1⟩
+    exact ⟨φ, hφ, (hev.and (hp.apply φ hφ)).mono fun T hT => hT.2.trans_lt hT.1⟩
 
 /-- **The freest justified law meets the strict restated P7 (every chooser).** Under sovereignty, a justified law with
 no freer justified law (`FreestJustified`) satisfies `ExAnteFreedomStrict`: no curtailment survives a tie.
@@ -563,7 +563,7 @@ theorem value_mk (T : ℕ) (φ : ℝ → ℝ) (l : L) : (mk L feas w fr).value T
 /-- Superiority in a small world, checked on `V3`. -/
 theorem superiorP_mk {v v' : S4 → B3 → ℝ} (hle : ∀ φ, Chooser φ → V3 φ v' ≤ V3 φ v)
     (hlt : ∃ φ, Chooser φ ∧ V3 φ v' < V3 φ v) : SuperiorP (mk L feas w fr) v v' := by
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, ?_⟩
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, ?_⟩
   · rw [valueP_mk, valueP_mk]
     exact hle φ hφ
   · obtain ⟨φ, hφ, h⟩ := hlt
@@ -577,14 +577,14 @@ theorem superior_mk {l l' : L} (hle : ∀ φ, Chooser φ → V3 φ (w l') ≤ V3
 /-- Every chooser weakly prefers a law in a small world if it does on `V3`. -/
 theorem prefers_mk {l l' : L} (h : ∀ φ, Chooser φ → V3 φ (w l') ≤ V3 φ (w l)) :
     (mk L feas w fr).Prefers l l' :=
-  fun φ hφ => Filter.Eventually.of_forall fun T => by rw [value_mk, value_mk]; exact h φ hφ
+  Filter.Eventually.of_forall fun T φ hφ => by rw [value_mk, value_mk]; exact h φ hφ
 
 /-- If some chooser strictly prefers `l'`, then `l` is not superior to it. -/
 theorem not_superiorP_mk {v v' : S4 → B3 → ℝ} (h : ∃ φ, Chooser φ ∧ V3 φ v < V3 φ v') :
     ¬ SuperiorP (mk L feas w fr) v v' := by
   rintro ⟨hp, -⟩
   obtain ⟨φ, hφ, hlt⟩ := h
-  obtain ⟨T, hT⟩ := (hp φ hφ).exists
+  obtain ⟨T, hT⟩ := (hp.apply φ hφ).exists
   rw [valueP_mk, valueP_mk] at hT
   linarith
 

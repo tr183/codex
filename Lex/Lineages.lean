@@ -515,7 +515,7 @@ the lift, as judged, to the curtailment, so `l` fails `ExAnteFreedomStrict`. -/
 theorem not_exAnteStrict {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law}
     {l : C.Law} {b : W.Being} {x : W.Liberty} (hx : ¬ C.free l b x) (hf : lift l b x ∈ C.feasible)
     (hp : ProtectsNoOne C compt l (lift l b x) b) : ¬ C.ExAnteFreedomStrict compt lift l := fun h =>
-  h b x hx hf fun φ hφ => Filter.Eventually.of_forall fun T => by
+  h b x hx hf <| Filter.Eventually.of_forall fun T φ hφ => by
     unfold Contract.valueP
     exact Finset.sum_le_sum fun s _ => Finset.sum_le_sum fun c _ =>
       mul_le_mul_of_nonneg_left (hφ.1 (judged_ge hp s c)) (Contract.weight_pos s c).le

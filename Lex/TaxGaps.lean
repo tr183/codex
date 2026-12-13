@@ -363,14 +363,24 @@ theorem TwoTypesN.group_value (hT : TwoTypesN C G ty vL vH E nL nH alloc) (φ : 
   rw [Finset.sum_congr rfl e, sum_by_type G ty (fun i => φ (if i then UH vH (alloc l) else UL vL (alloc l)))]
   simp [vval]
 
-/-- Over every long enough horizon the difference of worth of two laws is the total chance of the states times the
-difference of their allocations' values. -/
-theorem TwoTypesN.value_sub (hT : TwoTypesN C G ty vL vH E nL nH alloc) (φ : ℝ → ℝ) (l l' : C.Law) :
-    ∀ᶠ T in atTop, C.value T φ l' - C.value T φ l =
+/-- Over every long enough horizon (one horizon for every `φ`: the one that includes the group) the difference of
+worth of two laws is the total chance of the states times the difference of their allocations' values. -/
+theorem TwoTypesN.value_sub_all (hT : TwoTypesN C G ty vL vH E nL nH alloc) (l l' : C.Law) :
+    ∀ᶠ T in atTop, ∀ φ : ℝ → ℝ, C.value T φ l' - C.value T φ l =
       Contract.mass C * (vval vL vH φ (wt C G ty false) (wt C G ty true) (alloc l') -
         vval vL vH φ (wt C G ty false) (wt C G ty true) (alloc l)) := by
-  refine (RetreatRegion.value_sub_local (fun _ => G) (fun s b hb => hT.outside l' l s b hb) φ).mono
-    fun T hT' => ?_
+  have hev : ∀ᶠ T in atTop, ∀ b ∈ G, b ∈ W.upto T :=
+    (Filter.eventually_all_finset _).2 fun b _ =>
+      (eventually_ge_atTop (W.gen b)).mono fun T hT => W.mem_upto.2 hT
+  refine hev.mono fun T hTG φ => ?_
+  have hT' : C.value T φ l' - C.value T φ l =
+      ∑ s ∈ C.states, ∑ b ∈ G, C.prob s * C.chance b * (φ (C.welfare l' s b) - φ (C.welfare l s b)) := by
+    unfold Contract.value
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun s _ => ?_
+    rw [← Finset.sum_sub_distrib, Finset.sum_subset (fun b hb => hTG b hb) (fun b _ hb => by
+      rw [hT.outside l' l s b hb]; ring)]
+    exact Finset.sum_congr rfl fun b _ => by ring
   rw [hT']
   have e : ∀ s ∈ C.states, ∑ b ∈ G, C.prob s * C.chance b * (φ (C.welfare l' s b) - φ (C.welfare l s b)) =
       C.prob s * (vval vL vH φ (wt C G ty false) (wt C G ty true) (alloc l') -
@@ -380,6 +390,14 @@ theorem TwoTypesN.value_sub (hT : TwoTypesN C G ty vL vH E nL nH alloc) (φ : �
       ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun b _ => by ring
   rw [Finset.sum_congr rfl e, ← Finset.sum_mul, Contract.mass]
+
+/-- Over every long enough horizon the difference of worth of two laws is the total chance of the states times the
+difference of their allocations' values. -/
+theorem TwoTypesN.value_sub (hT : TwoTypesN C G ty vL vH E nL nH alloc) (φ : ℝ → ℝ) (l l' : C.Law) :
+    ∀ᶠ T in atTop, C.value T φ l' - C.value T φ l =
+      Contract.mass C * (vval vL vH φ (wt C G ty false) (wt C G ty true) (alloc l') -
+        vval vL vH φ (wt C G ty false) (wt C G ty true) (alloc l)) :=
+  (hT.value_sub_all l l').mono fun _ h => h φ
 
 /-- **Superiority under TTN is superiority of the allocations' values**, exactly. -/
 theorem TwoTypesN.superior_iff [Nonempty C.State] (hT : TwoTypesN C G ty vL vH E nL nH alloc) {l l' : C.Law} :
@@ -392,7 +410,7 @@ theorem TwoTypesN.superior_iff [Nonempty C.State] (hT : TwoTypesN C G ty vL vH E
   constructor
   · rintro ⟨hp, φ, hφ, hlt⟩
     refine ⟨fun ψ hψ => ?_, φ, hφ, ?_⟩
-    · obtain ⟨T, h1, h2⟩ := ((hp ψ hψ).and (hT.value_sub ψ l l')).exists
+    · obtain ⟨T, h1, h2⟩ := ((hp.apply ψ hψ).and (hT.value_sub ψ l l')).exists
       by_contra hc; push Not at hc
       have := mul_neg_of_pos_of_neg hm (sub_neg.2 hc); linarith
     · obtain ⟨T, h1, h2⟩ := (hlt.and (hT.value_sub φ l l')).exists
@@ -400,9 +418,9 @@ theorem TwoTypesN.superior_iff [Nonempty C.State] (hT : TwoTypesN C G ty vL vH E
       have := mul_le_mul_of_nonneg_left (sub_nonpos.2 hc) hm.le
       rw [mul_zero] at this; linarith
   · rintro ⟨hle, φ, hφ, hlt⟩
-    refine ⟨fun ψ hψ => (hT.value_sub ψ l l').mono fun T hT' => ?_, φ, hφ,
+    refine ⟨(hT.value_sub_all l l').mono fun T hT' ψ hψ => ?_, φ, hφ,
       (hT.value_sub φ l l').mono fun T hT' => ?_⟩
-    · have := mul_nonneg hm.le (sub_nonneg.2 (hle ψ hψ)); linarith
+    · have := mul_nonneg hm.le (sub_nonneg.2 (hle ψ hψ)); linarith [hT' ψ]
     · have := mul_pos hm (sub_pos.2 hlt); linarith
 
 /-- Under TTN, no admissible allocation beats a justified law's allocation in the veil's order. -/

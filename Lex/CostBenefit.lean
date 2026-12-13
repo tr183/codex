@@ -176,10 +176,11 @@ theorem weighted_bracket {φ : ℝ → ℝ} (hφ : Chooser φ) (l l' : C.Law) (T
     exact mul_le_mul_of_nonneg_left (by linarith) (weight_pos s b).le
 
 /-- **The weighted test, sufficient form** (every chooser). If for every chooser the net benefit weighted at the
-measure's own levels is eventually not negative, every chooser weakly prefers the measure. -/
+measure's own levels is not negative over every long enough horizon (one horizon for all choosers), every chooser
+weakly prefers the measure. -/
 theorem prefers_of_weighted {l l' : C.Law}
-    (h : ∀ φ (hφ : Chooser φ), ∀ᶠ T in Filter.atTop, 0 ≤ weightedNet C hφ l l l' T) : C.Prefers l l' :=
-  fun φ hφ => (h φ hφ).mono fun T hT => by linarith [(weighted_bracket hφ l l' T).1]
+    (h : ∀ᶠ T in Filter.atTop, ∀ φ (hφ : Chooser φ), 0 ≤ weightedNet C hφ l l l' T) : C.Prefers l l' :=
+  h.mono fun T hT φ hφ => by linarith [hT φ hφ, (weighted_bracket hφ l l' T).1]
 
 /-- **The weighted test, necessary form** (one chooser). If the net benefit weighted at the status quo's levels by
 `φ`'s weights is eventually negative, `φ` strictly prefers the status quo, so the measure is not superior. -/

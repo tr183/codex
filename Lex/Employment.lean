@@ -1109,7 +1109,7 @@ theorem cK_results : (cK.Superior .minService .ban ∧ ¬ cK.Justified .ban) ∧
   have hunl := unlimitedStrike_not_superior (C := cK) (lU := .unlimited) hfl
     ⟨0, 2, by show wK .unlimited 0 2 < 2; norm_num [wK]⟩
   have hsup : cK.Superior .minService .unlimited := by
-    refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+    refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
       Filter.Eventually.of_forall fun T => ?_⟩
     · rw [mkF_value, mkF_value]
       have h := hφ.1 (show (-1 : ℝ) ≤ 2 by norm_num)

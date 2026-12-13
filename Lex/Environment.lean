@@ -840,7 +840,7 @@ theorem dip_justified : (econ dipE).Justified false := by
   refine ⟨Set.mem_univ _, fun l' _ hsup => ?_⟩
   cases l'
   · exact Contract.not_superior_of_le (fun _ _ => le_rfl) hsup
-  · obtain ⟨T, h1, h2⟩ := ((hsup.1 id chooser_id).and dip_utilitarian_prefers_dip).exists
+  · obtain ⟨T, h1, h2⟩ := ((hsup.1.apply id chooser_id).and dip_utilitarian_prefers_dip).exists
     exact absurd h1 (not_le.2 h2)
 
 /-- In the dip economy the sustaining law guarantees every generation 3. -/

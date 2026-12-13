@@ -513,7 +513,7 @@ chooser weakly prefers it (Jensen) and the utilitarian strictly. -/
 theorem superior_of_margin (hV : Leaky Z lV g w) (hP : Sure C lP z)
     (hm : ∀ᶠ T in atTop, safe (genW C) Z.q T * g + exposed (genW C) Z.q T * w < mass (genW C) T * z) :
     C.Superior lP lV := by
-  refine ⟨fun φ hφ => hm.mono fun T hT => (prefers_at_iff Z hV hP T).2 hT.le φ hφ, id, chooser_id,
+  refine ⟨hm.mono fun T hT φ hφ => (prefers_at_iff Z hV hP T).2 hT.le φ hφ, id, chooser_id,
     hm.mono fun T hT => ?_⟩
   rw [value_after Z hV, value_sure Z hP]
   exact mul_lt_mul_of_pos_left hT Z.stateMass_pos
@@ -540,9 +540,9 @@ theorem prohibition_superior_iff (hV : Leaky Z lV g w) (hP : Sure C lP z) (hwz :
       ∀ᶠ T in atTop, safe (genW C) Z.q T * g + exposed (genW C) Z.q T * w ≤ mass (genW C) T * z := by
   constructor
   · rintro ⟨hp, -⟩
-    exact (hp id chooser_id).mono fun T hT => (util_le_iff Z hV hP T).1 hT
+    exact (hp.apply id chooser_id).mono fun T hT => (util_le_iff Z hV hP T).1 hT
   · intro h
-    refine ⟨fun φ hφ => h.mono fun T hT => (prefers_at_iff Z hV hP T).2 hT φ hφ, fun x => min x z,
+    refine ⟨h.mono fun T hT φ hφ => (prefers_at_iff Z hV hP T).2 hT φ hφ, fun x => min x z,
       chooser_min z, ?_⟩
     exact (Hazard.eventually_exposed_pos Z hpos).mono fun T hT => min_prefers_sure Z hV hP hwz hT
 
@@ -776,7 +776,7 @@ theorem fewer_leaks_superior (Z' : Hazard C) {lV' : C.Law} (hV : Leaky Z lV g w)
   have hEle : ∀ T, exposed (genW C) Z'.q T ≤ exposed (genW C) Z.q T := fun T =>
     Finset.sum_le_sum fun n _ => mul_le_mul_of_nonneg_left (hle n) (genW_nonneg C n)
   have hs : 0 < Contract.mass C := Z.stateMass_pos
-  refine ⟨fun φ hφ => Eventually.of_forall fun T => ?_, id, chooser_id, ?_⟩
+  refine ⟨Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, ?_⟩
   · have := key φ T
     have h3 : 0 ≤ Contract.mass C * ((exposed (genW C) Z.q T - exposed (genW C) Z'.q T) * (φ g - φ w)) :=
       mul_nonneg hs.le (mul_nonneg (sub_nonneg.2 (hEle T)) (sub_nonneg.2 (hφ.1 hwg.le)))
@@ -1470,6 +1470,54 @@ theorem dying_prefers_recurring {Z Z' : Hazard C} {lR lC : C.Law} {gR gC w Q : �
       rw [key T]
       exact mul_nonneg hM.le (by linarith)
     linarith
+
+/-- **`dying_prefers_recurring`, with one horizon for every chooser.** The horizon past which every chooser weakly
+prefers controlled access is the same for all choosers: by the chord bound (`Catastrophe.chooser_chord_bound`),
+`φ gR - φ w ≤ K (φ gC - φ w)` with `K = max 1 ((gR - w) / (gC - w))` free of the chooser, so the share
+`(1 - Q) / K` of safe positions under the release serves every chooser at once. -/
+theorem dying_prefers_recurring_uniform {Z Z' : Hazard C} {lR lC : C.Law} {gR gC w Q : ℝ} (hR : Recurs Z)
+    (hF : Contract.Continues C) (hVR : Leaky Z lR gR w) (hVC : Leaky Z' lC gC w) (hwR : w ≤ gR) (hwC : w < gC)
+    (hQ : ∀ n, Z'.q n ≤ Q) (hQ1 : Q < 1) :
+    ∀ᶠ T in atTop, ∀ φ, Chooser φ → C.value T φ lR ≤ C.value T φ lC := by
+  have hW := mass_tendsto hF
+  have hM : 0 < Contract.mass C := Z.stateMass_pos
+  have hsafeC : ∀ T, (1 - Q) * Catastrophe.mass (genW C) T ≤ Catastrophe.safe (genW C) Z'.q T := by
+    intro T
+    have hE := exposed_le (genW_nonneg C) (fun n _ => hQ n) T
+    linarith [Catastrophe.safe_add_exposed (genW C) Z'.q T]
+  have key : ∀ φ T, C.value T φ lC - C.value T φ lR = Contract.mass C *
+      (Catastrophe.safe (genW C) Z'.q T * (φ gC - φ w) - Catastrophe.safe (genW C) Z.q T * (φ gR - φ w)) := by
+    intro φ T
+    rw [Bottlenecks.value_after Z' hVC, Bottlenecks.value_after Z hVR]
+    have h1 := Catastrophe.safe_add_exposed (genW C) Z'.q T
+    have h2 := Catastrophe.safe_add_exposed (genW C) Z.q T
+    rw [show Catastrophe.exposed (genW C) Z'.q T =
+        Catastrophe.mass (genW C) T - Catastrophe.safe (genW C) Z'.q T by linarith,
+      show Catastrophe.exposed (genW C) Z.q T =
+        Catastrophe.mass (genW C) T - Catastrophe.safe (genW C) Z.q T by linarith]
+    ring
+  set K := max 1 ((gR - w) / (gC - w)) with hKdef
+  have hK0 : 0 < K := lt_of_lt_of_le one_pos (le_max_left _ _)
+  have hε : 0 < (1 - Q) / K := div_pos (by linarith) hK0
+  filter_upwards [LongRun.safe_small (genW_nonneg C) hW (LongRun.Hazard.q_nonneg Z) hR hε] with T hT φ hφ
+  have hm0 : 0 ≤ Catastrophe.mass (genW C) T := Catastrophe.mass_nonneg (genW_nonneg C) T
+  have hA : 0 ≤ φ gR - φ w := sub_nonneg.2 (hφ.1 hwR)
+  have hδ : 0 ≤ φ gC - φ w := sub_nonneg.2 (hφ.1 hwC.le)
+  have hc : φ gR - φ w ≤ K * (φ gC - φ w) := Catastrophe.chooser_chord_bound hφ hwC
+  have hεm : 0 ≤ (1 - Q) / K * Catastrophe.mass (genW C) T := mul_nonneg hε.le hm0
+  have h1 : Catastrophe.safe (genW C) Z.q T * (φ gR - φ w) ≤
+      (1 - Q) / K * Catastrophe.mass (genW C) T * (φ gR - φ w) := mul_le_mul_of_nonneg_right hT hA
+  have h2 : (1 - Q) / K * Catastrophe.mass (genW C) T * (φ gR - φ w) ≤
+      (1 - Q) / K * Catastrophe.mass (genW C) T * (K * (φ gC - φ w)) := mul_le_mul_of_nonneg_left hc hεm
+  have e : (1 - Q) / K * Catastrophe.mass (genW C) T * (K * (φ gC - φ w)) =
+      (1 - Q) * Catastrophe.mass (genW C) T * (φ gC - φ w) := by
+    field_simp
+  have h3 : (1 - Q) * Catastrophe.mass (genW C) T * (φ gC - φ w) ≤
+      Catastrophe.safe (genW C) Z'.q T * (φ gC - φ w) := mul_le_mul_of_nonneg_right (hsafeC T) hδ
+  have h4 : 0 ≤ C.value T φ lC - C.value T φ lR := by
+    rw [key φ T]
+    exact mul_nonneg hM.le (by linarith)
+  linarith
 
 /-- **... and the utilitarian strictly**, over every long enough horizon. -/
 theorem dying_util_better {Z Z' : Hazard C} {lR lC : C.Law} {gR gC w Q : ℝ} (hR : Recurs Z)

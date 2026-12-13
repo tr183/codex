@@ -1270,7 +1270,7 @@ theorem escalation_model :
       (∃ s, C.welfare lE s 0 < C.welfare lF s 0) ∧ C.Superior lE lF ∧ C.Justified lE ∧ ¬ C.Justified lF := by
   let C := mk3 (kd := kd) (hna := hna) Bool Bool Unit wRO (fun _ _ _ => ()) (fun _ _ => True)
   have hsup : C.Superior true false := by
-    refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+    refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
       Filter.Eventually.of_forall fun T => ?_⟩
     · rw [mk3_value, mk3_value]
       simp [Fintype.sum_prod_type, wRO]
@@ -1302,7 +1302,7 @@ theorem public_enforcement_model :
       C.Justified lPub ∧ ¬ C.Justified lPriv := by
   let C := mk3 (kd := kd) (hna := hna) Unit Bool Unit (wPE 1) (fun _ _ _ => ()) (fun _ _ => True)
   have hsup : C.Superior true false := by
-    refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+    refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
       Filter.Eventually.of_forall fun T => ?_⟩
     · rw [mk3_value, mk3_value]
       have hc := hφ.2.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (-6 : ℝ)) (by norm_num : (0 : ℝ) ≤ 5 / 6)

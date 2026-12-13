@@ -1149,7 +1149,7 @@ does not make the veil prefer smaller levels. -/
 theorem neutral_needs_strong_containment (can : Fin 2 → Unit → Prop) (hcan : ∀ j t, can j t) :
     Reassign neutral mv can ∧ AbleReading neutral mv can ∧ Unable neutral ∧ ¬ Devolution neutral mv can ∧
       neutral.Justified 1 ∧ ¬ neutral.Subsidiary 1 := by
-  have hpre : ∀ l l' : Fin 2, neutral.Prefers l l' := fun l l' φ _ => Eventually.of_forall fun T => by
+  have hpre : ∀ l l' : Fin 2, neutral.Prefers l l' := fun l l' => Eventually.of_forall fun T φ _ => by
     rcases fin2_cases l with rfl | rfl <;> rcases fin2_cases l' with rfl | rfl <;>
       simp only [neutral_value, le_refl]
   refine ⟨reassign can,
@@ -1203,7 +1203,7 @@ theorem mixed_value {T : ℕ} (hT : 1 ≤ T) (φ : ℝ → ℝ) :
 /-- The utilitarian chooser prefers the smaller level, the chooser capped at 1 (maximin-like) the larger. -/
 theorem mixed_not_prefers : ¬ mixed.Prefers 0 1 := by
   intro h
-  obtain ⟨T, hT, h1⟩ := ((eventually_ge_atTop 1).and (h _ (chooser_min 1))).exists
+  obtain ⟨T, hT, h1⟩ := ((eventually_ge_atTop 1).and (h.apply _ (chooser_min 1))).exists
   rw [(mixed_value hT _).1, (mixed_value hT _).2] at h1
   norm_num at h1
 

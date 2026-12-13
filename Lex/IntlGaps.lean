@@ -235,8 +235,7 @@ theorem prefers_of_groupState {G : Finset W.Being} {l l' : C.Law}
       ∑ b ∈ G, C.chance b * φ (C.welfare l' s b)) : C.Prefers l' l := by
   have hsub : ∀ T, G.sup W.gen ≤ T → G ⊆ W.upto T := fun T hT b hb =>
     W.mem_upto.2 ((Finset.le_sup (f := W.gen) hb).trans hT)
-  intro φ hφ
-  refine Filter.eventually_atTop.2 ⟨G.sup W.gen, fun T hT => ?_⟩
+  refine Filter.eventually_atTop.2 ⟨G.sup W.gen, fun T hT φ hφ => ?_⟩
   unfold Contract.value
   refine Finset.sum_le_sum fun s _ => ?_
   have hd := Contract.state_compare (hsub T hT) (l := l) (l' := l') s φ (hout s)

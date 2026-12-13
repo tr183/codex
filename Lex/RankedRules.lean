@@ -299,7 +299,12 @@ valuation).** Under premise T the prohibition is superior to the permission: eve
 utilitarian strictly (a greater toll, or the insecurity cost). The permission is not justified; the prohibition is
 justified within the pair, and over all feasible laws wherever the pair covers them. -/
 theorem ban_verdict (M : DeathToll C lB lP) : Verdict C lB lP := by
-  refine verdict_of_superior ⟨fun φ hφ => M.value_le hφ.1, id, chooser_id, ?_⟩
+  refine verdict_of_superior ⟨M.toll.mono fun T hT φ hφ => ?_, id, chooser_id, ?_⟩
+  · have h1 := M.valueP_le hφ.1 T
+    have h2 := M.le_valueB hφ.1 T
+    rw [M.level_eq] at h1 h2
+    have hc : 0 ≤ φ M.m - φ M.lo := sub_nonneg.2 (hφ.1 M.lo_le)
+    nlinarith [mul_le_mul_of_nonneg_left hT hc]
   rcases M.strict with ⟨hlm, hlt⟩ | ⟨s₀, b₀, hd, hlt⟩
   · refine hlt.mono fun T hT => ?_
     have h1 := M.valueP_le (φ := id) monotone_id T
@@ -587,7 +592,7 @@ theorem bomb_boundary :
     change bmInfo true ((0 : Fin 3), ()) ≤ bmInfo false ((0 : Fin 3), ()) at this
     norm_num [bmInfo] at this
   have hsup : C.Superior true false := by
-    refine ⟨fun φ hφ => Eventually.of_forall fun T => ?_, id, chooser_id, Eventually.of_forall fun T => ?_⟩
+    refine ⟨Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, Eventually.of_forall fun T => ?_⟩
     · rw [mk3_value, mk3_value]
       refine Finset.sum_le_sum fun s _ => ?_
       norm_num [wBM, bmBase, bmAvert, bmInfo, bmPain]
@@ -867,7 +872,7 @@ theorem judgmentProof_boundary :
       BadMinority C ∧ C.Superior lE lN ∧ ¬ C.Justified lN ∧ C.Justified lE := by
   let C := mk3 (kd := kd) (hna := hna) Bool Bool Unit wJP (fun _ _ _ => ()) (fun _ _ => True)
   have hsup : C.Superior false true := by
-    refine ⟨fun φ hφ => Eventually.of_forall fun T => ?_, id, chooser_id, Eventually.of_forall fun T => ?_⟩
+    refine ⟨Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, Eventually.of_forall fun T => ?_⟩
     · rw [mk3_value, mk3_value]
       refine Finset.sum_le_sum fun s _ => ?_
       rcases s with ⟨j, z⟩

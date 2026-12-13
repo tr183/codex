@@ -868,7 +868,7 @@ theorem model_justified_iff (l : contract.Law) : contract.Justified l ↔ ∀ s 
       have n2 := min_le_right (l.1 s0 2) 1
       have : l.1 s0 b0 = 1 := by fin_cases b0 <;> simp <;> linarith
       exact hb0 this
-    refine hj.2 lEqual (Set.mem_univ _) ⟨fun φ hφ => Filter.Eventually.of_forall fun T =>
+    refine hj.2 lEqual (Set.mem_univ _) ⟨Filter.Eventually.of_forall fun T φ hφ =>
       model_value_le_equal hφ T l, _, chooser_min 1, Filter.Eventually.of_forall fun T => ?_⟩
     rw [model_value, model_value]
     refine Finset.sum_lt_sum (fun s _ => ?_) ⟨s0, mem_univ _, ?_⟩

@@ -372,7 +372,7 @@ theorem protects_of_triage {l : C.Law} (h : C.Justified l) (hp : Triage C) : C.P
     have hev : ∀ᶠ T in Filter.atTop, b ∈ W.upto T ∧ v ∈ W.upto T :=
       Filter.eventually_atTop.2 ⟨max (W.gen b) (W.gen v), fun T hT =>
         ⟨W.mem_upto.2 ((le_max_left _ _).trans hT), W.mem_upto.2 ((le_max_right _ _).trans hT)⟩⟩
-    refine h.2 l' hl' ⟨fun φ hφ => hev.mono fun T hT => ?_, id, chooser_id, hev.mono fun T hT => ?_⟩
+    refine h.2 l' hl' ⟨hev.mono fun T hT φ hφ => ?_, id, chooser_id, hev.mono fun T hT => ?_⟩
     · refine Finset.sum_le_sum fun s' _ => ?_
       have e := hstate φ s' _ hT.1 hT.2
       have k : 0 ≤ C.prob s' * C.chance b * ((φ (C.welfare l s' b + C.suffering l s b) -
@@ -540,7 +540,7 @@ theorem protects_of_triageAt {l : C.Law} (h : C.Justified l) (hp : TriageAt C l)
     have hev : ∀ᶠ T in Filter.atTop, b ∈ W.upto T ∧ v ∈ W.upto T :=
       Filter.eventually_atTop.2 ⟨max (W.gen b) (W.gen v), fun T hT =>
         ⟨W.mem_upto.2 ((le_max_left _ _).trans hT), W.mem_upto.2 ((le_max_right _ _).trans hT)⟩⟩
-    refine h.2 l' hl' ⟨fun φ hφ => hev.mono fun T hT => ?_, id, chooser_id, hev.mono fun T hT => ?_⟩
+    refine h.2 l' hl' ⟨hev.mono fun T hT φ hφ => ?_, id, chooser_id, hev.mono fun T hT => ?_⟩
     · refine Finset.sum_le_sum fun s' _ => ?_
       have e := hstate φ s' _ hT.1 hT.2
       have k : 0 ≤ C.prob s' * C.chance b * ((φ (C.welfare l s' b + C.suffering l s b) -
@@ -972,7 +972,7 @@ theorem not_superior_of_val {l l' : S.Law} {φ : ℝ → ℝ} (hφ : Chooser φ)
 /-- If every chooser's `val` is at least as high for `l`, and one chooser's higher, `l` is superior to `l'`. -/
 theorem superior_of_val {l l' : S.Law} (h : ∀ φ, Chooser φ → val S φ l' ≤ val S φ l) {φ : ℝ → ℝ}
     (hφ : Chooser φ) (hlt : val S φ l' < val S φ l) : (contract S).Superior l l' :=
-  ⟨fun ψ hψ => Filter.Eventually.of_forall fun T => by rw [value_eq, value_eq]; linarith [h ψ hψ],
+  ⟨Filter.Eventually.of_forall fun T ψ hψ => by rw [value_eq, value_eq]; linarith [h ψ hψ],
     φ, hφ, Filter.Eventually.of_forall fun T => by rw [value_eq, value_eq]; linarith⟩
 
 /-- A law is justified in a two-law small world when some chooser strictly prefers it to the other law. -/

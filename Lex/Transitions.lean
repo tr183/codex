@@ -659,7 +659,7 @@ theorem kaplow_consistent :
       (spaceC Bool Set.univ wK fun _ _ => 2).Justified true ∧
       BadMinority (spaceC Bool Set.univ wK fun _ _ => 2) := by
   have hsup : (spaceC Bool Set.univ wK fun _ _ => 2).Superior true false := by
-    refine ⟨fun φ hφ => Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩, id, chooser_id,
+    refine ⟨Filter.eventually_atTop.2 ⟨1, fun T hT φ hφ => ?_⟩, id, chooser_id,
       Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩⟩
     · rw [spaceC_value hT, spaceC_value hT, wK_value, wK_value]
       simp only [Bool.false_eq_true, ↓reduceIte]
@@ -694,7 +694,7 @@ theorem gains_consistent :
       ¬ (spaceC Bool Set.univ wS fun _ _ => 2).Justified false ∧
       (spaceC Bool Set.univ wS fun _ _ => 2).Justified true := by
   have hsup : (spaceC Bool Set.univ wS fun _ _ => 2).Superior true false := by
-    refine ⟨fun φ hφ => Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩, fun x => min x 3, chooser_min 3,
+    refine ⟨Filter.eventually_atTop.2 ⟨1, fun T hT φ hφ => ?_⟩, fun x => min x 3, chooser_min 3,
       Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩⟩
     · rw [spaceC_value hT, spaceC_value hT, wS_value, wS_value]
       simp only [Bool.false_eq_true, ↓reduceIte]

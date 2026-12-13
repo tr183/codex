@@ -88,7 +88,7 @@ theorem justifiedWithin_of_strictOptimum {φ : ℝ → ℝ} (hφ : Chooser φ) {
   refine ⟨hl, hS, fun l' hl' hS' hsup => ?_⟩
   by_cases e : C.welfare l' = C.welfare l
   · exact not_superior_of_le (fun s b => by rw [e]) hsup
-  · obtain ⟨T, h1, h2⟩ := ((h l' hl' hS' e).and (hsup.1 φ hφ)).exists
+  · obtain ⟨T, h1, h2⟩ := ((h l' hl' hS' e).and (hsup.1.apply φ hφ)).exists
     exact absurd h1 (not_lt.2 h2)
 
 /-- **A chooser's strict optimum over all feasible laws is justified.** -/
@@ -137,7 +137,7 @@ theorem justifiedWithin_iff_of_optimum {φ : ℝ → ℝ} (hφ : Chooser φ) {S 
       (∀ᶠ T in atTop, C.value T φ l' = C.value T φ l) → ¬ C.Superior l' l := by
   refine ⟨fun hj l' hl' hS' _ => hj.2.2 l' hl' hS', fun H => ⟨hl, hS, fun l' hl' hS' hsup => ?_⟩⟩
   refine H l' hl' hS' ?_ hsup
-  exact ((h l' hl' hS').and (hsup.1 φ hφ)).mono fun _ k => le_antisymm k.1 k.2
+  exact ((h l' hl' hS').and (hsup.1.apply φ hφ)).mono fun _ k => le_antisymm k.1 k.2
 
 /-- **A strictly increasing chooser's weak optimum is efficient among the permitted laws**: no feasible permitted
 law is better for some being and worse for none. (For the utilitarian chooser, `StrictMono id`.) -/
@@ -349,18 +349,24 @@ variable {l l' : C.Law} (H : Shift C l l')
 /-- The chance-weighted rise of the valuation `φ` over the shifted beings. -/
 noncomputable def rise (φ : ℝ → ℝ) : ℝ := ∑ b ∈ H.G, C.chance b * (φ (H.base b + H.gain b) - φ (H.base b))
 
-/-- Over every long enough horizon the difference of worth is the mass of the states times the rise. -/
-theorem value_sub (φ : ℝ → ℝ) :
-    ∀ᶠ T in atTop, C.value T φ l - C.value T φ l' = mass C * H.rise φ := by
-  refine (RetreatRegion.value_sub_local (fun _ => H.G) H.outside φ).mono fun T hT => ?_
-  rw [hT, rise, mass, Finset.sum_mul_sum]
+/-- Over every long enough horizon (one for every valuation) the difference of worth is the mass of the states
+times the rise. -/
+theorem value_sub_unif :
+    ∀ᶠ T in atTop, ∀ φ : ℝ → ℝ, C.value T φ l - C.value T φ l' = mass C * H.rise φ := by
+  refine (RetreatRegion.value_sub_local_unif (fun _ => H.G) H.outside).mono fun T hT φ => ?_
+  rw [hT φ, rise, mass, Finset.sum_mul_sum]
   refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun b hb => ?_
   rw [H.after s b hb, H.before s b hb]
   ring
 
+/-- Over every long enough horizon the difference of worth is the mass of the states times the rise. -/
+theorem value_sub (φ : ℝ → ℝ) :
+    ∀ᶠ T in atTop, C.value T φ l - C.value T φ l' = mass C * H.rise φ :=
+  H.value_sub_unif.mono fun _ hT => hT φ
+
 /-- **Every chooser weakly prefers the shifted law exactly when the rise is not negative for every chooser.** -/
 theorem prefers_iff [Nonempty C.State] : C.Prefers l l' ↔ ∀ φ, Chooser φ → 0 ≤ H.rise φ := by
-  rw [RetreatRegion.prefers_iff_of_eq H.value_sub]
+  rw [RetreatRegion.prefers_iff_of_eq H.value_sub_unif]
   have hm := Contract.mass_pos (C := C)
   exact forall_congr' fun φ => imp_congr_right fun _ =>
     ⟨fun h => nonneg_of_mul_nonneg_right (by linarith) hm, fun h => mul_nonneg hm.le h⟩
@@ -475,10 +481,10 @@ theorem superior_iff_pair {a d : W.Being} (hG : H.G = {a, d}) (had : a ≠ d) (s
         (H.base a + H.gain a) ∧
       ¬ RetreatRegion.GainCovers (C.chance a) (C.chance d) (H.gain a) (-H.gain d) (H.base a + H.gain a) (H.base d)) := by
   have hm := Contract.mass_pos_of (C := C) s₀
-  have hD : ∀ φ, ∀ᶠ T in atTop, C.value T φ l - C.value T φ l' =
+  have hD : ∀ᶠ T in atTop, ∀ φ, C.value T φ l - C.value T φ l' =
       (mass C * C.chance a) * (φ (H.base a + H.gain a) - φ (H.base a + H.gain a - H.gain a)) -
-        (mass C * C.chance d) * (φ (H.base d) - φ (H.base d - -H.gain d)) := fun φ =>
-    (H.value_sub φ).mono fun T hT => by rw [hT, H.rise_pair hG had]; ring
+        (mass C * C.chance d) * (φ (H.base d) - φ (H.base d - -H.gain d)) :=
+    H.value_sub_unif.mono fun T hT φ => by rw [hT φ, H.rise_pair hG had]; ring
   have k := RetreatRegion.superior_iff_of_eq (mul_pos hm (C.chance_pos a)).le (mul_pos hm (C.chance_pos d)).le ha
     (by linarith) hD
   rw [gainCovers_smul hm, gainCovers_smul hm] at k
@@ -515,8 +521,7 @@ theorem tbl2 : tbl 2 0 = 0 ∧ tbl 2 1 = 1 ∧ tbl 2 2 = 1 := by simp [tbl]
 
 /-- Every chooser weakly prefers the equal law `0` to each law. -/
 theorem prefers0 (l : Fin 3) : (cB (kd := kd) (hna := hna)).Prefers 0 l := by
-  intro φ hφ
-  refine Eventually.of_forall fun T => ?_
+  refine Eventually.of_forall fun T φ hφ => ?_
   rw [value_cB, value_cB, tbl0, tbl0, tbl0]
   have m01 : φ 0 ≤ φ 1 := hφ.1 (by norm_num)
   have cc : φ 0 + φ 2 ≤ 2 * φ 1 := by
@@ -606,7 +611,7 @@ theorem family_not_covered :
   refine ⟨hso, justifiedWithin_of_strictOptimum chooser_id (Set.mem_univ _) (Or.inl rfl) hso, fun hc => ?_,
     fun h => by simpa using (justified_cB 1).1 h⟩
   obtain ⟨m, -, hm, hp⟩ := hc 0 (Set.mem_univ _) (by simp)
-  obtain ⟨T, hT⟩ := (hp _ (chooser_min 1)).exists
+  obtain ⟨T, hT⟩ := (hp.apply _ (chooser_min 1)).exists
   obtain ⟨h0, h1, h2⟩ := cautious_values (kd := kd) (hna := hna) T
   rcases hm with rfl | hm
   · rw [h0, h1] at hT; norm_num at hT

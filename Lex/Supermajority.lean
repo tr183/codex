@@ -935,7 +935,7 @@ theorem eventually_covers : ∀ᶠ T in Filter.atTop, Q.voters ∪ Q.others ⊆ 
 /-- **A quota law that costs every chooser no more, and the utilitarian less, is superior.** -/
 theorem superior_of {q q' : ℕ} (h : ∀ φ, Chooser φ → Q.costφ φ q' ≤ Q.costφ φ q)
     (hs : Q.costφ id q' < Q.costφ id q) : C.Superior (Q.law q') (Q.law q) :=
-  ⟨fun φ hφ => Q.eventually_covers.mono fun T hT => by
+  ⟨Q.eventually_covers.mono fun T hT φ hφ => by
       rw [Q.value_eq hT, Q.value_eq hT]
       linarith [h φ hφ],
     id, chooser_id, Q.eventually_covers.mono fun T hT => by
@@ -946,7 +946,7 @@ theorem superior_of {q q' : ℕ} (h : ∀ φ, Chooser φ → Q.costφ φ q' ≤ 
 theorem not_superior_of {q q' : ℕ} {φ : ℝ → ℝ} (hφ : Chooser φ) (h : Q.costφ φ q < Q.costφ φ q') :
     ¬ C.Superior (Q.law q') (Q.law q) := by
   rintro ⟨hp, -⟩
-  obtain ⟨T, hT, hT'⟩ := ((hp φ hφ).and Q.eventually_covers).exists
+  obtain ⟨T, hT, hT'⟩ := ((hp.apply φ hφ).and Q.eventually_covers).exists
   rw [Q.value_eq hT', Q.value_eq hT'] at hT
   linarith
 

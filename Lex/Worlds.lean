@@ -2103,7 +2103,7 @@ first law's sum, the utilitarian strictly. -/
 theorem superior_mk {σ : Bool → Fin 3 → ℝ} {hσ : ∀ l b, 0 ≤ σ l b} {l l' : Bool}
     (h : ∀ φ, Chooser φ → φ (-σ l' 0) + φ (-σ l' 1) + φ (-σ l' 2) ≤ φ (-σ l 0) + φ (-σ l 1) + φ (-σ l 2))
     (hid : -σ l' 0 + -σ l' 1 + -σ l' 2 < -σ l 0 + -σ l 1 + -σ l 2) : (mk σ hσ).Superior l l' := by
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
     Filter.Eventually.of_forall fun T => ?_⟩
   · rw [value_mk, value_mk]
     linarith [h φ hφ]

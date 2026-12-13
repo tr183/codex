@@ -514,7 +514,7 @@ theorem superior_mk {σ : Bool → Fin 3 → Fin 3 → ℝ} {hσ : ∀ l s b, 0 
     (h : ∀ φ, Chooser φ → ∑ s : Fin 3, ∑ b : Fin 3, φ (-σ l' s b) ≤ ∑ s : Fin 3, ∑ b : Fin 3, φ (-σ l s b))
     (hid : ∑ s : Fin 3, ∑ b : Fin 3, -σ l' s b < ∑ s : Fin 3, ∑ b : Fin 3, -σ l s b) :
     (mk σ hσ).Superior l l' := by
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
     Filter.Eventually.of_forall fun T => ?_⟩
   · rw [value_mk, value_mk]; exact h φ hφ
   · rw [value_mk, value_mk]; exact hid
@@ -525,7 +525,7 @@ theorem not_superior_mk {σ : Bool → Fin 3 → Fin 3 → ℝ} {hσ : ∀ l s b
     (h : ∑ s : Fin 3, ∑ b : Fin 3, φ (-σ l s b) < ∑ s : Fin 3, ∑ b : Fin 3, φ (-σ l' s b)) :
     ¬ (mk σ hσ).Superior l l' := by
   intro hs
-  obtain ⟨T, hT⟩ := (hs.1 φ hφ).exists
+  obtain ⟨T, hT⟩ := (hs.1.apply φ hφ).exists
   rw [value_mk, value_mk] at hT
   linarith
 

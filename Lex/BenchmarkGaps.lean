@@ -1020,7 +1020,7 @@ theorem superior (h : H.burden < H.worth) : C.Superior l' l :=
 /-- **A hearing worth less than its cost is never superior** (the utilitarian rejects it). -/
 theorem not_superior (h : H.worth < H.burden) : ¬ C.Superior l' l := by
   rintro ⟨hp, -⟩
-  obtain ⟨T, h1, h2⟩ := ((hp id chooser_id).and H.eventually_value_id_sub).exists
+  obtain ⟨T, h1, h2⟩ := ((hp.apply id chooser_id).and H.eventually_value_id_sub).exists
   linarith
 
 /-- **With premise V (being heard is worth its cost), the hearing is always due** (every chooser weakly, the

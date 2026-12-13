@@ -1142,7 +1142,7 @@ theorem no_soft_measures :
     by_contra hne
     exact hbx (Or.inr hne)
   subst hb
-  obtain ⟨T, hT⟩ := (hpref (fun y => min y 1) (chooser_min 1)).exists
+  obtain ⟨T, hT⟩ := (hpref.apply (fun y => min y 1) (chooser_min 1)).exists
   have e1 : Contract.valueP C T (fun y => min y 1) (C.welfare false) = 18 := by
     simp only [Contract.valueP, Worlds.upto_pers]
     show ∑ s : Fin 3 × Bool, ∑ c : Fin 3, (1 : ℝ) * 1 * min (wK3 false s c) 1 = 18

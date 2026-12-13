@@ -155,7 +155,7 @@ theorem rule_prefers_iff {lS lR : C.Law} {o : W.Being} {G : Finset W.Being} {A :
     C.Prefers lR lS ↔ Contract.honestTotal C o hon ≤ Contract.pBad C o * A := by
   constructor
   · intro hp
-    obtain ⟨T, h1, h2⟩ := ((hp id chooser_id).and hE.netGain_eq).exists
+    obtain ⟨T, h1, h2⟩ := ((hp.apply id chooser_id).and hE.netGain_eq).exists
     have := Contract.value_id_sub (C := C) lS lR T
     linarith
   · intro h
@@ -1154,10 +1154,10 @@ theorem one_payer_test_fails_model :
     simp only [Fintype.sum_prod_type, Fin.sum_univ_three]
     norm_num [wFN]
   have n1 : ¬ C.Prefers true false := fun hp => by
-    obtain ⟨T, hT⟩ := (hp _ (chooser_min 55)).exists
+    obtain ⟨T, hT⟩ := (hp.apply _ (chooser_min 55)).exists
     linarith [hA T]
   have n2 : ¬ C.Prefers false true := fun hp => by
-    obtain ⟨T, hT⟩ := (hp _ (chooser_min 80)).exists
+    obtain ⟨T, hT⟩ := (hp.apply _ (chooser_min 80)).exists
     linarith [hB T]
   refine ⟨C, P, 10, 60, hF, hF', by norm_num, fun j _ => by norm_num [P], ?_, ?_, ?_, ?_⟩
   · rw [l60, l10]; exact n1

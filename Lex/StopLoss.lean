@@ -274,8 +274,8 @@ theorem prefers_iff_stopLoss_at {T₀ : ℕ} (hT₀ : ∀ b, W.gen b ≤ T₀) (
     C.Prefers l l' ↔
       ∀ t ∈ C.breaks T₀ l l', C.value T₀ (fun x => min x t) l' ≤ C.value T₀ (fun x => min x t) l := by
   rw [← value_le_iff_stopLoss]
-  refine ⟨fun h φ hφ => le_at_of_eventually hT₀ (h φ hφ), fun h φ hφ => ?_⟩
-  refine (eventually_ge_atTop T₀).mono fun T hT => ?_
+  refine ⟨fun h φ hφ => le_at_of_eventually hT₀ (h.apply φ hφ), fun h => ?_⟩
+  refine (eventually_ge_atTop T₀).mono fun T hT φ hφ => ?_
   rw [value_eq_of_gen_le hT₀ hT, value_eq_of_gen_le hT₀ hT]
   exact h φ hφ
 
@@ -307,7 +307,7 @@ theorem prefers_iff_stopLoss [Finite W.Being] (l l' : C.Law) :
     C.Prefers l l' ↔
       ∀ t, ∀ᶠ T in atTop, C.value T (fun x => min x t) l' ≤ C.value T (fun x => min x t) l := by
   obtain ⟨T₀, hT₀⟩ := exists_gen_bound (W := W)
-  refine ⟨fun h t => h _ (chooser_min t), fun h => ?_⟩
+  refine ⟨fun h t => h.apply _ (chooser_min t), fun h => ?_⟩
   rw [prefers_iff_stopLoss_at hT₀]
   exact fun t _ => le_at_of_eventually hT₀ (h t)
 
@@ -328,14 +328,14 @@ theorem superior_iff_stopLoss [Finite W.Being] (l l' : C.Law) :
 /-- **The cutoff test is necessary** (any number of beings). -/
 theorem stopLoss_of_prefers {l l' : C.Law} (h : C.Prefers l l') (t : ℝ) :
     ∀ᶠ T in atTop, C.value T (fun x => min x t) l' ≤ C.value T (fun x => min x t) l :=
-  h _ (chooser_min t)
+  h.apply _ (chooser_min t)
 
 /-- **The cutoff test, uniform in the cutoff, is sufficient** (any number of beings): if over every long enough
 horizon every cutoff chooser weakly prefers `l`, every chooser does. -/
 theorem prefers_of_stopLoss_uniform {l l' : C.Law}
     (h : ∀ᶠ T in atTop, ∀ t, C.value T (fun x => min x t) l' ≤ C.value T (fun x => min x t) l) :
-    C.Prefers l l' := fun φ hφ =>
-  h.mono fun T hT => (value_le_iff_stopLoss' T l l').2 hT φ hφ
+    C.Prefers l l' :=
+  h.mono fun T hT φ hφ => (value_le_iff_stopLoss' T l l').2 hT φ hφ
 
 end Contract
 

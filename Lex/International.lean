@@ -188,8 +188,7 @@ theorem prefers_equalize {b b' : W.Being} (hne : b ≠ b') (hch : C.chance b = C
     (hb : ∀ s, C.welfare l' s b = (C.welfare l s b + C.welfare l s b') / 2)
     (hb' : ∀ s, C.welfare l' s b' = (C.welfare l s b + C.welfare l s b') / 2)
     (hrest : ∀ s c, c ≠ b → c ≠ b' → C.welfare l' s c = C.welfare l s c) : C.Prefers l' l := by
-  intro φ hφ
-  refine Filter.eventually_atTop.2 ⟨max (W.gen b) (W.gen b'), fun T hT => ?_⟩
+  refine Filter.eventually_atTop.2 ⟨max (W.gen b) (W.gen b'), fun T hT φ hφ => ?_⟩
   have hbT : b ∈ W.upto T := W.mem_upto.2 (le_trans (le_max_left _ _) hT)
   have hb'T : b' ∈ (W.upto T).erase b :=
     Finset.mem_erase.2 ⟨hne.symm, W.mem_upto.2 (le_trans (le_max_right _ _) hT)⟩
@@ -1440,7 +1439,7 @@ theorem trade_needs_compensation : tradeUC.Justified false ∧ tradeUC.Justified
         norm_num [wTradeU]
   · cases l'
     · intro hs
-      obtain ⟨T, hT⟩ := ((hs.1 id chooser_id).and (Filter.eventually_ge_atTop 1)).exists
+      obtain ⟨T, hT⟩ := ((hs.1.apply id chooser_id).and (Filter.eventually_ge_atTop 1)).exists
       have h1 := hT.1
       unfold Contract.value at h1
       rw [upto4 hT.2] at h1
@@ -1563,7 +1562,7 @@ loss of 2, the utilitarian chooser prefers no arrangement: the veil's preference
 cost to be no more than the expected loss it averts. -/
 theorem security_needs_fair : ¬ (secC 3).Prefers true false := by
   intro h
-  obtain ⟨T, hT⟩ := ((h id chooser_id).and (Filter.eventually_ge_atTop 1)).exists
+  obtain ⟨T, hT⟩ := ((h.apply id chooser_id).and (Filter.eventually_ge_atTop 1)).exists
   have h1 := hT.1
   unfold Contract.value at h1
   rw [upto4 hT.2] at h1

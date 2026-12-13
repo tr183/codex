@@ -947,7 +947,7 @@ theorem court_prefers_iff (feas : Set Regime) {g H : ℝ} (hg : 0 ≤ g) :
     (regimeM feas g H).Prefers .court .free ↔ 2 * g ≤ H := by
   constructor
   · intro h
-    obtain ⟨T, hT⟩ := (h id chooser_id).exists
+    obtain ⟨T, hT⟩ := (h.apply id chooser_id).exists
     rw [value_mk, value_mk, V3_free, V3_court] at hT
     simp only [id] at hT
     linarith

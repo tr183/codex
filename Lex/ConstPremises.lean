@@ -334,24 +334,25 @@ theorem value_twoOutcome {l : C.Law} {E : C.State → Prop} {x y : W.Being → �
 
 /-- **Laws that differ only in when the same harm passes are ranked by its chance (every chooser).** Let `l₁` and
 `l₂` give every being the same two outcomes, `x` where the harmful proposal passes and `y` where it does not, on the
-events `E₁` and `E₂`. If passing it is worth nothing to any chooser (eventually) and is a loss to some chooser, then
-`l₂` is superior to `l₁` exactly when the harm passes with a smaller chance under `l₂`. -/
+events `E₁` and `E₂`. If passing it is worth nothing to any chooser (eventually, from a horizon common to all
+choosers) and is a loss to some chooser, then `l₂` is superior to `l₁` exactly when the harm passes with a smaller
+chance under `l₂`. -/
 theorem superior_iff_twoOutcome {l₁ l₂ : C.Law} {E₁ E₂ : C.State → Prop} {x y : W.Being → ℝ}
     (h₁ : TwoOutcome C l₁ E₁ x y) (h₂ : TwoOutcome C l₂ E₂ x y)
-    (hrej : ∀ φ, Chooser φ → ∀ᶠ T in atTop, gap C φ x y T ≤ 0)
+    (hrej : ∀ᶠ T in atTop, ∀ φ, Chooser φ → gap C φ x y T ≤ 0)
     (hstr : ∃ φ, Chooser φ ∧ ∀ᶠ T in atTop, gap C φ x y T < 0) :
     C.Superior l₂ l₁ ↔ evMass C E₂ < evMass C E₁ := by
   constructor
   · rintro ⟨-, φ, hφ, hev⟩
     by_contra hle
     push Not at hle
-    obtain ⟨T, hT1, hT2⟩ := (hev.and (hrej φ hφ)).exists
+    obtain ⟨T, hT1, hT2⟩ := (hev.and (hrej.mono fun _ h => h φ hφ)).exists
     rw [value_twoOutcome h₁, value_twoOutcome h₂] at hT1
     nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hle) hT2]
   · intro hlt
-    refine ⟨fun φ hφ => (hrej φ hφ).mono fun T hT => ?_, ?_⟩
+    refine ⟨hrej.mono fun T hT φ hφ => ?_, ?_⟩
     · rw [value_twoOutcome h₁, value_twoOutcome h₂]
-      nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hlt.le) hT]
+      nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.2 hlt.le) (hT φ hφ)]
     · obtain ⟨φ, hφ, hev⟩ := hstr
       exact ⟨φ, hφ, hev.mono fun T hT => by
         rw [value_twoOutcome h₁, value_twoOutcome h₂]
@@ -362,9 +363,9 @@ from `y` to `x` is sorted at some `m`: gains made at or above `m`, losses at or 
 eventually negative: every chooser's gap is eventually not positive, the utilitarian's negative. -/
 theorem rejects_of_sorted {x y : W.Being → ℝ} {m : ℝ} (hs : ∀ b, Contract.Sorted m (x b) (y b))
     (hnet : ∀ᶠ T in atTop, gap C id x y T < 0) :
-    (∀ φ, Chooser φ → ∀ᶠ T in atTop, gap C φ x y T ≤ 0) ∧
+    (∀ᶠ T in atTop, ∀ φ, Chooser φ → gap C φ x y T ≤ 0) ∧
       ∃ φ, Chooser φ ∧ ∀ᶠ T in atTop, gap C φ x y T < 0 := by
-  refine ⟨fun φ hφ => ?_, id, chooser_id, hnet⟩
+  refine ⟨hnet.mono fun T hT φ hφ => ?_, id, chooser_id, hnet⟩
   obtain ⟨k, hk0, hk⟩ := chooser_supergradient hφ m
   have hle : ∀ T, gap C φ x y T ≤ k * gap C id x y T := by
     intro T
@@ -375,7 +376,7 @@ theorem rejects_of_sorted {x y : W.Being → ℝ} {m : ℝ} (hs : ∀ b, Contrac
     have h2 := (C.chance_pos b).le
     simp only [id]
     nlinarith [mul_le_mul_of_nonneg_left h1 h2]
-  exact hnet.mono fun T hT => by nlinarith [hle T, mul_nonpos_of_nonneg_of_nonpos hk0 hT.le]
+  nlinarith [hle T, mul_nonpos_of_nonneg_of_nonpos hk0 hT.le]
 
 open Classical in
 /-- In the guardianship class, what a being gets where the harmful proposal `H` passes: a voter `a + g + G`, a

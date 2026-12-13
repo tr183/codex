@@ -54,7 +54,7 @@ theorem justified_of_equal_split {l : C.Law} {m : C.State → ℝ} {w0 : ℝ} (h
     (hout : ∀ l' ∈ C.feasible, ∀ s b, b ∉ G → C.welfare l' s b ≤ C.welfare l s b) : C.Justified l := by
   refine ⟨hl, fun l' hl' hsup => ?_⟩
   obtain ⟨-, φ, hφ, hlt⟩ := hsup
-  have hp := prefers_of_equalize_ge hch heq (hbound l' hl') (hout l' hl') φ hφ
+  have hp := prefers_of_equalize_ge hch heq (hbound l' hl') (hout l' hl') |>.apply φ hφ
   obtain ⟨T, h1, h2⟩ := (hp.and hlt).exists
   linarith
 

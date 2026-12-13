@@ -224,9 +224,9 @@ theorem value_sub_ge {t : ℝ} {l l' : C.Law} (hsep : ∀ b, Separated C t l l' 
 weakly prefers it if and only if the utilitarian does. -/
 theorem prefers_iff_of_separated {t : ℝ} {l l' : C.Law} (hsep : ∀ b, Separated C t l l' b) :
     C.Prefers l' l ↔ ∀ᶠ T in Filter.atTop, C.value T id l ≤ C.value T id l' := by
-  refine ⟨fun h => h id chooser_id, fun h φ hφ => ?_⟩
+  refine ⟨fun h => h.apply id chooser_id, fun h => ?_⟩
+  refine h.mono fun T hT φ hφ => ?_
   obtain ⟨k, hk0, hk⟩ := value_sub_ge hsep hφ
-  refine h.mono fun T hT => ?_
   have h1 := hk T
   have h2 := mul_nonneg hk0 (sub_nonneg.2 hT)
   linarith
@@ -430,7 +430,7 @@ theorem superior (hp : R.Progressive) (hl : R.Lowers) (h : R.burden < R.gain) : 
 /-- **A reform that costs more than it prevents is never superior**, whoever pays: the utilitarian rejects it. -/
 theorem not_superior (h : R.gain < R.burden) : ¬ C.Superior l' l := by
   rintro ⟨hp, -⟩
-  obtain ⟨T, h1, h2⟩ := ((hp id chooser_id).and R.eventually_value_id_sub).exists
+  obtain ⟨T, h1, h2⟩ := ((hp.apply id chooser_id).and R.eventually_value_id_sub).exists
   linarith
 
 /-- **What the chooser `min (·) t` sees.** Under progressive funding the chooser that counts nothing above the level
@@ -477,7 +477,7 @@ theorem superior_of_le (hp : R.Progressive) (hl : R.Lowers) (h : R.burden ≤ R.
 chooser `min (·) t`, who weighs only the parties' losses, strictly prefers to keep it. -/
 theorem not_superior_back (hp : R.Progressive) (hg : 0 < R.gain) : ¬ C.Superior l l' := by
   rintro ⟨hpr, -⟩
-  obtain ⟨T, h1, h2⟩ := ((hpr _ (chooser_min R.t)).and (R.eventually_value_min_sub hp)).exists
+  obtain ⟨T, h1, h2⟩ := ((hpr.apply _ (chooser_min R.t)).and (R.eventually_value_min_sub hp)).exists
   linarith
 
 /-- **The veil's choice between two laws, a reform worth its cost.** If the contract chooses between `l` and the

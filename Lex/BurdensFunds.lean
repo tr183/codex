@@ -52,7 +52,7 @@ theorem prefers_iff_delta {l l' : C.Law} (S : Finset W.Being)
     (hS : ∀ s b, b ∉ S → C.welfare l s b = C.welfare l' s b) :
     C.Prefers l l' ↔ ∀ φ, Chooser φ → 0 ≤ Contract.delta C S φ l l' := by
   refine ⟨fun hp φ hφ => ?_, Contract.prefers_of_delta S hS⟩
-  obtain ⟨T, h1, h2⟩ := ((hp φ hφ).and (Contract.eventually_value_sub S hS φ)).exists
+  obtain ⟨T, h1, h2⟩ := ((hp.apply φ hφ).and (Contract.eventually_value_sub S hS φ)).exists
   linarith
 
 /-- **Superiority is a sign condition** on `delta`: every chooser's is nonnegative and some chooser's positive. -/

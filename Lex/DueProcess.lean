@@ -378,7 +378,16 @@ strictly larger. -/
 theorem superior_iff (r r' : Finset E) :
     C.Superior (T.law r) (T.law r') ↔
       (∀ φ, Chooser φ → T.gain φ r' ≤ T.gain φ r) ∧ ∃ φ, Chooser φ ∧ T.gain φ r' < T.gain φ r := by
-  simp only [Contract.Superior, Contract.Prefers, T.eventually_le_iff, T.eventually_lt_iff]
+  have hp : C.Prefers (T.law r) (T.law r') ↔ ∀ φ, Chooser φ → T.gain φ r' ≤ T.gain φ r := by
+    constructor
+    · intro h φ hφ
+      exact (T.eventually_le_iff φ r r').1 (h.apply φ hφ)
+    · intro h
+      refine Contract.Prefers.of_ge (max (W.gen T.accused) (W.gen T.victim)) fun n hn φ hφ => ?_
+      rw [T.value_eq φ (le_of_max_le_left hn) (le_of_max_le_right hn) r,
+        T.value_eq φ (le_of_max_le_left hn) (le_of_max_le_right hn) r']
+      linarith [h φ hφ]
+  simp only [Contract.Superior, hp, T.eventually_lt_iff]
 
 /-- **For every chooser, its threshold rule is the best rule** (every chooser; indeed every valuation `φ`): no rule
 is worth more to `φ`, over any long enough horizon, than convicting exactly where convicting gains for `φ`. -/
@@ -1104,7 +1113,7 @@ if and only if the utilitarian does. -/
 theorem prefers_iff_of_severe (hS : V.Severe) (hH : V.dHarm ≤ 0) : C.Prefers l' l ↔ 0 ≤ V.U := by
   constructor
   · intro hp
-    obtain ⟨n, h1, h2⟩ := ((hp id chooser_id).and
+    obtain ⟨n, h1, h2⟩ := ((hp.apply id chooser_id).and
       (Contract.eventually_value_sub {V.accused, V.victim} (fun _ _ hb => V.outside hb) id)).exists
     rw [delta_eq, D_id] at h2
     linarith

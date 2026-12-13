@@ -1970,7 +1970,7 @@ theorem mir_value {T : ℕ} (hT : 1 ≤ T) (φ : ℝ → ℝ) (A : Alloc) :
 theorem Astar_justified : mirC.Justified Astar := by
   refine ⟨Astar_admissible, fun A' hA' hsup => ?_⟩
   obtain ⟨hpref, φ, hφ, hlt⟩ := hsup
-  obtain ⟨T, hT, hT1⟩ := ((hpref (fun z => min z (2 / 3)) (chooser_min _)).and
+  obtain ⟨T, hT, hT1⟩ := ((hpref.apply (fun z => min z (2 / 3)) (chooser_min _)).and
     (Filter.eventually_ge_atTop 1)).exists
   rw [mir_value hT1, mir_value hT1] at hT
   have hUL : UL vLq Astar = 2 / 3 := by norm_num [UL, Astar, vLq]
@@ -2030,7 +2030,7 @@ the maximin optimum `Astar` (bottom rate `1/3`; `Astar_justified`). -/
 theorem R0q_justified : mirC.Justified R0q := by
   refine ⟨by refine ⟨⟨?_, ?_⟩, ?_, ?_, ?_⟩ <;> norm_num [R0q, UL, UH, vLq, vHq, Budget], fun A' hA' hsup => ?_⟩
   obtain ⟨hpref, φ, hφ, hlt⟩ := hsup
-  obtain ⟨T, ⟨hT1, hT2⟩, hT3⟩ := (((hpref id chooser_id).and (hpref (fun z => min z (5 / 8)) (chooser_min _))).and
+  obtain ⟨T, ⟨hT1, hT2⟩, hT3⟩ := (((hpref.apply id chooser_id).and (hpref.apply (fun z => min z (5 / 8)) (chooser_min _))).and
     (Filter.eventually_ge_atTop 1)).exists
   rw [mir_value hT3, mir_value hT3] at hT1 hT2
   have hUL : UL vLq R0q = 5 / 8 := by norm_num [UL, R0q, vLq]
@@ -2218,7 +2218,7 @@ theorem ns_value {T : ℕ} (hT : 1 ≤ T) (φ : ℝ → ℝ) (A : SAlloc) :
 theorem Ans_justified : nsC.Justified Ans := by
   refine ⟨Ans_admissible, fun A' hA' hsup => ?_⟩
   obtain ⟨hpref, φ, hφ, hlt⟩ := hsup
-  obtain ⟨T, hT, hT1⟩ := ((hpref (fun z => min z (155 / 12)) (chooser_min _)).and
+  obtain ⟨T, hT, hT1⟩ := ((hpref.apply (fun z => min z (155 / 12)) (chooser_min _)).and
     (Filter.eventually_ge_atTop 1)).exists
   rw [ns_value hT1, ns_value hT1] at hT
   have hUL : SUL vLq hq Ans = 155 / 12 := by norm_num [SUL, Ans, vLq, hq]
@@ -2298,7 +2298,7 @@ theorem he_bound {p : ℝ × ℝ} (h : 0 ≤ p.1 ∧ p.1 ≤ 1 ∧ 0 ≤ p.2 ∧
 theorem he_justified : heC.Justified (3 / 8, 1) := by
   refine ⟨⟨by norm_num, by norm_num, by norm_num, by norm_num⟩, fun p' hp' hsup => ?_⟩
   obtain ⟨hpref, φ, hφ, hlt⟩ := hsup
-  obtain ⟨T, hT, hT1⟩ := ((hpref (fun z => min z (57 / 32)) (chooser_min _)).and
+  obtain ⟨T, hT, hT1⟩ := ((hpref.apply (fun z => min z (57 / 32)) (chooser_min _)).and
     (Filter.eventually_ge_atTop 1)).exists
   rw [he_value hT1, he_value hT1] at hT
   have hL : wHe (3 / 8, 1) 0 0 = 57 / 32 := by norm_num [wHe, heir, wmean]

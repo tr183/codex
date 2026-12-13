@@ -143,8 +143,8 @@ gives equal value by `Contract.value_congr`. -/
 /-- A law superior to `l₁` is superior to every law that gives every being what `l₁` gives. -/
 theorem superior_of_same {l l₁ l₂ : C.Law} (h : ∀ s b, C.welfare l₂ s b = C.welfare l₁ s b)
     (hs : C.Superior l l₂) : C.Superior l l₁ := by
-  refine ⟨fun φ hφ => (hs.1 φ hφ).mono fun T hT => ?_, ?_⟩
-  · rw [← value_congr h T φ]; exact hT
+  refine ⟨hs.1.mono fun T hT φ hφ => ?_, ?_⟩
+  · rw [← value_congr h T φ]; exact hT φ hφ
   · obtain ⟨φ, hφ, hev⟩ := hs.2
     exact ⟨φ, hφ, hev.mono fun T hT => by rw [← value_congr h T φ]; exact hT⟩
 
@@ -1925,7 +1925,7 @@ theorem growth_needed :
     nlinarith
   · refine ⟨Set.mem_univ _, fun l' _ hsup => ?_⟩
     cases l'
-    · have hev := hsup.1 (fun x => min x 2) (chooser_min 2)
+    · have hev := hsup.1.apply (fun x => min x 2) (chooser_min 2)
       obtain ⟨T, hT, hT1⟩ := (hev.and (eventually_ge_atTop 1)).exists
       rw [(valueGrowth hT1 _).1, (valueGrowth hT1 _).2] at hT
       norm_num [min_def] at hT

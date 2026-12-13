@@ -451,7 +451,7 @@ theorem superior_of_sc {θ θ' : ℝ} (h : ∀ φ, Chooser φ → ∀ s, Q.sc φ
   have hlt : Q.costφ ψ θ' < Q.costφ ψ θ :=
     Finset.sum_lt_sum (fun s _ => mul_le_mul_of_nonneg_left (h ψ hψ s) (C.prob_pos s).le)
       ⟨s₀, C.mem_states s₀, mul_lt_mul_of_pos_left hs₀ (C.prob_pos s₀)⟩
-  refine ⟨fun φ hφ => Q.eventually_covers.mono fun T hT => ?_, ψ, hψ, Q.eventually_covers.mono fun T hT => ?_⟩
+  refine ⟨Q.eventually_covers.mono fun T hT φ hφ => ?_, ψ, hψ, Q.eventually_covers.mono fun T hT => ?_⟩
   · rw [Q.value_eq hT, Q.value_eq hT]
     linarith [hle φ hφ]
   · rw [Q.value_eq hT, Q.value_eq hT]
@@ -464,7 +464,7 @@ theorem not_superior_of_sc {φ : ℝ → ℝ} (hφ : Chooser φ) {θ θ' : ℝ} 
     Finset.sum_lt_sum (fun s _ => mul_le_mul_of_nonneg_left (h s) (C.prob_pos s).le)
       ⟨s₀, C.mem_states s₀, mul_lt_mul_of_pos_left h₀ (C.prob_pos s₀)⟩
   rintro ⟨hp, -⟩
-  obtain ⟨T, hT, hT'⟩ := ((hp φ hφ).and Q.eventually_covers).exists
+  obtain ⟨T, hT, hT'⟩ := ((hp.apply φ hφ).and Q.eventually_covers).exists
   rw [Q.value_eq hT', Q.value_eq hT'] at hT
   linarith
 

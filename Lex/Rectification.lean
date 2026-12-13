@@ -425,7 +425,7 @@ theorem sup_mk {L : Type} {F : Set L} {w : L → Fin 4 → B4 → ℝ} {l l' : L
     {φ0 : ℝ → ℝ} (h0 : Chooser φ0)
     (hlt : ∑ s : Fin 4, ∑ b : B4, φ0 (w l' s b) < ∑ s : Fin 4, ∑ b : B4, φ0 (w l s b)) :
     (spaceC L F w fun _ _ => 2).Superior l l' := by
-  refine ⟨fun φ hφ => Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩, φ0, h0,
+  refine ⟨Filter.eventually_atTop.2 ⟨1, fun T hT φ hφ => ?_⟩, φ0, h0,
     Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩⟩
   · rw [spaceC_value hT, spaceC_value hT]; exact hle φ hφ
   · rw [spaceC_value hT, spaceC_value hT]; exact hlt

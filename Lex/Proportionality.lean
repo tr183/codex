@@ -96,12 +96,11 @@ theorem MeasuresBurden.measuresMatter (h : MeasuresBurden C) : MeasuresMatter C 
     rw [hi s b] at hlt
     exact lt_irrefl _ hlt⟩
 
-/-- The comparison of `l` with `l'` is **settled** for every chooser: over long enough horizons, either `l` stays
-weakly ahead or `l'` stays strictly ahead. Under a finite horizon every comparison is settled
-(`settled_of_finiteHorizon`). -/
+/-- The comparison of `l` with `l'` is **settled**: over long enough horizons, either `l` stays weakly ahead for
+every chooser (uniformly in the chooser, as `Contract.Prefers`), or `l'` stays strictly ahead for some chooser. Under
+a finite horizon every comparison is settled (`settled_of_finiteHorizon`). -/
 def Settled (C : Contract W) (l l' : C.Law) : Prop :=
-  ∀ φ, Chooser φ →
-    (∀ᶠ T in atTop, C.value T φ l' ≤ C.value T φ l) ∨ (∀ᶠ T in atTop, C.value T φ l < C.value T φ l')
+  C.Prefers l l' ∨ ∃ φ, Chooser φ ∧ ∀ᶠ T in atTop, C.value T φ l < C.value T φ l'
 
 /-- **Premise U (the choosers agree on each measure).** For every measure in force, either every chooser weakly
 prefers the law with it or every chooser weakly prefers the law without it, and the comparison is settled. The
@@ -118,7 +117,7 @@ def FiniteHorizon (W : World) : Prop := ∃ T₀, ∀ b, W.gen b ≤ T₀
 /-- If some chooser values `l'` strictly above `l` over every horizon, not every chooser weakly prefers `l`. -/
 theorem not_prefers_of_lt {l l' : C.Law} {φ : ℝ → ℝ} (hφ : Chooser φ)
     (h : ∀ T, C.value T φ l < C.value T φ l') : ¬ C.Prefers l l' := fun hp => by
-  obtain ⟨T, hT⟩ := (hp φ hφ).exists
+  obtain ⟨T, hT⟩ := (hp.apply φ hφ).exists
   exact absurd hT (not_le.2 (h T))
 
 /-- A law every chooser values exactly as `l`, over every horizon, is not superior to `l`. -/
@@ -138,18 +137,15 @@ theorem upto_eq_of_le {T₀ T : ℕ} (h : ∀ b, W.gen b ≤ T₀) (hT : T₀ �
 changes, so whichever law is ahead there stays ahead. -/
 theorem settled_of_finiteHorizon (hW : FiniteHorizon W) (l l' : C.Law) : Settled C l l' := by
   obtain ⟨T₀, h⟩ := hW
-  intro φ _
-  have hv : ∀ l'' : C.Law, ∀ᶠ T in atTop, C.value T φ l'' = C.value T₀ φ l'' := fun l'' =>
-    eventually_atTop.2 ⟨T₀, fun T hT => by unfold Contract.value; rw [upto_eq_of_le h hT]⟩
-  rcases le_or_gt (C.value T₀ φ l') (C.value T₀ φ l) with h1 | h1
+  have hv : ∀ φ, ∀ l'' : C.Law, ∀ T, T₀ ≤ T → C.value T φ l'' = C.value T₀ φ l'' := fun φ l'' T hT => by
+    unfold Contract.value; rw [upto_eq_of_le h hT]
+  by_cases hall : ∀ φ, Chooser φ → C.value T₀ φ l' ≤ C.value T₀ φ l
   · left
-    filter_upwards [hv l, hv l'] with T e1 e2
-    rw [e1, e2]
-    exact h1
+    exact Contract.Prefers.of_ge T₀ fun T hT φ hφ => by rw [hv φ l T hT, hv φ l' T hT]; exact hall φ hφ
   · right
-    filter_upwards [hv l, hv l'] with T e1 e2
-    rw [e1, e2]
-    exact h1
+    push Not at hall
+    obtain ⟨φ, hφ, h1⟩ := hall
+    exact ⟨φ, hφ, eventually_atTop.2 ⟨T₀, fun T hT => by rw [hv φ l T hT, hv φ l' T hT]; exact h1⟩⟩
 
 /-- **Premise U under a finite horizon** needs only the agreement: the comparisons are then settled. -/
 theorem ChoosersAgree.of_finiteHorizon (hW : FiniteHorizon W)
@@ -196,7 +192,7 @@ theorem proportionateV_of_justified {l : C.Law} (h : C.Justified l) (hp : Measur
 rejected by the contract. -/
 theorem notRejected_of_appropriate {l : C.Law} {m : C.Measure} (h : Appropriate C l m) : NotRejected C l m := by
   rintro ⟨-, φ, hφ, hlt⟩
-  obtain ⟨T, h1, h2⟩ := ((h φ hφ).and hlt).exists
+  obtain ⟨T, h1, h2⟩ := ((Contract.Prefers.apply h φ hφ).and hlt).exists
   exact absurd h1 (not_le.2 h2)
 
 /-- **P2 as stated implies P2 in the veil's form.** -/
@@ -210,8 +206,7 @@ theorem appropriate_of_justified {l : C.Law} (h : C.Justified l) (hp : ChoosersA
     (hm : C.inForce l m) : Appropriate C l m := by
   rcases hp.agree l m hm with ha | ha
   · exact ha
-  · intro φ hφ
-    rcases hp.settled l m hm φ hφ with h1 | h1
+  · rcases hp.settled l m hm with h1 | ⟨φ, hφ, h1⟩
     · exact h1
     · exact absurd ⟨ha, φ, hφ, h1⟩ (notRejected_of_justified h hm)
 
@@ -471,7 +466,7 @@ noncomputable abbrev goodW : Contract duo :=
   duoContract Bool Set.univ wGood Unit (fun l _ => l = true) (fun _ _ => false) (fun _ _ _ _ => Set.mem_univ _)
 
 /-- In the good world every chooser weakly prefers the law with the measure. -/
-theorem good_prefers : goodW.Prefers true false := fun φ hφ => Filter.Eventually.of_forall fun T => by
+theorem good_prefers : goodW.Prefers true false := Filter.Eventually.of_forall fun T φ hφ => by
   rw [duo_value, duo_value]
   have h23 := hφ.1 (show (2 : ℝ) ≤ 3 by norm_num)
   simp only [wGood]
@@ -1183,7 +1178,7 @@ theorem exNoD_noSanction_superior : exNoD.contract.Superior (noSanction 1) exNoD
     rw [exNoD.value_eq, exNoD.value_eq, exNoD_br, Setting.least_val, exNoD.br_gain]
     simp [exNoD, noSanction, Fin.sum_univ_two]
     ring
-  refine ⟨fun φ hφ => Eventually.of_forall fun T => ?_, id, chooser_id, Eventually.of_forall fun T => ?_⟩
+  refine ⟨Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, Eventually.of_forall fun T => ?_⟩
   · have h1 := key T φ
     have h2 := hφ.1 (show (-1 : ℝ) ≤ 0 by norm_num)
     linarith
@@ -1422,7 +1417,7 @@ def wGood3 : Bool → Fin 3 → ℝ := fun l => if l then ![3, 1, 0] else ![1, 2
 noncomputable abbrev good3 : Contract trio :=
   trioContract Bool wGood3 Unit (fun l _ => l = true) (fun _ _ => false)
 
-theorem good3_prefers : good3.Prefers true false := fun φ hφ => Filter.Eventually.of_forall fun T => by
+theorem good3_prefers : good3.Prefers true false := Filter.Eventually.of_forall fun T φ hφ => by
   rw [trio_value, trio_value]
   have h23 := hφ.1 (show (2 : ℝ) ≤ 3 by norm_num)
   simp only [wGood3]
@@ -1788,7 +1783,7 @@ theorem exNoD_noSanction_superior3 : exNoD.contract3.Superior (noSanction 1) exN
     rw [exNoD.value_eq3, exNoD.value_eq3, exNoD_br, Setting.least_val, exNoD.br_gain]
     simp [exNoD, noSanction, Fin.sum_univ_two]
     ring
-  refine ⟨fun φ hφ => Eventually.of_forall fun T => ?_, id, chooser_id, Eventually.of_forall fun T => ?_⟩
+  refine ⟨Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, Eventually.of_forall fun T => ?_⟩
   · have h1 := key T φ
     have h2 := hφ.1 (show (-1 : ℝ) ≤ 0 by norm_num)
     linarith

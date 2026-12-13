@@ -712,7 +712,7 @@ theorem gaar_model :
       C.Justified lG ∧ ¬ C.Justified lS := by
   let C := mk3 (kd := kd) (hna := hna) Unit Bool Unit (wGA (1 / 2)) (fun _ _ _ => ()) (fun _ _ => True)
   have hsup : C.Superior true false := by
-    refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+    refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
       Filter.Eventually.of_forall fun T => ?_⟩
     · rw [mk3_value, mk3_value]
       have hs := Contract.spread_le hφ (a := 0) (b := -1 / 2) (a' := -3) (b' := 2) (by norm_num) (by norm_num)
@@ -763,7 +763,7 @@ theorem amnesty_bar_model :
       C.Justified lB ∧ ¬ C.Justified lA := by
   let C := mk3 (kd := kd) (hna := hna) Unit Bool Unit (wAM 3) (fun _ _ _ => ()) (fun _ _ => True)
   have hsup : C.Superior false true := by
-    refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id,
+    refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id,
       Filter.Eventually.of_forall fun T => ?_⟩
     · rw [mk3_value, mk3_value]
       have hs := Contract.spread_le hφ (a := 0) (b := 0) (a' := -3) (b' := 1) (by norm_num) (by norm_num)

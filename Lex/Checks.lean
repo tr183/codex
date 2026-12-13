@@ -247,8 +247,7 @@ theorem value_id_sub {T : ℕ} (hT : R.affected ⊆ W.upto T) :
 not exceed the expected harm it prevents, every increasing concave chooser behind the veil weakly prefers the law with
 the check, over every long enough horizon. -/
 theorem prefers (hp : R.Progressive) (hw : R.burden ≤ R.gain) : C.Prefers l' l := by
-  intro φ hφ
-  filter_upwards [R.eventually_affected] with T hT
+  filter_upwards [R.eventually_affected] with T hT φ hφ
   have key := transfer (C.states ×ˢ W.upto T) hφ (fun i => C.prob i.1 * C.chance i.2)
     (fun i => C.welfare l i.1 i.2) (fun i => R.prevented i.1 i.2) (fun i => R.cost i.1 i.2)
     (fun i _ => (Contract.weight_pos i.1 i.2).le) (fun i _ => R.prevented_nonneg i.1 i.2)
@@ -267,7 +266,7 @@ weakly prefers the law with the check if and only if the expected harm it preven
 the condition is the utilitarian one, and no concave chooser asks for more. -/
 theorem prefers_iff (hp : R.Progressive) : C.Prefers l' l ↔ R.burden ≤ R.gain := by
   refine ⟨fun h => ?_, R.prefers hp⟩
-  obtain ⟨T, hT, hv⟩ := (R.eventually_affected.and (h id chooser_id)).exists
+  obtain ⟨T, hT, hv⟩ := (R.eventually_affected.and (h.apply id chooser_id)).exists
   have := R.value_id_sub hT
   linarith
 
@@ -290,13 +289,13 @@ theorem util_better (hw : R.Worth) : ∀ᶠ T in Filter.atTop, C.value T id l < 
 /-- **A check that costs more than it prevents is rejected by the utilitarian chooser**, so it is not superior. -/
 theorem not_superior_of_lt (hw : R.gain < R.burden) : ¬ C.Superior l' l := by
   rintro ⟨hp, -⟩
-  obtain ⟨T, hT, hv⟩ := (R.eventually_affected.and (hp id chooser_id)).exists
+  obtain ⟨T, hT, hv⟩ := (R.eventually_affected.and (hp.apply id chooser_id)).exists
   have := R.value_id_sub hT
   linarith
 
 /-- Whatever its incidence, a check superior under the veil prevents at least as much harm as it costs. -/
 theorem burden_le_of_superior (hs : C.Superior l' l) : R.burden ≤ R.gain := by
-  obtain ⟨T, hT, hv⟩ := (R.eventually_affected.and (hs.1 id chooser_id)).exists
+  obtain ⟨T, hT, hv⟩ := (R.eventually_affected.and (hs.1.apply id chooser_id)).exists
   have := R.value_id_sub hT
   linarith
 
@@ -638,7 +637,7 @@ theorem justified_of_util_best {l : C.Law} (hl : l ∈ C.feasible)
   refine ⟨hl, fun l' hl' hs => ?_⟩
   by_cases he : l' = l
   · subst he; exact superior_irrefl l' hs
-  · obtain ⟨T, h1, h2⟩ := ((hs.1 id chooser_id).and (h l' hl' he)).exists
+  · obtain ⟨T, h1, h2⟩ := ((hs.1.apply id chooser_id).and (h l' hl' he)).exists
     exact absurd h1 (not_le.2 h2)
 
 /-- **A law that some chooser strictly prefers to every other is justified.** -/
@@ -648,7 +647,7 @@ theorem justified_of_best_for {l : C.Law} (hl : l ∈ C.feasible) {φ : ℝ → 
   refine ⟨hl, fun l' hl' hs => ?_⟩
   by_cases he : l' = l
   · subst he; exact superior_irrefl l' hs
-  · obtain ⟨T, h1, h2⟩ := ((hs.1 φ hφ).and (h l' hl' he)).exists
+  · obtain ⟨T, h1, h2⟩ := ((hs.1.apply φ hφ).and (h l' hl' he)).exists
     exact absurd h1 (not_le.2 h2)
 
 /-! ## 5. A world with two offices: the premise is consistent, and needed

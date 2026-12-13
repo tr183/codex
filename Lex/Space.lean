@@ -976,8 +976,7 @@ harm at the organism's standing, `g ≤ q β L`, every chooser weakly prefers pr
 over the gain is at most its slope over the loss. -/
 theorem et_precaution {q : ℝ} {hq0 : 0 < q} {hq1 : q < 1} {g L : ℝ} (hg : 0 ≤ g) (hL : 0 < L)
     (hgL : g ≤ q * β * L) : (ppVeil α β hα0 hα1 hβ0 hβ1 q hq0 hq1 g L).Prefers false true := by
-  intro φ hφ
-  refine Filter.Eventually.of_forall fun T => ?_
+  refine Filter.Eventually.of_forall fun T φ hφ => ?_
   have e := pp_value_sub (hα0 := hα0) (hα1 := hα1) (hβ0 := hβ0) (hβ1 := hβ1) q hq0 hq1 g L φ T
   have hmono : 0 ≤ φ 0 - φ (-L) := sub_nonneg.2 (hφ.1 (by linarith))
   have key : φ g - φ 0 ≤ q * β * (φ 0 - φ (-L)) := by
@@ -1011,7 +1010,7 @@ theorem et_band {q : ℝ} {hq0 : 0 < q} {hq1 : q < 1} {g L : ℝ} (hL : 0 < L) (
   refine ⟨⟨Set.mem_univ _, fun l' _ => ?_⟩, ⟨Set.mem_univ _, fun l' _ => ?_⟩⟩
   · cases l'
     · rintro ⟨hp, -⟩
-      obtain ⟨T, hT⟩ := (hp id chooser_id).exists
+      obtain ⟨T, hT⟩ := (hp.apply id chooser_id).exists
       have e := pp_value_sub (hα0 := hα0) (hα1 := hα1) (hβ0 := hβ0) (hβ1 := hβ1) q hq0 hq1 g L id T
       simp only [id] at e
       linarith
@@ -1023,7 +1022,7 @@ theorem et_band {q : ℝ} {hq0 : 0 < q} {hq1 : q < 1} {g L : ℝ} (hL : 0 < L) (
       obtain ⟨T, hT⟩ := h.exists
       exact lt_irrefl _ hT
     · rintro ⟨hp, -⟩
-      obtain ⟨T, hT⟩ := (hp (fun x => min x 0) (chooser_min 0)).exists
+      obtain ⟨T, hT⟩ := (hp.apply (fun x => min x 0) (chooser_min 0)).exists
       have e := pp_value_sub (hα0 := hα0) (hα1 := hα1) (hβ0 := hβ0) (hβ1 := hβ1) q hq0 hq1 g L
         (fun x => min x 0) T
       have h1 : min g 0 = 0 := min_eq_right (by nlinarith [mul_pos (mul_pos hq0 hβ0) hL])

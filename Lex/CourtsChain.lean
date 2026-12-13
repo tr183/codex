@@ -595,7 +595,7 @@ theorem superior_iff (hp : Pl.Progressive) (hV : 0 < Pl.stake) (hB : 0 < Pl.perU
           (Contract.superior_of_superior_of_prefers hs (prefers_of_le hc (not_lt.1 hE)))
       refine ⟨hc, hE, ?_⟩
       obtain ⟨hpr, -⟩ := hs
-      obtain ⟨T, h1, h2⟩ := ((hpr id chooser_id).and (Pl.reform π π' hc).eventually_value_id_sub).exists
+      obtain ⟨T, h1, h2⟩ := ((hpr.apply id chooser_id).and (Pl.reform π π' hc).eventually_value_id_sub).exists
       rw [reform_gain, reform_burden] at h2
       linarith
   · rintro (⟨hc, hE⟩ | ⟨hc, hE, hle⟩)

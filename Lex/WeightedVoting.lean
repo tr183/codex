@@ -1756,8 +1756,7 @@ every chooser weakly prefers the quota law with fraction `a / (a + b)` of the st
 lower fraction. -/
 theorem prefers_threshold (ha : 0 < Q.a) (hb : 0 ≤ Q.b) (hba : Q.b ≤ Q.a) {θ : ℝ} (hθ : θ ≤ Q.a / (Q.a + Q.b)) :
     C.Prefers (Q.law (Q.a / (Q.a + Q.b))) (Q.law θ) := by
-  intro φ hφ
-  refine Q.eventually_covers.mono fun T hT => ?_
+  refine Q.eventually_covers.mono fun T hT φ hφ => ?_
   rw [Q.value_split hT, Q.value_split hT]
   have := chooser_prefers_threshold (w := C.chance) (E := Q.voters) (S := C.states) (pr := C.prob)
     (fav := Q.favours) (chooser_shift hφ Q.base) (fun s _ => (C.prob_pos s).le) (fun i _ => (C.chance_pos i).le)

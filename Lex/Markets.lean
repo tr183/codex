@@ -811,7 +811,7 @@ no feasible law gives the two beings more than `2a` together in any state, the l
 theorem econ_justified {l : Profile} (a : ℝ) (hl : l ∈ feas) (hw : ∀ s b, w l s b = a)
     (hcap : ∀ l' ∈ feas, ∀ s, w l' s 0 + w l' s 1 ≤ 2 * a) : (econContract feas w).Justified l := by
   refine ⟨hl, fun l' hl' hsup => ?_⟩
-  obtain ⟨T, hT⟩ := (hsup.1 _ (chooser_min a)).exists
+  obtain ⟨T, hT⟩ := (hsup.1.apply _ (chooser_min a)).exists
   rw [econ_value, econ_value] at hT
   simp only [Fin.sum_univ_two, hw, min_self] at hT
   have m00 := min_le_right (w l' 0 0) a
@@ -982,7 +982,7 @@ theorem chooser_spread {φ : ℝ → ℝ} (hφ : Chooser φ) : φ 3 + φ 0 ≤ 2
 /-- **The veil prefers the market from equal endowments to laissez-faire from unequal ones.** Every increasing
 concave chooser weakly prefers it, and the utilitarian chooser strictly. -/
 theorem lStar_superior_lLF : marketC.Superior lStar lLF := by
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id, Filter.Eventually.of_forall
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, Filter.Eventually.of_forall
     fun T => ?_⟩
   · rw [econ_value, econ_value]
     norm_num [Fin.sum_univ_two, lStar, lLF, xStar, xLF, uLin_zero, uLin_one]

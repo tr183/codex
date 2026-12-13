@@ -236,14 +236,33 @@ not know the state (which actors are bad) or which being one is. -/
 noncomputable def value (T : ℕ) (φ : ℝ → ℝ) (l : C.Law) : ℝ :=
   ∑ s ∈ C.states, ∑ b ∈ W.upto T, C.prob s * C.chance b * φ (C.welfare l s b)
 
-/-- Every chooser behind the veil weakly prefers `l` to `l'` over every long enough horizon. -/
+/-- Every chooser behind the veil weakly prefers `l` to `l'` over every long enough horizon, the horizon the same for
+every chooser (the uniform order). -/
 def Prefers (l l' : C.Law) : Prop :=
-  ∀ φ, Chooser φ → ∀ᶠ T in Filter.atTop, C.value T φ l' ≤ C.value T φ l
+  ∀ᶠ T in Filter.atTop, ∀ φ, Chooser φ → C.value T φ l' ≤ C.value T φ l
 
 /-- `l` is superior to `l'`: every chooser weakly prefers it, and some chooser strictly, over every long enough
 horizon. -/
 def Superior (l l' : C.Law) : Prop :=
   C.Prefers l l' ∧ ∃ φ, Chooser φ ∧ ∀ᶠ T in Filter.atTop, C.value T φ l' < C.value T φ l
+
+variable {C} in
+/-- A uniform preference gives each chooser's eventual preference (the old, pointwise order follows from the new). -/
+theorem Prefers.apply {l l' : C.Law} (h : C.Prefers l l') (φ : ℝ → ℝ) (hφ : Chooser φ) :
+    ∀ᶠ T in Filter.atTop, C.value T φ l' ≤ C.value T φ l :=
+  h.mono fun _ hT => hT φ hφ
+
+variable {C} in
+/-- A preference at every horizon, for every chooser, is a uniform preference. -/
+theorem Prefers.of_forall {l l' : C.Law} (h : ∀ T φ, Chooser φ → C.value T φ l' ≤ C.value T φ l) :
+    C.Prefers l l' :=
+  Filter.Eventually.of_forall fun T φ hφ => h T φ hφ
+
+variable {C} in
+/-- A preference for every chooser past one horizon `N` (the same for all) is a uniform preference. -/
+theorem Prefers.of_ge {l l' : C.Law} (N : ℕ) (h : ∀ T, N ≤ T → ∀ φ, Chooser φ → C.value T φ l' ≤ C.value T φ l) :
+    C.Prefers l l' :=
+  Filter.eventually_atTop.2 ⟨N, h⟩
 
 /-- **V. The social contract under the veil.** A law is justified when it is feasible and no feasible law is
 superior to it: the contract does not reject it. -/
@@ -331,7 +350,7 @@ theorem value_le_of_le {l l' : C.Law} (h : ∀ s b, C.welfare l' s b ≤ C.welfa
 
 /-- **Unanimity.** If no being is worse off under `l` than under `l'`, every chooser weakly prefers `l`. -/
 theorem prefers_of_le {l l' : C.Law} (h : ∀ s b, C.welfare l' s b ≤ C.welfare l s b) : C.Prefers l l' :=
-  fun _ hφ => Filter.Eventually.of_forall fun T => value_le_of_le h hφ T
+  Prefers.of_forall fun T _ hφ => value_le_of_le h hφ T
 
 /-- **Pareto.** A law better for some being and worse for none is superior. -/
 theorem superior_of_paretoBetter {l l' : C.Law} (h : C.ParetoBetter l l') : C.Superior l l' := by
@@ -466,13 +485,13 @@ variable {W : World} {C : Contract W}
 
 /-- Every chooser weakly prefers a law to itself: `Prefers` is reflexive. -/
 theorem prefers_refl (l : C.Law) : C.Prefers l l :=
-  fun _ _ => Filter.Eventually.of_forall fun _ => le_rfl
+  Prefers.of_forall fun _ _ _ => le_rfl
 
 /-- `Prefers` is transitive: if every chooser weakly prefers `l₁` to `l₂`, and `l₂` to `l₃`, over every long enough
 horizon, then every chooser weakly prefers `l₁` to `l₃` over every long enough horizon. -/
 theorem prefers_trans {l₁ l₂ l₃ : C.Law} (h₁₂ : C.Prefers l₁ l₂) (h₂₃ : C.Prefers l₂ l₃) :
     C.Prefers l₁ l₃ :=
-  fun φ hφ => ((h₁₂ φ hφ).and (h₂₃ φ hφ)).mono fun _ h => h.2.trans h.1
+  (h₁₂.and h₂₃).mono fun _ h φ hφ => (h.2 φ hφ).trans (h.1 φ hφ)
 
 /-- No law is superior to itself: `Superior` is irreflexive. -/
 theorem superior_irrefl (l : C.Law) : ¬ C.Superior l l := by
@@ -484,13 +503,13 @@ theorem superior_irrefl (l : C.Law) : ¬ C.Superior l l := by
 theorem superior_of_superior_of_prefers {l₁ l₂ l₃ : C.Law} (h₁₂ : C.Superior l₁ l₂) (h₂₃ : C.Prefers l₂ l₃) :
     C.Superior l₁ l₃ := by
   obtain ⟨hp, φ, hφ, hs⟩ := h₁₂
-  exact ⟨prefers_trans hp h₂₃, φ, hφ, (hs.and (h₂₃ φ hφ)).mono fun _ h => h.2.trans_lt h.1⟩
+  exact ⟨prefers_trans hp h₂₃, φ, hφ, (hs.and (h₂₃.apply φ hφ)).mono fun _ h => h.2.trans_lt h.1⟩
 
 /-- A law weakly preferred to a second law is superior to every law the second is superior to. -/
 theorem superior_of_prefers_of_superior {l₁ l₂ l₃ : C.Law} (h₁₂ : C.Prefers l₁ l₂) (h₂₃ : C.Superior l₂ l₃) :
     C.Superior l₁ l₃ := by
   obtain ⟨hp, φ, hφ, hs⟩ := h₂₃
-  exact ⟨prefers_trans h₁₂ hp, φ, hφ, ((h₁₂ φ hφ).and hs).mono fun _ h => h.2.trans_le h.1⟩
+  exact ⟨prefers_trans h₁₂ hp, φ, hφ, ((h₁₂.apply φ hφ).and hs).mono fun _ h => h.2.trans_le h.1⟩
 
 /-- `Superior` is transitive. With `superior_irrefl`, it is a strict partial order. -/
 theorem superior_trans {l₁ l₂ l₃ : C.Law} (h₁₂ : C.Superior l₁ l₂) (h₂₃ : C.Superior l₂ l₃) :
@@ -505,7 +524,7 @@ theorem superior_asymm {l l' : C.Law} (h : C.Superior l l') : ¬ C.Superior l' l
 theorem not_prefers_of_superior {l l' : C.Law} (h : C.Superior l l') : ¬ C.Prefers l' l := by
   intro hp
   obtain ⟨φ, hφ, hev⟩ := h.2
-  obtain ⟨T, hT⟩ := (hev.and (hp φ hφ)).exists
+  obtain ⟨T, hT⟩ := (hev.and (hp.apply φ hφ)).exists
   exact absurd hT.2 (not_le.2 hT.1)
 
 /-! ## Existence of justified laws (from `Lex.Existence`) -/
@@ -620,7 +639,7 @@ theorem value_eq (T : ℕ) (φ : ℝ → ℝ) (l : C.Law) :
 /-- If, by every chooser's lights, every being can expect at least as much under `l` as under `l'`, then every
 chooser prefers `l`. -/
 theorem prefers_of_expect {l l' : C.Law} (h : ∀ φ, Chooser φ → ∀ b, expect C φ l' b ≤ expect C φ l b) :
-    C.Prefers l l' := fun φ hφ => Filter.Eventually.of_forall fun T => by
+    C.Prefers l l' := Prefers.of_forall fun T φ hφ => by
   rw [value_eq, value_eq]
   exact Finset.sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (h φ hφ b) (C.chance_pos b).le
 
@@ -745,9 +764,8 @@ theorem prefers_of_floor {l' l : C.Law} {t : ℝ} (hfl : ∀ s b, t ≤ C.welfar
     (hsh : ∀ᶠ T in Filter.atTop,
       ∑ s ∈ C.states, ∑ b ∈ W.upto T, C.prob s * C.chance b * (C.welfare l s b - t) ≤ 0) :
     C.Prefers l' l := by
-  intro φ hφ
+  refine hsh.mono fun T hT φ hφ => ?_
   obtain ⟨k, hk0, hk⟩ := chooser_supergradient hφ t
-  refine hsh.mono fun T hT => ?_
   unfold Contract.value
   have h1 : ∑ s ∈ C.states, ∑ b ∈ W.upto T, C.prob s * C.chance b * φ (C.welfare l s b) ≤
       ∑ s ∈ C.states, ∑ b ∈ W.upto T, (C.prob s * C.chance b * φ t +
@@ -804,7 +822,7 @@ theorem not_superior_of_floor {l l' : C.Law} {t : ℝ} (hfl : ∀ s b, t ≤ C.w
     (hlow : ∃ s b, C.welfare l' s b < t) : ¬ C.Superior l' l := by
   rintro ⟨hpref, -⟩
   obtain ⟨s₀, b₀, hb₀⟩ := hlow
-  have hev := hpref (fun x => min x t) (chooser_min t)
+  have hev := hpref.apply (fun x => min x t) (chooser_min t)
   obtain ⟨T, hT⟩ := (hev.and (Filter.eventually_ge_atTop (W.gen b₀))).exists
   have key : C.value T (fun x => min x t) l' < C.value T (fun x => min x t) l := by
     unfold Contract.value
@@ -944,12 +962,22 @@ noncomputable def valueP (C : Contract W) (T : ℕ) (φ : ℝ → ℝ) (w : C.St
 
 /-- Every chooser weakly prefers the profile `w` to `w'` over every long enough horizon (from `Lex.Freedom`). -/
 def PrefersP (C : Contract W) (w w' : C.State → W.Being → ℝ) : Prop :=
-  ∀ φ, Chooser φ → ∀ᶠ T in Filter.atTop, valueP C T φ w' ≤ valueP C T φ w
+  ∀ᶠ T in Filter.atTop, ∀ φ, Chooser φ → valueP C T φ w' ≤ valueP C T φ w
 
 /-- The profile `w` is superior to `w'`: every chooser weakly prefers it, and some chooser strictly (from
 `Lex.Freedom`). -/
 def SuperiorP (C : Contract W) (w w' : C.State → W.Being → ℝ) : Prop :=
   PrefersP C w w' ∧ ∃ φ, Chooser φ ∧ ∀ᶠ T in Filter.atTop, valueP C T φ w' < valueP C T φ w
+
+/-- A uniform preference between profiles gives each chooser's eventual preference. -/
+theorem PrefersP.apply {C : Contract W} {w w' : C.State → W.Being → ℝ} (h : PrefersP C w w') (φ : ℝ → ℝ)
+    (hφ : Chooser φ) : ∀ᶠ T in Filter.atTop, valueP C T φ w' ≤ valueP C T φ w :=
+  h.mono fun _ hT => hT φ hφ
+
+/-- A preference between profiles at every horizon, for every chooser, is a uniform preference. -/
+theorem PrefersP.of_forall {C : Contract W} {w w' : C.State → W.Being → ℝ}
+    (h : ∀ T φ, Chooser φ → valueP C T φ w' ≤ valueP C T φ w) : PrefersP C w w' :=
+  Filter.Eventually.of_forall fun T φ hφ => h T φ hφ
 
 open Classical in
 /-- **The freeing law as the restated P7 judges it** (from `Lex.Freedom`). `l` curtails a liberty of `b`; `l'` frees
@@ -1168,7 +1196,7 @@ variable {W : World} {C : Contract W}
 theorem not_superior_of_lt {l l' : C.Law} {φ : ℝ → ℝ} (hφ : Chooser φ)
     (h : ∀ᶠ n in Filter.atTop, C.value n φ l' < C.value n φ l) : ¬ C.Superior l' l := by
   rintro ⟨hp, -⟩
-  obtain ⟨n, h1, h2⟩ := ((hp φ hφ).and h).exists
+  obtain ⟨n, h1, h2⟩ := ((hp.apply φ hφ).and h).exists
   linarith
 
 /-- A feasible law superior to `l` shows `l` is not justified. -/
@@ -1717,7 +1745,8 @@ theorem eventually_value_sub {l l' : C.Law} (S : Finset W.Being)
 theorem prefers_of_delta {l l' : C.Law} (S : Finset W.Being)
     (hS : ∀ s b, b ∉ S → C.welfare l s b = C.welfare l' s b)
     (h : ∀ φ, Chooser φ → 0 ≤ delta C S φ l l') : C.Prefers l l' :=
-  fun φ hφ => (eventually_value_sub S hS φ).mono fun _ hT => by linarith [h φ hφ]
+  Prefers.of_ge (S.sup W.gen) fun _ hT φ hφ => by
+    linarith [h φ hφ, value_sub_eq_delta S hS φ fun _ hb => (Finset.le_sup hb).trans hT]
 
 /-- If every chooser's `delta` is nonnegative and the utilitarian's is positive, `l` is superior to `l'`. -/
 theorem superior_of_delta {l l' : C.Law} (S : Finset W.Being)
@@ -1771,7 +1800,7 @@ group no worse off under `l`, every chooser behind the veil weakly prefers `l`. 
 theorem prefers_of_gsum {l l' : C.Law} (G : Finset W.Being)
     (hout : ∀ s b, b ∉ G → C.welfare l' s b = C.welfare l s b)
     (hG : ∀ φ, Chooser φ → gsum C G φ l' ≤ gsum C G φ l) : C.Prefers l l' :=
-  fun φ hφ => (Filter.eventually_ge_atTop (G.sup W.gen)).mono fun T hT => by
+  (Filter.eventually_ge_atTop (G.sup W.gen)).mono fun T hT φ hφ => by
     have h1 := value_sub_eq_gsum G hout hT φ
     have h2 := hG φ hφ
     linarith
@@ -1874,7 +1903,7 @@ theorem not_superior_of_floorOn {G : Finset W.Being} {l l' : C.Law} {t : ℝ}
     ¬ C.Superior l' l := by
   rintro ⟨hpref, -⟩
   obtain ⟨s₀, b₀, hb₀G, hb₀⟩ := hlow
-  have hev := hpref (fun x => min x t) (chooser_min t)
+  have hev := hpref.apply (fun x => min x t) (chooser_min t)
   obtain ⟨T, hT⟩ := (hev.and (Filter.eventually_ge_atTop (W.gen b₀))).exists
   have hle : ∀ s b, min (C.welfare l' s b) t ≤ min (C.welfare l s b) t := by
     intro s b
@@ -1901,7 +1930,7 @@ theorem not_superior_of_util {l l' : C.Law}
     (hlt : ∃ b, Contract.expect C id l' b < Contract.expect C id l b) : ¬ C.Superior l' l := by
   rintro ⟨hp, -⟩
   obtain ⟨b₀, hb₀⟩ := hlt
-  obtain ⟨T, hT⟩ := ((hp id chooser_id).and (Filter.eventually_ge_atTop (W.gen b₀))).exists
+  obtain ⟨T, hT⟩ := ((hp.apply id chooser_id).and (Filter.eventually_ge_atTop (W.gen b₀))).exists
   have key : C.value T id l' < C.value T id l := by
     rw [Contract.value_eq, Contract.value_eq]
     exact Finset.sum_lt_sum (fun b _ => mul_le_mul_of_nonneg_left (hle b) (C.chance_pos b).le)
@@ -1957,7 +1986,7 @@ theorem superior_of_groupState {G : Finset W.Being} {l l' : C.Law}
     have hd := state_compare hT (l := l) (l' := l') s φ (hout s)
     nlinarith [mul_le_mul_of_nonneg_left (hle φ hφ s) (C.prob_pos s).le]
   obtain ⟨ψ, hψ, s0, hs0⟩ := hlt
-  refine ⟨fun φ hφ => Filter.eventually_atTop.2 ⟨G.sup W.gen, fun T hT => ?_⟩,
+  refine ⟨Filter.eventually_atTop.2 ⟨G.sup W.gen, fun T hT φ hφ => ?_⟩,
     ψ, hψ, Filter.eventually_atTop.2 ⟨G.sup W.gen, fun T hT => ?_⟩⟩
   · unfold Contract.value
     exact Finset.sum_le_sum fun s _ => hstate φ hφ T (hsub T hT) s
@@ -2048,8 +2077,7 @@ theorem prefers_of_equalize {G : Finset W.Being} {l l' : C.Law} {m : C.State →
     (hch : ∀ b ∈ G, C.chance b = w0) (heq : ∀ s, ∀ b ∈ G, C.welfare l' s b = m s)
     (hmean : ∀ s, ∑ b ∈ G, C.welfare l s b ≤ G.card * m s)
     (hout : ∀ s b, b ∉ G → C.welfare l s b = C.welfare l' s b) : C.Prefers l' l := by
-  intro φ hφ
-  refine (Filter.eventually_ge_atTop (G.sup W.gen)).mono fun T hT => ?_
+  refine (Filter.eventually_ge_atTop (G.sup W.gen)).mono fun T hT φ hφ => ?_
   rw [value_eq_states, value_eq_states]
   exact Finset.sum_le_sum fun s _ => mul_le_mul_of_nonneg_left
     (state_le_of_equalize (subset_upto hT) hφ hch (heq s) (hmean s) (hout s)) (C.prob_pos s).le
@@ -2122,8 +2150,7 @@ theorem prefers_of_pair {l l' : C.Law} {x y : W.Being} (hxy : x ≠ y) (hch : C.
     (hpair : ∀ s, PairNoBetter C l l' x y s)
     (hrest : ∀ s b, b ≠ x → b ≠ y → C.welfare l s b ≤ C.welfare l' s b) : C.Prefers l' l := by
   classical
-  intro φ hφ
-  refine (eventually_mem_pair x y).mono fun T ⟨hx, hy⟩ => ?_
+  refine (eventually_mem_pair x y).mono fun T ⟨hx, hy⟩ φ hφ => ?_
   unfold Contract.value
   refine Finset.sum_le_sum fun s _ => ?_
   exact sum_pair_le hx hy hxy (fun b => C.prob s * C.chance b) (fun b => φ (C.welfare l s b))
@@ -2232,9 +2259,8 @@ theorem value_sub_le_of_regressive {l l' : C.Law} {m : ℝ} (hR : Regressive C l
 veil-weighted net gain is eventually not positive, every chooser weakly prefers `l'`. -/
 theorem prefers_of_regressive {l l' : C.Law} {m : ℝ} (hR : Regressive C l l' m)
     (hnet : ∀ᶠ T in atTop, netGain C l l' T ≤ 0) : C.Prefers l' l := by
-  intro φ hφ
+  refine hnet.mono fun T hT φ hφ => ?_
   obtain ⟨k, hk0, hk⟩ := value_sub_le_of_regressive hR hφ
-  refine hnet.mono fun T hT => ?_
   have h1 := hk T
   have h2 : k * netGain C l l' T ≤ 0 := by nlinarith
   linarith
@@ -2243,7 +2269,7 @@ theorem prefers_of_regressive {l l' : C.Law} {m : ℝ} (hR : Regressive C l l' m
 a chooser). -/
 theorem netGain_nonpos_of_prefers {l l' : C.Law} (h : C.Prefers l' l) :
     ∀ᶠ T in atTop, netGain C l l' T ≤ 0 :=
-  (h id chooser_id).mono fun T hT => by rw [← value_id_sub]; linarith
+  (h.apply id chooser_id).mono fun T hT => by rw [← value_id_sub]; linarith
 
 /-- Under a regressive move at `m` the threshold chooser `min (·, m)` is indifferent to every gain (all are made at
 or above `m`) and loses from every loss (all are suffered at or below `m`). -/
@@ -2297,7 +2323,7 @@ theorem not_justified_of_regressive {l l' : C.Law} (hl' : l' ∈ C.feasible) {m 
 /-- A welfare profile at least as high everywhere, and higher somewhere, is superior (profiles, as `SuperiorP`). -/
 theorem superiorP_of_le {w w' : C.State → W.Being → ℝ} (hle : ∀ s b, w' s b ≤ w s b)
     (hlt : ∃ s b, w' s b < w s b) : C.SuperiorP w w' := by
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id, ?_⟩
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, ?_⟩
   · unfold Contract.valueP
     exact Finset.sum_le_sum fun s _ => Finset.sum_le_sum fun b _ =>
       mul_le_mul_of_nonneg_left (hφ.1 (hle s b)) (Contract.weight_pos s b).le
@@ -4030,8 +4056,7 @@ theorem value_sub_le_of_banded {l l' : C.Law} {lo hi : ℝ} (hB : Banded C l l' 
 veil-weighted net gain is eventually not positive, every chooser weakly prefers `l'`. -/
 theorem prefers_of_banded {l l' : C.Law} {lo hi : ℝ} (hB : Banded C l l' lo hi) (hlh : lo < hi)
     (hnet : ∀ᶠ T in atTop, Contract.netGain C l l' T ≤ 0) : C.Prefers l' l := by
-  intro φ hφ
-  refine hnet.mono fun T hT => ?_
+  refine hnet.mono fun T hT φ hφ => ?_
   have h1 := value_sub_le_of_banded hB hlh hφ T
   have hk := chordSlope_nonneg hφ hlh
   nlinarith [mul_nonneg hk (neg_nonneg.2 hT)]
@@ -4291,8 +4316,8 @@ equal chances, `l'` gives each of them, in each state `s`, the level `m s`, whic
 theorem prefers_of_equalize_ge {G : Finset W.Being} {l l' : C.Law} {m : C.State → ℝ} {w0 : ℝ}
     (hch : ∀ b ∈ G, C.chance b = w0) (heq : ∀ s, ∀ b ∈ G, C.welfare l' s b = m s)
     (hmean : ∀ s, ∑ b ∈ G, C.welfare l s b ≤ G.card * m s)
-    (hout : ∀ s b, b ∉ G → C.welfare l s b ≤ C.welfare l' s b) : C.Prefers l' l := fun φ hφ =>
-  (Filter.eventually_ge_atTop (G.sup W.gen)).mono fun T hT => by
+    (hout : ∀ s b, b ∉ G → C.welfare l s b ≤ C.welfare l' s b) : C.Prefers l' l :=
+  (Filter.eventually_ge_atTop (G.sup W.gen)).mono fun T hT φ hφ => by
     rw [value_eq_states, value_eq_states]
     exact Finset.sum_le_sum fun s _ => mul_le_mul_of_nonneg_left
       (state_le_of_equalize_ge (subset_upto hT) hφ hch (heq s) (hmean s) (hout s)) (C.prob_pos s).le
@@ -5243,7 +5268,7 @@ theorem stands_of_harm {compt : C.State → W.Being → Prop} {l l' : C.Law} {b 
       · exact absurd h'.1 h
       · exact absurd h'.2 h
     · rfl
-  have hev := hp (fun z => min z t) (chooser_min t)
+  have hev := hp.apply (fun z => min z t) (chooser_min t)
   obtain ⟨T, hT⟩ := (hev.and (Filter.eventually_ge_atTop (W.gen c₀))).exists
   have key : C.valueP T (fun z => min z t) (C.judged compt l l' b) <
       C.valueP T (fun z => min z t) (C.welfare l) := by
@@ -5301,8 +5326,7 @@ that the lift leaves others short, is needed. -/
 theorem selfMandate_fails {compt : C.State → W.Being → Prop} {l l' : C.Law} {b : W.Being}
     (hcompt : ∀ s, compt s b) (hothers : ∀ s c, c ≠ b → C.welfare l' s c = C.welfare l s c) :
     C.PrefersP (C.judged compt l l' b) (C.welfare l) := by
-  intro φ hφ
-  refine Filter.Eventually.of_forall fun T => ?_
+  refine Filter.Eventually.of_forall fun T φ hφ => ?_
   unfold Contract.valueP
   refine Finset.sum_le_sum fun s _ => Finset.sum_le_sum fun c _ =>
     mul_le_mul_of_nonneg_left (hφ.1 ?_) (Contract.weight_pos s c).le
@@ -5902,11 +5926,17 @@ noncomputable def value (T : ℕ) (φ : ℝ → ℝ) (l : V.Law) : ℝ :=
 
 /-- Every chooser weakly prefers `l` to `l'` over every long enough horizon (as `Contract.Prefers`). -/
 def Prefers (l l' : V.Law) : Prop :=
-  ∀ φ, Chooser φ → ∀ᶠ T in atTop, V.value T φ l' ≤ V.value T φ l
+  ∀ᶠ T in atTop, ∀ φ, Chooser φ → V.value T φ l' ≤ V.value T φ l
 
 /-- `l` is superior to `l'` (as `Contract.Superior`). -/
 def Superior (l l' : V.Law) : Prop :=
   V.Prefers l l' ∧ ∃ φ, Chooser φ ∧ ∀ᶠ T in atTop, V.value T φ l' < V.value T φ l
+
+variable {V} in
+/-- A uniform preference gives each chooser's eventual preference (as `Contract.Prefers.apply`). -/
+theorem Prefers.apply {l l' : V.Law} (h : V.Prefers l l') (φ : ℝ → ℝ) (hφ : Chooser φ) :
+    ∀ᶠ T in atTop, V.value T φ l' ≤ V.value T φ l :=
+  h.mono fun _ hT => hT φ hφ
 
 /-- The contract under the veil does not reject `l` (as `Contract.Justified`). -/
 def Justified (l : V.Law) : Prop :=
@@ -5920,7 +5950,7 @@ def ParetoBetter (l' l : V.Law) : Prop :=
 the kinds of the beings. -/
 theorem superior_of_paretoBetter {l l' : V.Law} (h : V.ParetoBetter l l') : V.Superior l l' := by
   have hw : ∀ s b, 0 < V.prob s * O.chance b := fun s b => mul_pos (V.prob_pos s) (O.chance_pos b)
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id, ?_⟩
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, ?_⟩
   · exact Finset.sum_le_sum fun s _ => Finset.sum_le_sum fun b _ =>
       mul_le_mul_of_nonneg_left (hφ.1 (h.1 s b)) (hw s b).le
   · obtain ⟨s, b, hb⟩ := h.2
@@ -6160,8 +6190,7 @@ theorem prefers_of_pairs {l l' : C.Law} {x y : C.State → W.Being} (hxy : ∀ s
     (hch : ∀ s, C.chance (x s) = C.chance (y s)) (hpair : ∀ s, Contract.PairNoBetter C l l' (x s) (y s) s)
     (hrest : ∀ s b, b ≠ x s → b ≠ y s → C.welfare l s b ≤ C.welfare l' s b) : C.Prefers l' l := by
   classical
-  intro φ hφ
-  refine (eventually_mem_pairs x y).mono fun T hT => ?_
+  refine (eventually_mem_pairs x y).mono fun T hT φ hφ => ?_
   unfold Contract.value
   refine Finset.sum_le_sum fun s _ => ?_
   exact Contract.sum_pair_le (hT s).1 (hT s).2 (hxy s) (fun b => C.prob s * C.chance b)
@@ -6399,7 +6428,7 @@ enough horizon, not every chooser weakly prefers `w`. -/
 theorem not_prefersP_of_util {w w' : C.State → W.Being → ℝ}
     (h : ∀ᶠ T in atTop, valueP C T id w < valueP C T id w') : ¬ PrefersP C w w' := by
   intro hp
-  obtain ⟨T, h1, h2⟩ := ((hp id chooser_id).and h).exists
+  obtain ⟨T, h1, h2⟩ := ((hp.apply id chooser_id).and h).exists
   linarith
 
 /-- **The cascade's freedom step implies the paternalism rule.** A law whose every curtailment passes the strict ex ante weighing
@@ -7626,9 +7655,8 @@ theorem superior_of_floorWhere {P : W.Being → Prop} [DecidablePred P] {l l' : 
     have : -k * (C.welfare l s b - t) ≤ φ (C.welfare l' s b) - φ (C.welfare l s b) := by linarith
     have := mul_le_mul_of_nonneg_left this hw
     linarith
-  refine ⟨fun φ hφ => ?_, id, chooser_id, ?_⟩
+  refine ⟨hsh.mono fun T hT φ hφ => ?_, id, chooser_id, ?_⟩
   · obtain ⟨k, hk0, hk⟩ := chooser_supergradient hφ t
-    refine hsh.mono fun T hT => ?_
     have := bound φ k hφ hk0 hk T
     nlinarith
   · refine hsh.mono fun T hT => ?_
@@ -8897,7 +8925,7 @@ theorem Regulation.test (hR : Regulation C G lf lr base m y) (h : C.Justified lr
     (hG : G.Nonempty) : (∑ s ∈ C.states, C.prob s) * m ≤ ∑ s ∈ C.states, C.prob s * y s := by
   by_contra hlt
   push Not at hlt
-  refine h.2 lf hlf ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id, ?_⟩
+  refine h.2 lf hlf ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, ?_⟩
   · rw [value_by_being, value_by_being]
     exact Finset.sum_le_sum fun b _ =>
       mul_le_mul_of_nonneg_left (hR.being_le hφ hlt.le b) (C.chance_pos b).le

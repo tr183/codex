@@ -217,11 +217,11 @@ theorem prefers_iff₂ (E E' : Concentration.Exposure C) {l l' : C.Law} {g w g' 
     (hl' : E'.Gives l' g' w') : C.Prefers l l' ↔ ∀ φ, Chooser φ → lv φ E'.p g' w' ≤ lv φ E.p g w := by
   constructor
   · intro h φ hφ
-    obtain ⟨T, hT, hpos⟩ := ((h φ hφ).and E.eventually_weight_pos).exists
+    obtain ⟨T, hT, hpos⟩ := ((h.apply φ hφ).and E.eventually_weight_pos).exists
     rw [E'.value_eq hl', E.value_eq hl] at hT
     exact le_of_mul_le_mul_left hT hpos
-  · intro h φ hφ
-    exact Filter.Eventually.of_forall fun T => by
+  · intro h
+    exact Filter.Eventually.of_forall fun T φ hφ => by
       rw [E'.value_eq hl', E.value_eq hl]
       exact mul_le_mul_of_nonneg_left (h φ hφ) (Concentration.weight_nonneg C T)
 
@@ -583,13 +583,13 @@ theorem control_superior_longrun (Z : Hazard C) {p : ℝ} (hA : Accumulates Z p)
   have hsmall : ∀ ε > 0, ∀ᶠ T in Filter.atTop,
       Catastrophe.safe (genW C) Z.q T ≤ ε * Catastrophe.mass (genW C) T :=
     fun ε hε => Catastrophe.safe_small (genW_nonneg C) hW hA.p_pos hA.p_le hA.bound hε
-  refine ⟨fun φ hφ => ?_, id, chooser_id, ?_⟩
-  · filter_upwards [Catastrophe.eventually_prefers hφ (Catastrophe.safe_add_exposed _ _)
+  refine ⟨?_, id, chooser_id, ?_⟩
+  · filter_upwards [Catastrophe.eventually_prefers_uniform (Catastrophe.safe_add_exposed _ _)
       (Catastrophe.safe_add_exposed _ _) (Catastrophe.safe_nonneg (genW_nonneg C) hq1)
       (Catastrophe.safe_nonneg (genW_nonneg C) hq1) hsmall (by linarith : v - H ≤ v) (le_refl (v - c))
-      (by linarith : v - H < v - c)] with T hT
+      (by linarith : v - H < v - c)] with T hT φ hφ
     rw [value_after Z hL, value_after Z hX']
-    exact mul_le_mul_of_nonneg_left hT hs.le
+    exact mul_le_mul_of_nonneg_left (hT φ hφ) hs.le
   · filter_upwards [Catastrophe.eventually_strict monotone_id (Catastrophe.safe_add_exposed _ _)
       (Catastrophe.safe_add_exposed _ _) (Catastrophe.safe_nonneg (genW_nonneg C) hq1) hsmall
       (hW.eventually_gt_atTop 0) (by linarith : v - H ≤ v)
@@ -608,7 +608,7 @@ theorem reversible_not_superior (Z : Hazard C) {p : ℝ} (hR : ∀ b, Z.q (W.gen
   rintro ⟨hpref, -⟩
   obtain ⟨s⟩ := Z.inhabited
   obtain ⟨b₀, -⟩ := C.some_bad s
-  obtain ⟨T, hT, hT0⟩ := ((hpref id chooser_id).and (Filter.eventually_ge_atTop (W.gen b₀))).exists
+  obtain ⟨T, hT, hT0⟩ := ((hpref.apply id chooser_id).and (Filter.eventually_ge_atTop (W.gen b₀))).exists
   rw [value_after_const Z hR hL, value_after_const Z hR hX'] at hT
   have hw : 0 < ∑ b ∈ W.upto T, C.chance b :=
     Finset.sum_pos (fun b _ => C.chance_pos b) ⟨b₀, W.mem_upto.2 hT0⟩
@@ -1050,7 +1050,7 @@ theorem capability_rule_superior {x : W.Being} (hx : W.actor x) {lK lCap : C.Law
   have hC : ∀ φ : ℝ → ℝ, ∑ s ∈ C.states, C.prob s * φ (g - c) = (∑ s ∈ C.states, C.prob s) * φ (g - c) := by
     intro φ
     rw [Finset.sum_mul]
-  refine ⟨fun φ hφ => Filter.Eventually.of_forall fun T => ?_, id, chooser_id, ?_⟩
+  refine ⟨Filter.Eventually.of_forall fun T φ hφ => ?_, id, chooser_id, ?_⟩
   · rw [value_common hK, value_common hCap, hS, hC]
     exact mul_le_mul_of_nonneg_left (weighted_le_sure hφ hP0.le hPM hM0 (by nlinarith))
       (Finset.sum_nonneg fun b _ => (C.chance_pos b).le)

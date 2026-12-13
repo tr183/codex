@@ -147,7 +147,7 @@ theorem K3_not_superior_of_lt {l l' : L} {φ : ℝ → ℝ} (hφ : Chooser φ)
 /-- **Superiority in `K3`.** If every chooser weakly prefers `l` to `l'` and one strictly, `l` is superior to `l'`. -/
 theorem K3_superior {l l' : L} (h : ∀ φ, Chooser φ → ∑ b, φ (v l' b) ≤ ∑ b, φ (v l b))
     {φ0 : ℝ → ℝ} (hφ0 : Chooser φ0) (hlt : ∑ b, φ0 (v l' b) < ∑ b, φ0 (v l b)) : (K3 L F v).Superior l l' := by
-  refine ⟨fun φ hφ => Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩, φ0, hφ0,
+  refine ⟨Filter.eventually_atTop.2 ⟨1, fun T hT φ hφ => ?_⟩, φ0, hφ0,
     Filter.eventually_atTop.2 ⟨1, fun T hT => ?_⟩⟩
   · rw [K3_value hT, K3_value hT]; linarith [h φ hφ]
   · rw [K3_value hT, K3_value hT]; linarith

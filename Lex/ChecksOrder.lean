@@ -143,8 +143,7 @@ theorem value_id_sub {T : ℕ} (hT : R.affected ⊆ W.upto T) :
 
 /-- **Every chooser weakly prefers a progressive check that prevents at least its cost.** -/
 theorem prefers (hp : R.Progressive) (hw : R.burden ≤ R.gain) : C.Prefers l' l := by
-  intro φ hφ
-  filter_upwards [R.eventually_affected] with T hT
+  filter_upwards [R.eventually_affected] with T hT φ hφ
   have key := Checks.transfer (C.states ×ˢ W.upto T) hφ (fun i => C.prob i.1 * C.chance i.2)
     (fun i => C.welfare l i.1 i.2) (fun i => R.prevented i.1 i.2) (fun i => R.cost i.1 i.2)
     (fun i _ => (Contract.weight_pos i.1 i.2).le) (fun i _ => R.prevented_nonneg i.1 i.2)
@@ -441,7 +440,7 @@ theorem stop_check_not_prefers (E E' : Exposure C) {lK lX : C.Law} {Gx Gc Dx Dc 
     have := mul_le_mul_of_nonneg_left h4 (sub_nonneg.2 E'.p_mem.2)
     have := mul_lt_mul_of_pos_left hw hp'
     nlinarith
-  obtain ⟨T, hT, hpos⟩ := ((h _ (chooser_min t)).and E.eventually_weight_pos).exists
+  obtain ⟨T, hT, hpos⟩ := ((h.apply _ (chooser_min t)).and E.eventually_weight_pos).exists
   rw [E.value_eq hX, E'.value_eq hK] at hT
   have := mul_lt_mul_of_pos_left hlt hpos
   linarith

@@ -52,7 +52,7 @@ theorem justified_of_equalize_bound {G : Finset W.Being} {l : C.Law} {m : C.Stat
   refine ⟨hl, fun l' hl' hsup => ?_⟩
   have hp : C.Prefers l l' := prefers_of_equalize_ge hch heq (hbound l' hl') (hout l' hl')
   obtain ⟨φ, hφ, hlt⟩ := hsup.2
-  obtain ⟨T, h1, h2⟩ := ((hp φ hφ).and hlt).exists
+  obtain ⟨T, h1, h2⟩ := ((hp.apply φ hφ).and hlt).exists
   linarith
 
 /-- **The equal split of the largest total is justified: the equal-share form** (every chooser). If `l` is feasible,

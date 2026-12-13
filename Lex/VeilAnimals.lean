@@ -200,8 +200,8 @@ structure AWL (C : Contract W) (lBan lPerm : C.Law) (cost concern : C.State → 
 loser's welfare under permission. -/
 theorem total_ban_rejected {lBan lPerm : C.Law} {cost concern : C.State → W.Being → ℝ}
     (h : AWL C lBan lPerm cost concern) : RankedRules.Verdict C lPerm lBan := by
-  refine RankedRules.verdict_of_superior ⟨fun φ hφ => ?_, ?_⟩
-  · filter_upwards [h.aggregate] with T hT
+  refine RankedRules.verdict_of_superior ⟨?_, ?_⟩
+  · filter_upwards [h.aggregate] with T hT φ hφ
     rw [value_eq_EV, value_eq_EV]
     have hs : ∑ z : ↥(C.states ×ˢ W.upto T), C.prob z.1.1 * C.chance z.1.2 *
         (concern z.1.1 z.1.2 - cost z.1.1 z.1.2) ≤ 0 := by

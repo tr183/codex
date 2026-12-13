@@ -305,9 +305,9 @@ theorem child_support_many {lN lS : C.Law} {p : Fin m → W.Being} {c : W.Being}
   have hchain : ∀ φ, Chooser φ → ∀ T, c ∈ W.upto T → (∀ i, p i ∈ W.upto T) → ∀ k k', k ≤ k' →
       valueP C T φ (stage w p c t k) ≤ valueP C T φ (stage w p c t k') :=
     fun φ hφ T hcT hpT => monotone_nat_of_le_succ (hstep φ hφ T hcT hpT)
-  refine ⟨fun φ hφ => hev.mono fun T ⟨hcT, hpT⟩ => ?_, fun ⟨i, s₀, hpos⟩ => ⟨?_, ?_⟩⟩
+  refine ⟨hev.mono fun T ⟨hcT, hpT⟩ φ hφ => ?_, fun ⟨i, s₀, hpos⟩ => ⟨?_, ?_⟩⟩
   · exact (hchain φ hφ T hcT hpT 0 m (Nat.zero_le m)).trans (Freedom.valueP_mono hlast hφ T)
-  · exact fun φ hφ => hev.mono fun T ⟨hcT, hpT⟩ =>
+  · exact hev.mono fun T ⟨hcT, hpT⟩ φ hφ =>
       (hchain φ hφ T hcT hpT 0 m (Nat.zero_le m)).trans (Freedom.valueP_mono hlast hφ T)
   · set k := i.val with hk
     have hkm : k < m := i.isLt

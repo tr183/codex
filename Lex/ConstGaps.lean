@@ -86,7 +86,7 @@ theorem panel_superior_iff {lS lP : C.Law} {ES EP : C.State → Prop} {x y : W.B
     (hS : ConstPremises.TwoOutcome C lS ES x y) (hP : ConstPremises.TwoOutcome C lP EP x y)
     (hxy : ∀ b, x b ≤ y b) (hlt : ∃ b, x b < y b) :
     C.Superior lP lS ↔ ConstPremises.evMass C EP < ConstPremises.evMass C ES := by
-  refine ConstPremises.superior_iff_twoOutcome hS hP (fun φ hφ => Eventually.of_forall fun T => ?_) ?_
+  refine ConstPremises.superior_iff_twoOutcome hS hP (Eventually.of_forall fun T φ hφ => ?_) ?_
   · exact sum_nonpos fun b _ => mul_nonpos_of_nonneg_of_nonpos (C.chance_pos b).le
       (sub_nonpos.2 (hφ.1 (hxy b)))
   · obtain ⟨b₀, hb₀⟩ := hlt
