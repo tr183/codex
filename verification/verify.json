@@ -18935,5 +18935,222 @@
     "secs": 11.3
    }
   ]
+ },
+ "release_16": {
+  "verdict": "VERIFIED",
+  "lex_tree": "932cbc0f063de46e4e66bd540aa7bff25bd5ae7c",
+  "added": [
+   "Lex.DeterrenceMargin",
+   "Lex.LongHorizon",
+   "Lex.Robustness"
+  ],
+  "unchanged": "the 263 modules of release 15: their blobs in the git tree of Lex/ are identical to release 15's (tree 3c82160999722bd7bd8f6cd4ed73efced3d558b4), as are lakefile.toml, lake-manifest.json and lean-toolchain; their records above stand",
+  "rule": "each module verified once, on one Mac only",
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "runs": [
+   {
+    "development_commit": "6f74dace228ade8b483ddb024a545341aabd3da0",
+    "development_lex_tree": "3b9783fcf0c45bc8e9a5c1fe7f69ada76fed5371",
+    "run_id": "20261213-074342-8578c2",
+    "run_started": "2026-12-13 07:43:42 PST",
+    "run_ended": "2026-12-13 07:45:42 PST",
+    "wall_secs": 121,
+    "scope": "the three added modules and the 6 modules they import; only the three are recorded here from it",
+    "negative_controls": "caught on every Mac of the run",
+    "checks": [
+     {
+      "check": "the plan is valid",
+      "ok": true
+     },
+     {
+      "check": "the run was not interrupted",
+      "ok": true
+     },
+     {
+      "check": "each module checked exactly once, on its assigned Mac",
+      "ok": true
+     },
+     {
+      "check": "every step passed for every module (scan, compile, audit, leanchecker, hashes)",
+      "ok": true
+     },
+     {
+      "check": "leanchecker replayed each module's own declarations only",
+      "ok": true
+     },
+     {
+      "check": "every dependency .olean used has the sha256 its verifier recorded",
+      "ok": true
+     },
+     {
+      "check": "the Lex imports recorded in each .olean equal those the schedule used",
+      "ok": true
+     },
+     {
+      "check": "each Mac compiled the commit's own source",
+      "ok": true
+     },
+     {
+      "check": "every shipped .olean/.ilean arrived with the sha256 its verifier recorded",
+      "ok": true
+     },
+     {
+      "check": "negative controls caught on every Mac of the run (planted sorry: scan, compile, audit; planted axiom: scan, audit; clean control passed)",
+      "ok": true
+     }
+    ]
+   }
+  ],
+  "macs": {
+   "m11": {
+    "chip": "Apple M1 Max",
+    "modules": 1
+   },
+   "m21": {
+    "chip": "Apple M2 Ultra",
+    "modules": 1
+   },
+   "m22": {
+    "chip": "Apple M2 Ultra",
+    "modules": 7
+   }
+  },
+  "byte_identical": 3,
+  "comments_differ": [],
+  "modules": 266,
+  "declarations": 35510,
+  "theorems": 25247,
+  "by_kind": {
+   "ctor": 623,
+   "def": 8714,
+   "inductive": 463,
+   "rec": 463,
+   "theorem": 25247
+  },
+  "added_declarations": 102,
+  "totals_method": "release 15's totals plus those of the three added modules",
+  "results": [
+   {
+    "module": "Lex.DeterrenceMargin",
+    "kind": "added",
+    "mac": "m22",
+    "chip": "Apple M2 Ultra",
+    "run_id": "20261213-074342-8578c2",
+    "source_sha256": "f63a3fb86e90fc14a12cf054892017d6b72a361307ac7dd07567d992b788db6c",
+    "git_blob": "4e851f5da8eb192e31d4b5edadb3d2a7d1a068a4",
+    "released_sha256": "f63a3fb86e90fc14a12cf054892017d6b72a361307ac7dd07567d992b788db6c",
+    "released_git_blob": "4e851f5da8eb192e31d4b5edadb3d2a7d1a068a4",
+    "released_identity": "byte for byte the development file",
+    "started": "2026-12-13 07:45:04 PST",
+    "ended": "2026-12-13 07:45:16 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.5,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 21,
+    "by_kind": {
+     "def": 4,
+     "theorem": 17
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "compiler_attributes": [],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.DeterrenceMargin"
+    ],
+    "deps": "PASS",
+    "deps_used": 0,
+    "olean_sha256": "64a902b6e91bd028bc6e3a768cfc2f3d2877def41f2736f981dc6cac65a19ec3",
+    "ilean_sha256": "0860f48368cce879fb266e2e42f68cb74d840b2ddde1a8e4603a86c8e6aa1783",
+    "secs": 11.2
+   },
+   {
+    "module": "Lex.LongHorizon",
+    "kind": "added",
+    "mac": "m22",
+    "chip": "Apple M2 Ultra",
+    "run_id": "20261213-074342-8578c2",
+    "source_sha256": "615a3c07af6a0b03246b319a492a7a7d1dcd7cf964266c6397f09e43eab65c0b",
+    "git_blob": "2b1c6111b2c6f80840e41486cb5b78161f9da3e8",
+    "released_sha256": "615a3c07af6a0b03246b319a492a7a7d1dcd7cf964266c6397f09e43eab65c0b",
+    "released_git_blob": "2b1c6111b2c6f80840e41486cb5b78161f9da3e8",
+    "released_identity": "byte for byte the development file",
+    "started": "2026-12-13 07:45:29 PST",
+    "ended": "2026-12-13 07:45:41 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.8,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 58,
+    "by_kind": {
+     "def": 10,
+     "theorem": 48
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "compiler_attributes": [],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.LongHorizon"
+    ],
+    "deps": "PASS",
+    "deps_used": 6,
+    "olean_sha256": "589f7d10248dc3e4f34faa8e876a20aeda2a1b31cbe9b7e77358f06256526950",
+    "ilean_sha256": "207d849835368900462d6622f274eb81a63caad80de8ab888895c0559582600d",
+    "secs": 11.7
+   },
+   {
+    "module": "Lex.Robustness",
+    "kind": "added",
+    "mac": "m22",
+    "chip": "Apple M2 Ultra",
+    "run_id": "20261213-074342-8578c2",
+    "source_sha256": "458295d63562d427ce108e6bd7aaeb15ccb6751de946e5198047922fcf58533a",
+    "git_blob": "4e99e8e861d5634fc70b7e356d47e6a934a61306",
+    "released_sha256": "458295d63562d427ce108e6bd7aaeb15ccb6751de946e5198047922fcf58533a",
+    "released_git_blob": "4e99e8e861d5634fc70b7e356d47e6a934a61306",
+    "released_identity": "byte for byte the development file",
+    "started": "2026-12-13 07:45:17 PST",
+    "ended": "2026-12-13 07:45:28 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.7,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 23,
+    "by_kind": {
+     "def": 3,
+     "theorem": 20
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "compiler_attributes": [],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.Robustness"
+    ],
+    "deps": "PASS",
+    "deps_used": 5,
+    "olean_sha256": "85fb4db89701066eb2a4656f2a6fd0a60f9c4c39885ca714a2d666890e2bd9d0",
+    "ilean_sha256": "2e7efb164a717dd4fd86e841014403055eae8344b802fc7d5c1dd32f4c9d45f8",
+    "secs": 11.5
+   }
+  ]
  }
 }

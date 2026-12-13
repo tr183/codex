@@ -267,6 +267,9 @@ import Lex.FourLimits
 import Lex.KernelChoice
 import Lex.QuorumSize
 import Lex.VeilCheck
+import Lex.DeterrenceMargin
+import Lex.LongHorizon
+import Lex.Robustness
 
 open Lean Elab Command
 

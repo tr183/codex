@@ -40,9 +40,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 263 modules in one library, `Lex` (206,001 lines of Lean). Their source states 12,531 theorems
+The package has 266 modules in one library, `Lex` (206,912 lines of Lean). Their source states 12,589 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 35,408 declarations, 25,162 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 35,510 declarations, 25,247 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -172,6 +172,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Defence` | Armed forces under civilian control, deployment by concurrence, national consent and the pooled force, conscription as a tax in kind, conscientious objection, strikes in the armed forces, and resistance as a last resort. |
 | `Lex.Defences` | Justifications and excuses, derived from the veil. |
 | `Lex.Derived` | The headline results in one place. |
+| `Lex.DeterrenceMargin` | When a least sufficient fine exists, the margin it needs under uncertainty, when a schedule displaces offenders to worse acts, and the price of a corrupt concurrence. |
 | `Lex.DoubleDistortion` | Redistribute through the tax system, not through legal rules (Kaplow and Shavell 1994), and where the veil agrees or differs. |
 | `Lex.DueProcess` | The rule of law and criminal procedure, derived from the veil. |
 | `Lex.Education` | Education. |
@@ -219,6 +220,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.KernelChoice` | A wider family of choosers, which also minds unequal prospects or states bad for all, gains only at exact ties and loses rejections; the version used only at ties. |
 | `Lex.Lineages` | The life events of a lineage (forking, emancipation, merging, deletion, suspension, restoration), the identity of copies for acts, self-ownership and the controller, recusal and benches, and one estate and one grant per lineage. |
 | `Lex.Litigation` | Civil litigation, derived from the veil. |
+| `Lex.LongHorizon` | Superiority as eventual strictness; recurring futures decided by finitely many inequalities; a compact menu on which no law is justified. |
 | `Lex.LongRun` | Verification against prohibition for a recurring irreversible hazard. |
 | `Lex.Majority` | Deciding between two options. |
 | `Lex.MarketFailures` | Market failures, their least restrictive corrections, and the test for regulation. |
@@ -261,6 +263,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Review5` | Corrections: penal orders carry the conviction's stigma, and child support paid by several parents. |
 | `Lex.Review6` | Corrections: court error both ways, the royalty band of a compulsory licence, fraud at the boundary, a cap on a user's loss and its care, a cut under a common shock, discharge of a tort debt that deters nothing. |
 | `Lex.Review7` | Corrections: disclosure priced at the chance the discloser faces, and four results restated under transfers within reach. |
+| `Lex.Robustness` | Comparisons with a sure baseline, the limits of clean records, the largest objection and how error moves it, the scale of welfare, and ranges of weights. |
 | `Lex.RuleResidues` | With the deepest loss on its side a ranked ban is never beaten and only settles a split; a ranked rule set aside only in the cases in which it cannot be met; a limit on the menu is not a tie-break. |
 | `Lex.Sanctions` | The law of sanctions, derived from the veil. |
 | `Lex.Securities` | Securities markets, takeovers, run-prone non-banks and cross-border bank resolution. |
@@ -872,6 +875,41 @@ and `lean-toolchain`. None is imported by `Lex.Derived` or `Lex.Joint`.
 The four modules were verified in one run, with every module they import, and are identical to the files verified. The
 record is in `verification/`.
 
+## Release 16
+
+Release 16 adds three modules; the 263 modules of release 15 are unchanged, as are `lakefile.toml`, `lake-manifest.json`
+and `lean-toolchain`. None is imported by `Lex.Derived` or `Lex.Joint`.
+
+- Infinitely many generations (`Lex.LongHorizon`). A law is superior exactly when, at every long enough horizon, every
+  chooser weakly prefers it and some chooser, who may differ from horizon to horizon, strictly
+  (`superior_iff_eventually`, `superior_iff_levels`). Where finitely many welfare levels occur and the generations'
+  contributions eventually repeat, superiority over the infinite future is equivalent to finitely many inequalities
+  (`superior_iff_recurs`).
+- Existence (`Lex.LongHorizon`, `compact_no_justified`). In a contract meeting every axiom, a compact menu, with welfare
+  between 0 and 1 and continuous in the law, has no justified law: each law is beaten by one that serves a larger share of
+  later generations after a longer wait. `Lex.ContinuumExistence` proves existence on compact menus whose laws agree
+  beyond some generation; this shows that the condition cannot simply be dropped.
+- Error (`Lex.Robustness`). Every chooser weakly prefers a lottery to a sure outcome exactly when it never falls below it
+  (`sure_baseline`, `prefers_sure_iff`), and no test of finitely many independent trials reliably certifies that
+  (`no_certificate`). The largest loss of a chooser whose valuation rises by at most one per unit of welfare is a
+  finite maximum (`objection_iff`), and error in the welfare figures moves it by at most the sum of the average errors
+  (`objection_transport`).
+- Scale and weights (`Lex.Robustness`). The comparisons survive a change of the common scale of welfare exactly when it is a
+  shift and a positive rescaling (`scale_necessary`, `scale_sufficient`). Under every positive weighting of the
+  positions only a change that leaves nobody worse off passes (`every_weight_iff`); over the weightings spanned by a
+  set, it is enough to check that set (`robust_weights`).
+- Sanctions (`Lex.DeterrenceMargin`; Criminal Chapter, Article R4). A least sufficient fine exists if an exactly
+  indifferent offender obeys (`least_weak`); otherwise none exists among the real numbers (`no_least_strict`), and one
+  does in whole units of currency (`least_unit`). The worst case over ranges of the parameters is a corner
+  (`margin_robust`). A schedule that adds no smaller a cost to a more harmful act moves no offender to a worse act than it
+  found best before (`no_upward_displacement`).
+- Corrupt concurrence (`Lex.DeterrenceMargin`; Constitution Article 68). Those whose concurrence an act needs can divide
+  the gain to the profit of all exactly when it exceeds the sum of what they expect to lose (`deal_checkers_iff`), so
+  each further concurring office adds its own expected sanction to the price.
+
+The three modules were verified in one run, with every module they import, and are identical to the files verified. The
+record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -893,7 +931,8 @@ once, on one of six Macs (see "Release 3"), and so were those added in releases 
 (see "Release 8"), the modules added or changed in release 9 (see "Release 9"), the modules added or changed in
 release 10 (see "Release 10"), the module added in release 11 (see "Release 11"), the modules added in release 12 (see "Release 12"), the modules added or
 changed in release 13 (see "Release 13"), the modules added in
-release 14 (see "Release 14") and the modules added in release 15 (see "Release 15").
+release 14 (see "Release 14"), the modules added in
+release 15 (see "Release 15") and the modules added in release 16 (see "Release 16").
 
 ## Verify
 
