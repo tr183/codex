@@ -40,9 +40,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 257 modules in one library, `Lex` (203,764 lines of Lean). Their source states 12,370 theorems
+The package has 259 modules in one library, `Lex` (204,349 lines of Lean). Their source states 12,409 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 34,964 declarations, 24,846 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 35,036 declarations, 24,906 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -227,6 +227,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Mergers` | A merger of humans, copies included: the merged being's share of standing, and no new lineage by merger. |
 | `Lex.Model` | A model of the axiom system. |
 | `Lex.ModelCertify` | The veil's test across admitted models of the world when no probability over them is agreed (Article 140(3)). |
+| `Lex.ModelPriors` | Certified across unresolved models exactly when superior at every prior that gives each model some weight; what fails without that premise; a law beaten at every prior with no one law certified over it. |
 | `Lex.NationalSecurity` | State secrecy and classification, secrets in court and secret courts, military justice, investment screening and emergency economic powers, derived from the veil. |
 | `Lex.Obligations` | Agency, unjust enrichment, rescue. |
 | `Lex.Organs` | The organs of the polity. |
@@ -257,6 +258,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Review5` | Corrections: penal orders carry the conviction's stigma, and child support paid by several parents. |
 | `Lex.Review6` | Corrections: court error both ways, the royalty band of a compulsory licence, fraud at the boundary, a cap on a user's loss and its care, a cut under a common shock, discharge of a tort debt that deters nothing. |
 | `Lex.Review7` | Corrections: disclosure priced at the chance the discloser faces, and four results restated under transfers within reach. |
+| `Lex.RuleResidues` | With the deepest loss on its side a ranked ban is never beaten and only settles a split; a ranked rule set aside only in the cases in which it cannot be met; a limit on the menu is not a tie-break. |
 | `Lex.Sanctions` | The law of sanctions, derived from the veil. |
 | `Lex.Securities` | Securities markets, takeovers, run-prone non-banks and cross-border bank resolution. |
 | `Lex.SecuritiesII` | Private enforcement of securities law, offerings and exemptions, auditors, funds and pension plans, derivatives and market infrastructure. |
@@ -788,6 +790,44 @@ The added and changed modules are those of a development commit that was verifie
 commit, each once, on one of six Macs): byte for byte, or with comments and docstrings removed identical to it. The
 record is in `verification/`.
 
+## Release 14
+
+Release 14 adds two modules, `Lex.RuleResidues` and `Lex.ModelPriors`; the 257 modules of release 13 are unchanged,
+as are `lakefile.toml`, `lake-manifest.json` and `lean-toolchain`. Neither is imported by `Lex.Derived` or `Lex.Joint`. They answer an outside
+review of 13 December 2026 of the rules ranked above the contract (Constitution Articles 24 and 64) and of the test
+across unresolved models of the world (Article 140).
+
+- Deep losses (`deep_ban_never_beaten`, `deep_superior_iff`, `deep_split`, `closed_region_rejected`). Let a permission
+  (to torture, or to kill an innocent) impose deep losses in the sense of `Contract.Banded`, and leave some being
+  strictly lower than any being it benefits would have been. Then the permission is superior to the ban for no net
+  gain, however large: the chooser `min(w, lo)` objects. The ban is superior exactly when the net gain is eventually
+  not positive, the boundary included; where it is positive the choosers split. A ranked rule for the ban settles that
+  split and does not override the veil. In `RankedRules.Models.bomb_boundary`, where every chooser prefers the
+  permission, the tortured end higher than those saved would have; `Models.deep_bomb` is the same emergency with torture
+  the deepest loss, and there the choosers split.
+- Setting a rule aside (`keepLeast`, `ruleBaseLeast`). The core's step `Contract.filterOr` keeps every law in hand
+  when none meets a ranked rule, so one unavoidable breach releases the rule everywhere (`filterOr_releases`). The
+  step `keepLeast` keeps only the laws whose breach no law in hand has a strictly smaller part of. It is the core's
+  step wherever some law in hand meets the rule (`keepLeast_eq_filterOr`, `ruleBaseLeast_eq`), it keeps no law that
+  breaks the rule in a case another law in hand avoids without a new breach (`avoidable_case_binds`,
+  `keepLeast_holds`), and on a finite nonempty menu it always leaves a justified law (`exists_justified_least`). The
+  core's order of decision is not changed.
+- A limit on the menu is not a tie-break (`limit_not_tiebreak`): a law removed before the comparison can save a law it
+  would have beaten, which choosing among the laws the comparison leaves cannot do.
+- Unresolved models (`Lex.ModelPriors`). A law is certified over another across finitely many models exactly when it is
+  superior to it at every prior that gives each model some weight (`certified_iff_fullSupport`), and then at any
+  positive weights (`certified_superior_pos`). With priors that give a model no weight the test is strict in every model
+  (`superior_allPriors_iff_modelwise`); over a continuum a strict preference at one model of probability zero is worth
+  nothing (`null_model_tie`); a chooser who looks only at the worst model never objects to a certified law but may be
+  indifferent (`worst_weak`, `worst_tie`).
+- Rejection without a common better law. A law can be beaten at every prior, by one law or another, with none certified
+  over it (`review_rejectedAt`, `review_not_certified`); on a finite nonempty menu some law is always left
+  (`exists_not_rejectedEvery`).
+
+`Lex.RuleResidues` is the module of a development commit that was verified in full (all 257 modules of the commit, each
+once, on one of six Macs), and differs from it in one comment only. `Lex.ModelPriors` was verified in a second run, of
+itself and the two modules it imports, and is identical to the file verified. The record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -807,8 +847,8 @@ once, on one Mac (see "Release 2"); the modules added in release 3 were verified
 once, on one of six Macs (see "Release 3"), and so were those added in releases 4, 5 and 6 (see "Release 4",
 "Release 5" and "Release 6"), the module changed in release 7 (see "Release 7"), the modules added in release 8
 (see "Release 8"), the modules added or changed in release 9 (see "Release 9"), the modules added or changed in
-release 10 (see "Release 10"), the module added in release 11 (see "Release 11"), the modules added in release 12 (see "Release 12") and the modules added or
-changed in release 13 (see "Release 13").
+release 10 (see "Release 10"), the module added in release 11 (see "Release 11"), the modules added in release 12 (see "Release 12"), the modules added or
+changed in release 13 (see "Release 13") and the modules added in release 14 (see "Release 14").
 
 ## Verify
 

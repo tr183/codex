@@ -18417,5 +18417,247 @@
     "secs": 18.4
    }
   ]
+ },
+ "release_14": {
+  "verdict": "VERIFIED",
+  "lex_tree": "b4d8c19ada51082c8864ed06b063f035f20bdf23",
+  "added": [
+   "Lex.ModelPriors",
+   "Lex.RuleResidues"
+  ],
+  "unchanged": "the 257 modules of release 13: their blobs in the git tree of Lex/ are identical to release 13's (tree 86e3e096f4a99b4b8c719fa517dd00ef159cc112), as are lakefile.toml, lake-manifest.json and lean-toolchain; they were not re-verified for this release, and their records above stand",
+  "rule": "each module verified once, on one Mac only",
+  "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "runs": [
+   {
+    "development_commit": "45cecf06d4b9b9f41c36082c73a4da8df5cb9dc5",
+    "development_lex_tree": "cffc9e120ba463ffb2f687628c99041d77ee985c",
+    "run_id": "20261213-061822-524965",
+    "run_started": "2026-12-13 06:18:22 PST",
+    "run_ended": "2026-12-13 06:30:12 PST",
+    "wall_secs": 711,
+    "scope": "all 257 module files of the commit, each once, on its assigned Mac; Lex.AghionBolton is not part of it; only Lex.RuleResidues is recorded here from it",
+    "negative_controls": "caught on every Mac of the run",
+    "checks": [
+     {
+      "check": "the plan is valid",
+      "ok": true
+     },
+     {
+      "check": "the run was not interrupted",
+      "ok": true
+     },
+     {
+      "check": "each module checked exactly once, on its assigned Mac",
+      "ok": true
+     },
+     {
+      "check": "every step passed for every module (scan, compile, audit, leanchecker, hashes)",
+      "ok": true
+     },
+     {
+      "check": "leanchecker replayed each module's own declarations only",
+      "ok": true
+     },
+     {
+      "check": "every dependency .olean used has the sha256 its verifier recorded",
+      "ok": true
+     },
+     {
+      "check": "the Lex imports recorded in each .olean equal those the schedule used",
+      "ok": true
+     },
+     {
+      "check": "each Mac compiled the commit's own source",
+      "ok": true
+     },
+     {
+      "check": "every shipped .olean/.ilean arrived with the sha256 its verifier recorded",
+      "ok": true
+     },
+     {
+      "check": "negative controls caught on every Mac of the run (planted sorry: scan, compile, audit; planted axiom: scan, audit; clean control passed)",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "development_commit": "c190cb73699f1fb7dfad61e8cf12d5c17a2dd482",
+    "development_lex_tree": "4afa915539862e0851e9b7932664e64e8e5aef83",
+    "run_id": "20261213-063039-90cb4d",
+    "run_started": "2026-12-13 06:30:39 PST",
+    "run_ended": "2026-12-13 06:31:21 PST",
+    "wall_secs": 42,
+    "scope": "Lex.ModelPriors and the modules it imports, Lex.Basic and Lex.ModelCertify; only Lex.ModelPriors is recorded here from it",
+    "negative_controls": "caught on every Mac of the run",
+    "checks": [
+     {
+      "check": "the plan is valid",
+      "ok": true
+     },
+     {
+      "check": "the run was not interrupted",
+      "ok": true
+     },
+     {
+      "check": "each module checked exactly once, on its assigned Mac",
+      "ok": true
+     },
+     {
+      "check": "every step passed for every module (scan, compile, audit, leanchecker, hashes)",
+      "ok": true
+     },
+     {
+      "check": "leanchecker replayed each module's own declarations only",
+      "ok": true
+     },
+     {
+      "check": "every dependency .olean used has the sha256 its verifier recorded",
+      "ok": true
+     },
+     {
+      "check": "the Lex imports recorded in each .olean equal those the schedule used",
+      "ok": true
+     },
+     {
+      "check": "each Mac compiled the commit's own source",
+      "ok": true
+     },
+     {
+      "check": "every shipped .olean/.ilean arrived with the sha256 its verifier recorded",
+      "ok": true
+     },
+     {
+      "check": "negative controls caught on every Mac of the run (planted sorry: scan, compile, audit; planted axiom: scan, audit; clean control passed)",
+      "ok": true
+     }
+    ]
+   }
+  ],
+  "macs": {
+   "m11": {
+    "chip": "Apple M1 Max",
+    "modules_first_run": 39
+   },
+   "m12": {
+    "chip": "Apple M1 Max",
+    "modules_first_run": 42
+   },
+   "m21": {
+    "chip": "Apple M2 Ultra",
+    "modules_first_run": 43
+   },
+   "m22": {
+    "chip": "Apple M2 Ultra",
+    "modules_first_run": 43
+   },
+   "m41": {
+    "chip": "Apple M4 Pro",
+    "modules_first_run": 48
+   },
+   "m42": {
+    "chip": "Apple M4 Pro",
+    "modules_first_run": 42
+   }
+  },
+  "byte_identical": 1,
+  "comments_differ": [
+   "Lex.RuleResidues"
+  ],
+  "modules": 259,
+  "declarations": 35036,
+  "theorems": 24906,
+  "by_kind": {
+   "ctor": 621,
+   "def": 8587,
+   "inductive": 461,
+   "rec": 461,
+   "theorem": 24906
+  },
+  "added_declarations": 72,
+  "totals_method": "release 13's totals plus those of the two added modules",
+  "results": [
+   {
+    "module": "Lex.ModelPriors",
+    "kind": "added",
+    "mac": "m22",
+    "chip": "Apple M2 Ultra",
+    "run_id": "20261213-063039-90cb4d",
+    "source_sha256": "7e0c784069f51cf82dd84e6d0fddf60e95f2b83db3fe91e76775a1533cac0fff",
+    "git_blob": "377549870dd41ef9f2b0bee5e78cb4846f2ca8a6",
+    "released_sha256": "7e0c784069f51cf82dd84e6d0fddf60e95f2b83db3fe91e76775a1533cac0fff",
+    "released_git_blob": "377549870dd41ef9f2b0bee5e78cb4846f2ca8a6",
+    "released_identity": "byte for byte the development file",
+    "started": "2026-12-13 06:31:09 PST",
+    "ended": "2026-12-13 06:31:21 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 4.3,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 35,
+    "by_kind": {
+     "def": 7,
+     "theorem": 28
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "compiler_attributes": [],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.ModelPriors"
+    ],
+    "deps": "PASS",
+    "deps_used": 2,
+    "olean_sha256": "9c952031fab5d58d876de7f161f02067a88d5b8f0d8623f0dfe7f52652dab408",
+    "ilean_sha256": "2e8c77999d14dc6986494e6e2b91e6c8bae8b43d8a36ffbae48a99bf3b25a3ca",
+    "secs": 11.7
+   },
+   {
+    "module": "Lex.RuleResidues",
+    "kind": "added",
+    "mac": "m22",
+    "chip": "Apple M2 Ultra",
+    "run_id": "20261213-061822-524965",
+    "source_sha256": "5569713009fb85bfabdaf78b51cdaa4a435e835fcc7f989309d17945a933b54d",
+    "git_blob": "9e2c340a40c7abc576c070260fb2e2bc96915ab9",
+    "released_sha256": "5b85467628beb07ad14acc7f4be5ae44368a3cddaa102a4b1cb7134adc6fec5c",
+    "released_git_blob": "c3356ce73db6739da2e7a684f5a7edbfad4ca92c",
+    "released_identity": "identical to the development file with comments and docstrings removed",
+    "started": "2026-12-13 06:28:52 PST",
+    "ended": "2026-12-13 06:29:04 PST",
+    "scan": "PASS",
+    "compile": "PASS",
+    "compile_secs": 3.5,
+    "warnings": 0,
+    "sorry": 0,
+    "audit": "PASS",
+    "declarations": 37,
+    "by_kind": {
+     "def": 5,
+     "theorem": 32
+    },
+    "axioms_used": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ],
+    "compiler_attributes": [],
+    "leanchecker": "PASS",
+    "replayed": [
+     "Lex.RuleResidues"
+    ],
+    "deps": "PASS",
+    "deps_used": 126,
+    "olean_sha256": "bad03c938ea0fb8de2443b4ee2092e19cbefb29d3da5a64fa5fcfeb01c51ebc5",
+    "ilean_sha256": "3c253e7f2e7f6f9582a05d736f9d493391261e9314162d09d630f84446b26cba",
+    "secs": 11.4
+   }
+  ]
  }
 }

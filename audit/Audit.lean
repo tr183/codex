@@ -261,6 +261,8 @@ import Lex.Mergers
 import Lex.ContinuumExistence
 import Lex.StatusLifts
 import Lex.FoundationsGaps
+import Lex.ModelPriors
+import Lex.RuleResidues
 
 open Lean Elab Command
 
