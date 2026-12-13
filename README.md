@@ -39,9 +39,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 243 modules in one library, `Lex` (198,956 lines of Lean). Their source states 12,111 theorems
+The package has 244 modules in one library, `Lex` (199,413 lines of Lean). Their source states 12,131 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 34,353 declarations, 24,422 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 34,440 declarations, 24,475 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -58,6 +58,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Animals` | What animals with standing are owed beyond freedom from suffering. |
 | `Lex.Antitrust` | Competition law beyond the core's monopoly, caps and mergers, derived from the veil. |
 | `Lex.AppealsOscillating` | How many layers of review where review over-corrects (Article K15(4)). |
+| `Lex.Application` | Questions that arise when the veil's test is applied to real reforms: composition, unknown backgrounds, compensation, model uncertainty, the threshold criterion, common causes. |
 | `Lex.Arrow` | Deciding among three or more options. |
 | `Lex.Associations` | Private associations and union representation. |
 | `Lex.Axioms` | The axiom system. |
@@ -614,6 +615,40 @@ The five added or changed modules are byte for byte or, with comments and docstr
 development commit that was verified in full (all 242 modules of the commit, each once, on one of six Macs). The
 record is in `verification/`.
 
+## Release 11
+
+Release 11 adds one module, `Lex.Application`; the 243 modules of release 10 are unchanged, as are `lakefile.toml`,
+`lake-manifest.json` and `lean-toolchain`. It is not imported by `Lex.Derived` or `Lex.Joint`, and it imports only
+`Lex.Basic`. It answers questions that arise when the veil's test (every chooser weakly prefers a change, some chooser
+strictly) is applied to real reforms, put by an outside review of 13 December 2026. Each result is stated on small
+explicit numbers or on finite weighted lists of positions.
+
+- Composition (`combined_dominated`): reforms that are each justified need not be justified together. From `(0, 4)`,
+  reform X gives `(2, 2)` and is justified, reform Y gives `(100, 4)` and is a Pareto improvement, yet every chooser
+  weakly prefers Y alone to both together, `(102, 2)`, and one strictly. Each reform has to be judged against the
+  state it will be applied to.
+- Unknown backgrounds (`survives_all_shifts_iff_pareto`): a change is weakly preferred by every chooser after every
+  shift of what each position already has exactly when it leaves no position worse off. Only pointwise improvements
+  survive every background shift; a verdict that relies on concavity relies on knowing where people stand.
+- Compensation (`compensation_iff`, `compensation_strict_iff`): in a model with a fixed loss `k`, a loss `λ` per unit
+  transferred and a capacity `T` (the most compensation allowed), some compensation leaves no one worse off exactly
+  when `T ≥ 2` and `k + 2λ ≤ 4`, and also makes the reform justified exactly when `T ≥ 2` and `k + 2λ < 4`. A gain
+  that could compensate on paper justifies the reform only when the compensation is possible.
+- Model uncertainty (`exists_per_model_not_common`): in each of two models some policy improves on the status quo,
+  but no one policy improves on it in both; where the models disagree, the status quo can be the only policy no model
+  rejects.
+- The threshold criterion (`threshold_criterion`, `threshold_counterchooser`): for two finite weighted distributions
+  of the same total weight, every chooser weakly prefers `a` to `b` exactly when, for every threshold `t`, the
+  expected shortfall below `t` is no larger under `a` (second-order stochastic dominance). Where it is larger at `t`,
+  the chooser `min(w, t)` strictly prefers `b`: a failure names its own objector.
+- Common causes (`common_cause_floor`, `common_cause_antitone`, `common_cause_limit`): if a failure gets past every
+  check with chance `ρ` through a cause the checks share, it gets through with chance at least `ρ`, however many
+  checks of the same kind are added; the chance falls toward `ρ`, never below it. Only a check that does not share
+  the cause can remove it.
+
+The module is byte for byte that of a development commit that was verified in full (all 243 modules of the commit,
+each once, on one of six Macs). The record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -632,8 +667,8 @@ control had to pass. The record is in `verification/`. The module added in relea
 once, on one Mac (see "Release 2"); the modules added in release 3 were verified in the same way as release 1's, each
 once, on one of six Macs (see "Release 3"), and so were those added in releases 4, 5 and 6 (see "Release 4",
 "Release 5" and "Release 6"), the module changed in release 7 (see "Release 7"), the modules added in release 8
-(see "Release 8"), the modules added or changed in release 9 (see "Release 9") and the modules added or changed in
-release 10 (see "Release 10").
+(see "Release 8"), the modules added or changed in release 9 (see "Release 9"), the modules added or changed in
+release 10 (see "Release 10") and the module added in release 11 (see "Release 11").
 
 ## Verify
 

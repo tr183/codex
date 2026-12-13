@@ -247,6 +247,7 @@ import Lex.JointAllIIAudit
 import Lex.Review4.Inheritance
 import Lex.Review4.Threshold
 import Lex.Review4.RestrictedTrial
+import Lex.Application
 
 open Lean Elab Command
 
