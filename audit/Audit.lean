@@ -248,6 +248,12 @@ import Lex.Review4.Inheritance
 import Lex.Review4.Threshold
 import Lex.Review4.RestrictedTrial
 import Lex.Application
+import Lex.VeilChoices
+import Lex.VeilRanked
+import Lex.VeilAnimals
+import Lex.Review5
+import Lex.Review7
+import Lex.Review6
 
 open Lean Elab Command
 

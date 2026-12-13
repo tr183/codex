@@ -39,9 +39,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 244 modules in one library, `Lex` (199,413 lines of Lean). Their source states 12,131 theorems
+The package has 250 modules in one library, `Lex` (201,754 lines of Lean). Their source states 12,250 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 34,440 declarations, 24,475 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 34,729 declarations, 24,669 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -248,6 +248,9 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Review4.Inheritance` | A finite-family inheritance example on `Lex.BequestFinite`'s definitions: a rate no other rate Pareto-dominates that every chooser still rejects (Article X8(2)(d)). |
 | `Lex.Review4.RestrictedTrial` | Trials in which only admissible verdict rules are feasible: the prosecution's burden of persuasion re-proved over admissible rules. |
 | `Lex.Review4.Threshold` | A tie on a chooser's threshold: the no-ties hypothesis of `DueProcess.Trial.threshold_justified` cannot be dropped. |
+| `Lex.Review5` | Corrections: penal orders carry the conviction's stigma, and child support paid by several parents. |
+| `Lex.Review6` | Corrections: court error both ways, the royalty band of a compulsory licence, fraud at the boundary, a cap on a user's loss and its care, a cut under a common shock, discharge of a tort debt that deters nothing. |
+| `Lex.Review7` | Corrections: disclosure priced at the chance the discloser faces, and four results restated under transfers within reach. |
 | `Lex.Sanctions` | The law of sanctions, derived from the veil. |
 | `Lex.Securities` | Securities markets, takeovers, run-prone non-banks and cross-border bank resolution. |
 | `Lex.SecuritiesII` | Private enforcement of securities law, offerings and exemptions, auditors, funds and pension plans, derivatives and market infrastructure. |
@@ -282,6 +285,9 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Transport` | Carriage of goods and passengers, and maritime private law. |
 | `Lex.Treaties` | The law of treaties, their enforcement, international organizations, the rank of treaties in a polity's law, immunities, and treaties that bind the future. |
 | `Lex.Utilities` | The regulation of network industries (electricity, gas, water, telecommunications, rail), derived from the veil. |
+| `Lex.VeilAnimals` | The veil's own verdict on animal-use bans, the burden of proof on a balanced record, and confiscated proceeds of crime. |
+| `Lex.VeilChoices` | Dignity apart from welfare, and incapacitation under criteria made after the act, put to the veil's test. |
+| `Lex.VeilRanked` | How far the veil reaches into the ranked rules (certified torture, private rescue, a judgment of doom), and the exposure cap, confinement, retreat and the duty to create. |
 | `Lex.VotingMath` | Voting mathematics that the Codex cited without proof. |
 | `Lex.WarLaw` | The law of armed conflict (jus in bello) and international crimes, derived from the veil. |
 | `Lex.WeightedSupermajority` | Supermajorities, entrenchment, unamendability and the duty to act, with votes weighted by standing. |
@@ -649,6 +655,69 @@ explicit numbers or on finite weighted lists of positions.
 The module is byte for byte that of a development commit that was verified in full (all 243 modules of the commit,
 each once, on one of six Macs). The record is in `verification/`.
 
+## Release 12
+
+Release 12 adds six modules, `Lex.VeilChoices`, `Lex.VeilRanked`, `Lex.VeilAnimals`, `Lex.Review5`, `Lex.Review6` and
+`Lex.Review7`; the 244 modules of release 11 are unchanged, as are `lakefile.toml`, `lake-manifest.json` and
+`lean-toolchain`. None of the added modules is imported by `Lex.Derived` or `Lex.Joint`. The first three put choices
+the code had left open to the veil's own test; the last three correct results found defective by outside reviews of
+13 December 2026. What each proves is for every chooser unless it says otherwise.
+
+- Dignity and retroactivity (`Lex.VeilChoices`):
+  - Dignity apart from welfare: the veil finds none, but it counts a degradation by the loss the subject suffers by
+    its own values, whether or not the subject learns of it. With an equal start it bans a degradation whose gain to
+    the degraders is at most the losses (and wherever no loser starts above a gainer); where the gain exceeds the
+    losses the choosers split; and it never bans what the subject consents to, which would need a rule ranked above
+    the veil (hard paternalism).
+  - No incapacitation under criteria made after the act: in the generational model, where an abuse can entrench
+    itself, announced criteria are preferred over every long enough horizon, the utilitarian strictly; over any set
+    of admitted models one of which is at or above the abuse bound, announced criteria are rejected in none, and
+    designation after the act in at least one.
+- The ranked rules and the veil (`Lex.VeilRanked`):
+  - A law can only permit torture when an official certifies a ticking bomb, not when there is one. Every chooser
+    rejects the certified permission (where losses are deep) once the chance of a bad office is above a bound set by
+    the certificates' error rate; what is left to the ranked rule against torture is the residue where certification
+    is (near) error-free and the office (near) never bad. A private rescuer, neither selected nor checked, is rejected
+    wherever the office is.
+  - Killing an innocent on a judgment that the victims are doomed anyway is rejected in the same way; the residue is
+    the case with no misjudgment and no abuse, where the victims are no worse off.
+  - A cap on large exposures contains a bank's loss, so the chain premise follows from it; court-ordered
+    confinement of an infectious refuser who cannot pay a fine is preferred exactly when the refuser's loss is at
+    most the expected harm to the other, with the exact region where the choosers split; retreat in complete safety
+    is derived, and harm a fight does to bystanders only strengthens the duty; a duty to create is preferred, refused,
+    or splits the choosers in three exact regions.
+- Animal use, the burden of proof and proceeds of crime (`Lex.VeilAnimals`), through the threshold criterion of
+  `Lex.Application`:
+  - The animal-use limit: a change whose losses fall on positions no better off than those who gain, and whose total
+    is not positive, is rejected by every chooser; under that premise (AWL) a total ban on an animal use is rejected,
+    and the domain limit against total bans is idle. A ban whose producers are compensated in full by those it
+    benefits, funded from the top, is chosen; without compensation the choosers split.
+  - The burden partition: on evidence as likely under guilt as under innocence, the burden of proof is idle, binds,
+    or splits the choosers, exactly one of the three, each read off the shortfalls of two two-point distributions.
+  - Proceeds of crime: between giving the victim the confiscated proceeds beyond half its harm and passing them to a
+    victims' fund, the choosers' verdict is exact: where the fund passes all of it on, they agree, for the fund
+    exactly when the other victim is no better off; where the fund loses some, they never all prefer the fund.
+- The review corrections:
+  - `Lex.Review5`: a penal order that goes unanswered is a conviction and carries its stigma, so the test of a safe
+    order adds the stigma to the sanction and to the sentence at trial; where the stigma alone exceeds the expected
+    burden of trial, no order is safe for the innocent; and where trial costs the innocent enough, no plea discount
+    keeps it from pleading. Child support with several parents: the premise that each parent ends no lower than the
+    unsupported child is too weak (a counterexample); with each parent ending no lower than the child with all the
+    support, every chooser prefers support.
+  - `Lex.Review6`: a liability rule loses no more than a property rule for every taker exactly when the court never
+    undervalues and overvalues by no more than the cost of bargaining; when a compulsory licence has a royalty that
+    keeps both inventions made; enforcement against fraud on a victim of lower standing at the boundary case the
+    text names; when a cap on a user's loss keeps its care; a fairly priced cut under a shock common to all that a
+    cautious chooser rejects; and, where excluding a tort debt from discharge deters nothing, discharge is superior if
+    the injurer, having paid, would end no higher than the victim, and the exclusion if it would stay no lower.
+  - `Lex.Review7`: a payment for voluntary disclosure must be priced at the chance of detection the discloser faces
+    when it discloses, not the prior chance, or waiting for a sign of an audit pays; and four results stated under
+    the unbounded transfers premise, re-proved under transfers within reach.
+
+The added modules are those of a development commit that was verified in full (all 249 modules of the commit, each
+once, on one of six Macs): 1 byte for byte, the other 5 differing in comments only and identical to it with comments
+and docstrings removed. The record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -668,7 +737,8 @@ once, on one Mac (see "Release 2"); the modules added in release 3 were verified
 once, on one of six Macs (see "Release 3"), and so were those added in releases 4, 5 and 6 (see "Release 4",
 "Release 5" and "Release 6"), the module changed in release 7 (see "Release 7"), the modules added in release 8
 (see "Release 8"), the modules added or changed in release 9 (see "Release 9"), the modules added or changed in
-release 10 (see "Release 10") and the module added in release 11 (see "Release 11").
+release 10 (see "Release 10"), the module added in release 11 (see "Release 11") and the modules added in release 12
+(see "Release 12").
 
 ## Verify
 
