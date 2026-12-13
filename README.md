@@ -39,14 +39,14 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 166 modules in one library, `Lex` (188,113 lines of Lean). Their source states 11,535 theorems
+The package has 240 modules in one library, `Lex` (198,304 lines of Lean). Their source states 12,061 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 33,201 declarations, 23,457 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 34,207 declarations, 24,324 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
 one theorem each citing the module theorem that proves it; `Lex.Joint` imports everything. Article numbers in the
-docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volumes.
+docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volumes.
 
 | Module | Subject |
 | --- | --- |
@@ -57,7 +57,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.AghionBolton` | Aghion and Bolton (2003), Proposition 1, the optimal majority rule, checked; and the thresholds every chooser admits. |
 | `Lex.Animals` | What animals with standing are owed beyond freedom from suffering. |
 | `Lex.Antitrust` | Competition law beyond the core's monopoly, caps and mergers, derived from the veil. |
-| `Lex.AppealsOscillating` | How many layers of review where review over-corrects (Article K10(3)). |
+| `Lex.AppealsOscillating` | How many layers of review where review over-corrects (Article K15(4)). |
 | `Lex.Arrow` | Deciding among three or more options. |
 | `Lex.Associations` | Private associations and union representation. |
 | `Lex.Axioms` | The axiom system. |
@@ -68,6 +68,65 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.BequestFinite` | The bequest economy of Article X8(2)–(3) with finitely many families, each giver counting its heir's share of its own tax. |
 | `Lex.BequestJoint` | One altruistic bequest economy for the whole range of Article X8(2)–(3). |
 | `Lex.Bottlenecks` | Control of dangerous capabilities at bottlenecks. |
+| `Lex.Bounded.Antitrust` | The results of `Lex.Antitrust` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Associations` | The results of `Lex.Associations` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.BasicIncome` | The results of `Lex.BasicIncome` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.BenchmarkGapsII` | The results of `Lex.BenchmarkGapsII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.BequestFinite` | The results of `Lex.BequestFinite` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.BequestJoint` | The results of `Lex.BequestJoint` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.CivilGapsII` | The results of `Lex.CivilGapsII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.CommercialFinance` | The results of `Lex.CommercialFinance` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Contracts` | The results of `Lex.Contracts` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.ContractsII` | The results of `Lex.ContractsII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.CorporationsII` | The results of `Lex.CorporationsII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.CorporationsIII` | The results of `Lex.CorporationsIII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.CostBenefit` | The results of `Lex.CostBenefit` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.CulturalProperty` | The results of `Lex.CulturalProperty` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Cyberspace` | The results of `Lex.Cyberspace` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Employment` | The results of `Lex.Employment` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.EqualityII` | The results of `Lex.EqualityII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.ExportRenewal` | The results of `Lex.ExportRenewal` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Family` | The results of `Lex.Family` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Health` | The results of `Lex.Health` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.IP` | The results of `Lex.IP` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.IPII` | The results of `Lex.IPII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Immigration` | The results of `Lex.Immigration` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Insolvency` | The results of `Lex.Insolvency` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Insurance` | The results of `Lex.Insurance` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Intermediaries` | The results of `Lex.Intermediaries` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Lineages` | The results of `Lex.Lineages` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Litigation` | The results of `Lex.Litigation` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.MarketFailures` | The results of `Lex.MarketFailures` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.MarketGapsII` | The results of `Lex.MarketGapsII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.MarketGapsIII` | The results of `Lex.MarketGapsIII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Obligations` | The results of `Lex.Obligations` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Polities` | The results of `Lex.Polities` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Property` | The results of `Lex.Property` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.PropertyII` | The results of `Lex.PropertyII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.QuickWins` | The results of `Lex.QuickWins` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Redistributable` | The results that assume premise R for one law, re-proved under premise R within reach. |
+| `Lex.Bounded.Resources` | The results of `Lex.Resources` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Securities` | The results of `Lex.Securities` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.SecuritiesII` | The results of `Lex.SecuritiesII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.SocialInsurance` | The results of `Lex.SocialInsurance` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Succession` | The results of `Lex.Succession` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Tax` | The results of `Lex.Tax` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.TaxBases` | The results of `Lex.TaxBases` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.TaxFinance` | The results of `Lex.TaxFinance` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.TaxInternational` | The results of `Lex.TaxInternational` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.TradeII` | The results of `Lex.TradeII` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Transitions` | The results of `Lex.Transitions` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Transport` | The results of `Lex.Transport` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Treaties` | The results of `Lex.Treaties` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.Bounded.Utilities` | The results of `Lex.Utilities` that assume the transfers premise, re-proved under transfers within reach. |
+| `Lex.BoundedDerived` | The headline names of `Lex.Derived` that rest on the unbounded transfers premise, restated for their bounded twins (`Derived.Bounded.<name>`). |
+| `Lex.BoundedDerivedAudit` | The axioms of every alias of `Lex.BoundedDerived`. |
+| `Lex.BoundedRedistributable` | Premise R (the redistribution of starting endowments for one law) bounded by what the eligible laws can give. |
+| `Lex.BoundedRedistributableAudit` | The axioms of the bounded premise R, its model and its twins. |
+| `Lex.BoundedRedistributableModel` | The bounded premise R beside every premise of the core, for a group of two, where the core's premise R fails. |
+| `Lex.BoundedTransfers` | The transfers premise bounded by what the eligible laws can give (`Contract.BoundedTransfers`). |
+| `Lex.BoundedTransfersAudit` | The axioms of the bounded transfers premise, its model and every bounded twin. |
+| `Lex.BoundedTransfersModel` | Transfers within reach are consistent with every premise of the core. |
 | `Lex.Bridges` | General bridges from a chooser's optimum, a family of laws and the order of decision to the veil's verdict, and fixed welfare shifts from unequal starting levels. |
 | `Lex.BurdensFunds` | The burden of proof with unequal costs of proof, and the fine with a full-compensation fund, for every chooser. |
 | `Lex.Catastrophe` | Irreversible harm across generations, and where the veil then puts the cap on force and computation. |
@@ -89,8 +148,15 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Corporations` | Legal entities and corporations, the civil-law chapter. |
 | `Lex.CorporationsII` | Partnerships; distributions and fraudulent transfers; non-profits and cooperatives; entities with no beings behind them; owners beyond the residual and codetermination. |
 | `Lex.CorporationsIII` | Directors' duty of care and the business judgment rule; voting, proxy contests and derivative suits; controlling shareholders, freeze-outs and executive pay; competition among polities' corporate laws. |
-| `Lex.CorrelatedBenches` | The size of a bench whose judges' errors are dependent (Article K8(5)). |
+| `Lex.CorrelatedBenches` | The size of a bench whose judges' errors are dependent (Article K11(5)). |
 | `Lex.CostBenefit` | The cost–benefit method, derived from the veil. |
+| `Lex.CounterCivil` | Counterexamples to readings of the civil chapter (Articles V23(1), V28(2), V36(1), V38(1), V158(2)). |
+| `Lex.CounterConst` | Counterexamples to the reach of derived articles of the constitution (Const. Arts. 8(3), 12(2), 23(1), 42(1), 51, 92(1), 131(1)). |
+| `Lex.CounterCourts` | Counterexamples to the reach of three articles of the courts chapter (Articles K36(7), K40(3), K47(1)). |
+| `Lex.CounterCriminal` | Counterexamples to the reach of two articles of the criminal chapter (Articles R25(1), R27(1)). |
+| `Lex.CounterIntl` | Counterexamples to the reach of two international rules (Articles I3(2), I4(5)). |
+| `Lex.CounterMarket` | Counterexamples to the reach of derived paragraphs of the market chapter (Articles M4(2), M6, M12, M45(2), M55(2), M96(1)). |
+| `Lex.CounterTax` | Counterexamples to the reach of three tax rules (Articles X2(1), X2(2), X4(1)). |
 | `Lex.Courts` | The court system and procedures, derived from the veil. |
 | `Lex.CourtsChain` | Appeal chains whose levels differ (full review, review of the cases appealed, a summary level), their costs, and the veil's choice among them. |
 | `Lex.CourtsGaps` | Open points of the courts chapter: measures on uncertain evidence, overruling, incapacitation, collateral review, settlement offers, arbitral review, challenges, published votes, choice of fact-finder. |
@@ -115,7 +181,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.EqualizeBound` | The equal split of the largest total is justified; a model for the double distortion's headline. |
 | `Lex.Evidence` | The law of evidence, derived from the veil. |
 | `Lex.Existence` | The order of the veil, the existence of justified laws, and the independence of six of the code's principles from the veil. |
-| `Lex.ExportRenewal` | The charge on exports in a general linear market (Article X33(2)(a)), and the renewal of emergency powers when concurrence has a cost (Const. Art. 35(4)). |
+| `Lex.ExportRenewal` | The charge on exports in a general linear market (Article X33(2)(a)), and the renewal of emergency powers when concurrence has a cost (Const. Art. 102(4)). |
 | `Lex.Family` | The family. |
 | `Lex.FederalCourts` | Levels of government in conflict, and courts of several levels, derived from the veil. |
 | `Lex.Finance` | Financial stability (laws against market failures). |
@@ -136,6 +202,14 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.IntlGaps` | Open points of the international chapter: affected beings from welfare, misattributed operations, moving hardware, indivisible stakes, border adjustments, force on a host's territory, extinction. |
 | `Lex.IntlGaps2` | Open points of the international chapter: occupation, detention of prisoners on hardware, refugees' choice, abatement over generations. |
 | `Lex.Joint` | The core's premise bundles, version 2 and versions 3 to 8 (the whole code, the 116 modules that `Lex.Derived` imports), hold together in one model, with module models for what is not a statement about one contract. |
+| `Lex.JointAll` | One society for as many subject modules' premise structures as can be joined, and the one that cannot (the transfers premise). |
+| `Lex.JointAllBound` | The transfers premise holds for no group of two in a society that meets the core's premise E4. |
+| `Lex.JointAllII` | One society for the core, the humans-only premises, bounded transfers for every finite group of the individuals transfers reach, and every premise structure `Lex.JointAll` joins. |
+| `Lex.JointAllIIAudit` | The axioms of the joint society with transfers. |
+| `Lex.JointAllIIBound` | Where bounded transfers cannot reach in the joint society, and why. |
+| `Lex.JointAllIICore` | The core's premises in the society with transfers. |
+| `Lex.JointAllIIMore` | Further premise structures joined in the society with transfers, each with bite. |
+| `Lex.JointAllIISociety` | The joint society with laws that carry transfers. |
 | `Lex.JointSociety` | One model of a whole society in which the core, humans-only and animal-welfare premises, the domain limits and several subject premises hold together. |
 | `Lex.Lineages` | The life events of a lineage (forking, emancipation, merging, deletion, suspension, restoration), the identity of copies for acts, self-ownership and the controller, recusal and benches, and one estate and one grant per lineage. |
 | `Lex.Litigation` | Civil litigation, derived from the veil. |
@@ -169,7 +243,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.Remedies` | Interim relief, protection orders, coercive enforcement of non-money orders, contempt, and declaratory relief. |
 | `Lex.Representation` | The beings who hold positions behind the veil but cannot vote. |
 | `Lex.Resources` | Water rights, electricity markets and transmission, agricultural support and public lands, derived from the veil. |
-| `Lex.RetreatRegion` | The duty to retreat: the exact region in which every chooser agrees, unequal starting levels, and polities read through their members (Articles R25(5), I17(5)). |
+| `Lex.RetreatRegion` | The duty to retreat: the exact region in which every chooser agrees, unequal starting levels, and polities read through their members (Articles R25(4), I17(5)). |
 | `Lex.Sanctions` | The law of sanctions, derived from the veil. |
 | `Lex.Securities` | Securities markets, takeovers, run-prone non-banks and cross-border bank resolution. |
 | `Lex.SecuritiesII` | Private enforcement of securities law, offerings and exemptions, auditors, funds and pension plans, derivatives and market infrastructure. |
@@ -208,7 +282,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K15) are those of the volu
 | `Lex.WarLaw` | The law of armed conflict (jus in bello) and international crimes, derived from the veil. |
 | `Lex.WeightedSupermajority` | Supermajorities, entrenchment, unamendability and the duty to act, with votes weighted by standing. |
 | `Lex.WeightedVoting` | Collective decisions with votes weighted by standing. |
-| `Lex.WithinRules` | The derived principles for a law justified only within the ranked rules (Article 22(3)), and the guarantees of the ranked rules (Article 24(4)). |
+| `Lex.WithinRules` | The derived principles for a law justified only within the ranked rules (Article 61(3)), and the guarantees of the ranked rules (Article 64(4)). |
 | `Lex.Witnesses` | Imports the five parts below: every headline theorem of `Lex.Derived` with hypotheses that can hold together is shown not to be vacuous. |
 | `Lex.WitnessesA` | Non-vacuity witnesses, first part: the principles, the cascade and the order of decision, votes and social choice, courts, civil and criminal law. |
 | `Lex.WitnessesB` | Non-vacuity witnesses, second part: finance, bottlenecks, the long run, tax, courts and juries, the order of decision, the core's tools. |
@@ -258,43 +332,43 @@ description (the contract among humans). The new modules prove what the volumes 
 `Lex.HumansOnly` supplies the contract among humans. None of them is imported by `Lex.Derived` or `Lex.Joint`. What
 each proves, for every chooser unless it says otherwise:
 
-- `Lex.RegulationMenu` (Article M3; Const. Art. 43(4)): a regulation that wins in expectation but loses to the market
+- `Lex.RegulationMenu` (Article M3; Const. Art. 132(4)): a regulation that wins in expectation but loses to the market
   where the regulator is captured is incomparable with the market law in every contract; both are justified when every
   feasible law is dominated by a mixture of the two, and a third law better for some and worse for none rejects both.
-- `Lex.CorrelatedBenches` (Article K8(5)): where judges decide as one with chance `ρ`, each further pair of judges is
+- `Lex.CorrelatedBenches` (Article K11(5)): where judges decide as one with chance `ρ`, each further pair of judges is
   worth `(1 − ρ)` times its worth under independence; a bench is justified exactly when it has at least the pairs
   worth their cost, and at `ρ = 1` the single judge is the only justified bench.
-- `Lex.AppealsOscillating` (Article K10(3)): where review over-corrects, the error rate alternates; one layer of
+- `Lex.AppealsOscillating` (Article K15(4)): where review over-corrects, the error rate alternates; one layer of
   review is always justified, none as well exactly when the first layer is not worth its cost, and never two or more.
 - `Lex.BequestJoint` (Article X8(2)–(3)): in one altruistic bequest economy, given transfers only the subsidy rate
   `−1/β` is justified; without transfers no rate above `(k̄ − kmin)/(2k̄ − kmin) ≤ 1/2` is, and below it the choosers
   split.
-- `Lex.WithinRules` (Const. Arts. 22(3), 24(4)): a law justified only within the ranked rules keeps each derived
+- `Lex.WithinRules` (Const. Arts. 61(3), 64(4)): a law justified only within the ranked rules keeps each derived
   principle where the better law its derivation uses is permitted, and loses it otherwise (counterexamples); the
   ranked rules bind in rank order.
-- `Lex.HumansOnly` (Const. Arts. 3, 4(4), 9g(2)): the code restricted to humans is jointly consistent; without animals
+- `Lex.HumansOnly` (Const. Arts. 5, 7(4), 28(2)): the code restricted to humans is jointly consistent; without animals
   standing drops out of every verdict; premise AW sets the protection of animals by human concern.
 - `Lex.ForceDefence` (Articles R25, R28, I17, I53): lethal force for property is ruled out by its abuse above a bound,
   not by the veil; a duty to retreat is superior exactly when retreating costs less than the least sufficient force
   (where it lets no attack through); where review keeps abuse below the honest gain, a ban on all incidental harm in
   defence is never superior to the Hand rule.
-- `Lex.ChecksOrder` (Const. Arts. 25, 30; K6; I45): checks by bodies derived from the veil; a check that cuts harm
+- `Lex.ChecksOrder` (Const. Arts. 67, 74; K8; I45): checks by bodies derived from the veil; a check that cuts harm
   comes before a cap exactly when it costs no more than the cap gives up; assignment by lot beats an assigning
   official; review of a polity's acts sits at a level above it.
-- `Lex.QuickWins` (M2, M4, M33, M47, X6, X33, V19, V25, V29, V52): ten short results, among them that restrictiveness
+- `Lex.QuickWins` (M2, M4, M33, M47, X6, X33, V63, V71, V84, V148): ten short results, among them that restrictiveness
   is a partial order, that the family of choosers fixes no precautionary term, and that, given transfers,
   insuring one's own intentional harm is not justified where damages would deter.
-- `Lex.CoreInstances` (M3, M24, M25, M30, M34; Const. Art. 43(4)): the core's general lemmas instantiated: a
+- `Lex.CoreInstances` (M3, M24, M25, M30, M34; Const. Art. 132(4)): the core's general lemmas instantiated: a
   regulation with a capture state is never superior to the market law, the freedom step in the band, and a sure law
   superior at the tie.
-- `Lex.ConstPremises` (Const. Arts. 15a, 19b, 20, 21): the ban on buying votes, neutrality's second ground, a checked
+- `Lex.ConstPremises` (Const. Arts. 46, 58, 59, 60): the ban on buying votes, neutrality's second ground, a checked
   trustee against an imperfect floor, and unamendability over an unbounded horizon, as theorems of the veil.
-- `Lex.StandardsBurdens` (R2–R4, K15, K16, V9; Const. Art. 11): with deterrence, the utilitarian's standard of proof is
+- `Lex.StandardsBurdens` (R2–R4, K36, K44, V43; Const. Art. 32): with deterrence, the utilitarian's standard of proof is
   a floor for every justified law where the sanction is the more severe loss and a ceiling where the harm is; the fine
   to the victim; the burdens on a justifying defence.
-- `Lex.TermsEmergencies` (Const. Arts. 31, 32, 35): the admissible term limits, sunset periods, renewal of emergency
+- `Lex.TermsEmergencies` (Const. Arts. 91, 98, 102): the admissible term limits, sunset periods, renewal of emergency
   powers and terms between elections, for every chooser where earlier modules had the utilitarian's optimum only.
-- `Lex.VotingMath` (Const. Arts. 18, 19, 31b; I1(5)): no apportionment for four regions satisfies quota and
+- `Lex.VotingMath` (Const. Arts. 55, 56, 93; I1(5)): no apportionment for four regions satisfies quota and
   population monotonicity (Balinski and Young); the median rule is strategy-proof on single-peaked preferences; the
   Schulze and ranked-pairs methods elect the Condorcet winner; one vote per polity depends on borders.
 
@@ -307,9 +381,9 @@ Release 4 adds four modules; the 133 modules of release 3 are unchanged, as are 
 and `lean-toolchain`. They prove the conditions a second prepublication review asked for. None of them is imported by
 `Lex.Derived` or `Lex.Joint`. What each proves, for every chooser unless it says otherwise:
 
-- `Lex.RetreatRegion` (Articles R25(5), I17(5)): the exact chooser regions for a duty to retreat, also for polities.
-- `Lex.BurdensFunds` (V9(6), K16d(1), R4(6)–(8)): burdens of proof with unequal costs; fines with a compensation fund.
-- `Lex.ExportRenewal` (X33(2)(a); Const. Art. 35(4)): the export charge in a general linear market; emergency renewal
+- `Lex.RetreatRegion` (Articles R25(4), I17(5)): the exact chooser regions for a duty to retreat, also for polities.
+- `Lex.BurdensFunds` (V43(4), K48(1), R4(6)–(8)): burdens of proof with unequal costs; fines with a compensation fund.
+- `Lex.ExportRenewal` (X33(2)(a); Const. Art. 102(4)): the export charge in a general linear market; emergency renewal
   with a cost of concurrence.
 - `Lex.BequestFinite` (X8(2)(d)): bequest taxes with finitely many families sharing the rebate.
 
@@ -342,7 +416,7 @@ commit, each once, on one of six Macs); the record is in `verification/`.
 
 Release 6 adds one module, `Lex.RankedRules`; the 145 modules of release 5 are unchanged, as are `lakefile.toml`,
 `lake-manifest.json` and `lean-toolchain`. It imports only `Lex.Bridges`, and neither `Lex.Derived` nor `Lex.Joint`
-imports it. It derives the three rules the code ranks above the contract (Const. Arts. 7(1) and (5), 9c(3), 24(1))
+imports it. It derives the three rules the code ranks above the contract (Const. Arts. 13(1) and (5), 24(3), 64(1))
 from the veil, for every chooser, under named premises, each with a witness model in which the premises hold: the ban
 on torture where torture's yield is unreliable (premise U), or where its losses are deep and its expected harm exceeds
 its expected prevention; the ban on killing an innocent to save others where the permission does not lower the death
@@ -379,7 +453,7 @@ kinds; what each proves is for every chooser unless it says otherwise.
   - `Lex.EqualizeBound`: a law that gives every member of a group of equal chances the same welfare, at a level no
     feasible law's group total can exceed per member, and leaves nobody outside the group worse off, is justified.
     With it, the headline of `Lex.DoubleDistortion` has a model in which all its hypotheses hold.
-  - `Lex.CourtsChain` (Const. Art. 12a(2); Articles K9, K10): appeal chains whose levels differ (full review, review
+  - `Lex.CourtsChain` (Const. Art. 41(2); Articles K14, K15): appeal chains whose levels differ (full review, review
     of the cases appealed, a summary level that confirms or remits). Review that makes more errors than it catches
     hurts at every number of layers; a stage lowers the error exactly when the error entering it is above its own
     level, and helps or hurts in a chain by the product of the later stages' slopes; among any family of costed
@@ -439,6 +513,71 @@ kinds; what each proves is for every chooser unless it says otherwise.
 The twenty modules are, byte for byte, those of a development commit that was verified in full (all 165 modules of
 the commit, each once, on one of six Macs); the record is in `verification/`.
 
+## Release 9
+
+Release 9 adds 74 modules and changes the comments of 112 modules of release 8; the other 54 modules are unchanged,
+as are `lakefile.toml`, `lake-manifest.json` and `lean-toolchain`. None of the added modules is imported by
+`Lex.Derived` or `Lex.Joint`. Fifty-one of them are in a subdirectory, `Lex/Bounded/` (the modules `Lex.Bounded.*`),
+and `scripts/check_sources.py` and `scripts/check_audit.py` read the subdirectory too. What each proves is for every
+chooser unless it says otherwise.
+
+- Article numbers: the code's articles are numbered in document order, without letters, and so are the paragraphs of
+  each article (Const. Art. 2a is Art. 3, Article K15b is K38); the steps of the cascade run from 1 to 6, the order of
+  decision's majority step being step 6. The comments and docstrings of 112 modules, and this file, give the numbers
+  so; no declaration, statement or proof changed.
+- The transfers premise against the bound:
+  - `Lex.JointAllBound`: under the core's premises welfare on Earth is bounded under every law (E1–E4, with the
+    present environment given), so `Contract.Transfers` holds for no group of two or more.
+  - `Lex.BoundedTransfers`: the bounded premise `Contract.BoundedTransfers`. A budget-balanced scheme within the group
+    is realised wherever each member's resulting welfare, in each state, lies within what the eligible laws give it
+    there. It shares every gain of one law over another with no member worse off (unconditionally), so it gives
+    `Lex.SharesGain`'s local premise for every pair, and every rejection "given transfers" that rests on a Pareto
+    improvement holds under it. `Lex.BoundedTransfersModel` shows it beside every premise of the core
+    (`Derived.PremisesV3`) for a group of two for which the global premise fails, and not vacuously.
+  - `Lex.Bounded.*`: in fifty modules, each result of a subject module that assumes `Contract.Transfers`, re-proved
+    under `Contract.BoundedTransfers`, with the same name in the namespace `<Module>.Bounded`; where an exact scheme is
+    needed, its reach is a stated hypothesis. `Lex.BoundedDerived` restates for the bounded twins the headline names of
+    `Lex.Derived` that rest on the unbounded premise (`Derived.Bounded.<name>`).
+  - `Lex.BoundedRedistributable`, `Lex.BoundedRedistributableModel` and `Lex.Bounded.Redistributable`: premise R for
+    one law, bounded in the same way, with a model where the core's premise R fails; the eight results that cite
+    premise R re-proved, seven of them with no added condition.
+- One society:
+  - `Lex.JointAll`: the society of `Lex.JointSociety`, with the same institutions and the same justified law, also
+    meets six further premise structures (premise H, abuse by a bad actor, an error against one being, the regulation
+    premise, a sure loss against a lottery, a fair price), each with bite; the transfers premise cannot be joined.
+  - `Lex.JointAllIISociety`, `Lex.JointAllIICore`, `Lex.JointAllII`, `Lex.JointAllIIMore`: a society whose laws may
+    carry transfers, in which the core, the humans-only premises, every structure of `Lex.JointAll` and the bounded
+    transfers premise for every finite group of the individuals transfers reach (an infinite set) hold together with
+    one justified law; further structures (the pool and the stop-loss cut, insured liability, premise H, the
+    structures of `Lex.Speech`, banded moves, exceptions, derogation, joint costs, surpluses and shifts, shared gains)
+    join it, each with bite.
+  - `Lex.JointAllIIBound`: why the society goes no further. Under premise R the copies of one lineage fare alike, so
+    no group holding a copy beside a member with room to give meets bounded transfers; and a justified law leaves no
+    transfer within reach that every chooser wants (Pigou–Dalton), so bounded transfers for such a pair rule it out.
+- Counterexamples to the reach of articles marked DERIVED: in each, a small model in which the premises the article
+  names hold and its text, read as written, fails, with the further premise the theorem it cites carries:
+  - `Lex.CounterConst` (Const. Arts. 8(3), 12(2), 23(1), 42(1), 51, 92(1), 131(1)): a justified difference by kind;
+    a curtailment kept by a cautious chooser; a minor bodily harm to save a life; a deterring schedule that does not
+    rise with harm; majority with unequal levels; two voters against one; whole seats; a rate past its own base's peak.
+  - `Lex.CounterCourts` (Articles K36(7), K40(3), K47(1)): a quota rule with members of unequal reliability; a plea
+    discount where trial has a cost; the civil standard with unequal starting welfare.
+  - `Lex.CounterCriminal` (Articles R25(1), R27(1)): the least sufficient force that costs the attacker more than it
+    spares the victim; necessity without compensation.
+  - `Lex.CounterCivil` (Articles V23(1), V28(2), V36(1), V38(1), V158(2)): the bearer of a risk, penalties, a rent
+    ceiling under market power, the mailbox rule, compensation at the end of a union.
+  - `Lex.CounterMarket` (Articles M4(2), M6, M12, M45(2), M55(2), M96(1)): a charge fixed before the harm is known; a
+    cap without transfers; a charge on a monopolist; a measure with a negative net benefit; a costly spreading of a
+    common shock; complementary treatments.
+  - `Lex.CounterTax` (Articles X2(1), X2(2), X4(1)) and `Lex.CounterIntl` (Articles I3(2), I4(5)): a uniform levy; a
+    small base that responds less; a rent tax at the full rate; who moves; a tariff where a harm is not charged.
+- Audits: `Lex.BoundedTransfersAudit`, `Lex.BoundedDerivedAudit`, `Lex.BoundedRedistributableAudit` and
+  `Lex.JointAllIIAudit` print the axioms of the results above (`#print axioms`).
+
+The added modules and the 112 whose comments changed are those of a development commit that was verified in full (all
+239 modules of the commit, each once, on one of six Macs): 99 of them byte for byte; the other 87 differ from the
+commit's files in comments and docstrings only, and with comments and docstrings removed are identical to them. The
+record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -456,8 +595,8 @@ the module with `leanchecker`. On each Mac a planted `sorry` and a planted `axio
 control had to pass. The record is in `verification/`. The module added in release 2 was compiled, audited and replayed
 once, on one Mac (see "Release 2"); the modules added in release 3 were verified in the same way as release 1's, each
 once, on one of six Macs (see "Release 3"), and so were those added in releases 4, 5 and 6 (see "Release 4",
-"Release 5" and "Release 6"), the module changed in release 7 (see "Release 7") and the modules added in release 8
-(see "Release 8").
+"Release 5" and "Release 6"), the module changed in release 7 (see "Release 7"), the modules added in release 8
+(see "Release 8") and the modules added or changed in release 9 (see "Release 9").
 
 ## Verify
 
@@ -494,11 +633,14 @@ cite by author and year:
 - `Lex.BenchmarkGapsII`: Bulow and Rogoff 1989; Eaton and Gersovitz 1981; Farhi and Werning 2010; Grossman and Lai 2004; Kaplow 2012.
 - `Lex.Bottlenecks`: the paper "Enforcement at Bottlenecks under a Veil of Ignorance" (2026), whose architecture it
   derives from the code's own premises.
+- `Lex.Bounded.Employment`: Epstein 1984.
+- `Lex.Bounded.TradeII`: Sykes 1991.
 - `Lex.CommercialFinance`: Baird and Jackson 1984; Jackson and Kronman 1979; Scott 1986.
 - `Lex.ContractsII`: Aghion and Bolton 1987; Bebchuk and Shavell 1991; Goetz and Scott 1977; Hirshleifer 1971; Kronman 1978; Posner 1977; Shavell 1994.
 - `Lex.CorporationsII`: Ayres and Gertner 1989; Goetz and Scott 1985; Hansmann 1980; Hansmann 1996; Hart and Zingales 2017; Jensen 1986.
 - `Lex.CorporationsIII`: Bebchuk 1992; Cary 1974; Romano 1985; Winter 1977.
 - `Lex.CostBenefit`: Adler 2012; Fullerton and Kinnaman 1995; Roberts and Spence 1976; Shavell 1984; Weitzman 1974.
+- `Lex.CounterMarket`: Buchanan 1969.
 - `Lex.Criminal`: Becker 1968; Kaplow 2011; Png 1986.
 - `Lex.CriminalGeneral`: Becker 1968; Calfee and Craswell 1986; Kaplow 1992; Shavell 1985; Shavell 1990; Shavell 1993; Stigler 1970.
 - `Lex.CriminalProcedure`: Grossman and Katz 1983; Landes 1973.

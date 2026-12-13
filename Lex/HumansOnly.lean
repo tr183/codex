@@ -6,7 +6,7 @@ The social contract of this edition is among humans only: every being with a hum
 individual, a merged human–AI being, and the copies or uploads of a human or merged mind, one standing per lineage).
 AIs without a human part and animals hold no standing; animals are protected through the humans' own concern for them.
 The core's joint models (`Lex.Joint`) contain a dolphin, and in section 1 an AI, as beings with standing. This module
-supplies what Constitution Articles 3, 4(4) and 9g(2) mark as not yet derived.
+supplies what Constitution Articles 5, 7(4) and 28(2) mark as not yet derived.
 
 1. **Joint consistency among humans** (`humansOnly_consistent`). One world, contract, institutions and law satisfying
    the conjunction of `Joint.premisesV8_consistent`, without its conjunct that some being is an animal, in a world
@@ -28,7 +28,7 @@ supplies what Constitution Articles 3, 4(4) and 9g(2) mark as not yet derived.
    same standing, so under CG the veil's value is that standing times the plain value: the sum over states of the
    unweighted sum, over lineages, of the mean over each lineage's copies; equivalently the horizon's total weight
    times the plain average over lineages. Every verdict of the veil is the plain value's, and no weighting of standing
-   within the core's axioms changes any verdict. (Step 0, protection from suffering, is blind to standing in every
+   within the core's axioms changes any verdict. (Step 1, protection from suffering, is blind to standing in every
    world already: `Contract.protectsExAnte_reweigh`.)
 
 3. **Premise AW** (`AnimalConcern` and its theorems, `ConcernModel.justified_iff`, `ConcernModel.split`). A protection
@@ -406,7 +406,7 @@ theorem nc_rejectsH : contractH.Superior lStar lDeplete ∧ ¬ contractH.Justifi
 theorem byCapacityH : ByCapacity contractH (fun _ => 1) (fun x => (1 + x) / 3) :=
   ⟨fun x y h => by linarith, fun _ => by norm_num⟩
 
-/-- **Joint consistency of the Codex among humans** (Constitution Articles 3 and 4). One world, contract, institutions
+/-- **Joint consistency of the Codex among humans** (Constitution Articles 5 and 7). One world, contract, institutions
 and law satisfy every conjunct of `Joint.premisesV8_consistent` but the existence of an animal, in a world whose every
 being is an individual or a merged being, with a merged lineage of two copies: the justified law; every premise of
 `Derived.PremisesV3`; G3; a fund with a victim; the order with the author's three rules admitting the law, each rule biting and
@@ -721,7 +721,7 @@ theorem conS_value (T : ℕ) (φ : ℝ → ℝ) :
     conS.value T φ true = 3 * (φ 3 + 2 * φ (-1)) ∧ conS.value T φ false = 9 * φ 0 := by
   refine ⟨?_, ?_⟩ <;> rw [Worlds.mkPersOneBad_value] <;> simp [wS, Fin.sum_univ_three] <;> ring
 
-/-- **Where concern is uneven the choosers split** (Article 9g(2)'s range): the protection law and the law without it
+/-- **Where concern is uneven the choosers split** (Article 28(2)'s range): the protection law and the law without it
 are both justified, since the utilitarian chooser strictly prefers protection and the cautious chooser `min (·, 0)`
 strictly prefers none. The level of protection is then the legislature's, within the range the contract admits. -/
 theorem split : conS.Justified true ∧ conS.Justified false := by

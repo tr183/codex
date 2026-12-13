@@ -32,7 +32,7 @@ with a market law that curtails nothing, the freedom step keeps both.
 **(3) The default** (`Regulation.utilitarian_iff`, `Regulation.utilitarian_tie`): the default's test, "regulate if
 and only if the failure costs more than the expected cost of regulating", is exactly the utilitarian chooser's strict
 preference; at an exact tie the utilitarian is indifferent. That the legislature's default should follow that chooser
-is a normative choice (Const. Art. 43(4)), not a theorem.
+is a normative choice (Const. Art. 132(4)), not a theorem.
 -/
 import Lex.MarketFailures
 
@@ -178,7 +178,7 @@ theorem Regulation.superior_iff (hR : C.Regulation G lf lr base m y) (hG : G.Non
     rw [← Finset.sum_mul] at this
     linarith
 
-/-- **M3(1a): each is admitted exactly when no third law defeats it (every contract).** Under the hypotheses of
+/-- **M3(2): each is admitted exactly when no third law defeats it (every contract).** Under the hypotheses of
 `Regulation.incomparable`, with both laws feasible, the market law is justified if and only if no feasible law other
 than the two is superior to it, and likewise the regulation. -/
 theorem Regulation.justified_iff (hR : C.Regulation G lf lr base m y) (hG : G.Nonempty)
@@ -200,7 +200,7 @@ theorem Regulation.justified_iff (hR : C.Regulation G lf lr base m y) (hG : G.No
     · rw [e2]; exact superior_irrefl lr
     exact h l hl e1 e2
 
-/-- **M3(1a): sufficient condition, mixtures (every contract, every chooser).** Under the hypotheses of
+/-- **M3(2): sufficient condition, mixtures (every contract, every chooser).** Under the hypotheses of
 `Regulation.incomparable`, with both laws feasible: if every feasible law gives every being in every state at most a
 convex combination (with one weight for the law) of what the market law and the regulation give it, both the market
 law and the regulation are justified. -/
@@ -214,7 +214,7 @@ theorem Regulation.both_justified_of_mixtures (hR : C.Regulation G lf lr base m 
     have := Regulation.not_superior_of_mixBounded hR hG hgt hs1 h0 h1 hw
     first | exact this.1 | exact this.2
 
-/-- **M3(1a): sufficient condition, domination (every contract, every chooser).** Under the hypotheses of
+/-- **M3(2): sufficient condition, domination (every contract, every chooser).** Under the hypotheses of
 `Regulation.incomparable`, with both laws feasible: if every feasible law is, for every being in every state, no
 better than the market law or no better than the regulation, both are justified. -/
 theorem Regulation.both_justified_of_dominated (hR : C.Regulation G lf lr base m y) (hG : G.Nonempty)
@@ -228,7 +228,7 @@ theorem Regulation.both_justified_of_dominated (hR : C.Regulation G lf lr base m
   · exact ⟨1, zero_le_one, le_rfl, fun s b => by simpa using h s b⟩
   · exact ⟨0, le_rfl, zero_le_one, fun s b => by simpa using h s b⟩
 
-/-- **M3(1)–(1a) for a menu of exactly the two laws (every contract).** Under the hypotheses of
+/-- **M3(1)–(2) for a menu of exactly the two laws (every contract).** Under the hypotheses of
 `Regulation.incomparable`, if the feasible laws are exactly the market law and the regulation, both are justified.
 (`MarketFailures.Models.band3_both_justified` is one instance: `Models.band3_of_pair`.) -/
 theorem Regulation.both_justified_of_pair (hR : C.Regulation G lf lr base m y) (hG : G.Nonempty)
@@ -242,13 +242,13 @@ theorem Regulation.both_justified_of_pair (hR : C.Regulation G lf lr base m y) (
   · exact Or.inl fun s b => by rw [e]
   · exact Or.inr fun s b => by rw [Set.mem_singleton_iff.1 e]
 
-/-- **M3(1a): a third law that is better than each rejects both (every contract).** A feasible law better for some
+/-- **M3(2): a third law that is better than each rejects both (every contract).** A feasible law better for some
 being and worse for none than the market law, and also than the regulation, leaves neither justified. -/
 theorem neither_justified_of_paretoBetter {lf lr l : C.Law} (hl : l ∈ C.feasible) (hf : C.ParetoBetter l lf)
     (hr : C.ParetoBetter l lr) : ¬ C.Justified lf ∧ ¬ C.Justified lr :=
   ⟨fun h => h.2 l hl (superior_of_paretoBetter hf), fun h => h.2 l hl (superior_of_paretoBetter hr)⟩
 
-/-- **M3(3): the default's test is the utilitarian's (every contract).** Under the regulation premise, the
+/-- **M3(5): the default's test is the utilitarian's (every contract).** Under the regulation premise, the
 utilitarian chooser strictly prefers the regulation to the market law over every long enough horizon if and only if
 the regulation's expected outcome is strictly above the market's: the failure costs more than the expected cost of
 regulating, capture included. -/
@@ -265,7 +265,7 @@ theorem Regulation.utilitarian_iff (hR : C.Regulation G lf lr base m y) (hG : G.
       mul_le_mul_of_nonneg_left (hR.being_le chooser_id hn b) (C.chance_pos b).le
   linarith
 
-/-- **M3(4): at an exact tie the utilitarian is indifferent (every contract).** Under the regulation premise, if the
+/-- **M3(6): at an exact tie the utilitarian is indifferent (every contract).** Under the regulation premise, if the
 regulation's expected outcome equals the market's, the two laws have the same utilitarian value over every horizon;
 the strict freedom step then keeps the market law alone. -/
 theorem Regulation.utilitarian_tie (hR : C.Regulation G lf lr base m y)
@@ -281,7 +281,7 @@ theorem Regulation.utilitarian_tie (hR : C.Regulation G lf lr base m y)
     linarith
   · simp only [hR.outside _ _ hb]
 
-/-- **M3(2): a regulation in the band passes the freedom step (every contract).** Under the regulation premise, with
+/-- **M3(3): a regulation in the band passes the freedom step (every contract).** Under the regulation premise, with
 the regulation winning in expectation: suppose that lifting any curtailment the regulation makes (where the lift is
 feasible) gives no being in any state more than the market law gives it, and that the being whose liberty is curtailed
 is not among the beings the regulation protects (it is the regulated party, not the protected one). Then the
@@ -305,8 +305,8 @@ theorem Regulation.weighedFreedomStrict (hR : C.Regulation G lf lr base m y) (hG
     exact max_le (hle s b) (hR.outside s b hbG).le
   · exact hle s c
 
-/-- **M3(2): the freedom step keeps both (every contract).** Under the hypotheses of
-`Regulation.weighedFreedomStrict` for the institutions' lift, if step 0 of the cascade has left both the market law
+/-- **M3(3): the freedom step keeps both (every contract).** Under the hypotheses of
+`Regulation.weighedFreedomStrict` for the institutions' lift, if step 1 of the cascade has left both the market law
 and the regulation, and the market law curtails nothing, the freedom step keeps both. -/
 theorem Regulation.freedom_step_keeps_both (hR : C.Regulation G lf lr base m y) (hG : G.Nonempty)
     (hgt : (∑ s ∈ C.states, C.prob s) * m < ∑ s ∈ C.states, C.prob s * y s) {I : Institutions C}
@@ -378,7 +378,7 @@ noncomputable def zS : Fin 3 → ℝ := fun s => if s = 2 then 0 else 3
 theorem zS_bounds : ∀ s, -100 ≤ zS s ∧ zS s ≤ 200 := fun s => by
   unfold zS; split_ifs <;> norm_num
 
-/-- **M3(1a): the band does not admit both when a better third law is feasible (the counterexample).** Market
+/-- **M3(2): the band does not admit both when a better third law is feasible (the counterexample).** Market
 `0, 0, 0`, regulation `2, 2, −1`, third law `3, 3, 0`, three equally likely states, one bad actor in each (G3). The
 market law and the regulation are incomparable (`Regulation.incomparable`), yet neither is justified: the third law is
 better for the consumer in some state and worse in none than each of them. The third law is justified. -/
@@ -406,7 +406,7 @@ noncomputable def zMix : Fin 3 → ℝ := fun s => gC3 s / 2
 theorem zMix_bounds : ∀ s, -100 ≤ zMix s ∧ zMix s ≤ 200 := fun s => by
   unfold zMix gC3; split_ifs <;> norm_num
 
-/-- **M3(1a): the sufficient condition is not empty (the mixture model).** With a third feasible law that is the
+/-- **M3(2): the sufficient condition is not empty (the mixture model).** With a third feasible law that is the
 half-and-half mixture of the market and the regulation (`1, 1, −1/2`), both the market law and the regulation are
 justified (`Regulation.both_justified_of_mixtures`). -/
 theorem menu3_mixture_both_justified :

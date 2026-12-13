@@ -67,7 +67,7 @@ at once); each result says where it holds only for some choosers.
   Summers 1989); unlinked financing is rejected given transfers (`unlinked_not_justified`).
 * **(002.29, part) The safety net**, which Chapter 5, Article M45(3) relies on in place of a general minimum wage. A
   full top-up is a trap: below the floor work pays nothing (`topUp_trap`); a benefit withdrawn at a rate below one keeps
-  the reason to work (`nit_gain`, `nit_works_iff`). The floor itself is Const. Arts 41 and 42 and Chapter 6, X6.
+  the reason to work (`nit_gain`, `nit_works_iff`). The floor itself is Const. Arts 129 and 131 and Chapter 6, X6.
 
 **Premises introduced** (each shown consistent; needed where stated): the hypotheses of `insured_superior` (consistent:
 U1, U2; the mean condition needed: `u1_mean_needed`); of the Baily–Chetty theorems (consistent: the two instances); of
@@ -88,7 +88,7 @@ of `useTax_not_justified` hold; needed: `Employment.Models.cN_results`). `tort_n
 2. Pay-as-you-go against funding where the first old are poorer (model P3): DEFAULT funding for new provision where the
    interest rate exceeds growth (the utilitarian's choice); the legislature decides within the admissible set.
 3. An existing pay-as-you-go scheme (model P4): the veil admits keeping it, making its debt explicit, and abolishing it
-   without compensation. DEFAULT: rights accrued are honoured (the takings DEFAULT of Civil Article V4; under G a rule
+   without compensation. DEFAULT: rights accrued are honoured (the takings DEFAULT of Civil Article V11; under G a rule
    allowing uncompensated abolition invites abuse). Note: the utilitarian convention used elsewhere would abolish.
 4. A screen that gives the needy more than cash but wastes something (model K1): DEFAULT cash (the recipient's liberty;
    the utilitarian's choice).

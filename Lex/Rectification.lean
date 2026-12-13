@@ -242,7 +242,7 @@ end Payers
 
 /-! ## 4. Indigenous peoples (002.84, 008.61)
 
-Self-government as a level defined by membership (Lex.Polities' clubs; Const. Art. 36); collective title; consent
+Self-government as a level defined by membership (Lex.Polities' clubs; Const. Art. 111); collective title; consent
 for projects on a people's land. -/
 
 section Peoples

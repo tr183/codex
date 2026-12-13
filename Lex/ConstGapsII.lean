@@ -1,21 +1,21 @@
 /-
-Lex.ConstGapsII: further results for open points of Chapter 1 (the constitution): regulation (Article 43(4)) and the
-ranges of terms, term limits and sunsets (Articles 31, 32, 35). Every result holds in the general axiom system, for
+Lex.ConstGapsII: further results for open points of Chapter 1 (the constitution): regulation (Article 132(4)) and the
+ranges of terms, term limits and sunsets (Articles 91, 98, 102). Every result holds in the general axiom system, for
 every increasing concave chooser, or is a model.
 
-1. The freedom step for a regulation that curtails a being it also protects (Article 43(4)). Where lifting the
+1. The freedom step for a regulation that curtails a being it also protects (Article 132(4)). Where lifting the
    curtailment of a protected being `b` gives back the market law, the regulation passes the strict ex ante weighing
    exactly when `b`'s weighted gain from the liberty, counted only where `b` can judge its own good and only where the
    regulation would have helped it, is below the regulation's weighted gain to all the beings it protects
    (`Regulation.freedom_protected_iff`). A lift no better than the market law passes it under the same condition
    (`Regulation.weighedFreedomStrict_protected`). A regulation that protects only the curtailed being, where that
    being can always judge its own good, never passes (`Regulation.self_protection_fails`): no hard paternalism.
-2. Market law and regulation both justified over a wider menu (Article 43(4)). Both are justified when every third
+2. Market law and regulation both justified over a wider menu (Article 132(4)). Both are justified when every third
    feasible law is, against each of them, either no better for any being in any state, or beaten by a cautious
    chooser: it gains only where that law is at or above some level `k`, and loses somewhere below `k`
    (`Regulation.both_justified_of_cautious`). The condition admits third laws that are no mixture of the two
    (`Models.menu3_cautious`: market `0,0,0`, regulation `2,2,−1`, third law `3,0,−2`).
-3. Terms, term limits and sunsets on a wider menu and through the cascade (Articles 31, 32, 35(2)). On any menu that
+3. Terms, term limits and sunsets on a wider menu and through the cascade (Articles 91, 98, 102(2)). On any menu that
    contains the family, the same ranges are the only candidates: a member outside its range is not justified and the
    cascade admits none (`Frequency.outside_rejected`, `TermLimits.outside_rejected`, `Sunset.outside_rejected`, and
    the `cascade_` forms). A member inside its range is justified exactly when no law outside the family is superior to
@@ -32,7 +32,7 @@ open Contract
 
 variable {W : World} {C : Contract W}
 
-/-! ## 1. The freedom step for a regulation that curtails a being it protects (Article 43(4)) -/
+/-! ## 1. The freedom step for a regulation that curtails a being it protects (Article 132(4)) -/
 
 section Freedom
 
@@ -113,7 +113,7 @@ theorem Regulation.value_sub_judged (hR : C.Regulation G lf lr base m y) {b : W.
     exact Finset.sum_congr rfl fun s _ => by ring
   · exact Finset.sum_congr rfl fun s _ => by ring
 
-/-- **The freedom step for a regulation that curtails a being it protects, exactly** (Article 43(4)). Under the
+/-- **The freedom step for a regulation that curtails a being it protects, exactly** (Article 132(4)). Under the
 regulation premise, let the curtailed being `b` be among the protected beings `G`, and let lifting the curtailment give
 back the market law (`lb` gives every being in every state what `lf` gives). Then the regulation passes the strict ex
 ante weighing for this curtailment exactly when `b`'s weighted gain from the liberty, counted only where it can judge
@@ -136,7 +136,7 @@ theorem Regulation.freedom_protected_iff (hR : C.Regulation G lf lr base m y) {b
       have := Regulation.value_sub_judged hR hb compt hT
       linarith
 
-/-- **The freedom step for a regulation in the band, protected beings included** (Article 43(4); extends
+/-- **The freedom step for a regulation in the band, protected beings included** (Article 132(4); extends
 `RegulationMenu.Regulation.weighedFreedomStrict`). Under the regulation premise, with the regulation winning in
 expectation, suppose that lifting any curtailment the regulation makes (where the lift is feasible) gives no being in
 any state more than the market law, and that where the curtailed being is among those the regulation protects, its
@@ -166,7 +166,7 @@ theorem Regulation.weighedFreedomStrict_protected (hR : C.Regulation G lf lr bas
       exact max_le (hle s b) (hR.outside s b hb).le
     · exact hle s c
 
-/-- **A regulation that protects only the curtailed being fails the freedom step** (Article 43(4); no hard
+/-- **A regulation that protects only the curtailed being fails the freedom step** (Article 132(4); no hard
 paternalism). Where the regulation protects the curtailed being alone, that being can judge its own good in every
 state, and lifting the curtailment gives back the market law, the regulation does not pass the strict ex ante
 weighing, however much it would help the being in expectation. -/
@@ -182,7 +182,7 @@ theorem Regulation.self_protection_fails {b : W.Being} (hR : C.Regulation {b} lf
 
 end Freedom
 
-/-! ## 2. Market law and regulation over a wider menu (Article 43(4)) -/
+/-! ## 2. Market law and regulation over a wider menu (Article 132(4)) -/
 
 section Menu
 
@@ -224,7 +224,7 @@ theorem Blocked.not_superior {l l₀ : C.Law} (h : Blocked C l l₀) : ¬ C.Supe
   · exact not_superior_of_cautious h
   · exact not_superior_of_lt chooser_id h
 
-/-- **Market law and regulation both justified over a wider menu** (Article 43(4), every chooser). Under the
+/-- **Market law and regulation both justified over a wider menu** (Article 132(4), every chooser). Under the
 hypotheses of `RegulationMenu.Regulation.incomparable`, with both laws feasible: if every third feasible law is
 blocked against each of them (no better for any being in any state, or gaining only above some level and losing below
 it, or worse for the utilitarian), both are justified. -/
@@ -239,13 +239,13 @@ theorem Regulation.both_justified_of_cautious (hR : C.Regulation G lf lr base m 
 
 end Menu
 
-/-! ## 3. Terms, term limits and sunsets on a wider menu and through the cascade (Articles 31, 32, 35(2)) -/
+/-! ## 3. Terms, term limits and sunsets on a wider menu and through the cascade (Articles 91, 98, 102(2)) -/
 
 section Terms
 
 open TermsEmergencies
 
-/-- **Terms outside `[tB, tU]` are rejected on any menu containing every term** (Article 31, every chooser). -/
+/-- **Terms outside `[tB, tU]` are rejected on any menu containing every term** (Article 91, every chooser). -/
 theorem Frequency.outside_rejected (M : Frequency C) (hsub : M.law '' Set.Ioi 0 ⊆ C.feasible) {t : ℝ}
     (ht : 0 < t) (hj : C.Justified (M.law t)) : M.tB ≤ t ∧ t ≤ M.tU := by
   have mem : ∀ x, 0 < x → M.law x ∈ C.feasible := fun x hx => hsub ⟨x, hx, rfl⟩
@@ -256,7 +256,7 @@ theorem Frequency.outside_rejected (M : Frequency C) (hsub : M.law '' Set.Ioi 0 
     exact hj.2 _ (mem _ M.tU_pos) (M.long_rejected (not_le.1 h))
 
 /-- **A term in `[tB, tU]` is justified on a wider menu exactly when no law outside the family is superior to it**
-(Article 31, every chooser). -/
+(Article 91, every chooser). -/
 theorem Frequency.justified_wider_iff (M : Frequency C) (hsub : M.law '' Set.Ioi 0 ⊆ C.feasible) {t : ℝ}
     (ht : 0 < t) :
     C.Justified (M.law t) ↔ (M.tB ≤ t ∧ t ≤ M.tU) ∧
@@ -274,14 +274,14 @@ theorem Frequency.justified_wider_iff (M : Frequency C) (hsub : M.law '' Set.Ioi
       · exact M.longer_not_superior h1 h
     · exact hout l' hl' hin
 
-/-- **Through the cascade** (Articles 23 and 31): on any menu containing every term, the cascade admits no term outside
+/-- **Through the cascade** (Articles 63 and 91): on any menu containing every term, the cascade admits no term outside
 `[tB, tU]`. -/
 theorem Frequency.cascade_in_range (M : Frequency C) (hsub : M.law '' Set.Ioi 0 ⊆ C.feasible)
     {I : Institutions C} {τ : ℝ} {t : ℝ} (ht : 0 < t) (h : M.law t ∈ Cascade C I τ) : M.tB ≤ t ∧ t ≤ M.tU :=
   Frequency.outside_rejected M hsub ht (cascade_justified h)
 
 /-- **Term limits outside the admissible range are rejected on any menu containing the limits `1, …, N`** (Article
-32, every chooser). -/
+98, every chooser). -/
 theorem TermLimits.outside_rejected (M : TermLimits C) {N : ℕ}
     (hsub : M.law '' {n | 1 ≤ n ∧ n ≤ N} ⊆ C.feasible) (hN : M.m + 1 ≤ N) {n : ℕ} (hn : 1 ≤ n)
     (hj : C.Justified (M.law n)) : M.m + 1 ≤ n ∧ (M.pG ≤ M.m * M.pB → n = M.m + 1) := by
@@ -294,7 +294,7 @@ theorem TermLimits.outside_rejected (M : TermLimits C) {N : ℕ}
   exact hj.2 _ (mem _ (by omega) hN) (M.limit_superior hq (by omega))
 
 /-- **An admissible term limit is justified on a wider menu exactly when no law outside the family is superior to
-it** (Article 32, every chooser). -/
+it** (Article 98, every chooser). -/
 theorem TermLimits.justified_wider_iff (M : TermLimits C) {N : ℕ}
     (hsub : M.law '' {n | 1 ≤ n ∧ n ≤ N} ⊆ C.feasible) (hN : M.m + 1 ≤ N) {n : ℕ} (hn : 1 ≤ n) (hnN : n ≤ N) :
     C.Justified (M.law n) ↔ (M.m + 1 ≤ n ∧ (M.pG ≤ M.m * M.pB → n = M.m + 1)) ∧
@@ -321,21 +321,21 @@ theorem TermLimits.justified_wider_iff (M : TermLimits C) {N : ℕ}
       · exact M.longer_not_superior h1 h
     · exact hout l' hl' hin
 
-/-- **Through the cascade** (Articles 23 and 32): on any menu containing the limits `1, …, N`, the cascade admits no
+/-- **Through the cascade** (Articles 63 and 98): on any menu containing the limits `1, …, N`, the cascade admits no
 limit outside the admissible range. -/
 theorem TermLimits.cascade_in_range (M : TermLimits C) {N : ℕ}
     (hsub : M.law '' {n | 1 ≤ n ∧ n ≤ N} ⊆ C.feasible) (hN : M.m + 1 ≤ N) {I : Institutions C} {τ : ℝ} {n : ℕ}
     (hn : 1 ≤ n) (h : M.law n ∈ Cascade C I τ) : M.m + 1 ≤ n ∧ (M.pG ≤ M.m * M.pB → n = M.m + 1) :=
   TermLimits.outside_rejected M hsub hN hn (cascade_justified h)
 
-/-- **Sunset periods beyond `D*` are rejected on any menu containing every period** (Article 35(2), every chooser). -/
+/-- **Sunset periods beyond `D*` are rejected on any menu containing every period** (Article 102(2), every chooser). -/
 theorem Sunset.outside_rejected (M : Sunset C) (hsub : M.law '' Set.Ici 0 ⊆ C.feasible) (hA : 0 ≤ M.A) {D : ℝ}
     (hj : C.Justified (M.law D)) : D ≤ M.Dstar := by
   by_contra h
   exact hj.2 _ (hsub ⟨_, M.dstar_nonneg hA, rfl⟩) (M.sunset_superior hA (not_le.1 h))
 
 /-- **A period in `[0, D*]` is justified on a wider menu exactly when no law outside the family is superior to it**
-(Article 35(2), every chooser). -/
+(Article 102(2), every chooser). -/
 theorem Sunset.justified_wider_iff (M : Sunset C) (hsub : M.law '' Set.Ici 0 ⊆ C.feasible) (hA : 0 ≤ M.A) {D : ℝ}
     (hD : 0 ≤ D) :
     C.Justified (M.law D) ↔ D ≤ M.Dstar ∧
@@ -353,7 +353,7 @@ theorem Sunset.justified_wider_iff (M : Sunset C) (hsub : M.law '' Set.Ici 0 ⊆
       · exact M.longer_not_superior hD hDs h
     · exact hout l' hl' hin
 
-/-- **Through the cascade** (Articles 23 and 35(2)): on any menu containing every period, the cascade admits no period
+/-- **Through the cascade** (Articles 63 and 102(2)): on any menu containing every period, the cascade admits no period
 beyond `D*`. -/
 theorem Sunset.cascade_in_range (M : Sunset C) (hsub : M.law '' Set.Ici 0 ⊆ C.feasible) (hA : 0 ≤ M.A)
     {I : Institutions C} {τ : ℝ} {D : ℝ} (h : M.law D ∈ Cascade C I τ) : D ≤ M.Dstar :=
@@ -373,7 +373,7 @@ noncomputable def zC : Fin 3 → ℝ := fun s => if s = 0 then 3 else if s = 1 t
 theorem zC_bounds : ∀ s, -100 ≤ zC s ∧ zC s ≤ 200 := fun s => by
   unfold zC; split_ifs <;> norm_num
 
-/-- **Both justified beside a third law that is no mixture of them** (Article 43(4)). Market `0, 0, 0`, regulation
+/-- **Both justified beside a third law that is no mixture of them** (Article 132(4)). Market `0, 0, 0`, regulation
 `2, 2, −1`, third law `3, 0, −2`, three equally likely states, one bad actor in each (G3). The third law does better
 than both in state 0, so it is bounded by no mixture of the two; yet a cautious chooser prefers each of the two to it,
 and both the market law and the regulation are justified. -/

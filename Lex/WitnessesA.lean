@@ -98,7 +98,7 @@ theorem order_of_decision_nonvacuous :
     ∃ (W : World) (C : Contract W), C.feasible.Finite ∧ C.feasible.Nonempty :=
   cascade_nonempty_nonvacuous
 
-/-- **The six steps of the cascade** (`Derived.cascade_six_steps`): a law that steps 0–4 admit, in `Model.contract`
+/-- **The six steps of the cascade** (`Derived.cascade_six_steps`): a law that steps 1–5 admit, in `Model.contract`
 (the good law, `Model.cascade_eq`). -/
 theorem cascade_six_steps_nonvacuous :
     ∃ (W : World) (C : Contract W) (I : Institutions C) (t : ℝ) (S : Set C.Law) (l : C.Law),
@@ -107,7 +107,7 @@ theorem cascade_six_steps_nonvacuous :
   have h : true ∈ Model.contract.Cascade Model.inst 1 := by rw [Model.cascade_eq]; rfl
   exact h
 
-/-- **Step 5 picks the Condorcet winner** (`Derived.decision_eq_of_winner`): in `Model.contract` the good law is in
+/-- **Step 6 picks the Condorcet winner** (`Derived.decision_eq_of_winner`): in `Model.contract` the good law is in
 the order, and it beats every other law of the order (there is none: `Model.order_eq`). -/
 theorem decision_eq_of_winner_nonvacuous :
     ∃ (W : World) (C : Contract W) (I : Institutions C) (t : ℝ)

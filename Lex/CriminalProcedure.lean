@@ -82,7 +82,7 @@ CHOICES MADE
 1. One trial with appeals by either side; no retrial after an acquittal; a new trial only by reopening on new
    evidence. 2. Reopening against the acquitted only on new evidence above `(c₁ + h)/(c₁ + c₂)`. 3. Discretionary
    prosecution with reasons, the victim's motion to compel and subsidiary private prosecution; prosecutors an
-   independent office (Const. Art. 34). 4. Detention only above the posterior threshold, after bail scaled to means and
+   independent office (Const. Art. 100). 4. Detention only above the posterior threshold, after bail scaled to means and
    other lighter measures fail; review by a judge within a day; credit and compensation. 5. Pleas accepted only where the
    evidence the court examined meets `t*`; the discount capped at `1 − ē`; pleas open to reopening. 6. Time limits as
    DEFAULTs; release first, dismissal for unjustified delay. 7. Capacity, not age, the test; age a rebuttable DEFAULT

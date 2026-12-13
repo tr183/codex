@@ -39,7 +39,7 @@ WHAT IS DERIVED
      being released on exoneration, strictly less if released early (`humane_le`, `humane_lt`); the humane regime is
      superior (every chooser, `humane_superior`; consistent: `humane_consistent`) where it costs others no more.
      Where it costs others more, the veil
-     admits both and step 0 of the cascade (protection from suffering, unweighted) keeps only the humane one (model
+     admits both and step 1 of the cascade (protection from suffering, unweighted) keeps only the humane one (model
      HC1: `harsh_conditions_model`; `harsh_not_protectsExAnte`).
    - Probation: a suspended term secures compliance at no cost to the complying (`probation_complies_iff`); where the
      conditions deter, probation with them is the least restrictive sanction (`Excess`).
@@ -89,13 +89,13 @@ hypotheses of `humane_superior` and `selfReport_superior`; clean-model hypothese
 
 NOT DERIVABLE: the numbers (day-fine fraction, review interval, escalation ratio,
 leniency discount, the probability of detection); where the chooser family splits (probability against severity:
-DEFAULT); prison conditions where the humane regime costs others more (decided by step 0 of the cascade, not the veil);
+DEFAULT); prison conditions where the humane regime costs others more (decided by step 1 of the cascade, not the veil);
 the split of fines between victim and fund (an accounting DEFAULT: no being's welfare depends on it once
-the fund makes the victim whole); Const. Art. 11 for incapacitating measures (not derivable here: CostOnly fails).
+the fund makes the victim whole); Const. Art. 32 for incapacitating measures (not derivable here: CostOnly fails).
 
 CHOICES MADE: day-fines only for non-monetary
 gains; confiscated proceeds restore the victim up to the whole harm, then the fund; the unentitled-gain reading of
-proceeds; humane conditions as the rule, with step 0 of the cascade where the veil admits harsh ones; abolition of
+proceeds; humane conditions as the rule, with step 1 of the cascade where the veil admits harsh ones; abolition of
 the death penalty, of corporal punishment and of deletion as punishment (the reversible alternative always exists);
 review of life terms; expungement after a lawful period; public enforcement with private suits for compensation.
 -/
@@ -409,7 +409,7 @@ theorem humane_superior (L : Ledger C) {lM lH : C.Law} (hact : C.act lM = C.act 
   · obtain ⟨s, b, h1, h2⟩ := hearly
     exact ⟨s, b, Or.inl (by rw [bM, bH]; exact humane_lt hv hvh h1 h2 (heq b))⟩
 
-/-- **(b) Harsh conditions fail step 0 of the cascade** (P5 ex ante, unweighted by standing) whenever a feasible
+/-- **(b) Harsh conditions fail step 1 of the cascade** (P5 ex ante, unweighted by standing) whenever a feasible
 humane law spares the prisoner suffering it does not consent to, leaves it better off ex ante, and puts no being
 through as much expected suffering as the harsh law puts it. -/
 theorem harsh_not_protectsExAnte {lH lM : C.Law} (hM : lM ∈ C.feasible) {s : C.State} {b : W.Being}
@@ -689,7 +689,7 @@ theorem becker_cheaper {p S Smax : ℝ} (hp : 0 < p) (hS : 0 < S) (hSm : S < Sma
   nlinarith
 
 /-- **(b) A bound on the sanction fixes the least probability.** With the sanction bounded by `Sb > 0` (the offender's
-wealth, R4; marginal deterrence, Const. Art. 13; no irreversible sanctions, section 5), deterring the gain `g` needs
+wealth, R4; marginal deterrence, Const. Art. 42; no irreversible sanctions, section 5), deterring the gain `g` needs
 `p ≥ g / Sb`. -/
 theorem prob_needed_iff {p g Sb : ℝ} (hSb : 0 < Sb) : g ≤ p * Sb ↔ g / Sb ≤ p := by
   rw [div_le_iff₀ hSb]
@@ -1051,7 +1051,7 @@ theorem equal_deterrence_needed :
     rw [mk3_value, mk3_value]
     norm_num [wIR1]
 
-/-! ### Prison conditions: the veil admits both, step 0 keeps the humane regime -/
+/-! ### Prison conditions: the veil admits both, step 1 keeps the humane regime -/
 
 /-- Release times in model HC0: the guilty bad actor (person 0) serves the whole term (2), person 1 is not convicted,
 person 2 is wrongly convicted and released on exoneration at time 1. -/
@@ -1099,10 +1099,10 @@ for longer, and is released on exoneration) and costs the taxpayer (person 1) `7
 `(-1/2, -7/4, 0)`. The harsh regime (`false`) takes 2 from the prisoner and costs nothing more: `(-2, 0, 0)`. -/
 noncomputable def wHC (l : Bool) (_ : Fin 3 × Unit) : Fin 3 → ℝ := if l then ![-1 / 2, -7 / 4, 0] else ![-2, 0, 0]
 
-/-- **Harsh conditions: the veil admits them, step 0 of the cascade does not (model HC1).** Whatever the kinds of the
+/-- **Harsh conditions: the veil admits them, step 1 of the cascade does not (model HC1).** Whatever the kinds of the
 three persons, with G3: where the humane regime costs others more, both regimes are justified (the utilitarian strictly
 prefers the harsh one, the chooser `min (·, -1)` the humane one); the harsh regime fails protection from suffering ex
-ante (`harsh_not_protectsExAnte`), the humane one meets it, so step 0 (P5, unweighted by standing) keeps the humane
+ante (`harsh_not_protectsExAnte`), the humane one meets it, so step 1 (P5, unweighted by standing) keeps the humane
 regime and drops the harsh one. The builder books every loss as suffering, the taxpayer's too; the verdict holds
 because the harsh regime puts the prisoner through more (2 per state) than the humane regime puts anyone (7/4). -/
 theorem harsh_conditions_model :

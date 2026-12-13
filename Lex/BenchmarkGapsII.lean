@@ -34,7 +34,7 @@ TIE-BREAK. I67(1) should read: the terms are set jointly at the level reaching e
 the least sufficient over the world market and each polity's term is shorter in proportion as protection costs its
 market more; where those costs are alike, the terms are alike.
 
-**2. A lower standard that changes who applies (Article I85(1); Kaplow 2012).** Refugees apply at the rate
+**2. A lower standard that changes who applies (Article I84(1); Kaplow 2012).** Refugees apply at the rate
 `r(G_R)`, others at `n(G_N)`, rising with their chance of a grant (`G_R`, `G_N`); a grant spares a refugee `H` and
 costs the others `k`. Granting a further cell of evidence (refugee mass `fR`, other mass `fN`) changes welfare at the
 rate `fR (H − k)(r + r' G_R) − fN k (n + n' G_N)` (`welfare_deriv`, by the chain rule), which is
@@ -49,8 +49,8 @@ Veil: Lex.Courts' engine with the induced claims counted (`induced_verdict`: eve
 standard exactly when the wrongful returns it prevents, induced refugees' included, outweigh the wrong grants,
 induced ones included; otherwise it is not superior). Premise EP (`εN ≤ εR`) is needed (`AsylumModels.induced_needed`:
 `H > 2k`, the claims the lower standard draws make it worse, the balance of probabilities is justified) and consistent
-(`AsylumModels.induced_consistent`). Verdict: I85(1)'s threshold stands with the induced claims counted; its "below one
-half wherever the harm escaped is more than twice that cost" holds only under EP; I85(1) should add "and the lower
+(`AsylumModels.induced_consistent`). Verdict: I84(1)'s threshold stands with the induced claims counted; its "below one
+half wherever the harm escaped is more than twice that cost" holds only under EP; I84(1) should add "and the lower
 standard does not draw the claims of others more readily than those of refugees; otherwise the chance is
 `k (1 + εN) / ((H − k)(1 + εR) + k (1 + εN))`".
 
@@ -109,11 +109,11 @@ needed (`TermModels.needs_transfers`, `BequestModels.needs_transfers`) and consi
 term is a TIE-BREAK. (2) Without RE, the choice between sanctions where the lending gained is worth less than the
 harm to some beings: the choosers split (DEFAULT). (3) The bequest rate without transfers: between `−1/β` and zero the
 choosers split (DEFAULT within the range). (4) The size of the elasticities `εR`, `εN` and of `β` are empirical: the
-legislature estimates them (cascade step 5).
+legislature estimates them (cascade step 6).
 
 **Choices made.** D1: I67(1) becomes the coordinated
 profile (terms inversely proportional to the cost of protection), uniform where costs are alike; "none grants more"
-kept only for polities with like costs. D2: I85(1)'s threshold counts the claims the standard draws; the "below one
+kept only for polities with like costs. D2: I84(1)'s threshold counts the claims the standard draws; the "below one
 half" clause is conditioned on EP. D3: I11(1) stays the rule; a new I11(2) admits a collective sanction only where
 targeted ones cannot deter as much, and only as far as worth it (DEFAULT). D4: X8's range for the responsive part
 starts at `−1/β`: a subsidy to bequests is admissible.
@@ -475,7 +475,7 @@ theorem needs_transfers :
 
 end TermModels
 
-/-! ## 2. A lower standard of proof that changes who applies (Article I85(1)) -/
+/-! ## 2. A lower standard of proof that changes who applies (Article I84(1)) -/
 
 section Asylum
 
@@ -541,7 +541,7 @@ theorem thr_lt_half_iff {H k εR εN : ℝ} (hD : 0 < (H - k) * (1 + εR) + k * 
   constructor <;> intro h <;> linarith
 
 /-- **Premise EP: where the lower standard draws refugees' claims at least as readily as others', the threshold is
-below one half whenever `H > 2k`** (clean): I85(1)'s clause holds under EP. -/
+below one half whenever `H > 2k`** (clean): I84(1)'s clause holds under EP. -/
 theorem thr_lt_half {H k εR εN : ℝ} (hk : 0 ≤ k) (hH : 2 * k < H) (hR : 0 < 1 + εR) (hN : 0 ≤ 1 + εN)
     (hEP : εN ≤ εR) : thrInd H k εR εN < 1 / 2 := by
   have h1 : k * (1 + εN) ≤ k * (1 + εR) := mul_le_mul_of_nonneg_left (by linarith) hk
@@ -571,7 +571,7 @@ theorem thr_example : 2 * (1 : ℝ) < 3 ∧ thrInd 3 1 0 2 = 3 / 5 ∧ (1 : ℝ)
 
 variable {W : World} {C : Contract W}
 
-/-- **(I85(1)) The veil with the induced claims counted (every chooser weakly; Lex.Courts' engine).** Read
+/-- **(I84(1)) The veil with the induced claims counted (every chooser weakly; Lex.Courts' engine).** Read
 `Courts.Reform C l l'` as the move from the balance of probabilities (`l`) to the lower standard (`l'`), its parties
 the refugee claimants (those the lower standard draws included), its payers the receiving members who bear every wrong
 grant (those to the claims the lower standard draws included), progressive (the payers stay above every claimant).

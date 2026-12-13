@@ -2,23 +2,23 @@
 Lex.CourtsGaps: results for paragraphs of the chapter on courts (Chapter 2) that the earlier modules left without a
 theorem. Each section names the article it supports.
 
-1. Measures on uncertain evidence (K1a(2), K14a, K15b(1)): the measure threshold of Lex.DueProcess, the detention
+1. Measures on uncertain evidence (K2(2), K25, K38(1)): the measure threshold of Lex.DueProcess, the detention
    threshold of Lex.CriminalProcedure and the interim-relief threshold of Lex.Remedies are one form, `D / (D + H)`,
    for every chooser; the measure threshold falls with the harm averted.
-2. Overruling in the contract (K13b(2)): a court model whose reform takes each future case's rate from `π` to `1 − π`
+2. Overruling in the contract (K22(2)): a court model whose reform takes each future case's rate from `π` to `1 − π`
    (a reform whose wrong decisions are exactly the right ones of the old law), in which
    `Adjudication.overrule_superior` applies.
-3. Incapacitation below the abuse bound (K16(3)(b), Const. Art. 11): below `h / (h + A)` announced criteria are never
+3. Incapacitation below the abuse bound (K44(3)(b), Const. Art. 32): below `h / (h + A)` announced criteria are never
    superior to designation; under G3 with abuse at most the honest gain, never.
-4. Collateral review by another level against a neighbour's court of the same level (K20e(1)): exact comparison.
-5. Offers of settlement with cost consequences (K17c(4)): an offer rule whose sanction goes to the court widens the
+4. Collateral review by another level against a neighbour's court of the same level (K86): exact comparison.
+5. Offers of settlement with cost consequences (a limit of the courts chapter's derivations): an offer rule whose sanction goes to the court widens the
    settlement range for every pair of beliefs; paid to the offeror it narrows it under optimism; the exact condition.
-6. Review of arbitral awards on the merits (K17j): review lowers the rate exactly when it catches more than it spoils.
-7. Peremptory challenges (K7, K8a): challenges without cause lower the rate exactly when the hidden bias they remove
+6. Review of arbitral awards on the merits (K66): review lowers the rate exactly when it catches more than it spoils.
+7. Peremptory challenges (K9, K12): challenges without cause lower the rate exactly when the hidden bias they remove
    exceeds the error their strategic use adds.
-8. Publication of each judge's vote (K13a): lowers the rate exactly when the added detection of bad votes exceeds the
+8. Publication of each judge's vote (K21): lowers the rate exactly when the added detection of bad votes exceeds the
    added capture by pressure.
-9. Choice of fact-finder by the accused (K8a): the exact condition under which the accused's choice lowers the
+9. Choice of fact-finder by the accused (K12): the exact condition under which the accused's choice lowers the
    expected cost of wrong decisions.
 
 Every contract theorem is for every increasing concave chooser (weakly; the utilitarian strictly), through
@@ -50,7 +50,7 @@ theorem measureGain_eq_detainGain (π V AG AI : ℝ) :
   unfold measureGain CriminalProcedure.detainGain
   ring
 
-/-- **The threshold of every measure is `D / (D + H)`** (Courts K1a(1)): a measure pays exactly where the chance
+/-- **The threshold of every measure is `D / (D + H)`** (Courts K2(1)): a measure pays exactly where the chance
 that it is needed exceeds `D / (D + H)`, with `D = AI` its cost where unneeded and `H = V − AG` the harm it averts
 net of its cost to a target that needed it. -/
 theorem measureGain_pos_iff {π V AG AI : ℝ} (h : 0 < AI + (V - AG)) :
@@ -58,14 +58,14 @@ theorem measureGain_pos_iff {π V AG AI : ℝ} (h : 0 < AI + (V - AG)) :
   rw [measureGain_eq_detainGain]
   exact CriminalProcedure.detain_iff h
 
-/-- **Detention is a measure whose cost the guilty does not bear** (Courts K15b(1)): with credit for time served the
+/-- **Detention is a measure whose cost the guilty does not bear** (Courts K38(1)): with credit for time served the
 detention of an accused later convicted costs it nothing (`AG = 0`), so Lex.CriminalProcedure's `detainGain π H D` is
 the measure's gain with `V = H`, `AI = D`. -/
 theorem detainGain_eq_measureGain (π H D : ℝ) :
     CriminalProcedure.detainGain π H D = measureGain π H 0 D := by
   rw [measureGain_eq_detainGain, sub_zero]
 
-/-- **Interim relief is a measure** (Courts K17l(1), Lex.Remedies): denying relief instead of granting it costs
+/-- **Interim relief is a measure** (Courts K68(1), Lex.Remedies): denying relief instead of granting it costs
 `errDeny − errGrant = measureGain p Hp 0 Hd`, so the error-cost threshold `Hd / (Hp + Hd)` is `D / (D + H)` with
 `D = Hd`, `H = Hp`. -/
 theorem interim_eq_measureGain (p Hp Hd : ℝ) :
@@ -73,7 +73,7 @@ theorem interim_eq_measureGain (p Hp Hd : ℝ) :
   unfold Remedies.errDeny Remedies.errGrant measureGain
   ring
 
-/-- **The measure threshold of Lex.DueProcess is `D / (D + H)`, for every chooser** (Courts K14a, K1a(2)). For the
+/-- **The measure threshold of Lex.DueProcess is `D / (D + H)`, for every chooser** (Courts K25, K2(2)). For the
 chooser `φ`, with `D` the chance-weighted loss of value of an innocent target (`χA (φ wA − φ (wA − c))`) and `H` the
 chance-weighted loss of value the measure spares the victim (`χV (φ wV − φ (wV − h))`) less the loss it imposes on a
 guilty target (`D` again: the measure costs a guilty target as much as an innocent one), `DueProcess.measureThr` is
@@ -86,7 +86,7 @@ theorem measureThr_eq_DH (φ : ℝ → ℝ) (χA χV wA wV c h : ℝ) :
   congr 1
   ring
 
-/-- **A measure of investigation pays exactly above its threshold, for every chooser** (Courts K14a(1)): for the
+/-- **A measure of investigation pays exactly above its threshold, for every chooser** (Courts K25(1)): for the
 chooser `φ`, the value of applying the measure on the posterior `π` is `measureGain π V D D` with `V` and `D` as in
 `measureThr_eq_DH`, and it is positive exactly when `π` exceeds `DueProcess.measureThr`. -/
 theorem measure_pays_iff (φ : ℝ → ℝ) {χA χV wA wV c h π : ℝ} (hV : 0 < χV * (φ wV - φ (wV - h))) :
@@ -94,7 +94,7 @@ theorem measure_pays_iff (φ : ℝ → ℝ) {χA χV wA wV c h π : ℝ} (hV : 0
       DueProcess.measureThr φ χA χV wA wV c h < π := by
   rw [measureGain_pos_iff (by linarith), measureThr_eq_DH]
 
-/-- **The threshold falls with the harm averted, for every chooser** (Courts K14a(2), K1a(2)): for an increasing
+/-- **The threshold falls with the harm averted, for every chooser** (Courts K25(2), K2(2)): for an increasing
 `φ`, a measure that averts a larger harm `h' ≥ h` has a threshold no higher. -/
 theorem measureThr_antitone_harm {φ : ℝ → ℝ} (hφ : Monotone φ) {χA χV wA wV c h h' : ℝ} (hχA : 0 ≤ χA)
     (hχV : 0 ≤ χV) (hc : 0 ≤ c) (hpos : 0 < χV * (φ wV - φ (wV - h))) (hh : h ≤ h') :
@@ -122,7 +122,7 @@ theorem mass_not (E : C.State → W.Being → Prop) (b : W.Being) :
   refine Finset.sum_congr rfl fun s _ => ?_
   by_cases h : E s b <;> simp [h]
 
-/-- **Overruling in the contract, for every chooser** (Courts K13b(2)). A reform under which a party's decision is
+/-- **Overruling in the contract, for every chooser** (Courts K22(2)). A reform under which a party's decision is
 wrong exactly where the old law's was right (the precedent replaced by its negation), in a contract whose state
 chances add up to one, takes each party's rate from `π` to `1 − π`. Progressively funded, with the precedent wrong
 with chance `π ≥ 1/2`, it is superior when its cost is below `(2π − 1)` times the stake: `Adjudication.overrule_superior`
@@ -220,7 +220,7 @@ theorem RO_burden {τ : ℝ} (hτ : 0 ≤ τ) : (RO τ hτ).burden = τ := by
 theorem RO_stake {τ : ℝ} (hτ : 0 ≤ τ) : (RO τ hτ).stake (fun _ => 1) = 1 := by
   simp [Courts.Reform.stake, RO]
 
-/-- **Overruling instantiated in the contract** (Courts K13b(2)): in the model (G3 holds:
+/-- **Overruling instantiated in the contract** (Courts K22(2)): in the model (G3 holds:
 `ThreeActors.Courts3.court_badMinority`) the overruling reform's rates are derived, `7/8 → 1/8`, and at a cost of
 `1/8` the overruling law is superior to keeping the precedent, for every chooser. -/
 theorem overrule_model_superior : (CO (1 / 8) (by norm_num)).Superior 1 0 := by
@@ -262,7 +262,7 @@ theorem honestTotal_const {o : W.Being} {hon : C.State → ℝ} {h : ℝ} (hh : 
   rw [← e]
   ring
 
-/-- **Below the bound announced criteria are never superior** (every chooser; Courts K16(3)(b), Const. Art. 11,
+/-- **Below the bound announced criteria are never superior** (every chooser; Courts K44(3)(b), Const. Art. 32,
 Chapter 4, Article R19(4)). Under `Contract.Exception` (a bad official designates for malice, net loss `A`; a good
 one designates more accurately), where the expected honest gain exceeds the expected abuse, the utilitarian strictly
 prefers designation, so the law with announced criteria is not superior to it: the veil does not require them. -/
@@ -307,8 +307,8 @@ theorem announced_not_superior_below {lDes lAnn : C.Law} {o : W.Being} {G : Fins
   linarith
 
 /-- **Under G3, with abuse at most the honest gain, announced criteria are never superior** (every chooser; Courts
-K16(3)(b) below the bound): bad actors are a minority, so the official's share of being bad is below one half, which
-is at most `h / (h + A)` when `A ≤ h`. There Const. Art. 11 for incapacitating measures is not derived from the veil;
+K44(3)(b) below the bound): bad actors are a minority, so the official's share of being bad is below one half, which
+is at most `h / (h + A)` when `A ≤ h`. There Const. Art. 32 for incapacitating measures is not derived from the veil;
 the rule stands as one decided above it. -/
 theorem announced_not_superior_G3 (hG : BadMinority C) {lDes lAnn : C.Law} {o : W.Being} (ho : W.actor o)
     {G : Finset W.Being} {A h : ℝ} {hon : C.State → ℝ} (hE : Contract.Exception C lDes lAnn o G A hon)
@@ -330,7 +330,7 @@ section Collateral
 
 variable {W : World} {C : Contract W}
 
-/-- **The two reviewers compared** (clean; Courts K20e(1)). A conviction under a level's courts is wrong with chance
+/-- **The two reviewers compared** (clean; Courts K86). A conviction under a level's courts is wrong with chance
 `p β`; a reviewer bad together with the reviewed court with chance `q` adds nothing then, and otherwise catches the
 error with chance `r` (`FederalCourts.collateralRate`). Review by a court of another level (`qL`, `rL`) against review
 by a neighbouring polity's court of the same level (`qN`, `rN`): the difference of the rates. -/
@@ -405,7 +405,7 @@ theorem offer_settles_iff (qp qd x cp cd F β : ℝ) :
   · rintro ⟨S, h1, h2⟩; linarith
   · intro h; exact ⟨qp * x - cp - (1 - qp) * F, le_rfl, by linarith⟩
 
-/-- **When an offer rule widens the settlement range, exactly** (Courts K17c(4)): a positive sanction widens it iff
+/-- **When an offer rule widens the settlement range, exactly** (the courts chapter's limits: offers of settlement): a positive sanction widens it iff
 the share paid to the offeror is small enough, `β (1 − qd) < 1 − qp`. -/
 theorem offer_widens_iff {qp qd x cp cd F β : ℝ} (hF : 0 < F) :
     offerSaving qp qd x cp cd 0 β < offerSaving qp qd x cp cd F β ↔ β * (1 - qd) < 1 - qp := by
@@ -446,7 +446,7 @@ section Arbitral
 
 variable {W : World} {C : Contract W}
 
-/-- **What review of an award on the merits does to the rate** (clean; Courts K17j): an award is wrong with chance
+/-- **What review of an award on the merits does to the rate** (clean; Courts K66): an award is wrong with chance
 `p`; the reviewing court catches a wrong award with chance `r` and wrongly sets aside a right one with chance `e'`.
 The rate falls by `p r − (1 − p) e'` (`Courts.errAfter` with one layer). -/
 theorem arbitral_gap (p r e' : ℝ) : Courts.errAfter p r e' 0 - Courts.errAfter p r e' 1 = p * r - (1 - p) * e' := by
@@ -486,7 +486,7 @@ section Peremptory
 
 variable {W : World} {C : Contract W}
 
-/-- **The rate with peremptory challenges** (clean; Courts K7, K8a). A fact-finder has, with chance `p`, a bias that
+/-- **The rate with peremptory challenges** (clean; Courts K9, K12). A fact-finder has, with chance `p`, a bias that
 cannot be shown for cause; a biased one adds `β` to the honest rate `e₀`. A party that perceives the bias (chance `k`)
 strikes it without cause, and the replacement is again biased with chance `p`. Strategic strikes (of fair
 fact-finders a party merely dislikes) add `δ`. -/
@@ -530,7 +530,7 @@ section Votes
 
 variable {W : World} {C : Contract W}
 
-/-- **The rate with and without published votes** (clean; Courts K13a). A bad judge (chance `p`) votes wrongly; its
+/-- **The rate with and without published votes** (clean; Courts K21). A bad judge (chance `p`) votes wrongly; its
 wrong vote is noticed and corrected (or the judge removed) with chance `d` when only the court's ruling is published,
 `d'` when each judge's vote is. A judge is captured by pressure with chance `κ` (`κ'` when its vote is known), a
 capture costing `β`. -/
@@ -571,7 +571,7 @@ end Votes
 
 section Choice
 
-/-- **The expected cost of wrong decisions with a given fact-finder** (clean; Courts K8a). An accused is guilty with
+/-- **The expected cost of wrong decisions with a given fact-finder** (clean; Courts K12). An accused is guilty with
 chance `g`; the fact-finder convicts an innocent accused with chance `e` and acquits a guilty one with chance `a`; a
 wrongful conviction costs `L₁`, a wrongful acquittal `L₂`. -/
 def caseLoss (g L₁ L₂ e a : ℝ) : ℝ := (1 - g) * L₁ * e + g * L₂ * a
@@ -643,7 +643,7 @@ theorem ladder_exists_state (Lad : Courts.Ladder C) {n m : ℕ} (hn : n ≤ Lad.
 
 open Classical in
 /-- **A smaller rung does not protect ex ante where a litigant's wrong decision is the suffering at stake** (Courts
-K8(3), K10(2); P5 in its derived form, `Contract.ProtectsExAnte`). On a ladder of benches or of layers of review whose
+K11(3), K15(3); P5 in its derived form, `Contract.ProtectsExAnte`). On a ladder of benches or of layers of review whose
 rate of wrong decisions on the top rung `K` is below that on rung `n < K`, let a party `b₀` with something at stake
 suffer `L` more when its case goes wrong (beyond a suffering `σb` the rungs do not change), not consent, and let no
 being's expected suffering on the top rung reach what `b₀` can expect on rung `n`. Then rung `n` does not protect ex
@@ -676,8 +676,8 @@ theorem ladder_top_protects' (Lad : Courts.Ladder C)
   obtain ⟨m, hm, rfl⟩ := Lad.only_lay l' hl'
   exact absurd hlt (not_lt.2 (hs m hm s b))
 
-/-- **The suffering step keeps only the top rung where no smaller rung protects** (Courts K8(3), K10(2)): if the
-top rung is justified and protects ex ante and no smaller rung does, step 0 of the cascade keeps exactly the top rung
+/-- **The suffering step keeps only the top rung where no smaller rung protects** (Courts K11(3), K15(3)): if the
+top rung is justified and protects ex ante and no smaller rung does, step 1 of the cascade keeps exactly the top rung
 (the largest bench, the full chain of review). With `ladder_not_protects` this answers the question the articles left
 open: the suffering step does not keep the smaller justified rungs `n ≥ min k K` in general; where wrong decisions are
 the only suffering the rungs change, it keeps only the largest. -/
@@ -709,7 +709,7 @@ theorem ladder_all_protect (Lad : Courts.Ladder C) {bs : W.Being}
   obtain ⟨m, hm, rfl⟩ := Lad.only_lay l' hl'
   exact Or.inr (Or.inr ⟨bs, hbig n hn m hm b⟩)
 
-/-- Under the hypothesis of `ladder_all_protect`, step 0 keeps every justified law. -/
+/-- Under the hypothesis of `ladder_all_protect`, step 1 keeps every justified law. -/
 theorem ladder_cascadeSuffering_all (Lad : Courts.Ladder C) {bs : W.Being}
     (hbig : ∀ n ≤ Lad.K, ∀ m ≤ Lad.K, ∀ b, Contract.expSuffering C (Lad.lay n) b ≤
       Contract.expSuffering C (Lad.lay m) bs) :
@@ -735,7 +735,7 @@ an innocent with chance `e`, carries the sentence `S` and costs the accused `c` 
 noncomputable def penalInnocent (ν P e S c : ℝ) : ℝ := ν * P + (1 - ν) * min P (e * S + c)
 
 /-- **A penal order capped at the innocent's expected sentence at trial never leaves an innocent worse off than
-trial, whatever the chance that the order goes unanswered** (Courts K15d, penal orders as a separate procedure). An
+trial, whatever the chance that the order goes unanswered** (Courts K40, penal orders as a separate procedure). An
 innocent who sits silent bears the order; one who answers bears at most the order. With `P ≤ e S` either is at most
 what trial would impose in expectation. -/
 theorem penal_capped_safe {ν P e S c : ℝ} (hν1 : ν ≤ 1) (hcap : P ≤ e * S) :
@@ -744,7 +744,7 @@ theorem penal_capped_safe {ν P e S c : ℝ} (hν1 : ν ≤ 1) (hcap : P ≤ e *
   have h1 : min P (e * S + c) ≤ P := min_le_left _ _
   nlinarith
 
-/-- **Above that cap an order that can go unanswered makes the innocent worse off than trial** (Courts K15d): where
+/-- **Above that cap an order that can go unanswered makes the innocent worse off than trial** (Courts K40): where
 silence counts as acceptance (`0 < ν`) and objecting costs something (`0 ≤ c`), an order `P > e S` raises the innocent's
 expected burden above trial's. -/
 theorem penal_uncapped_hurts {ν P e S c : ℝ} (hν0 : 0 < ν) (hν1 : ν ≤ 1) (hc : 0 ≤ c) (hP : e * S < P) :
@@ -755,7 +755,7 @@ theorem penal_uncapped_hurts {ν P e S c : ℝ} (hν0 : 0 < ν) (hν1 : ν ≤ 1
 
 /-- **Exactly**: where some orders go unanswered and objecting costs something, a penal order leaves the innocent no
 worse off than trial if and only if it is at most the innocent's expected sentence at trial. This is the plea cap of
-Article K15d(3) carried over to orders, which need a cap even more than pleas do, since silence is not consent. -/
+Article K40(3) carried over to orders, which need a cap even more than pleas do, since silence is not consent. -/
 theorem penal_safe_iff {ν P e S c : ℝ} (hν0 : 0 < ν) (hν1 : ν ≤ 1) (hc : 0 ≤ c) :
     penalInnocent ν P e S c ≤ e * S ↔ P ≤ e * S := by
   constructor
@@ -789,7 +789,7 @@ theorem diversion_band_wider {e g S σ : ℝ} (heg : e < g) (hσ : 0 < σ) :
   nlinarith
 
 /-- **Diversion keeps the innocent out where its conditions are capped**: with conditions `d ≤ (1 - δ)` times the
-conviction's cost and `δ ≤ 1 - e`, a risk-neutral innocent does not accept (the cap of Article K15d(3) applied to
+conviction's cost and `δ ≤ 1 - e`, a risk-neutral innocent does not accept (the cap of Article K40(3) applied to
 diversion). -/
 theorem diversion_cap_keeps_innocent {δ e S σ : ℝ} (hS : 0 < S + σ) (hcap : δ ≤ 1 - e) :
     ¬ CriminalProcedure.Pleads ((1 - δ) * (S + σ)) e (S + σ) :=

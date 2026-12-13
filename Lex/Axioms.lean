@@ -22,7 +22,7 @@ tie-break cascade below the veil (`Contract.Cascade`).
 **Version 3** (the third part of this file): the lemmas the next modules share;
 the one transfers premise; control (holders under common control count as one); the priority rules above the veil with
 "irreversible"; G3, windfalls and disapproval as premise structures; `PrinciplesV3`; the composed order of decision
-(rules, veil, cascade with step 0, step 5). `World` and `Contract` still keep every field; `Institutions` gains the
+(rules, veil, cascade with step 1, step 6). `World` and `Contract` still keep every field; `Institutions` gains the
 control map.
 
 **Versions 4 and 5** are described at the head of their
@@ -1146,8 +1146,8 @@ choices need:
 - the adopted premises as premise structures: G3 (`BadMinority`), windfalls from a court's error
   (`Windfalls`), disapproval (`Disapproval`);
 - `PrinciplesV3` (P3 with common control);
-- the composed order of decision: the rules, the veil, the cascade (step 0 protection from suffering, then freedom,
-  checks, equal rights, the floor), and step 5 (`Decision`, majority weighted by standing among those affected, at the
+- the composed order of decision: the rules, the veil, the cascade (step 1 protection from suffering, then freedom,
+  checks, equal rights, the floor), and step 6 (`Decision`, majority weighted by standing among those affected, at the
   smallest able level).
 
 A note on I1 (for `Lex.Finance`): the core's incentive axiom `self_interest` compares an actor's payoffs
@@ -2575,7 +2575,7 @@ theorem cap_of_ctrlCap {ctrl : W.Being ⊕ W.Entity → K} {H : Finset (W.Being 
 
 end CtrlPower
 
-/-- **The ex ante weighing, strict form: "in doubt, freedom"** (the cascade's freedom step, step 1). Every
+/-- **The ex ante weighing, strict form: "in doubt, freedom"** (the cascade's freedom step, step 2). Every
 curtailment stands only if the expected protection of others strictly exceeds the expected value of the freedom to
 its holder: lifting it (the liberty `x` freed for `b`, all else kept, `b`'s own welfare floored where `b` can judge its
 own good) strictly lowers the veil-weighted expected welfare over long horizons. A tie goes to freedom. (Not
@@ -2917,15 +2917,15 @@ theorem PrinciplesV3.toV2 {W : World} {C : Contract W} {I : Institutions C} {l :
 /-! ## The composed order of decision
 
 The paternalism rules rank above the veil; the veil chooses within them (`JustifiedFallback`: within the rules where
-some feasible law meets them, by the veil alone otherwise); then the tie-break cascade below the veil, now with step 0:
-0. protection from suffering (`ProtectsExAnte`, unweighted by standing, placed first);
-1. freedom (the ex ante weighing, strict form: a tie goes to freedom, `WeighedFreedomStrict`);
-2. checks and balances, with common control (`CheckedC`);
-3. equal rights among the alike (a fair draw for indivisible goods);
-4. the sustainability floor;
-5. majority weighted by standing among those affected, at the smallest able level (`Decision`), a defined procedure.
+some feasible law meets them, by the veil alone otherwise); then the tie-break cascade below the veil, now with step 1:
+1. protection from suffering (`ProtectsExAnte`, unweighted by standing, placed first);
+2. freedom (the ex ante weighing, strict form: a tie goes to freedom, `WeighedFreedomStrict`);
+3. checks and balances, with common control (`CheckedC`);
+4. equal rights among the alike (a fair draw for indivisible goods);
+5. the sustainability floor;
+6. majority weighted by standing among those affected, at the smallest able level (`Decision`), a defined procedure.
 Each step keeps, of the laws the previous step left, those meeting its test, and keeps them all if none does. `Cascade`
-is steps 0–4 from the justified laws (version 2's was steps 1–4); `Order` is the whole composition up to step 4, and
+is steps 1–5 from the justified laws (version 2's was steps 1–4); `Order` is the whole composition up to step 5, and
 `Decision` adds step 5. Each step is defined for any base set (`stepSuffering` … `stepFloor`), so the cascade and the
 order share them. -/
 
@@ -2933,95 +2933,95 @@ namespace Contract
 
 variable {W : World} {C : Contract W}
 
-/-- **Step 0, protection from suffering**: of the laws in `S`, those that protect ex ante (`ProtectsExAnte`). -/
+/-- **Step 1, protection from suffering**: of the laws in `S`, those that protect ex ante (`ProtectsExAnte`). -/
 def stepSuffering (C : Contract W) (S : Set C.Law) : Set C.Law :=
   filterOr C S (ProtectsExAnte C)
 
-/-- **Step 1, freedom**: of those, the laws in which every curtailment passes the ex ante weighing in its strict form
+/-- **Step 2, freedom**: of those, the laws in which every curtailment passes the ex ante weighing in its strict form
 (`WeighedFreedomStrict`: a curtailment stands only if the protection of others strictly exceeds the freedom's value;
 in doubt, freedom). -/
 def stepFreedom (C : Contract W) (I : Institutions C) (S : Set C.Law) : Set C.Law :=
   filterOr C (stepSuffering C S) (WeighedFreedomStrict C I.competent I.lift)
 
-/-- **Step 2, checks and balances with common control**. -/
+/-- **Step 3, checks and balances with common control**. -/
 def stepChecks (C : Contract W) (I : Institutions C) (S : Set C.Law) : Set C.Law :=
   filterOr C (stepFreedom C I S) (CheckedC C I.holder I.toControl)
 
-/-- **Step 3, equal rights among the alike**. -/
+/-- **Step 4, equal rights among the alike**. -/
 def stepRights (C : Contract W) (I : Institutions C) (S : Set C.Law) : Set C.Law :=
   filterOr C (stepChecks C I S) fun l => EqualRightsAmong C (Alike C l) l
 
-/-- **Step 4, the sustainability floor** at the sustainable welfare `t`. -/
+/-- **Step 5, the sustainability floor** at the sustainable welfare `t`. -/
 def stepFloor (C : Contract W) (I : Institutions C) (t : ℝ) (S : Set C.Law) : Set C.Law :=
   filterOr C (stepRights C I S) (Floor C t)
 
-/-- Steps 0–4 keep only laws of the set they start from. -/
+/-- Steps 1–5 keep only laws of the set they start from. -/
 theorem stepFloor_subset (I : Institutions C) (t : ℝ) (S : Set C.Law) : stepFloor C I t S ⊆ S :=
   fun _ h => filterOr_subset _ _ (filterOr_subset _ _ (filterOr_subset _ _ (filterOr_subset _ _
     (filterOr_subset _ _ h))))
 
-/-- Steps 0–4 never empty a nonempty set. -/
+/-- Steps 1–5 never empty a nonempty set. -/
 theorem stepFloor_nonempty (I : Institutions C) (t : ℝ) {S : Set C.Law} (h : S.Nonempty) :
     (stepFloor C I t S).Nonempty :=
   filterOr_nonempty _ (filterOr_nonempty _ (filterOr_nonempty _ (filterOr_nonempty _ (filterOr_nonempty _ h))))
 
-/-- A law of `S` meeting every test of steps 0–4 is kept. -/
+/-- A law of `S` meeting every test of steps 1–5 is kept. -/
 theorem mem_stepFloor {I : Institutions C} {t : ℝ} {S : Set C.Law} {l : C.Law} (h : l ∈ S)
     (h0 : ProtectsExAnte C l) (h1 : WeighedFreedomStrict C I.competent I.lift l) (h2 : CheckedC C I.holder I.toControl l)
     (h3 : EqualRightsAmong C (Alike C l) l) (h4 : Floor C t l) : l ∈ stepFloor C I t S :=
   mem_filterOr (mem_filterOr (mem_filterOr (mem_filterOr (mem_filterOr h h0) h1) h2) h3) h4
 
-/-- What steps 0–4 keep has passed step 0's and step 1's filters. -/
+/-- What steps 1–5 keep has passed step 1's and step 2's filters. -/
 theorem stepFloor_subset_freedom (I : Institutions C) (t : ℝ) (S : Set C.Law) :
     stepFloor C I t S ⊆ stepFreedom C I S :=
   fun _ h => filterOr_subset _ _ (filterOr_subset _ _ (filterOr_subset _ _ h))
 
-/-- **Step 0 binds when it can**: if some law of `S` protects ex ante, every law steps 0–4 keep does. -/
+/-- **Step 1 binds when it can**: if some law of `S` protects ex ante, every law steps 1–5 keep does. -/
 theorem stepFloor_suffering {I : Institutions C} {t : ℝ} {S : Set C.Law} (h : ∃ l ∈ S, ProtectsExAnte C l)
     {l : C.Law} (hl : l ∈ stepFloor C I t S) : ProtectsExAnte C l :=
   filterOr_of_exists h (filterOr_subset _ _ (stepFloor_subset_freedom I t S hl))
 
-/-- **Step 1 binds when it can**: if some law left by step 0 passes the ex ante weighing, every law steps 0–4 keep
+/-- **Step 2 binds when it can**: if some law left by step 1 passes the ex ante weighing, every law steps 1–5 keep
 does. -/
 theorem stepFloor_freedom {I : Institutions C} {t : ℝ} {S : Set C.Law}
     (h : ∃ l ∈ stepSuffering C S, WeighedFreedomStrict C I.competent I.lift l) {l : C.Law} (hl : l ∈ stepFloor C I t S) :
     WeighedFreedomStrict C I.competent I.lift l :=
   filterOr_of_exists h (stepFloor_subset_freedom I t S hl)
 
-/-- **Step 4 binds when it can**: if some law left by step 3 keeps every generation at or above `t`, every law steps
-0–4 keep does. -/
+/-- **Step 5 binds when it can**: if some law left by step 4 keeps every generation at or above `t`, every law steps
+1–5 keep does. -/
 theorem stepFloor_floor {I : Institutions C} {t : ℝ} {S : Set C.Law} (h : ∃ l ∈ stepRights C I S, Floor C t l)
     {l : C.Law} (hl : l ∈ stepFloor C I t S) : Floor C t l :=
   filterOr_of_exists h hl
 
-/-- **Step 0 of the cascade**: of the justified laws, those that protect ex ante. -/
+/-- **Step 1 of the cascade**: of the justified laws, those that protect ex ante. -/
 def cascadeSuffering (C : Contract W) : Set C.Law :=
   stepSuffering C {l | C.Justified l}
 
-/-- **Step 1 of the cascade, freedom**: of the laws step 0 leaves, those in which every curtailment passes the ex ante
+/-- **Step 2 of the cascade, freedom**: of the laws step 1 leaves, those in which every curtailment passes the ex ante
 weighing, strict form (`WeighedFreedomStrict`, with the institutions' lift and competence). -/
 def cascadeFreedom (C : Contract W) (I : Institutions C) : Set C.Law :=
   stepFreedom C I {l | C.Justified l}
 
-/-- **Step 2 of the cascade, checks and balances**: those satisfying P3 with a holder under different control for
+/-- **Step 3 of the cascade, checks and balances**: those satisfying P3 with a holder under different control for
 each check (`CheckedC`). -/
 def cascadeChecks (C : Contract W) (I : Institutions C) : Set C.Law :=
   stepChecks C I {l | C.Justified l}
 
-/-- **Step 3 of the cascade, equal rights**: those giving equal rights among the alike (`EqualRightsAmong`). For an
+/-- **Step 4 of the cascade, equal rights**: those giving equal rights among the alike (`EqualRightsAmong`). For an
 indivisible good, the right is an equal right to a fair draw (`Lex.EqualRights.Worlds.Indivisible`). -/
 def cascadeRights (C : Contract W) (I : Institutions C) : Set C.Law :=
   stepRights C I {l | C.Justified l}
 
-/-- **Step 4 of the cascade, the sustainability floor**: those that leave no generation below the sustainable level
+/-- **Step 5 of the cascade, the sustainability floor**: those that leave no generation below the sustainable level
 `t` (`Floor`). -/
 def cascadeFloor (C : Contract W) (I : Institutions C) (t : ℝ) : Set C.Law :=
   stepFloor C I t {l | C.Justified l}
 
-/-- **The cascade** (steps 0–4): what steps 0–4 leave of the justified laws, the
-admissible set handed to the legislature (step 5, `Decision`, which decides by majority weighted by standing among
+/-- **The cascade** (steps 1–5): what steps 1–5 leave of the justified laws, the
+admissible set handed to the legislature (step 6, `Decision`, which decides by majority weighted by standing among
 those affected, at the smallest able level). `t` is the sustainable welfare level. In version 2 the cascade was steps
-1–4 with `CheckedH`; version 3 adds step 0 (protection from suffering, first) and reads step 2 with common control. -/
+1–4 with `CheckedH`; version 3 adds step 1 (protection from suffering, first) and reads step 3 with common control. -/
 def Cascade (C : Contract W) (I : Institutions C) (t : ℝ) : Set C.Law :=
   cascadeFloor C I t
 
@@ -3041,19 +3041,19 @@ theorem mem_cascade {I : Institutions C} {t : ℝ} {l : C.Law} (h : C.Justified 
     (h3 : EqualRightsAmong C (Alike C l) l) (h4 : Floor C t l) : l ∈ Cascade C I t :=
   mem_stepFloor h h0 h1 h2 h3 h4
 
-/-- **The floor step binds when it can**: if some law left after step 3 keeps every generation at or above `t`,
+/-- **The floor step binds when it can**: if some law left after step 4 keeps every generation at or above `t`,
 every law the cascade admits does. -/
 theorem cascade_floor {I : Institutions C} {t : ℝ} (h : ∃ l ∈ cascadeRights C I, Floor C t l) {l : C.Law}
     (hl : l ∈ Cascade C I t) : Floor C t l :=
   stepFloor_floor h hl
 
-/-- **Step 0 binds when it can** (protection from suffering, unweighted by standing): if some justified law protects
+/-- **Step 1 binds when it can** (protection from suffering, unweighted by standing): if some justified law protects
 ex ante, every law the cascade admits does. -/
 theorem cascade_suffering {I : Institutions C} {t : ℝ} (h : ∃ l, C.Justified l ∧ ProtectsExAnte C l) {l : C.Law}
     (hl : l ∈ Cascade C I t) : ProtectsExAnte C l :=
   stepFloor_suffering (by obtain ⟨l', h1, h2⟩ := h; exact ⟨l', h1, h2⟩) hl
 
-/-- **The freedom step binds when it can**: if some law left by step 0 passes the ex ante weighing, every law the
+/-- **The freedom step binds when it can**: if some law left by step 1 passes the ex ante weighing, every law the
 cascade admits does. -/
 theorem cascade_freedom {I : Institutions C} {t : ℝ} (h : ∃ l ∈ cascadeSuffering C, WeighedFreedomStrict C I.competent I.lift l)
     {l : C.Law} (hl : l ∈ Cascade C I t) : WeighedFreedomStrict C I.competent I.lift l :=
@@ -3063,14 +3063,14 @@ theorem cascade_freedom {I : Institutions C} {t : ℝ} (h : ∃ l ∈ cascadeSuf
 theorem cascade_subset_freedom (I : Institutions C) (t : ℝ) : Cascade C I t ⊆ cascadeFreedom C I :=
   stepFloor_subset_freedom I t _
 
-/-- A justified law that protects ex ante is left by step 0; so is every justified law if none protects. -/
+/-- A justified law that protects ex ante is left by step 1; so is every justified law if none protects. -/
 theorem mem_cascadeSuffering {l : C.Law} (h : C.Justified l)
     (h0 : ProtectsExAnte C l ∨ ∀ l', C.Justified l' → ¬ ProtectsExAnte C l') : l ∈ cascadeSuffering C :=
   ⟨h, h0.imp id fun h' l' hl' => h' l' hl'⟩
 
-/-- **The composed order of decision, steps above the veil to step 4**: the paternalism rules
+/-- **The composed order of decision, steps above the veil to step 5**: the paternalism rules
 first (the veil chooses within them where some feasible law meets them, and alone otherwise: `JustifiedFallback`),
-then steps 0–4. What it leaves is the admissible set handed to step 5. -/
+then steps 1–5. What it leaves is the admissible set handed to step 5. -/
 def Order (C : Contract W) (I : Institutions C) (t : ℝ)
     (bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop) : Set C.Law :=
   stepFloor C I t {l | C.JustifiedFallback (PaternalismRules C I.toLiberties bySurrender irreversible) l}
@@ -3108,7 +3108,7 @@ theorem justified_mem_order_base {L : Liberties C}
     C.JustifiedFallback (PaternalismRules C L bySurrender irreversible) l :=
   ⟨fun _ => justifiedWithin_of_justified h hR, fun _ => h⟩
 
-/-! ### Step 5: majority weighted by standing among those affected, at the smallest able level -/
+/-! ### Step 6: majority weighted by standing among those affected, at the smallest able level -/
 
 open Classical in
 /-- **The standing-weighted margin** by which the voters `V` prefer `l` to `l'`, judged ex ante (each voter compares
@@ -3124,7 +3124,7 @@ theorem margin_swap (V : Finset W.Being) (l l' : C.Law) : margin C V l' l = - ma
   unfold margin; ring
 
 open Classical in
-/-- **The voters of step 5** for the task `task` at the level `j`: of the beings `E` (a finite roll), those affected
+/-- **The voters of step 6** for the task `task` at the level `j`: of the beings `E` (a finite roll), those affected
 by the task, within the level's reach, that take part in making the contract. Animals, which are not parties, do not
 vote; trustees get no votes. -/
 noncomputable def electorate (C : Contract W) (task : C.Task) (j : C.Level) (E : Finset W.Being) : Finset W.Being :=
@@ -3139,7 +3139,7 @@ def Decides (C : Contract W) (V : Levels C) (task : C.Task) (j : C.Level) : Prop
 def Unbeaten (C : Contract W) (V : Finset W.Being) (S : Set C.Law) (l : C.Law) : Prop :=
   ∀ l' ∈ S, ¬ 0 < margin C V l' l
 
-/-- **Step 5, the decision**. Of the laws the order of decision admits, the legislature at the
+/-- **Step 6, the decision**. Of the laws the order of decision admits, the legislature at the
 level `j` (the smallest able level for the task, `Decides`) keeps those that no admitted law beats by a majority
 weighted by standing among the voters affected (`electorate`); if every admitted law is beaten (a cycle,
 `Lex.WeightedVoting`), the whole admissible set stays, and the completion rule fixed in advance by law chooses within
@@ -3150,21 +3150,21 @@ noncomputable def Decision (C : Contract W) (I : Institutions C) (t : ℝ)
   filterOr C (Order C I t bySurrender irreversible)
     (Unbeaten C (electorate C task j E) (Order C I t bySurrender irreversible))
 
-/-- **Step 5 picks from the residual set**: every law it keeps is admitted by the order of decision. -/
+/-- **Step 6 picks from the residual set**: every law it keeps is admitted by the order of decision. -/
 theorem decision_subset (I : Institutions C) (t : ℝ) (bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop)
     (task : C.Task) (j : C.Level) (E : Finset W.Being) :
     Decision C I t bySurrender irreversible task j E ⊆ Order C I t bySurrender irreversible :=
   filterOr_subset _ _
 
-/-- **Step 5 always leaves a choice**: with finitely many feasible laws, at least one. -/
+/-- **Step 6 always leaves a choice**: with finitely many feasible laws, at least one. -/
 theorem decision_nonempty (I : Institutions C) (t : ℝ)
     (bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop) (task : C.Task) (j : C.Level)
     (E : Finset W.Being) (hfin : C.feasible.Finite) (hne : C.feasible.Nonempty) :
     (Decision C I t bySurrender irreversible task j E).Nonempty :=
   filterOr_nonempty _ (order_nonempty I t bySurrender irreversible hfin hne)
 
-/-- **Step 5 picks the weighted Condorcet winner when there is one**: if an admitted law beats every other admitted
-law by a positive standing-weighted margin among the voters, it is the only law step 5 keeps. -/
+/-- **Step 6 picks the weighted Condorcet winner when there is one**: if an admitted law beats every other admitted
+law by a positive standing-weighted margin among the voters, it is the only law step 6 keeps. -/
 theorem decision_eq_of_winner {I : Institutions C} {t : ℝ}
     {bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop} {task : C.Task} {j : C.Level}
     {E : Finset W.Being} {l : C.Law} (hl : l ∈ Order C I t bySurrender irreversible)
@@ -3300,7 +3300,7 @@ What the modules and `Lex.Simplicity` asked of the core.
   (`orderL_single`).
 - **Shared tools moved here from the modules** (each once; the modules keep deprecated aliases): optimisation over
   levels (`IsBest`, from `Lex.Simplicity`); the selection tool (`Selection.gain`, `best`, `Mismatch`; `Selects`, from
-  `Lex.Litigation`); head-count majority (`Beats`, from `Lex.Organs`, linked to step 5's `margin`:
+  `Lex.Litigation`); head-count majority (`Beats`, from `Lex.Organs`, linked to step 6's `margin`:
   `beats_iff_margin_pos`); calculus helpers (from `Lex.Insurance`); banded moves (`Banded`, the chord lemmas, from
   `Lex.PersonalRights`; `regressive_iff_banded`); waste, stop-loss cuts, sure totals and two-action choices (`Waste`,
   `Cut`, `not_justified_of_sure`, `Choice`, the `equalize_ge` lemmas, from `Lex.Insolvency` and `Lex.Litigation`);
@@ -3531,7 +3531,7 @@ The paternalism rules rank above the veil, and so (`Lex.PersonalRights`) does th
 absolute rule against torture, which binds only where its derivation fails. Version 3's `Order` took the paternalism
 rules alone. Version 4's `OrderL` takes a LIST of priority rules in rank order: starting from the feasible laws, each
 rule keeps the laws that meet it if some do, and is set aside otherwise (`ruleBase`, by `filterOr`); the veil chooses
-within what the rules leave (`JustifiedRules`); then steps 0–4 of the cascade (`OrderL`) and step 5 (`DecisionL`).
+within what the rules leave (`JustifiedRules`); then steps 1–5 of the cascade (`OrderL`) and step 6 (`DecisionL`).
 - With the one rule of version 3 it is `Order` (`orderL_single`, `decisionL_single`).
 - Where some feasible law meets every rule, every admitted law meets them all and is justified within them
   (`orderL_mem_rules`, `orderL_justifiedWithin`).
@@ -3704,7 +3704,7 @@ theorem justifiedRules_append_iff_of_dominated (rules : List (Set C.Law)) (R : S
   · rw [filterOr_eq_of_not hex]
 
 /-- **The composed order of decision with a list of priority rules**: the priority rules in rank order, the
-veil within what they leave (`JustifiedRules`), then steps 0–4 of the cascade. What it leaves is handed to step 5
+veil within what they leave (`JustifiedRules`), then steps 1–5 of the cascade. What it leaves is handed to step 6
 (`DecisionL`). -/
 def OrderL (C : Contract W) (I : Institutions C) (t : ℝ) (rules : List (Set C.Law)) : Set C.Law :=
   stepFloor C I t {l | JustifiedRules C rules l}
@@ -3751,7 +3751,7 @@ theorem orderL_append_of_dominated (I : Institutions C) (t : ℝ) (rules : List 
   ext l
   exact justifiedRules_append_iff_of_dominated rules R hdom l
 
-/-- **A law Pareto-worse than a feasible law meeting every rule is never admitted** (Article 22: void whatever
+/-- **A law Pareto-worse than a feasible law meeting every rule is never admitted** (Article 61: void whatever
 majority adopts it; from `Lex.Organs`' `not_mem_order_of_better`, for any list of rules). -/
 theorem not_mem_orderL_of_better {I : Institutions C} {t : ℝ} {rules : List (Set C.Law)} {l l' : C.Law}
     (hl' : l' ∈ C.feasible) (hR : ∀ R ∈ rules, l' ∈ R) (hpb : C.ParetoBetter l' l) : l ∉ OrderL C I t rules := by
@@ -3759,24 +3759,24 @@ theorem not_mem_orderL_of_better {I : Institutions C} {t : ℝ} {rules : List (S
   have hj : JustifiedRules C rules l := orderL_subset I t rules h
   exact hj.2.2 l' hl' (mem_ruleBase_of_all hl' hR) (superior_of_paretoBetter hpb)
 
-/-- **Step 5 with a list of priority rules**: of the laws `OrderL` admits, those no admitted law beats by a
+/-- **Step 6 with a list of priority rules**: of the laws `OrderL` admits, those no admitted law beats by a
 majority weighted by standing among the voters affected at the level `j`; all of them if every one is beaten. -/
 noncomputable def DecisionL (C : Contract W) (I : Institutions C) (t : ℝ) (rules : List (Set C.Law)) (task : C.Task)
     (j : C.Level) (E : Finset W.Being) : Set C.Law :=
   filterOr C (OrderL C I t rules) (Unbeaten C (electorate C task j E) (OrderL C I t rules))
 
-/-- Step 5 picks from what the order admits. -/
+/-- Step 6 picks from what the order admits. -/
 theorem decisionL_subset (I : Institutions C) (t : ℝ) (rules : List (Set C.Law)) (task : C.Task) (j : C.Level)
     (E : Finset W.Being) : DecisionL C I t rules task j E ⊆ OrderL C I t rules :=
   filterOr_subset _ _
 
-/-- Step 5 always leaves a choice. -/
+/-- Step 6 always leaves a choice. -/
 theorem decisionL_nonempty (I : Institutions C) (t : ℝ) (rules : List (Set C.Law)) (task : C.Task) (j : C.Level)
     (E : Finset W.Being) (hfin : C.feasible.Finite) (hne : C.feasible.Nonempty) :
     (DecisionL C I t rules task j E).Nonempty :=
   filterOr_nonempty _ (orderL_nonempty I t rules hfin hne)
 
-/-- Version 3's step 5 is the one-rule case. -/
+/-- Version 3's step 6 is the one-rule case. -/
 theorem decisionL_single (I : Institutions C) (t : ℝ) (bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop)
     (task : C.Task) (j : C.Level) (E : Finset W.Being) :
     DecisionL C I t [PaternalismRules C I.toLiberties bySurrender irreversible] task j E =
@@ -3911,8 +3911,8 @@ theorem justifiedWithin_iff_of_dominated {S : Set C.Law}
   · rintro ⟨hj, hS⟩
     exact justifiedWithin_of_justified hj hS
 
-/-- **A law the contract rejects is void, whatever majority adopts it** (Article 22; 002.42(c)). A law to which a
-feasible law meeting the paternalism rules is Pareto-better is not admitted by the order of decision, and so not by step 5: a
+/-- **A law the contract rejects is void, whatever majority adopts it** (Article 61; 002.42(c)). A law to which a
+feasible law meeting the paternalism rules is Pareto-better is not admitted by the order of decision, and so not by step 6: a
 vote-trading package that leaves every being worse off (Riker–Brams) cannot become law, however it was assembled. -/
 theorem not_mem_order_of_better {I : Institutions C} {t : ℝ}
     {bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop} {l l' : C.Law} (hl' : l' ∈ C.feasible)
@@ -3923,7 +3923,7 @@ theorem not_mem_order_of_better {I : Institutions C} {t : ℝ}
     Contract.stepFloor_subset I t _ h
   exact (hf.1 ⟨l', hR, hl'⟩).2.2 l' hl' hR (Contract.superior_of_paretoBetter hpb)
 
-/-- The same at step 5: such a law is not among the laws the legislature can pick. -/
+/-- The same at step 6: such a law is not among the laws the legislature can pick. -/
 theorem not_mem_decision_of_better {I : Institutions C} {t : ℝ}
     {bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop} {task : C.Task} {j : C.Level}
     {E : Finset W.Being} {l l' : C.Law} (hl' : l' ∈ C.feasible)
@@ -4192,10 +4192,10 @@ theorem superior_of_fullInsurance {l l' : C.Law}
     rw [min_self, min_eq_left h0.le]
     exact h0
 
-/-! ## Step 5 as a head count among voters of equal standing (for Lex.Organs) -/
+/-! ## Step 6 as a head count among voters of equal standing (for Lex.Organs) -/
 
 open Classical in
-/-- **The margin as a head count**: among voters of equal chance `w0`, the standing-weighted margin of step 5 is `w0`
+/-- **The margin as a head count**: among voters of equal chance `w0`, the standing-weighted margin of step 6 is `w0`
 times the number of voters who expect more under `l` less the number who expect more under `l'`. -/
 theorem margin_eq_count {V : Finset W.Being} {w0 : ℝ} (hV : ∀ b ∈ V, C.chance b = w0) (l l' : C.Law) :
     margin C V l l' = w0 * (((V.filter fun b => C.expWelfare l' b < C.expWelfare l b).card : ℝ) -
@@ -4228,7 +4228,7 @@ theorem card_filter_univ_coe {α : Type*} (V : Finset α) (p : α → Prop) [Dec
   ext x
   simp [Finset.mem_map, Finset.mem_filter, and_comm]
 
-/-- **Head-count majority is step 5's margin** (for Lex.Organs): among voters of equal standing, integer
+/-- **Head-count majority is step 6's margin** (for Lex.Organs): among voters of equal standing, integer
 utilities that order the laws as the voters' expected welfare does give a head-count majority (`Beats`) for `l` over
 `l'` exactly when the standing-weighted margin of `l` over `l'` is positive. -/
 theorem beats_iff_margin_pos {V : Finset W.Being} {w0 : ℝ} (hw0 : 0 < w0) (hV : ∀ b ∈ V, C.chance b = w0)
@@ -5040,7 +5040,7 @@ theorem total_eq_card [DecidableEq W.Lineage] {V : Finset W.Being} (hV : ∀ b �
   exact C.persons_equal b₀ h (hV b₀ hb₀) (by rw [hh]; decide)
 end Standing
 
-/-! ## Pairs, no disapproval, step 0 (from `Lex.Family`) -/
+/-! ## Pairs, no disapproval, step 1 (from `Lex.Family`) -/
 
 section Pairs
 
@@ -5155,7 +5155,7 @@ theorem not_protectsExAnte_of_spared {lA lB : C.Law} {t : W.Being} {s₀ : C.Sta
   · exact absurd h (not_le.2 hexp)
   · exact absurd hb (not_le.2 (hmore b))
 
-/-- **Step 0 of the cascade removes a law that fails P5 where a justified law meets it.** -/
+/-- **Step 1 of the cascade removes a law that fails P5 where a justified law meets it.** -/
 theorem not_mem_cascadeSuffering {lA lB : C.Law} (hB : C.Justified lB) (hpB : Contract.ProtectsExAnte C lB)
     (hpA : ¬ Contract.ProtectsExAnte C lA) : lA ∉ Contract.cascadeSuffering C :=
   fun hl => hpA (Contract.filterOr_of_exists ⟨lB, hB, hpB⟩ hl)
@@ -5648,7 +5648,7 @@ premise structure.
   its type's utility in the allocation the law makes, and every admissible allocation is some feasible law's.
   `Tax.TwoTypes`, `Tax.TwoTypesS`, `DoubleDistortion.TaxRule`, `TaxBases.TwoTypesX` and `TaxBases.NTypes` are its
   instances (`toHidden`).
-- **Shared tools moved here** (each once; the modules keep deprecated aliases): relief from suffering and step 0
+- **Shared tools moved here** (each once; the modules keep deprecated aliases): relief from suffering and step 1
   against a law (`Relieves`, `reweigh`, `not_protectsExAnte_of`); habitats (`Dependent`, `floor_protects_habitat`);
   pairs that change with the state (`PairShift`, `prefers_of_pairs`) and a loss outside the pair
   (`superior_of_pair_rest`); insurance at equal means (`not_justified_of_insurable`); a pair's joint cost
@@ -5954,7 +5954,7 @@ variable {W : World} {C : Contract W}
 
 open Filter
 
-/-! ## Step 0: relief from suffering (from `Lex.Animals`) and step 0 against a law (from `Lex.Defences`) -/
+/-! ## Step 1: relief from suffering (from `Lex.Animals`) and step 1 against a law (from `Lex.Defences`) -/
 
 /-- **`l'` relieves the animal `a` of `l`'s suffering.** `l'` is feasible; in some state it spares `a` some of the
 suffering `l` imposes; `a` is better off under it ex ante; and under it no being bears as much expected suffering as
@@ -5965,7 +5965,7 @@ structure Relieves (C : Contract W) (l' l : C.Law) (a : W.Being) : Prop where
   better : C.expWelfare l a < C.expWelfare l' a
   below : ∀ b, Contract.expSuffering C l' b < Contract.expSuffering C l a
 
-/-- **A law a being could be relieved of fails step 0, if the being does not consent** (every weighting). If some
+/-- **A law a being could be relieved of fails step 1, if the being does not consent** (every weighting). If some
 feasible law relieves `a` of `l`'s suffering and `a` does not consent to it under `l` in any state, `l` does not protect
 ex ante: `a` is better off under the relieving law, and nobody suffers as much under it. -/
 theorem Relieves.not_protectsExAnte_of_nc {l l' : C.Law} {a : W.Being} (hnc : ∀ s, ¬ C.consents l s a)
@@ -5977,7 +5977,7 @@ theorem Relieves.not_protectsExAnte_of_nc {l l' : C.Law} {a : W.Being} (hnc : �
   · exact absurd hw (not_le.2 h.better)
   · exact absurd hb (not_le.2 (h.below b))
 
-/-- **A law an animal could be relieved of fails step 0 (every weighting).** If some feasible law relieves an animal
+/-- **A law an animal could be relieved of fails step 1 (every weighting).** If some feasible law relieves an animal
 of `l`'s suffering, `l` does not protect ex ante: the animal cannot consent (W4), it is better off under the relieving
 law, and nobody suffers as much under it. -/
 theorem Relieves.not_protectsExAnte {l l' : C.Law} {a : W.Being} (ha : W.kind a = .animal)
@@ -6025,7 +6025,7 @@ def reweigh (C : Contract W) (c : W.Being → ℝ) (σ : W.Lineage → ℝ) (hpo
     persons_equal := hpers
     animal_lower := hlow }
 
-/-- **Step 0 is blind to standing (every positive weighting).** Whether a law protects ex ante does not change when
+/-- **Step 1 is blind to standing (every positive weighting).** Whether a law protects ex ante does not change when
 every position is reweighed: protection from suffering compares suffering unweighted by standing.
 The veil's own verdict does change with the weights (model M2). -/
 theorem protectsExAnte_reweigh (c : W.Being → ℝ) (σ : W.Lineage → ℝ) (hpos : ∀ b, 0 < c b)
@@ -6048,7 +6048,7 @@ theorem relieves_reweigh (c : W.Being → ℝ) (σ : W.Lineage → ℝ) (hpos : 
     Relieves (reweigh C c σ hpos hsplit hcop hpers hlow) l' l a ↔ Relieves C l' l a :=
   ⟨fun h => ⟨h.1, h.2, h.3, h.4⟩, fun h => ⟨h.1, h.2, h.3, h.4⟩⟩
 
-/-- **Step 0 against a law** (protection from suffering, P5 in the qualified form judged ex ante, unweighted by
+/-- **Step 1 against a law** (protection from suffering, P5 in the qualified form judged ex ante, unweighted by
 standing). A law fails to protect ex ante if some feasible law spares some being some of its suffering in some state,
 the being does not consent to that suffering, it can expect more under the sparing law (so the suffering is not for its
 own greater good), and no being can expect to suffer under the sparing law as much as this being does under the law (so
@@ -6063,7 +6063,7 @@ theorem not_protectsExAnte_of {l l' : C.Law} (hl' : l' ∈ C.feasible) {s : C.St
   · exact absurd he (not_le.2 hexp)
   · exact absurd hb' (not_le.2 (hno b'))
 
-/-- **Step 0 drops such a law.** If some justified law protects ex ante, a law that does not is not admitted by the
+/-- **Step 1 drops such a law.** If some justified law protects ex ante, a law that does not is not admitted by the
 cascade (core `Contract.cascade_suffering`). -/
 theorem not_mem_cascade_of_not_protects (I : Institutions C) (t : ℝ)
     (h : ∃ l', C.Justified l' ∧ C.ProtectsExAnte l') {l : C.Law} (hl : ¬ C.ProtectsExAnte l) :
@@ -6084,7 +6084,7 @@ theorem mass_pos_of (s₀ : C.State) : 0 < Contract.mass C :=
 /-! ## Habitats (from `Lex.Animals`) -/
 
 /-- **The floor protects the habitat (every weighting).** Under a law that leaves no position below `t` (the
-sustainability floor, step 4 of the cascade), if what the being `a` makes of its share is at most `h` of its place's
+sustainability floor, step 5 of the cascade), if what the being `a` makes of its share is at most `h` of its place's
 environment, then `h` of that environment is at least `t`, in every state: the floor applies to animals, so their
 habitat is protected as the environment of their place. -/
 theorem floor_habitat {t : ℝ} {l : C.Law} (hF : Contract.Floor C t l) {a : W.Being} {h : ℝ → ℝ}
@@ -6902,7 +6902,7 @@ theorem sum_badCount (Srch : Finset W.Being) :
   refine Finset.sum_congr rfl fun s _ => ?_
   split_ifs <;> simp
 
-/-! ## One rate on one base (from `Lex.TaxBases`; Const. Art. 42(1) as a core theorem) -/
+/-! ## One rate on one base (from `Lex.TaxBases`; Const. Art. 131(1) as a core theorem) -/
 
 
 /-- **Premise `RateLaws` (one base, its rate, its revenue paid out).** The laws `law τ` differ only in the rate `τ` on
@@ -6915,7 +6915,7 @@ structure RateLaws (C : Contract W) (G : Finset W.Being) (law : ℝ → C.Law) (
   outside : ∀ τ τ' s b, b ∉ G → C.welfare (law τ) s b = C.welfare (law τ') s b
   sh_nonneg : ∀ b ∈ G, 0 ≤ sh b
 
-/-- **No rate beyond the revenue peak (Const. Art. 42(1); every chooser).** Under `RateLaws`, if a lower rate `τ'`
+/-- **No rate beyond the revenue peak (Const. Art. 131(1); every chooser).** Under `RateLaws`, if a lower rate `τ'`
 raises at least as much revenue as `τ`, every being of the group keeps at least as much of its own activity at `τ'`,
 and some being keeps strictly more, then the law at `τ` is not justified when the law at `τ'` is feasible. A rate on
 the far side of the revenue curve's peak is beaten for some and worse for none. No transfers are needed: the revenue
@@ -7066,7 +7066,7 @@ theorem paretoBetter_on (ω : Weighting W) (l' l : C.Law) : (ω.weigh C).ParetoB
 /-- **(b) Efficiency (P6) does not depend on the weighting.** -/
 theorem efficient_on (ω : Weighting W) (l : C.Law) : (ω.weigh C).Efficient l ↔ C.Efficient l := Iff.rfl
 
-/-- **(b) Step 0 does not depend on the weighting** (protection from suffering is unweighted by standing). -/
+/-- **(b) Step 1 does not depend on the weighting** (protection from suffering is unweighted by standing). -/
 theorem protectsExAnte_on (ω : Weighting W) (l : C.Law) :
     Contract.ProtectsExAnte (ω.weigh C) l ↔ Contract.ProtectsExAnte C l := Iff.rfl
 
@@ -7206,7 +7206,7 @@ theorem pos_add_share {P A : ℝ} (hP : 0 < P) : 0 < P + P / (P + |A|) * A := by
 that is not an animal is no worse off under `l` in any state, and one of them is better off in some state, then some
 admissible weighting (one that scales the animals' chances down) leaves `l` unbeaten by `l'`: the utilitarian chooser
 then strictly prefers `l`. So the veil's protection of animals from harms that are not suffering, for persons' gains,
-always rests on the standing parameter; only step 0 and the floor protect them under every weighting. -/
+always rests on the standing parameter; only step 1 and the floor protect them under every weighting. -/
 theorem weighting_decides {l l' : C.Law} (S : Finset W.Being)
     (hS : ∀ s b, b ∉ S → C.welfare l s b = C.welfare l' s b)
     (hpers : ∀ s, ∀ b ∈ S, W.kind b ≠ .animal → C.welfare l' s b ≤ C.welfare l s b)
@@ -8330,7 +8330,7 @@ theorem justified_of_equal {l : C.Law} (hl : l ∈ C.feasible) {m : ℝ} (heq : 
 
 open Classical in
 /-- **A vote of a group that all favour a law passes it.** If every voter of the nonempty group `V` expects strictly
-more under `l` than under `l'`, the standing-weighted margin of step 5 among `V` for `l` over `l'` is positive. -/
+more under `l` than under `l'`, the standing-weighted margin of step 6 among `V` for `l` over `l'` is positive. -/
 theorem margin_pos_of_all {V : Finset W.Being} (hV : V.Nonempty) {l l' : C.Law}
     (h : ∀ b ∈ V, C.expWelfare l' b < C.expWelfare l b) : 0 < margin C V l l' := by
   unfold margin

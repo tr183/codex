@@ -47,8 +47,8 @@ WHAT IS DERIVED
   (`Tax.inelastic_no_distortion`) and reaches every owner. Beings' earnings are taxed by residence: a convex schedule
   applied source by source taxes a being with income from several sources less than one with the same total from one
   source (`source_schedule_le`, strictly `source_schedule_lt`), so the schedule of Article X5 needs the being's whole
-  income, which only its residence (its register of membership, Const. Art. 38b; for a distributed being its
-  registered domicile, Const. Art. 38) sees.
+  income, which only its residence (its register of membership, Const. Art. 123; for a distributed being its
+  registered domicile, Const. Art. 121) sees.
 
 §4 Transfer pricing (clean). A group buys `M` units from its affiliate in the low-tax place at the transfer price `π`
   (the price between independent parties is `p`). The bases are `base₁`, `base₂`; `groupTax_sub`: overpricing moves
@@ -77,7 +77,7 @@ WHAT IS DERIVED
   every other charge loses for some leaver (too high, it keeps a being whose move gains the world; too low, it lets a
   being leave for a tax saving alone); `exit_idle`: where no leaver lies between, nothing is lost. `F` is the net loss
   to ALL others: the origin's loss less the destination's gain. `netLoss_eq`, `accrued_gains_charge_best`: under one
-  schedule for the being's later income (redistribution at the level containing the mobility, Const. Art. 38d(2);
+  schedule for the being's later income (redistribution at the level containing the mobility, Const. Art. 125(2);
   X11) and a step-up of the basis at arrival, `F` is exactly the tax on the gains accrued before leaving: the exit tax
   on accrued gains only is the efficient charge. `stepup_needed`: where the destination also taxes the gain accrued
   before arrival, the efficient charge falls by the destination's tax on it (no double tax). Veil:
@@ -119,19 +119,19 @@ NOT DERIVABLE, AND THE SUGGESTED RANK (all below the veil; no rule is added abov
 4. The exit charge where the destination's later net taxes are lower (`E' < E`): the efficient charge is `F`, above
    the accrued-gains tax; DERIVED verdict: a charge up to `F`, never a ban. Note: the
    alternative "accrued gains only, always" would protect leaving above the veil (ICCPR 12(2) read as absolute); not
-   adopted as a rule above the veil, adopted as the code's rule because, with X11 and Const. Art. 38d(2) in force,
+   adopted as a rule above the veil, adopted as the code's rule because, with X11 and Const. Art. 125(2) in force,
    `F` equals the accrued-gains tax.
 
 CHOICES MADE
 TI1 the normal return to mobile capital: no source tax; residence taxes it only as Article X7 allows, with a full
 credit for any source tax (CEN); TI2 rents: location-specific rents at source (X4, X10), mobile rents by destination;
-TI3 beings' earnings and gains by residence (membership register, Const. Art. 38b; registered domicile for
-distributed beings, Const. Art. 38), never by citizenship; TI4 transfer pricing: the least-cost shift-proof rule, DEFAULT
+TI3 beings' earnings and gains by residence (membership register, Const. Art. 123; registered domicile for
+distributed beings, Const. Art. 121), never by citizenship; TI4 transfer pricing: the least-cost shift-proof rule, DEFAULT
 as item 1; TI5 CFC rules as look-through of entities abroad for the income the residence taxes (earnings, gains above
 the normal return, rents not taxed at source), with a credit for source tax; or an interest charge on deferral; TI6
 exit taxes: the tax on gains accrued while resident, deemed realized at departure, payment deferred on security with
 interest at the normal return, the destination stepping the basis up to the value at arrival; no other charge for
-leaving where X11 and Art. 38d(2) are in force; TI7 minimum taxes on mobile rents by enforced treaty (X11), automatic
+leaving where X11 and Art. 125(2) are in force; TI7 minimum taxes on mobile rents by enforced treaty (X11), automatic
 exchange of information where its cost is below `reach_loss`.
 -/
 import Lex.TaxBases

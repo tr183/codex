@@ -92,22 +92,22 @@ NOT DERIVABLE, AND THE SUGGESTED RANK (no rule above the veil is added)
    only in distribution. DEFAULT below the veil: auction with the proceeds paid per being into the trust (equal-rights
    step; 1/k per copy; no tradable shares for animals).
 2. Contamination where the gain exceeds the weighted expected harm (`et_band`): the choosers split. Where the life is
-   sentient and the harm is suffering, step 0 of the cascade keeps protection; otherwise the legislature decides
+   sentient and the harm is suffering, step 1 of the cascade keeps protection; otherwise the legislature decides
    within the band. Life without standing (below the onset threshold) counts only through its value to beings
    with standing (option value, `CostBenefit.flexible_ge`) and through back contamination (`superior_of_tipping`).
 3. Lossy transfers below equalization (`transfer_band`): the legislature, within the band.
-4. Independence when union and independence are equal (`independence_iff`): step 5, at the smallest level containing
+4. Independence when union and independence are equal (`independence_iff`): step 6, at the smallest level containing
    both bodies, by those affected on both.
 5. The stay rule is the utilitarian's (`stay_util_iff`); for every chooser only on separated moves (Courts).
 6. The width of a zone within its crowding rule, and the debris allowance below the critical density: weighings for
-   the legislature (V1; Weitzman's slopes, `CostBenefit.quota_ge`).
+   the legislature (V3; Weitzman's slopes, `CostBenefit.quota_ge`).
 
 CHOICES MADE
 S1 auction (DEFAULT) or equal shares for celestial resources, slots and spectrum, never first possession or first
 come, first served; S2 rents in trust per being and generation; S3 use rights by auction, charged the rent; S4 zones
 only as crowding rules; S5 absolute liability on surfaces, fault in space, cover as a condition of authorization,
 the authorizing polity answering for the residual; S6 an orbital-use fee at the marginal harm plus a debris cap below
-the critical density (hybrid DEFAULT); S7 precaution exactly as derived, step 0 for sentient life, the band
+the critical density (hybrid DEFAULT); S7 precaution exactly as derived, step 1 for sentient life, the band
 otherwise; S8 E4 per place for colonies; S9 spanning tasks split; S10 independence by the level containing both, an
 enforced treaty required; S11 transfers across planets up to equalization net of carriage; S12 a colony court of last
 resort for urgent matters and a stay rule by the Hand test.
@@ -300,7 +300,7 @@ gets `opPay R h S Z` and every user in `U` gets `userPay v S Z`; under `lc` the 
 `crowd Z h`; every other being fares no worse under `lc`. If the zone covers a site `k` where others' use harms the
 operation not at all and some user values it, `lz` is not justified: `lc` is better for that user and worse for no
 one. A zone may keep others off only where their use would harm the operation (a crowding rule of the commons, as
-Article V1 regulates the commons); beyond that it is appropriation, which the veil rejects (the Outer Space Treaty,
+Article V3 regulates the commons); beyond that it is appropriation, which the veil rejects (the Outer Space Treaty,
 Art. II; the Artemis Accords' safety zones, section 11, read as crowding rules). -/
 theorem zone_not_justified [Nonempty C.State] {lz lc : C.Law} {op : W.Being} {U : Finset W.Being} {R : ℝ}
     {h v : ι → ℝ} {S Z : Finset ι} (hv : ∀ k, 0 ≤ v k) (hlc : lc ∈ C.feasible)
@@ -411,7 +411,7 @@ theorem zone_consistent : ¬ (spaceC Bool Set.univ wZone fun _ _ => 2).Justified
 /-- **The harmlessness of the zoned site is needed.** A zone over a site where others' use would harm the operation by
 2, which the user values at 1: `false` keeps the zone (operator 3, user 0), `true` drops it (operator 1, user 1). Both
 are justified: the utilitarian prefers the zone, the cautious chooser `min (·, 1)` its removal. A zone that is a true
-crowding rule is not rejected by the veil; how wide it may be is a weighing (V1, the legislature). -/
+crowding rule is not rejected by the veil; how wide it may be is a weighing (V3, the legislature). -/
 noncomputable def wZone2 (l : Bool) (_ : Fin 4) (b : B4) : ℝ :=
   if b = 0 then (if l then 1 else 3) else if b = 1 then (if l then 1 else 0) else 1
 
@@ -463,7 +463,7 @@ theorem residual_antitone {p h : ℝ} (hp : 0 ≤ p) : Antitone fun A : ℝ => p
 /-- **The residual vanishes exactly at full cover.** With a positive chance of harm, the authorizing polity pays
 nothing beyond the operator's cover exactly when the cover is at least the harm. So the polity that answers for its
 private operators (Outer Space Treaty, Arts VI and VII) has every reason to make cover of the harm a condition of
-authorization: Article V16's insurance, required by the one who would otherwise pay. -/
+authorization: Article V59's insurance, required by the one who would otherwise pay. -/
 theorem residual_eq_zero_iff {p h A : ℝ} (hp : 0 < p) : p * max (h - A) 0 = 0 ↔ h ≤ A := by
   constructor
   · intro h0
@@ -1568,7 +1568,7 @@ variable {W : World} {C : Contract W}
 /-- **(a) A colony's court of last resort for what cannot wait (every chooser).** Under the round-trip premise and
 premise U, a justified law assigns a matter that must be settled sooner than the round trip from its site to any
 other place (a stay, an urgent injunction, a detention) to a court seated at the site: an appeal to an Earth court
-that takes at least the round trip cannot be the last word on it (Const. Art. 37). -/
+that takes at least the round trip cannot be the last word on it (Const. Art. 120). -/
 theorem Justified.review_at_site (V : Levels C) {delay : Place → Place → ℝ} {site : C.Task → Place}
     {response : C.Task → ℝ} (hD : RoundTrip C V delay site response) (hU : International.UnableBeaten C V)
     {l : C.Law} (hl : C.Justified l) {t : C.Task}

@@ -31,20 +31,20 @@ without the veil. "Given transfers" means the core's premise `Contract.Transfers
    `(1 - p)(e - j)` (`second_verifier_gain`); for independent errors (`j = e²`) by `(1 - p) e (1 - e)`
    (`independent_errors`), positive for `p < 1`, `0 < e < 1` (`independent_gain_pos`). Given transfers the veil adds
    it exactly as the cost–benefit test says (`one_verifier_not_justified`, `two_verifiers_not_justified`).
-7. **Insuring one's own intentional harm (Civil V19).** Cover of the damages for an intentional harm removes the
+7. **Insuring one's own intentional harm (Civil V63).** Cover of the damages for an intentional harm removes the
    deterrence damages give: an insured with any positive gain or malice acts, whatever the harm (`insured_acts`,
    `deterred_iff`); given transfers a law allowing such cover is not justified where damages would otherwise deter an
    act worth less than its harm (`cover_not_justified`).
-8. **Managers' liability for failing to file (Civil V52).** A manager who gains `g` per unit of loss a delay causes the
+8. **Managers' liability for failing to file (Civil V148).** A manager who gains `g` per unit of loss a delay causes the
    creditors, answering for the loss with chance `q` and `f` beyond it, files without delay exactly when
    `g ≤ q (1 + f)` (`delay_deterred_iff`), and without liability delays all it can (`no_liability_delays`); given
    transfers, no liability is not justified where the delay costs the creditors more than it gives the manager
    (`noLiability_not_justified`).
-9. **Creditors who cannot spread risk (Civil V29(2), V57(3)).** Protection that gives a creditor who bears a shortfall
+9. **Creditors who cannot spread risk (Civil V84(2), V153(3)).** Protection that gives a creditor who bears a shortfall
    its expected repayment for certain, leaving the others (who price and spread the risk) no worse, is superior: every
    chooser weakly, a cautious chooser strictly (`undiversified_protection_superior`). Rank and fund, where they give
    every being the same welfare, are judged alike (`justified_iff_of_same_welfare`).
-10. **Prizes with a corruptible funder (Civil V25).** For any chance `q < 1` that the funding office is bad, given
+10. **Prizes with a corruptible funder (Civil V71).** For any chance `q < 1` that the funding office is bad, given
    transfers, and with the diverted prize a transfer within the group, the prize is not justified where
    `d (1 - q) < ex π` (`prize_not_justified`) and the exclusive right is not justified where `ex π < d (1 - q)`
    (`right_not_justified`): Lex.IP's surplus condition holds in the contract for every chooser.
@@ -332,7 +332,7 @@ theorem two_verifiers_not_justified [Nonempty C.State] {G : Finset W.Being} {l1 
 
 end Verifiers
 
-/-! ## 7. Insuring one's own intentional harm (V19) -/
+/-! ## 7. Insuring one's own intentional harm (V63) -/
 
 section IntentionalCover
 
@@ -346,13 +346,13 @@ theorem deterred_iff (g μ D ι : ℝ) : keeps g μ D ι ≤ 0 ↔ g + μ ≤ (1
   unfold keeps
   constructor <;> intro h <;> linarith
 
-/-- **Full cover removes deterrence** (clean; V19): fully insured, a being acts on any positive gain or malice,
+/-- **Full cover removes deterrence** (clean; V63): fully insured, a being acts on any positive gain or malice,
 whatever the harm and the damages. -/
 theorem insured_acts {g μ : ℝ} (D : ℝ) (h : 0 < g + μ) : 0 < keeps g μ D 1 := by
   unfold keeps
   simpa using h
 
-/-- **Cover of one's own intentional harm is not justified** (every chooser, given transfers; V19). Where the act
+/-- **Cover of one's own intentional harm is not justified** (every chooser, given transfers; V63). Where the act
 adds `g - h` to the group's total when done and nothing otherwise, damages equal to the harm deter it uninsured
 (`g + μ ≤ h`), the actor has some gain or malice (`0 < g + μ`), and the act is worth less than its harm (`g < h`), the
 law allowing full cover of the damages for it is not justified against the law excluding such cover. -/
@@ -372,14 +372,14 @@ theorem cover_not_justified [Nonempty C.State] {G : Finset W.Being} {lI lX : C.L
 
 end IntentionalCover
 
-/-! ## 8. Managers' liability for failing to file (V52) -/
+/-! ## 8. Managers' liability for failing to file (V148) -/
 
 section DutyToFile
 
 open Corporations (divert)
 
-/-- **Liability deters delay exactly when the expected sanction covers the gain** (clean; V52, the pattern of
-V32(2)). A manager of an insolvent entity that gains `g` per unit of loss its delay in filing causes the creditors,
+/-- **Liability deters delay exactly when the expected sanction covers the gain** (clean; V148, the pattern of
+V89(2)). A manager of an insolvent entity that gains `g` per unit of loss its delay in filing causes the creditors,
 and answers for that loss, found and proven with chance `q`, with `f` beyond restoring it, has payoff
 `divert g q f d` from a delay costing the creditors `d`; filing at once is a best choice for every possible delay up
 to `D > 0` exactly when `g ≤ q (1 + f)`. -/
@@ -392,7 +392,7 @@ positive gain, every shorter delay pays less than the longest. -/
 theorem no_liability_delays {g f D d : ℝ} (hg : 0 < g) (hd : d < D) : divert g 0 f d < divert g 0 f D :=
   Corporations.no_governance_diverts hg hd
 
-/-- **No liability for failing to file is not justified** (every chooser, given transfers; V52). Where, without
+/-- **No liability for failing to file is not justified** (every chooser, given transfers; V148). Where, without
 liability, the delay costs the creditors `D` and gives the manager `g D`, and with liability that deters it no delay
 occurs, the law without liability is not justified when the delay costs the creditors more than it gives the manager
 (`g < 1`) and `D > 0`. -/
@@ -405,12 +405,12 @@ theorem noLiability_not_justified [Nonempty C.State] {G : Finset W.Being} {lN lL
 
 end DutyToFile
 
-/-! ## 9. Creditors who cannot spread risk (V29(2), V57(3)) -/
+/-! ## 9. Creditors who cannot spread risk (V84(2), V153(3)) -/
 
 section Undiversified
 
 /-- **Protection of a creditor who cannot spread risk is superior** (every chooser weakly, a cautious chooser
-strictly; V29(2), V57(3)). The creditor `o` is owed `v` and bears the shortfall `sf s` without protection. Under
+strictly; V84(2), V153(3)). The creditor `o` is owed `v` and bears the shortfall `sf s` without protection. Under
 protection (a first rank, or a guarantee fund, at the fair price) it gets `v` less the expected shortfall in every
 state. Premise: every other being is no worse off in any state (the creditors who price and spread the risk, and the
 contributors to a fund, are compensated by the price). If the shortfall exceeds its mean in some state, protection
@@ -434,13 +434,13 @@ theorem undiversified_protection_superior {lN lP : C.Law} {o : W.Being} {v : ℝ
 
 end Undiversified
 
-/-! ## 10. Prizes with a corruptible funder (V25) -/
+/-! ## 10. Prizes with a corruptible funder (V71) -/
 
 section Prizes
 
 open IP
 
-/-- **The prize loses where `d (1 - q) < ex π`** (every chooser, given transfers; V25(1)). The funding office is bad
+/-- **The prize loses where `d (1 - q) < ex π`** (every chooser, given transfers; V71(1)). The funding office is bad
 with chance `q < 1` and then withholds the prize, so the least prize that induces creation is `(C - u)/(1 - q)`
 (`IP.Work.leastPrize`). Premise: the group's total in every state is `κ s` plus the work's surplus under the
 instrument (`IP.Work.prizeSurplus` for the prize, `IP.Work.surplus` at the least sufficient term for the right): what
@@ -455,7 +455,7 @@ theorem prize_not_justified [Nonempty C.State] {G : Finset W.Being} {lP lR : C.L
     ¬ C.Justified lP :=
   Transfers.not_justified_of_total hT hlR hout hP hR ((Work.right_better_iff (w := w) hπ hq hu).2 hcond)
 
-/-- **The exclusive right loses where `ex π < d (1 - q)`** (every chooser, given transfers; V25(1)), under the same
+/-- **The exclusive right loses where `ex π < d (1 - q)`** (every chooser, given transfers; V71(1)), under the same
 premise. -/
 theorem right_not_justified [Nonempty C.State] {G : Finset W.Being} {lP lR : C.Law} {κ : C.State → ℝ}
     {w : Work} {ex q : ℝ} (hT : Contract.Transfers C G) (hlP : lP ∈ C.feasible)

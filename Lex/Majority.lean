@@ -60,7 +60,7 @@ NOT DERIVABLE, AND THE SUGGESTED PRIORITY RULES
   the intense minority, a near-maximin chooser the majority). No priority rule above the veil is needed for this (an
   earlier draft proposed one; superseded by the cascade and `Lex.Representation`, CHANGELOG §19, §24): high-stakes
   minority interests are protected by rights bounding the majority, and majority decides only among justified laws.
-  Majority by standing is the last step of the order of decision (`Contract.Decision`, step 5), which picks
+  Majority by standing is the last step of the order of decision (`Contract.Decision`, step 6), which picks
   only from what the veil justifies and the cascade admits; `Lex.Representation` derives the rights that bound it
   (floors and checked vetoes for those without a vote).
 - Ties: the veil is indifferent between a tie passing and failing (`raeTaylor_even`); May's neutrality calls it a

@@ -3,31 +3,31 @@
 
 Results for paragraphs of the civil chapter that the existing modules left open.
 
-1. **Damages for a failure of easy rescue** (Article V47). Damages owed to the victim add to the sanction, so they
+1. **Damages for a failure of easy rescue** (Article V120). Damages owed to the victim add to the sanction, so they
    change a self-interested bystander's choice exactly where the sanction alone does not deter; they enforce the duty
    with less deadweight loss than a sanction alone; and where they induce the rescue the duty with damages is superior.
-2. **The exceptions' gains** (Articles V5e(2), V11e(6), V13a(4), V49a(2), V63(1), V86(3)): a theorem for what each
+2. **The exceptions' gains** (Articles V17(2), V52(6), V56(4), V140(2), V159(1), V186(2)): a theorem for what each
    exception gains, in a clean model.
-3. **The group net gain of an exclusion, in general** (Article V5j(3)): unequal gains, losses and chances.
-4. **Strict joint liability with an insolvent injurer** (Article V11b): the solvent injurer's care.
-5. **Purchase-money priority beyond one model** (Article V48d): the premise `Contract.Saving` derived from the
+3. **The group net gain of an exclusion, in general** (Article V22(3)): unequal gains, losses and chances.
+4. **Strict joint liability with an insolvent injurer** (Article V49): the solvent injurer's care.
+5. **Purchase-money priority beyond one model** (Article V128): the premise `Contract.Saving` derived from the
    lenders' and debtor's positions in every state, and the first lender's situational monopoly.
-6. **Creditors who cannot spread risk, without the premise that the others are no worse** (Articles V29(2), V57(3)):
+6. **Creditors who cannot spread risk, without the premise that the others are no worse** (Articles V84(2), V153(3)):
    every chooser weakly prefers protection when the transfers it makes run from the better-off to the worse-off in
    each state; otherwise a cautious chooser can reject it.
-7. **Damages capped at what the being can pay, against discharge alone** (Article V10(3)).
-8. **Liability rules against property rules** (Article V2(5)): the court's overvaluation against the cost of
+7. **Damages capped at what the being can pay, against discharge alone** (Article V44(3)).
+8. **Liability rules against property rules** (Article V4(5)): the court's overvaluation against the cost of
    bargaining.
-9. **One premise for fraud, duress and lossy transfers** (Articles V8, V8a).
+9. **One premise for fraud, duress and lossy transfers** (Articles V40, V41).
 10. **Reporting wrongdoing at work** (Part XIII, whistleblowers outside tax): protection against retaliation
     widens the reports a worker makes, and raises detection; a report in bad faith stays unprofitable under a
     sanction.
 11. **Lockouts** (Part XIII): under bargaining with full information the right to lock out moves only the division
     of the surplus; a stoppage that happens is a pure loss.
-12. **Premise B of common control, consistent non-trivially** (Article V33): a model in which power differs between
+12. **Premise B of common control, consistent non-trivially** (Article V102): a model in which power differs between
     the laws and welfare follows the power in bad hands.
-13. **Lineage estates and the separation of control from lineage, in one statement** (Article V56).
-14. **A time structure for "forked after the act"** (Article V39(4)): a fork history from which the premise of
+13. **Lineage estates and the separation of control from lineage, in one statement** (Article V152).
+14. **A time structure for "forked after the act"** (Article V112(4)): a fork history from which the premise of
     identity for acts (`Lineages.Identity`) is built, its `shares` being exactly the doer and the copies forked from
     it after the act.
 -/
@@ -46,7 +46,7 @@ open Finset
 
 namespace Lex.CivilGapsII
 
-/-! ## 1. Damages for a failure of easy rescue (Article V47) -/
+/-! ## 1. Damages for a failure of easy rescue (Article V120) -/
 
 section RescueDamages
 
@@ -59,7 +59,7 @@ theorem rescues_damages_iff {c p F q D : ℝ} :
   rw [one_mul]
 
 /-- **Damages change the bystander's choice exactly in the band where the sanction alone does not deter** (Article
-V47): the sanction alone leaves the bystander passive and the sanction with damages makes it rescue iff
+V120): the sanction alone leaves the bystander passive and the sanction with damages makes it rescue iff
 `p F < c ≤ p F + q D`. -/
 theorem damages_change_iff {c p F q D : ℝ} :
     (¬ CriminalGeneral.Rescues c p F ∧ CriminalGeneral.Rescues c 1 (p * F + q * D)) ↔
@@ -106,7 +106,7 @@ theorem rescueAt_of_damages {lN lD : C.Law} {s : C.State} {r v : W.Being} {w c H
   refine ⟨by linarith, by linarith, by linarith⟩
 
 /-- **Damages for a failure of easy rescue: the law with them is superior, and the law without them is not justified
-(every chooser weakly, the utilitarian strictly)** (Article V47). Two beings of equal standing; in each state either
+(every chooser weakly, the utilitarian strictly)** (Article V120). Two beings of equal standing; in each state either
 nothing changes for them, or one is in peril and the other, whom only the damages make act (`damages_change_iff`),
 rescues at a cost `c s ≤ H s` it bears from welfare `w s`, while the victim is spared the harm; in some state the
 rescue costs less than it saves; nobody else is worse off. -/
@@ -134,14 +134,14 @@ end RescueDamages
 
 section Exceptions
 
-/-- **Money and bearer instruments (Article V5e(2)).** For money the holder cannot check title at any proportionate
+/-- **Money and bearer instruments (Article V17(2)).** For money the holder cannot check title at any proportionate
 cost (`kB` high) while the owner guards it at `aO < kB`: putting the loss on the owner, so that the good-faith holder
 of money keeps it even if it was stolen, costs least, strictly where guarding is worth it. -/
 theorem money_exception_gain {aO kB L : ℝ} (h : aO < kB) (hL : aO < L) :
     PropertyII.borne aO L < PropertyII.borne kB L :=
   PropertyII.cheaper_avoider_lt h hL
 
-/-- **Mere conduits (Article V11e(6)).** A network that only transmits or caches content cannot remove one item on
+/-- **Mere conduits (Article V52(6)).** A network that only transmits or caches content cannot remove one item on
 notice (`ν = 0`: notice removes no unlawful harm it carries); notice and takedown imposed on it then only loses lawful
 content wrongly removed and costs the procedure, so it is never better than immunity, and worse where it costs
 something. -/
@@ -156,7 +156,7 @@ theorem conduit_immunity_strict {q v H φ κ c : ℝ} (hlaw : 0 ≤ (1 - q) * v 
   have h := Intermediaries.nt_sub_imm q v H 0 φ κ c
   linarith
 
-/-- **Development risks (Article V13a(4)).** Where no knowledge available when the product was put into circulation
+/-- **Development risks (Article V56(4)).** Where no knowledge available when the product was put into circulation
 could have revealed the defect, no care the producer can take lowers the chance of harm (`Δb = 0`); liability then
 deters no costly care, whatever the producer's assets and the harm. It only insures, which buyers can do themselves. -/
 theorem devRisk_no_deterrence {c q A h : ℝ} (hc : 0 < c) : ¬ CostBenefit.Deters c 0 q A h := by
@@ -165,7 +165,7 @@ theorem devRisk_no_deterrence {c q A h : ℝ} (hc : 0 < c) : ¬ CostBenefit.Dete
   rw [zero_mul] at this
   linarith
 
-/-- **Products outside approval (the exception to Article V13a(4)).** Where the seller cannot be deterred by
+/-- **Products outside approval (the exception to Article V56(4)).** Where the seller cannot be deterred by
 liability, the approval test with all its costs beats liability exactly when it costs less than the harm it prevents
 and the suits it saves (`Health.approval_iff`). -/
 theorem outsideApproval_gain {c Δb q A h p₀ p₁ k r e lag : ℝ} (hnd : ¬ CostBenefit.Deters c Δb q A h)
@@ -173,7 +173,7 @@ theorem outsideApproval_gain {c Δb q A h p₀ p₁ k r e lag : ℝ} (hnd : ¬ C
     Health.costApprove c p₁ h r e lag < CostBenefit.costLiab c p₀ p₁ h k (CostBenefit.liabCare c Δb q A h) :=
   Health.approval_iff.2 (Or.inl ⟨hnd, hlt⟩)
 
-/-- **Contemporaneous exchanges and ordinary-course payments (Article V49a(2)).** A payment `t` for new value `v = t`
+/-- **Contemporaneous exchanges and ordinary-course payments (Article V140(2)).** A payment `t` for new value `v = t`
 never lowers what the other creditors receive: avoiding it gains them nothing, and would deter the dealings that keep
 the debtor's business going. -/
 theorem exchange_not_harmful (A D t : ℝ) : ¬ min (A - t + t) D < min A D := by
@@ -181,7 +181,7 @@ theorem exchange_not_harmful (A D t : ℝ) : ¬ min (A - t + t) D < min A D := b
   rw [CorporationsII.transfer_harm_iff] at h
   exact lt_irrefl t h.1
 
-/-- **Maintenance only for need the union caused (Article V63(1)).** A duty to support a former member in need the
+/-- **Maintenance only for need the union caused (Article V159(1)).** A duty to support a former member in need the
 union did not cause is a cost `m > 0` attached to forming a union; a member values a union at `u`. Some unions worth
 forming (`0 < u`) are then not formed (`u - m ≤ 0`), while support for need the union caused compensates a loss the
 union itself made (`Family.cohen`). -/
@@ -194,7 +194,7 @@ theorem unionCaused_gain {q R : ℝ} (hq : 0 < q) (hq1 : q ≤ 1) (hR : 0 < R) :
     ∃ k, 0 < k ∧ k < R ∧ (1 - q) * R - k < 0 ∧ 0 < R - k :=
   Family.cohen hq hq1 hR
 
-/-- **Self-settled trusts (Article V86(3)).** A settlor that puts `t` of its own assets in a trust for itself and
+/-- **Self-settled trusts (Article V186(2)).** A settlor that puts `t` of its own assets in a trust for itself and
 receives nothing for them (`v = 0`) harms its creditors exactly when it gives something and is left unable to pay
 (`CorporationsII.transfer_harm_iff`): the shield is a transfer from the creditors, against whom no notice prices it,
 since the settlor is both the one who borrows and the one who shields. -/
@@ -203,7 +203,7 @@ theorem selfSettled_harm_iff {A D t : ℝ} : min (A - t + 0) D < min A D ↔ 0 <
 
 end Exceptions
 
-/-! ## 3. The group net gain of an exclusion, in general (Article V5j(3)) -/
+/-! ## 3. The group net gain of an exclusion, in general (Article V22(3)) -/
 
 section ExclusionGeneral
 
@@ -265,7 +265,7 @@ theorem ExclusionG.regressive (hE : ExclusionG C I M lo lz g d mid) : Contract.R
       exact ⟨fun h => absurd h (lt_irrefl _), fun h => absurd h (lt_irrefl _)⟩
 
 /-- **An exclusion whose weighted cost to the movers is at least its weighted gain to the incumbents is not justified
-(every chooser), in general** (Article V5j(3)): some mover loses, and
+(every chooser), in general** (Article V22(3)): some mover loses, and
 `∑_{I} chance · g ≤ ∑_{M} chance · d`. -/
 theorem ExclusionG.not_justified (hE : ExclusionG C I M lo lz g d mid) (hlo : lo ∈ C.feasible)
     {b₀ : W.Being} (hb₀ : b₀ ∈ M) (hd₀ : 0 < d b₀) [Nonempty C.State]
@@ -279,7 +279,7 @@ theorem ExclusionG.not_justified (hE : ExclusionG C I M lo lz g d mid) (hlo : lo
 
 end ExclusionGeneral
 
-/-! ## 4. Strict joint liability with an insolvent injurer (Article V11b) -/
+/-! ## 4. Strict joint liability with an insolvent injurer (Article V49) -/
 
 section InsolventInjurer
 
@@ -287,7 +287,7 @@ variable {α β : Type*}
 
 open Contract in
 /-- **With one injurer unable to pay, joint and several strict liability gives the solvent one the efficient
-response** (Article V11b(1)). Injurer `B` has no assets; under joint and several strict liability the victim recovers
+response** (Article V49(1)). Injurer `B` has no assets; under joint and several strict liability the victim recovers
 the whole expected harm `π a b · h` from `A`, whose cost is then `ca a + π a b · h`: for any care `b` of the insolvent
 injurer, `A` minimizes its own cost exactly when it minimizes the social cost given `b`. -/
 theorem joint_insolvent_efficient_response {ca : α → ℝ} {cb : β → ℝ} {π : α → β → ℝ} {h : ℝ} {b : β} {a : α} :
@@ -299,7 +299,7 @@ theorem joint_insolvent_efficient_response {ca : α → ℝ} {cb : β → ℝ} {
   rw [e, Torts.minimizes_add_const]
 
 open Contract in
-/-- **Several liability leaves the solvent injurer more risk** (Article V11b(1)): under several liability it bears
+/-- **Several liability leaves the solvent injurer more risk** (Article V49(1)): under several liability it bears
 only its share `θ < 1` of the harm, the insolvent injurer's share going unpaid; its chosen risk is then at least the
 risk it chooses under joint and several liability. -/
 theorem several_insolvent_more_risk {ca : α → ℝ} {π : α → β → ℝ} {h θ : ℝ} (hh : 0 < h) (hθ : θ < 1) {b : β}
@@ -316,7 +316,7 @@ theorem insolvent_undeterred {cb : β → ℝ} {π : β → ℝ} {b : β} :
 
 end InsolventInjurer
 
-/-! ## 5. Purchase-money priority beyond one model (Article V48d) -/
+/-! ## 5. Purchase-money priority beyond one model (Article V128) -/
 
 section PurchaseMoney
 
@@ -382,21 +382,21 @@ theorem PMFinance.saving (h : PMFinance C lN lP f n d A V D I w) :
     exact ⟨s, sub_pos.2 (firstPM_gt hs1 hs2)⟩
 
 /-- **The law without purchase-money priority is not justified (every chooser, no transfers needed), in general**
-(Article V48d): wherever the positions are as in `PMFinance`, through `CommercialFinance.noPM_not_justified`. -/
+(Article V128): wherever the positions are as in `PMFinance`, through `CommercialFinance.noPM_not_justified`. -/
 theorem PMFinance.not_justified (h : PMFinance C lN lP f n d A V D I w) (hf : lP ∈ C.feasible) :
     ¬ C.Justified lN :=
   noPM_not_justified h.saving hf
 
 end PurchaseMoney
 
-/-! ## 6. Creditors who cannot spread risk (Articles V29(2), V57(3)) -/
+/-! ## 6. Creditors who cannot spread risk (Articles V84(2), V153(3)) -/
 
 section Spread
 
 variable {W : World} {C : Contract W}
 
 /-- **Protection of a creditor who cannot spread risk, without the premise that the others are no worse off in
-every state** (Articles V29(2), V57(3); every chooser weakly). The protected creditor `o` is owed `v` and bears the
+every state** (Articles V84(2), V153(3); every chooser weakly). The protected creditor `o` is owed `v` and bears the
 shortfall `sf s` without protection; with protection it bears the fixed price `m`, and a creditor `d` that spreads the
 risk bears the difference `sf s - m` (paying where the shortfall is large, keeping the price where it is small). The
 two have equal chance. Where in each state the transfer runs from the better-off to the worse-off without overshooting
@@ -429,7 +429,7 @@ theorem spread_can_hurt :
 
 end Spread
 
-/-! ## 7. Damages capped at what the being can pay (Article V10(3)) -/
+/-! ## 7. Damages capped at what the being can pay (Article V44(3)) -/
 
 section Cap
 
@@ -441,7 +441,7 @@ theorem cap_same_recovery (X A : ℝ) : min X A = X - max (X - A) 0 := by
   · rw [min_eq_left h, max_eq_right (by linarith)]; ring
   · rw [min_eq_right h, max_eq_left (by linarith)]; ring
 
-/-- **The cap saves the discharge procedure** (Article V10(3)). The leaving being keeps `A - min X A` under the cap;
+/-- **The cap saves the discharge procedure** (Article V44(3)). The leaving being keeps `A - min X A` under the cap;
 under discharge alone it keeps the same less the cost `k ≥ 0` of the procedure (and the stigma it carries) whenever
 the damages exceed its assets. So the cap is never worse for the being, and the counterparty recovers the same
 (`cap_same_recovery`). -/
@@ -450,14 +450,14 @@ theorem cap_ge_discharge {X A k : ℝ} (hk : 0 ≤ k) :
   split_ifs <;> linarith
 
 /-- Strictly, where the damages exceed the assets and the procedure costs something. Where nothing is lost by
-discharge (`k = 0`) the cap adds nothing to Article V53: it states its result. -/
+discharge (`k = 0`) the cap adds nothing to Article V149: it states its result. -/
 theorem cap_gt_discharge {X A k : ℝ} (hk : 0 < k) (hX : A < X) :
     A - min X A - (if A < X then k else 0) < A - min X A := by
   rw [ite_eq_left hX]; linarith
 
 end Cap
 
-/-! ## 8. Liability rules against property rules (Article V2(5)) -/
+/-! ## 8. Liability rules against property rules (Article V4(5)) -/
 
 section LiabilityProperty
 
@@ -471,7 +471,7 @@ the court's overvaluation. A taking worth less than the award does not happen; t
 noncomputable def lossLiability (vA vB ε : ℝ) : ℝ := if vA < vB ∧ vB < vA + ε then vB - vA else 0
 
 /-- **Where the court's overvaluation is at most the cost of bargaining, the liability rule loses no more** (Article
-V2(5)): `lossLiability ≤ lossProperty` whenever `ε ≤ t`, with `0 ≤ t`. -/
+V4(5)): `lossLiability ≤ lossProperty` whenever `ε ≤ t`, with `0 ≤ t`. -/
 theorem liability_le_of_err_le {vA vB t ε : ℝ} (ht : 0 ≤ t) (hεt : ε ≤ t) :
     lossLiability vA vB ε ≤ lossProperty vA vB t := by
   unfold lossLiability lossProperty
@@ -488,7 +488,7 @@ theorem liability_lt_of_large {vA vB t ε : ℝ} (ht : 0 < t) (hεt : ε ≤ t) 
   rw [ite_eq_right (fun h => by linarith [h.2]), max_eq_left (by linarith), min_eq_right (by linarith)]
   exact ht
 
-/-- **Where the court overvalues by more than bargaining costs, the property rule can lose less** (Article V2(5)):
+/-- **Where the court overvalues by more than bargaining costs, the property rule can lose less** (Article V4(5)):
 a taking worth between `t` and `ε` happens under the property rule at the cost `t` and not at all under the liability
 rule. -/
 theorem property_lt_of_err_gt {vA vB t ε : ℝ} (ht : 0 ≤ t) (h1 : vA + t < vB) (h2 : vB < vA + ε) :
@@ -507,7 +507,7 @@ theorem property_free_best (vA vB ε : ℝ) : lossProperty vA vB 0 ≤ lossLiabi
 
 variable {W : World} {C : Contract W}
 
-/-- **In the contract, given transfers, the rule that loses more is not justified (every chooser)** (Article V2(5)).
+/-- **In the contract, given transfers, the rule that loses more is not justified (every chooser)** (Article V4(5)).
 The holder and the taker share a total `κ s` less the rule's loss; nobody else is worse off under the other rule.
 With `liability_lt_of_large` or `property_lt_of_err_gt` this decides the choice wherever the court's error and the
 cost of bargaining can be compared; which is larger is empirical. -/
@@ -520,7 +520,7 @@ theorem lossier_rule_not_justified [Nonempty C.State] {G : Finset W.Being} {lX l
 
 end LiabilityProperty
 
-/-! ## 9. One premise for fraud, duress and lossy transfers (Articles V8, V8a) -/
+/-! ## 9. One premise for fraud, duress and lossy transfers (Articles V40, V41) -/
 
 section DefectiveTransfer
 
@@ -534,8 +534,8 @@ point is that, read with `when s` the states in which the perpetrator is bad, it
 abbrev DefectiveTransfer (C : Contract W) (x y : W.Being) (lE lV : C.Law) (when : C.State → Prop) : Prop :=
   ContractsII.LossyTransfer C x y lE lV when
 
-/-- **A defective transfer in the states where the perpetrator is bad is a consent defect** (Article V8): the one
-premise gives `Contracts.ConsentDefect` as well as `ContractsII.LossyTransfer` (Article V8a). -/
+/-- **A defective transfer in the states where the perpetrator is bad is a consent defect** (Article V40): the one
+premise gives `Contracts.ConsentDefect` as well as `ContractsII.LossyTransfer` (Article V41). -/
 theorem DefectiveTransfer.consentDefect {x y : W.Being} {lE lV : C.Law}
     (h : DefectiveTransfer C x y lE lV (C.bad · x)) : Contracts.ConsentDefect C x y lE lV :=
   ⟨h.loser, fun s hs => (h.loss s hs).le, h.other, h.rest⟩
@@ -609,7 +609,7 @@ noncomputable def splitE (S dW dE : ℝ) : ℝ := dE + (S - dW - dE) / 2
 /-- **The right to lock out moves only the division.** Whatever the threat points, the parties together get the whole
 surplus: a right that raises the employer's threat point changes who gains, not how much is made. Given transfers the
 contract does not choose between the right and its absence on this ground; the question belongs to the redistribution
-(as Article V2(3) for assignments). -/
+(as Article V4(3) for assignments). -/
 theorem lockout_total (S dW dE : ℝ) : splitW S dW dE + splitE S dW dE = S := by
   unfold splitW splitE; ring
 
@@ -627,7 +627,7 @@ theorem stoppage_loss {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) : (1 - τ) * S < 
 
 end Lockout
 
-/-! ## 12. Premise B consistent non-trivially (Article V33) -/
+/-! ## 12. Premise B consistent non-trivially (Article V102) -/
 
 section BadHandsModel
 
@@ -670,7 +670,7 @@ noncomputable abbrev cB : Contract world2 :=
 def ownerB : Fin 2 ⊕ Unit → Fin 2 := fun h => Sum.elim id (fun _ => 0) h
 
 open Classical in
-/-- **Premise B holds non-trivially, with premise L** (Article V33). In `cB` welfare is `10` less five times the
+/-- **Premise B holds non-trivially, with premise L** (Article V102). In `cB` welfare is `10` less five times the
 economic power in bad hands; the two laws spread power differently, the power in bad hands differs between them, and
 so does every being's welfare. -/
 theorem badHands_nontrivial :
@@ -691,13 +691,13 @@ theorem badHands_nontrivial :
 
 end BadHandsModel
 
-/-! ## 13. Lineage estates and control, in one statement (Article V56) -/
+/-! ## 13. Lineage estates and control, in one statement (Article V152) -/
 
 section LineageEstate
 
 variable {W : World} {C : Contract W}
 
-/-- **One statement of the lineage estate** (Article V56). For two copies `e`, `b` of one lineage and any control
+/-- **One statement of the lineage estate** (Article V152). For two copies `e`, `b` of one lineage and any control
 map: they are under common control, so debts incurred while both were under the lineage's control fall into one
 estate (`Insolvency.copies_one_estate`, (1) and (2): forking or emancipating sheds nothing); and they are under the
 same owner exactly when one controller decides for both, so once `e` is emancipated (its controller differs) the debts
@@ -715,7 +715,7 @@ theorem lineage_estate_pays {k : ℕ} (a : Fin k → ℝ) (ha : ∀ i, 0 ≤ a i
 
 end LineageEstate
 
-/-! ## 14. A time structure for "forked after the act" (Article V39(4)) -/
+/-! ## 14. A time structure for "forked after the act" (Article V112(4)) -/
 
 section Timeline
 
@@ -746,7 +746,7 @@ theorem Timeline.After.lineage {t : ℕ} {b c : W.Being} (h : T.After t b c) : W
   | refl => rfl
   | step _ hp _ ih => exact (T.lineage_parent _ _ hp).trans ih
 
-/-- **The identity premise built from the fork history** (Article V39(4)): the copies that answer for a deed are the
+/-- **The identity premise built from the fork history** (Article V112(4)): the copies that answer for a deed are the
 doer and every copy forked from it, or from such a copy, after the act. Its fields hold by construction. -/
 def Timeline.identity (T : Timeline W) : Lineages.Identity W where
   Deed := Timeline.Deed W

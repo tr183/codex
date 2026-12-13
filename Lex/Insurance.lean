@@ -61,7 +61,7 @@ once) unless it says otherwise.
   under G2 every actor's expected fraud cost is the same (`fraud_cost_eq`). Where a trait observable from creation
   carries cost information and pooled voluntary cover would unravel, pricing on it beats the unravelled market
   (`rated_beats_unravelled`, being by being): the insurance before birth against such traits is the redistribution of
-  C-41 and the mandatory basic policy, not the premium of voluntary cover.
+  C-129 and the mandatory basic policy, not the premium of voluntary cover.
 * (e) **Moral hazard and deductibles** (006.37, 004.24(b); Pauly 1968, Shavell 1979). Under full cover care never pays
   (`pauly`; `flatPremium_minimizes`, from `Torts.flat_premium_iff`); a premium rated on observable care makes the
   insured choose efficient care (`ratedPremium_efficient`, from `Torts.rated_premium_iff`); a deductible induces care
@@ -113,7 +113,7 @@ axiom of `Lex.Axioms` holds in them, and G3 holds in each.
    pool may unravel (`unravels`) or survive; not derivable in general. Rank: a ban on pricing test results as a DEFAULT, with a sum
    insured set by the legislature above which results of tests already taken are disclosed.
 3. Where pooled voluntary cover on an observable cost-relevant trait would survive without a mandate, `Pool` prefers it;
-   whether the legislature extends community rating to such a line is the majority's (step 5).
+   whether the legislature extends community rating to such a line is the majority's (step 6).
 4. Lineages of different sizes: the veil's pool condition is chance-weighted, the insurer's budget per policy; they agree
    when risk does not vary with lineage size. Not further derived.
 
@@ -718,7 +718,7 @@ theorem traitRating_not_justified {α : Type*} [Nonempty C.State] {G : Finset W.
     (hdiff : q < ρ (τ b₀)) (hf : lB ∈ C.feasible) : C.Superior lB lT ∧ ¬ C.Justified lT :=
   testPricing_not_justified (π := fun b => ρ (τ b)) hT hB hbud hout hb₀ hdiff hf
 
-/-- **(d) Kind-blind rating (Const. Art. 5).** The case of `traitRating_not_justified` with the trait the being's kind:
+/-- **(d) Kind-blind rating (Const. Art. 8).** The case of `traitRating_not_justified` with the trait the being's kind:
 a premium by kind (individual, AI, merged being, animal) without cost information is rejected. -/
 theorem kindRating_not_justified [Nonempty C.State] {G : Finset W.Being} {lT lB : C.Law} {a q : ℝ}
     (ρ : Kind → ℝ) (hT : ∀ s, ∀ b ∈ G, C.welfare lT s b = a - ρ (W.kind b))

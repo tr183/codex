@@ -318,7 +318,7 @@ theorem selfRegarding_curtailment_fails (D : Disapproval C) {compt : C.State →
     ⟨fun s c hc => D.welfare_le_of_only hOnly s c hc, hinc⟩
   ⟨Lineages.not_weighedStrict hx hf hP, Lineages.not_exAnteStrict hx hf hP⟩
 
-/-- **(a) ... and the cascade drops it** whenever some law left after step 0 passes the freedom step. -/
+/-- **(a) ... and the cascade drops it** whenever some law left after step 1 passes the freedom step. -/
 theorem selfRegarding_not_in_cascade (D : Disapproval C) (I : Institutions C) (t : ℝ)
     (hex : ∃ l' ∈ Contract.cascadeSuffering C, C.WeighedFreedomStrict I.competent I.lift l') {l : C.Law}
     {b : W.Being} {x : W.Liberty} (hx : ¬ C.free l b x) (hf : I.lift l b x ∈ C.feasible)
@@ -372,7 +372,7 @@ variable {W : World} {C : Contract W}
 `after` is `b`'s welfare as judged by the values it has under the law (what it reports); `prior` is its welfare as
 judged by the values it had before the alteration. The veil counts `after` where nothing was altered, and `prior`
 where `b` was altered while it could judge its own good. Where `b` cannot judge its own good, guardianship decides
-(Art 7(3)), and the premise says nothing. -/
+(Art 13(3)), and the premise says nothing. -/
 structure ValuesJudged (C : Contract W) (compt : C.State → W.Being → Prop)
     (altered : C.Law → C.State → W.Being → Prop) where
   after : C.Law → C.State → W.Being → ℝ
@@ -394,7 +394,7 @@ theorem ValuesJudged.harm {compt : C.State → W.Being → Prop} {altered : C.La
 V, if under `lA` the actor `k`, when bad, alters `b` (which can then judge its own good) to `b`'s loss by its prior
 values, `b` is never better off under `lA` than under `lN`, and no other being is better off (the alterer's gain is
 malice), then `lA` is not justified. Guardianship and a sanction under R4 (a capability restriction for an AI that
-offended, R5) are the exceptions, governed by Art 7(3) and the criminal chapter. -/
+offended, R5) are the exceptions, governed by Art 13(3) and the criminal chapter. -/
 theorem alteration_rejected {compt : C.State → W.Being → Prop} {altered : C.Law → C.State → W.Being → Prop}
     (V : ValuesJudged C compt altered) {lA lN : C.Law} {k b : W.Being} (hk : W.actor k) (hN : lN ∈ C.feasible)
     (hle : ∀ s, C.welfare lA s b ≤ C.welfare lN s b)
@@ -635,7 +635,7 @@ theorem spheres_pareto_optimal {A B : Type*} {v₁ : A → ℝ} {v₂ : B → �
 superiority is irreflexive and transitive (so it has no cycle), a Pareto improvement is superior, and with finitely
 many feasible laws, at least one, some law is justified. By Sen's theorem such a rule cannot also make individuals
 decisive over spheres at every profile. The code's liberties are not imposed on every profile: each is derived for the
-one contract the veil faces (Art 6's weighing), and a contract may trade spheres (Gibbard's waiver: a law forbidding a
+one contract the veil faces (Art 12's weighing), and a contract may trade spheres (Gibbard's waiver: a law forbidding a
 trade both sides prefer is beaten by one that allows it). These four facts are what the escape rests on. -/
 theorem veil_escapes_sen {W : World} (C : Contract W) :
     (∀ l, ¬ C.Superior l l) ∧

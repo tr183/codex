@@ -75,7 +75,7 @@ Imports `Lex.Obligations` (`fiduciary_deterred_iff`, `BothSides`, `MistakenPayme
 - The class of harms that triggers the duty to disclose: derived for harm to others the disclosure prevents; the
   threshold of seriousness and of certainty is a weighing (`Models.chill_needed`): DEFAULT serious harm to the person
   or property of others, reasonably certain.
-- The level of the disciplinary sanctions and of the compulsory insurance: the legislature's (step 5).
+- The level of the disciplinary sanctions and of the compulsory insurance: the legislature's (step 6).
 
 **Choices made**: PR1 loyalty enforced by disgorgement plus a fine;
 PR2 conflicts: one counsel or one firm on both sides only with disclosure and informed consent, never in the same

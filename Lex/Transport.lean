@@ -9,7 +9,7 @@ passengers) and 004.90 (maritime private law).
 `eu`, `eu_fair_le`, the model builder `Worlds.Kinds.mk`, and through `Lex.Insolvency` `Lex.Corporations`: premise R,
 `tortShield_not_justified`, `cappedCost`, `minimumCapital_iff`), `Lex.CommercialFinance`
 (`secretLien_not_justified`, with the core's `Contract.Saving`), `Lex.Obligations` (`Attempts`, `RewardedRescue`) and
-`Lex.Cyberspace` (`standards_race_rejected`). Lex.Torts (V13, V16, V17), Lex.TortsII, Lex.Space and Lex.Corporations'
+`Lex.Cyberspace` (`standards_race_rejected`). Lex.Torts (V55, V59, V60), Lex.TortsII, Lex.Space and Lex.Corporations'
 `Priced` are cited where their results are applied unchanged.
 
 **Premises.** The veil (`Contract.Justified`, the one normative axiom); G and G3 (every model has three actors, one bad
@@ -29,7 +29,7 @@ consistent (and, where it can be, needed) in the module that made it; the two ne
    transfers (`unlimitedCargo_not_justified`, through ContractsII's `JointCost`): unlimited liability where the
    declared-value regime is cheaper, and the nautical-fault and fire exemptions (`nauticalFault_not_justified`), which
    put on the cargo a loss the carrier avoids more cheaply.
-2. Passengers (004.89). A cap on liability for death and injury is the tort shield of V30 in another form: rejected,
+2. Passengers (004.89). A cap on liability for death and injury is the tort shield of V87 in another form: rejected,
    every chooser weakly and the utilitarian strictly, where it changes the carrier's care
    (`passengerCap_not_justified`); premise needed (`Models.passengerCap_needed`). Delay: compensation at the passengers'
    loss makes the carrier's choice efficient (`delayCompensation_efficient`); compensation for events outside its
@@ -43,9 +43,9 @@ consistent (and, where it can be, needed) in the module that made it; the two ne
    not where adjustment costs exceed the mean (`Models.costlyAdjustment`: the choosers split).
 4. Limitation of liability (004.90). A limitation fund below the harm under-deters (`limitationFund_underdeters`);
    global limitation against those harmed otherwise than by contract is rejected (`globalLimitation_not_justified`,
-   V30); toward contractual creditors who price it, limitation is V29 (Corporations' `Priced`, cited).
+   V87); toward contractual creditors who price it, limitation is V84 (Corporations' `Priced`, cited).
 5. Maritime liens (004.90). An unregistered lien binding later creditors is rejected where they verify at a cost
-   (`secretMaritimeLien_not_justified`, V48(2)); a lien for salvage (or for necessaries that preserved the ship) ranking
+   (`secretMaritimeLien_not_justified`, V124(2)); a lien for salvage (or for necessaries that preserved the ship) ranking
    first leaves the earlier mortgagee no worse (`salvageLien_no_loss`), and without that rank a salvor of a ship worth
    less than its debt is not paid and does not attempt the rescue (`junior_salvor_unpaid`, `junior_salvor_declines`);
    the law without preservation priority is rejected (`noPreservationPriority_not_justified`).
@@ -58,7 +58,7 @@ consistent (and, where it can be, needed) in the module that made it; the two ne
 8. Flags of convenience (004.90). The local equilibrium of flag-state standards is rejected where standards spill over
    (`flagRace_rejected`, through Cyberspace's `standards_race_rejected`): minimum standards at a level reaching all
    flag states.
-Autonomous carriers: V17 applies unchanged (the operator that decides is the controller, strictly liable and insured;
+Autonomous carriers: V60 applies unchanged (the operator that decides is the controller, strictly liable and insured;
 `Torts.controller_superior`, `Lineages.liability_follows_decider`); nothing new is needed in Lean.
 
 **Not derivable, and the rank suggested** (all below the veil; no rule is added above it).
@@ -71,7 +71,7 @@ Autonomous carriers: V17 applies unchanged (the operator that decides is the con
   lies where it falls (absorption).
 - Whether the rule against killing an innocent to save others (above the veil) covers jettisoning an animal with
   standing to save a ship: left open. No being with standing is ever a general-average
-  sacrifice or contribution (V41).
+  sacrifice or contribution (V114).
 
 **Choices made**: (1) strict carrier liability with a
 default cap per unit not below the ordinary loss of its class, and declared value above it; (2) the nautical-fault and
@@ -83,7 +83,7 @@ collision by proportion of fault; (9) environmental salvage reward counting harm
 (10) life salvage rewarded as a rescue (Obligations' `RewardedRescue`), paid by the shipowner's insurer or the
 victims' fund; (11) flag-state
 minimum standards set at the level reaching all flag states, enforced by port states; (12) autonomous carriers under
-V17, no cap on liability for injury.
+V60, no cap on liability for injury.
 -/
 
 import Lex.ContractsII
@@ -208,12 +208,12 @@ theorem overcompensation_example :
 variable {W : World} {C : Contract W}
 
 /-- **(004.89) A cap on liability for the death or injury of passengers is rejected where it changes the carrier's
-care (every chooser weakly, the utilitarian strictly; V30, Corporations' `tortShield_not_justified`).** Under the cap
+care (every chooser weakly, the utilitarian strictly; V87, Corporations' `tortShield_not_justified`).** Under the cap
 (`lC`) the carrier chooses the care `xA` that minimizes what it bears, and the beings of `G` (who may be passengers,
 carriers' owners or insurers behind the veil) bear on average the social cost of `xA` (premise R). Under unlimited
-liability with compulsory insurance rated on care (`lU`, V16) it chooses efficient care `xs`, and each being of `G`
+liability with compulsory insurance rated on care (`lU`, V59) it chooses efficient care `xs`, and each being of `G`
 bears the social cost of `xs` for sure. If `xA` is not efficient, `lU` is superior and the cap is not justified. A
-passenger cannot spread the risk to its own body as a lender spreads loans, so V29's case for limited liability does
+passenger cannot spread the risk to its own body as a lender spreads loans, so V84's case for limited liability does
 not reach it. Consistent: `Models.passengerCap_consistent`; the inefficiency of `xA` is needed:
 `Models.passengerCap_needed`. -/
 theorem passengerCap_not_justified {c q : X → ℝ} {h : ℝ} {xA xs : X}
@@ -319,12 +319,12 @@ theorem limitationFund_underdeters {c q : X → ℝ} {h A : ℝ} (hA : A < h) {x
 variable {W : World} {C : Contract W}
 
 /-- **(004.90) Global limitation of liability against those harmed otherwise than by contract is rejected (every
-chooser weakly, the utilitarian strictly; V30).** Under global limitation (`lG`) the owner chooses the care `xA` that
+chooser weakly, the utilitarian strictly; V87).** Under global limitation (`lG`) the owner chooses the care `xA` that
 minimizes what it bears up to the fund, and the beings of `G` (owners, crews, passengers, other ships, coastal beings,
 behind the veil) bear on average the social cost of `xA`; under liability up to the harm with compulsory insurance
 rated on care (`lI`) the owner takes efficient care `xs` and every being of `G` bears its social cost for sure. If
 `xA` is not efficient, global limitation is not justified. Toward contractual creditors who price and spread the risk,
-limitation is limited liability (V29; `Corporations.Priced.not_justified`). -/
+limitation is limited liability (V84; `Corporations.Priced.not_justified`). -/
 theorem globalLimitation_not_justified {c q : X → ℝ} {h : ℝ} {xA xs : X}
     (hs : Corporations.EfficientCare c q h xs) (hne : ¬ Corporations.EfficientCare c q h xA) {lG lI : C.Law}
     {G : Finset W.Being} {base : W.Being → ℝ}
@@ -365,7 +365,7 @@ theorem junior_salvor_declines {π c V S D : ℝ} (hVD : V ≤ D) (hS : 0 ≤ S)
 
 variable {W : World} {C : Contract W}
 
-/-- **(004.90) A secret maritime lien is rejected (every chooser, no transfers needed; V48(2), CommercialFinance's
+/-- **(004.90) A secret maritime lien is rejected (every chooser, no transfers needed; V124(2), CommercialFinance's
 `secretLien_not_justified`).** Where later lenders and buyers of a ship protect themselves against liens they cannot
 see by verifying, at a cost passed on to the owner through the price of credit, and a register costs less, the owner
 saves the difference and nobody is worse off (premise `Contract.Saving` (from Lex.CommercialFinance), consistent:

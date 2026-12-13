@@ -13,7 +13,7 @@ WHAT IS DERIVED
    so its value is `(p - q)(H̄ - L̄) - D̄` (`Chamber.value_id_sub`, `Chamber.gain_sub_burden`); it is worth its cost
    exactly when `D̄ < (p - q)(H̄ - L̄)` (`Chamber.worth_iff`), with independent selection `D̄ < p(1 - p)(H̄ - L̄)`
    (`Chamber.worth_iff_indep`). Hence: never worth it with symmetric stakes (`Chamber.not_worth_of_le`); no veto over
-   ordinary laws (`H̄ = L̄`, Article 21(1)) that delays at all (`Chamber.equal_stakes_not_superior`, the utilitarian
+   ordinary laws (`H̄ = L̄`, Article 60(1)) that delays at all (`Chamber.equal_stakes_not_superior`, the utilitarian
    strictly prefers none); chambers selected alike prevent nothing (`Chamber.alike_not_superior`,
    `Chamber.alike_prefers_without`); where worth it with progressive cost, superior and required (`Chamber.superior`,
    `Chamber.not_justified`, every chooser). Separation against fusion (Persson–Roland–Tabellini): the utilitarian value
@@ -41,7 +41,7 @@ WHAT IS DERIVED
    Succession fixed in advance against an ad hoc decision by an office: the exact utilitarian comparison
    (`Succession.value_id_sub`, `Succession.util_fixed_better`), and superior for every chooser where adapting gains
    nothing (`Succession.superior`). A check of form only does not check a bad holder who keeps the forms
-   (`FormCheck.not_superior`): a ceremonial head of state is not one of the checks of Article 25.
+   (`FormCheck.not_superior`): a ceremonial head of state is not one of the checks of Article 67.
 6. **Delegation with content, purpose and extent** (002.54; GG 80; Epstein–O'Halloran): bounds that contain every policy
    some state calls for cost nothing and cut a bad agency's reach, so bounded delegation is superior to open delegation
    (`Delegation.bounded_le`, `Delegation.bounded_superior`, `Delegation.open_not_justified`, every chooser); whether to
@@ -54,11 +54,11 @@ WHAT IS DERIVED
    rule a joint move beats it (`sie_needs_structure`), and without separability the order decides (`order_matters`).
 8. **Vote trading** (002.42): logrolling realizes gains from intensity (`buchanan_tullock`) and can leave everyone worse
    off (`riker_brams`); under the code a law Pareto-worse than a feasible law meeting the priority rules is not admitted by the
-   order of decision nor by step 5, whatever majority assembles it (`not_mem_order_of_better`,
+   order of decision nor by step 6, whatever majority assembles it (`not_mem_order_of_better`,
    `not_mem_decision_of_better`); a vote market prices only the sellers' own losses (`vote_purchase`).
 
 MOVED (deprecated aliases). `Chamber` and `mass_mono` moved to Lex.Checks (`Checks.Chamber`,
-`Checks.mass_mono`); `Beats` to the core (`Lex.Beats`, linked to step 5: `Contract.beats_iff_margin_pos`, and here
+`Checks.mass_mono`); `Beats` to the core (`Lex.Beats`, linked to step 6: `Contract.beats_iff_margin_pos`, and here
 `wmaj_iff_margin`: weighted pairwise majority is a positive standing-weighted margin); `not_mem_order_of_better` and
 `not_mem_decision_of_better` to the core (`Contract.*`, with the list-of-rules form `Contract.not_mem_orderL_of_better`);
 the model builders to Lex.Worlds (`Worlds.Free.*`, with `Worlds.Free.mkOffices` for any offices). The old names stay as
@@ -83,15 +83,15 @@ WHAT IS NOT DERIVABLE, AND THE RANK PROPOSED
 - Whether to delegate (`Models.deleg_bounded_justified` and `Models.deleg_statute_justified`: both justified), the
   parliamentary or presidential form for every chooser (`separation_better` and `fusion_better` turn on `H̄ - L̄`), the
   quorum within (n/2, n], procedural immunity from prosecution, and exceptions to publicity. Rank: below the veil, as
-  DEFAULTS chosen by the legislature at step 5 within the admissible set; the derived bounds (no veto over ordinary
+  DEFAULTS chosen by the legislature at step 6 within the admissible set; the derived bounds (no veto over ordinary
   laws; bounded delegation; votes-only immunity; constructive removal under its premise; succession fixed in advance;
   germane, article-by-article voting with the order fixed in advance) bind as derived.
 
 CHOICES MADE
-- The second chamber's consent is required for the classes of Article 21(2), not for ordinary laws.
+- The second chamber's consent is required for the classes of Article 60(2), not for ordinary laws.
 - DEFAULT parliamentary form with the constructive vote of no confidence; checks on the government come from offices
   outside the majority's control.
-- No procedural immunity from prosecution beyond the ordinary concurrence of a court (Article 26).
+- No procedural immunity from prosecution beyond the ordinary concurrence of a court (Article 68).
 - DEFAULT quorum: a majority of the members.
 -/
 import Lex.Checks
@@ -190,7 +190,7 @@ theorem justified_incompatible {holder : C.Office → W.Being} {K : Control C} {
     ¬ K.Same (holder oL) (holder oE) ∧ holder oL ≠ holder oE :=
   incompatible (Checks.justified_checkedC hj P) honly
 
-/-- **Recusal in concurrence** (Article 26 applied to the organs): if a coercive act needs exactly the offices `o₁`
+/-- **Recusal in concurrence** (Article 68 applied to the organs): if a coercive act needs exactly the offices `o₁`
 and `o₂`, their holders are not under common control. A being may not concur in an act as two offices, nor vote in the
 body that must concur in its own act. -/
 theorem concurrence_incompatible {holder : C.Office → W.Being} {K : Control C} {l : C.Law}
@@ -604,7 +604,7 @@ structure FormCheck (C : Contract W) (holder : C.Office → W.Being) (l l' : C.L
 
 /-- **A check of form does not check a bad holder who keeps the forms** (002.53(d)). If a bad holder's acts are never
 defective in form, the head of state's check stops nothing: every chooser weakly prefers to do without it, and it is
-not superior. The substantive checks of Article 25 must therefore come from other offices; a head of state that holds
+not superior. The substantive checks of Article 67 must therefore come from other offices; a head of state that holds
 only a check of form is not one of them. -/
 theorem FormCheck.not_superior {holder : C.Office → W.Being} {l l' : C.Law} (R : FormCheck C holder l l')
     (hforms : ∀ s, C.bad s (holder R.acting) → ¬ R.defect s) : C.Prefers l l' ∧ ¬ C.Superior l' l := by
@@ -851,7 +851,7 @@ def flip2 (u : Fin 3 → Bool × Bool → ℤ) (q : Bool × Bool) : Bool × Bool
 /-- **Without separability the order of the agenda decides** (002.41(c)). From the status quo "neither measure",
 voting the first issue and then the second adopts the first measure only; voting the second issue first adopts the
 second only. Whoever orders the agenda chooses the outcome, so the order is fixed in advance and the agenda office is
-checked (Article 28). -/
+checked (Article 71). -/
 theorem order_matters : flip2 nonsep (flip1 nonsep (false, false)) = (true, false) ∧
     flip1 nonsep (flip2 nonsep (false, false)) = (false, true) := by
   decide
@@ -899,10 +899,10 @@ theorem vote_purchase {n k : ℕ} {G h : ℝ} (hk : k < n) (hh : 0 < h) (hbuy : 
   exact ⟨by linarith, mul_pos (by linarith) hh, by linarith⟩
 
 open Classical in
-/-- **Weighted majority is step 5's margin**. Let the voters be the beings of `V`,
+/-- **Weighted majority is step 6's margin**. Let the voters be the beings of `V`,
 each weighted by its chance behind the veil (its standing per being), and let each voter strictly prefer one law to
 another exactly when it expects more under it. Then a law beats another by weighted pairwise majority
-(`WeightedVoting.WMaj`) exactly when its standing-weighted margin of step 5 over the other (`Contract.margin`) is
+(`WeightedVoting.WMaj`) exactly when its standing-weighted margin of step 6 over the other (`Contract.margin`) is
 positive. Among voters of equal standing this is the head count `Lex.Beats` (`Contract.beats_iff_margin_pos`,
 `Contract.margin_pos_iff_count`), the form of the worked examples. -/
 theorem wmaj_iff_margin {V : Finset W.Being} (P : WeightedVoting.Profile V C.Law)
@@ -1196,7 +1196,7 @@ theorem rbσ_nonneg (q : Bool × Bool × Bool) (s b : Fin 3) : 0 ≤ rbσ q s b 
 noncomputable abbrev rbC : Contract (humans 3) :=
   mk (by norm_num) (Bool × Bool × Bool) Unit rbσ rbσ_nonneg (fun _ _ _ => ())
 
-/-- **A vote-trading package that leaves everyone worse off is not justified** (Article 22), although successive
+/-- **A vote-trading package that leaves everyone worse off is not justified** (Article 61), although successive
 majorities assemble it (`riker_brams`): passing all three bills is Pareto-worse than passing none. -/
 theorem rb_all_not_justified : ¬ rbC.Justified (true, true, true) := by
   refine Contract.not_justified_of_better (l' := (false, false, false)) (Set.mem_univ _) (fun s b => ?_)

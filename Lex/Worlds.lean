@@ -1785,7 +1785,7 @@ theorem sl_expWelfare (l : L) (b : B) :
   simp only [add_zero, one_mul, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     Nat.cast_ofNat]
 
-/-- **Step 0 in a stateless model**: a law protects ex ante exactly when, whenever another law would spare a being
+/-- **Step 1 in a stateless model**: a law protects ex ante exactly when, whenever another law would spare a being
 some suffering, that being is no better off under it, or some being suffers under it at least as much. -/
 theorem sl_protects_iff (l : L) :
     Contract.ProtectsExAnte (sl L α hα0 hα1 g hg0 hg1 sf hsf) l ↔

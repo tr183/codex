@@ -20,7 +20,7 @@ WHAT IS DERIVED
    (`employment_equal_split_justified`), the instance the text cites.
 
 ARTICLES SUPPORTED. Items 1–2: the equal split of the largest total as a core lemma (Market failures, Part VII;
-Civil, Part XIII, the general lemma). Item 3: Civil Article V0(1), (2) and Tax Article X1(5), whose headline
+Civil, Part XIII, the general lemma). Item 3: Civil Article V1(1), (2) and Tax Article X1(5), whose headline
 `DoubleDistortion.Justified.efficient_rule` now has a model in which its hypotheses all hold. Item 4: Market failures,
 Part VII (model MT).
 
@@ -125,7 +125,7 @@ theorem Rstar_welfare (s : Fin 3) : ∀ b ∈ ({0, 1} : Finset Worlds.Gen3.B3), 
 
 /-- **A justified law exists in the `TaxRule` model** (every chooser): the efficient rule with the replacing income
 tax and the rebate. It gives both types the same welfare at the largest total any feasible regime reaches, and being
-2 is untouched, so the core lemma `Contract.justified_of_equalize_bound` applies. Supports Civil Article V0(1), (2)
+2 is untouched, so the core lemma `Contract.justified_of_equalize_bound` applies. Supports Civil Article V1(1), (2)
 and Tax Article X1(5). -/
 theorem ks_efficient_justified_witness : ksC.Justified Rstar := by
   refine Contract.justified_of_equalize_bound (G := {0, 1}) (m := fun _ => 11 / 8) (w0 := 1) Rstar_feasible

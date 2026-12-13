@@ -4,7 +4,7 @@ Imports only core-v8 modules: `Lex.Bottlenecks` (with `Lex.Concentration`), `Lex
 
 Every chooser means every increasing concave `φ`; a result for fewer says so.
 
-**1. Regulation in the band (Const. Art. 43(4); Chapter 5, Articles M3(1), M3(2), M3(4)).** Under the core's
+**1. Regulation in the band (Const. Art. 132(4); Chapter 5, Articles M3(1), M3(3), M3(6)).** Under the core's
 regulation premise (`Contract.Regulation`: the market law gives every affected being its base plus `m` in every state,
 the regulation its base plus `y s`), a regulation that leaves the affected worse off than the market in some state (the
 capture state that premise G makes possible) is never superior to the market law, whatever its expected outcome
@@ -76,7 +76,7 @@ section Band
 variable {G : Finset W.Being} {lf lr : C.Law} {base : W.Being → ℝ} {m : ℝ} {y : C.State → ℝ}
 
 /-- **A regulation that capture can make worse than the market is never superior to the market law** (Chapter 5,
-Article M3(1); Const. Art. 43(4)). Under the regulation premise, if in some state `s0` (the regulator captured) the
+Article M3(1); Const. Art. 132(4)). Under the regulation premise, if in some state `s0` (the regulator captured) the
 regulation gives the affected less than the market (`y s0 < m`), an exponential chooser with enough risk aversion
 strictly prefers the market law over every long enough horizon, whatever the regulation's expected outcome: the
 regulation is not superior. The affected beings may have different bases. -/
@@ -137,7 +137,7 @@ theorem Regulation.not_superior_of_capture (hR : Contract.Regulation C G lf lr b
       ⟨b0, W.mem_upto.2 hT0, mul_lt_mul_of_pos_left (hin b0 hb0) (C.chance_pos b0)⟩
   exact absurd hT (not_le.2 key)
 
-/-- **The band, in general: neither law is superior** (Chapter 5, Article M3(1); Const. Art. 43(4)). Where the
+/-- **The band, in general: neither law is superior** (Chapter 5, Article M3(1); Const. Art. 132(4)). Where the
 regulation's expected outcome beats the market's (the utilitarian strictly prefers it,
 `Contract.Regulation.utilitarian`) but capture leaves the affected worse off than the market in some state, the market
 law is not superior to the regulation and the regulation is not superior to the market law. -/
@@ -148,7 +148,7 @@ theorem Regulation.incomparable (hR : Contract.Regulation C G lf lr base m y) (h
   obtain ⟨T, h1, h2⟩ := ((hp id chooser_id).and (hR.utilitarian hG hgt)).exists
   exact absurd h1 (not_le.2 h2)
 
-/-- **Both are justified where they are the only feasible laws** (Chapter 5, Article M3(1), (1a)). The general form
+/-- **Both are justified where they are the only feasible laws** (Chapter 5, Article M3(1), (2)). The general form
 of `MarketFailures.Models.band3_both_justified`: in the band, with the market law and the regulation the only feasible
 laws, both are justified. -/
 theorem Regulation.both_justified (hR : Contract.Regulation C G lf lr base m y) (hG : G.Nonempty)
@@ -213,7 +213,7 @@ theorem judged_self_bounds (l' : C.Law) (b : W.Being) (s : C.State) :
     exact ⟨le_rfl, le_max_left _ _⟩
 
 /-- **A law with a uniform expected gain passes the strict freedom step when the protection outweighs the holder's
-value** (the cascade's step 1, `Contract.WeighedFreedomStrict`). Suppose lifting any curtailment of `l` (where the lift
+value** (the cascade's step 2, `Contract.WeighedFreedomStrict`). Suppose lifting any curtailment of `l` (where the lift
 is feasible) gives the welfare of the law `lf`; that `l` gives each being of the finite group `G` the expected gain `D > 0`
 over `lf` and every other being the same welfare; and that the most the freedom is worth to any holder in `G` is `Lb`
 (the expected excess of `lf` over `l`, counted only where positive). If, for each holder `b` in `G`, its chance times
@@ -305,7 +305,7 @@ theorem not_weighedFreedomStrict_of_gain
 
 variable {base : W.Being → ℝ} {m : ℝ} {y : C.State → ℝ} {lr : C.Law}
 
-/-- **A regulation in the band passes the strict freedom step** (Const. Art. 43(4); Chapter 5, Article M3(2)). Under
+/-- **A regulation in the band passes the strict freedom step** (Const. Art. 132(4); Chapter 5, Article M3(3)). Under
 the regulation premise, suppose lifting any curtailment the regulation makes gives the market law's welfare. Let
 `D = Σ prob · y - P m > 0` be the regulation's expected gain per affected being (`P` the total weight of the states), and
 `Lb = Σ prob · max (m - y) 0` the most the freedom can be worth to a holder (its expected gain from the market where the
@@ -330,8 +330,8 @@ theorem Regulation.weighedFreedomStrict (hR : Contract.Regulation C G lf lr base
     congr 2
     ring
 
-/-- **At a tie, or below it, the regulation fails the strict freedom step** (Const. Art. 43(4); Chapter 5, Article
-M3(4)). Under the regulation premise, if the regulation's expected outcome is no better than the market's and it
+/-- **At a tie, or below it, the regulation fails the strict freedom step** (Const. Art. 132(4); Chapter 5, Article
+M3(6)). Under the regulation premise, if the regulation's expected outcome is no better than the market's and it
 curtails a liberty of some being whose lift is feasible and gives the market law's welfare, it does not pass
 `Contract.WeighedFreedomStrict`; the market law, which curtails nothing, passes it
 (`Contract.weighedFreedomStrict_of_free`). The freedom step keeps the market law alone. -/

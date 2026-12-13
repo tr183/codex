@@ -113,7 +113,7 @@ NOT DERIVABLE, and the rank suggested.
   beyond the text" are rejected as absolutes; each holds under its derived condition.
 
 CHOICES MADE.
-- Const. Art. 24a (new): the order of norms and the canons, as derived above.
+- Const. Art. 65 (new): the order of norms and the canons, as derived above.
 - Lex specialis prevails over a later general rule unless the later rule names it as displaced (express displacement);
   the duty to name repeals binds the legislature (implied repeal abolished).
 - Legislative history: only material published before the vote and adopted by, or stated for, the enacting majority

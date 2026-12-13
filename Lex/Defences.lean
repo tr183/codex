@@ -18,7 +18,7 @@ WHAT IS DERIVED
    `Contract.value_id_lt_of_pairs`, `Contract.sum_pair_lt_rest`): the core's pair lemma with the pair chosen state by
    state. Premise `PairShift` (in each state a pair of equal standing
    gets, under one law, a transfer between them that gains nothing) and its verdict (`Contract.PairShift.superior`,
-   `Contract.PairShift.not_justified`: every chooser weakly, the utilitarian strictly). Step 0 against a law
+   `Contract.PairShift.not_justified`: every chooser weakly, the utilitarian strictly). Step 1 against a law
    (`Contract.not_protectsExAnte_of`, `Contract.not_mem_cascade_of_not_protects`).
 1. Self-defence and defence of others (005.10).
    (a) Allowing defence with the least sufficient force is superior to forbidding it, and forbidding it is not
@@ -33,7 +33,7 @@ WHAT IS DERIVED
        (`subjective_claim_undeters`), so the belief is judged by what the evidence shows.
    (d) Defence of others: the same verdict (`defence_of_others`).
    (e) Lethal force for property alone is rejected where the lives it costs are not repaid (every chooser, deep losses:
-       `lethal_for_property_rejected`, model PD); step 0 drops it where the attacker gains nothing ex ante
+       `lethal_for_property_rejected`, model PD); step 1 drops it where the attacker gains nothing ex ante
        (`not_protectsExAnte_of`); its abuse by bad defenders is Lex.PersonalRights' `Exception`.
 2. Necessity, the lesser evil (005.11 (a)). A lesser evil compensated in full by the being saved is superior to the
    prohibition (every chooser; premise N, `LesserEvil.superior`, `LesserEvil.prohibition_not_justified`). With
@@ -45,12 +45,12 @@ WHAT IS DERIVED
      at an equal loss is preferred by every chooser (`lives_for_lives`, model LL): the veil REJECTS the prohibition. A
      deeper loss to one to spare several lesser ones splits the family: the utilitarian prefers the permission,
      `min (·, −2)` the prohibition, and both are justified (models SO and SI).
-   - Step 0 (P5 ex ante, unweighted by standing) settles the split for the prohibition where the innocent is outside
+   - Step 1 (P5 ex ante, unweighted by standing) settles the split for the prohibition where the innocent is outside
      the endangered pool (model SO: the permission fails P5, the cascade admits exactly the prohibition), and for the
      permission where the innocent is drawn from the pool, as in the survival lottery (model SI: the prohibition fails
      P5, the cascade admits exactly the permission).
-   - Step 1 (the strict freedom step): wherever the utilitarian weakly prefers the permission, the prohibition fails it
-     (`prohibition_fails_freedom_step`). In model SO step 0 comes first and keeps the prohibition all the same.
+   - Step 2 (the strict freedom step): wherever the utilitarian weakly prefers the permission, the prohibition fails it
+     (`prohibition_fails_freedom_step`). In model SO step 1 comes first and keeps the prohibition all the same.
    - Under G the exception "kill when you judge it saves more" is abused by bad actors. The rule against it is
      superior for every chooser above the bound `p > tortureBound q e (k S) D A` (deep losses;
      `sacrifice_rule_superior`, model AB), and for every `p` where the judgment is unreliable, `(1 − e) k S ≤ D`
@@ -62,10 +62,10 @@ WHAT IS DERIVED
    no one (premise P0, `Lineages.ProtectsNoOne`: `Lineages.ban_fails`, the one home for `consent_ban_fails`); the
    order of decision and the cascade never admit it (`Lineages.ban_not_in_order`, `consent_ban_not_in_cascade`). Consent must be valid: given without capacity,
    or under fraud or duress, it counts for nothing and the being's losses count in full
-   (`judged_self_of_not_competent`). Killing on request after the soft measures of Const. Art. 7(4) is the case of
+   (`judged_self_of_not_competent`). Killing on request after the soft measures of Const. Art. 13(4) is the case of
    death (`request_ban_fails`): the soft measures are what make P0 hold. Model K1: the veil alone justifies StGB 216's
    ban, the rule against hard paternalism removes it, and the order of decision admits exactly the law that grants the request
-   (`rules_override_veil`). Model K2: where the requester suffers, the veil and step 0 reject the ban as well
+   (`rules_override_veil`). Model K2: where the requester suffers, the veil and step 1 reject the ban as well
    (`request_suffering_model`, `request_ban_fails_P5`). Model K3: without the soft measures the ban meets the priority rules
    (`no_soft_measures`).
 5. Incapacity and intoxication (005.14). (a) Punishing a being that could not be deterred is an idle burden
@@ -110,12 +110,12 @@ NOT DERIVABLE, AND THE SUGGESTED RANK
 - The numbers (the inputs of the Hand threshold, the greatest admissible sanction, the cooling-off period, the
   gravity of duress): their forms are derived; the numbers are DEFAULTs below the veil.
 - Defence against an animal: the pair argument needs equal standing, and an animal is no bad actor. Route: P5 (step
-  0, unweighted by standing) and necessity. [NOT YET DERIVED]
+  1, unweighted by standing) and necessity. [NOT YET DERIVED]
 - The burden of proof on self-defence: each side claims the other was the bad actor, so Lex.Evidence's
   `Burden.on_accusation` points both ways. Suggested: the defender bears the burden of production, the prosecution
-  that of persuasion (K-15). [NOT YET DERIVED]
+  that of persuasion (K-36). [NOT YET DERIVED]
 - Lethal defence of property where deterrence is strong and every being is as likely an owner as a thief: the family
-  can split, step 0 can keep it (each being gains ex ante), and the strict freedom step then keeps it. Only G's abuse
+  can split, step 1 can keep it (each being gains ex ante), and the strict freedom step then keeps it. Only G's abuse
   term rules it out (`Contract.Exception`).
 - A duty to retreat before using force: not modelled.
 
@@ -456,12 +456,12 @@ theorem sacrifice_rule_order (I : Institutions C) (t : ℝ)
     obtain ⟨lR, hR, hnk, o, G, A, hon, lo, hi, q, e, k, S, D, hE, hB, hlh, hrel, hu, hA, hb⟩ := hder lS hS hk
     exact ⟨lR, hR, hnk, sacrifice_rule_superior hE hB hlh hrel hu hA hb⟩
 
-/-- **(b) What step 1 of the cascade gives: in doubt, the permission** (utilitarian, as the step is). The prohibition
+/-- **(b) What step 2 of the cascade gives: in doubt, the permission** (utilitarian, as the step is). The prohibition
 `lP` curtails the liberty `x` of `b` (to kill the innocent to save more), and its lift is the permission. Wherever the
 utilitarian weakly prefers the permission (over every long enough horizon), the prohibition fails the strict freedom
 step: lifting the curtailment, with `b`'s own losses floored, does not lower the veil's expected welfare. So where step
-0 leaves both laws (or neither protects), the strict freedom step drops the prohibition whenever the saving is at least
-the loss in expectation; only the abuse of G (`sacrifice_rule_superior`) or step 0 (models SO and SI) can turn it. -/
+1 leaves both laws (or neither protects), the strict freedom step drops the prohibition whenever the saving is at least
+the loss in expectation; only the abuse of G (`sacrifice_rule_superior`) or step 1 (models SO and SI) can turn it. -/
 theorem prohibition_fails_freedom_step {compt : C.State → W.Being → Prop}
     {lift : C.Law → W.Being → W.Liberty → C.Law} {lP : C.Law} {b : W.Being} {x : W.Liberty}
     (hx : ¬ C.free lP b x) (hf : lift lP b x ∈ C.feasible)
@@ -499,7 +499,7 @@ theorem judged_self_of_not_competent {compt : C.State → W.Being → Prop} {l l
     {s : C.State} (h : ¬ compt s b) : C.judged compt l l' b s b = C.welfare l' s b := by
   simp [Contract.judged, h]
 
-/-- **(a) ... and the cascade drops it** whenever some law left by step 0 passes the freedom step. -/
+/-- **(a) ... and the cascade drops it** whenever some law left by step 1 passes the freedom step. -/
 theorem consent_ban_not_in_cascade (I : Institutions C) (t : ℝ)
     (hex : ∃ l' ∈ Contract.cascadeSuffering C, C.WeighedFreedomStrict I.competent I.lift l') {l : C.Law} {b : W.Being}
     {x : W.Liberty} (hx : ¬ C.free l b x) (hf : I.lift l b x ∈ C.feasible)
@@ -508,7 +508,7 @@ theorem consent_ban_not_in_cascade (I : Institutions C) (t : ℝ)
 
 /-- **(c) Killing on request after the soft measures is no offence.** Read `Lineages.ban_fails` for
 death. `l` bans killing a being at its own request (StGB 216's rule); its lift lets another being, by its own choice,
-kill `b` at `b`'s request once the soft measures of Const. Art. 7(4) are met: capacity checked, information given, a
+kill `b` at `b`'s request once the soft measures of Const. Art. 13(4) are met: capacity checked, information given, a
 cooling-off period, no pressure by others. The soft measures are what make premise P0 hold: in the states in which `b`
 cannot judge its own good (a passing crisis, pressure by others) the lift does not kill `b`, so `b` is no worse off
 there; the killer acts by its own choice; the others lose at most disapproval. Then the ban is hard paternalism: it
@@ -521,7 +521,7 @@ theorem request_ban_fails {compt : C.State → W.Being → Prop} {lift : C.Law �
     ¬ C.WeighedFreedomStrict compt lift l ∧ ¬ C.ExAnteFreedomStrict compt lift l :=
   Lineages.ban_fails hx hf hp
 
-/-- **(c) Where the being suffers, the ban also fails step 0** (P5 ex ante, unweighted by standing): if under the ban
+/-- **(c) Where the being suffers, the ban also fails step 1** (P5 ex ante, unweighted by standing): if under the ban
 `b` suffers (a terminal illness), the law that grants its request spares that suffering, `b` does not consent to the
 suffering, `b` can expect more under that law, and no being can expect to suffer under it as much. -/
 theorem request_ban_fails_P5 {lB lR : C.Law} (hR : lR ∈ C.feasible) {s : C.State} {b : W.Being}
@@ -865,13 +865,13 @@ Person 2 is never among the endangered. -/
 noncomputable def wSO (l : Bool) (_ : Fin 3 × Unit) (b : Fin 3) : ℝ :=
   if l then (if b = 2 then -3 else 0) else (if b = 2 then 0 else -2)
 
-/-- **The family splits, and step 0 settles it for the prohibition, where the innocent is outside the pool (model SO;
+/-- **The family splits, and step 1 settles it for the prohibition, where the innocent is outside the pool (model SO;
 G3).** Both laws are justified: the utilitarian strictly prefers the permission (one loss of 3 against two of 2), the
 chooser `min (·, −2)` strictly prefers the prohibition (the innocent's loss is the deeper). The permission fails P5 ex
 ante (the innocent's suffering is for nobody's equal suffering, and not for its own good: it gains nothing ex ante),
 the prohibition protects; so whatever the institutions and the floor, the cascade admits exactly the prohibition. The
 prohibition curtails person 0's liberty to kill the innocent, and it fails the strict freedom step (the utilitarian
-prefers the permission, `prohibition_fails_freedom_step`); the cascade keeps it all the same, because step 0 comes
+prefers the permission, `prohibition_fails_freedom_step`); the cascade keeps it all the same, because step 1 comes
 first and leaves only it. -/
 theorem split_outside_model :
     ∃ (C : Contract (Worlds.pers 3 kd hna)) (lP lK : C.Law),
@@ -951,7 +951,7 @@ other two. -/
 noncomputable def wSI (l : Bool) (s : Fin 3 × Unit) (b : Fin 3) : ℝ :=
   if l then (if b = s.1 then -3 else 0) else (if b = s.1 then 0 else -2)
 
-/-- **The family splits, and step 0 settles it for the permission, where the innocent is drawn from the pool (model SI;
+/-- **The family splits, and step 1 settles it for the permission, where the innocent is drawn from the pool (model SI;
 G3).** The veil values the two laws exactly as in model SO (both justified: the utilitarian for the permission,
 `min (·, −2)` for the prohibition). But here each being can expect more under the permission (the survival lottery):
 the permission protects ex ante (its suffering is for the being's own greater good, judged ex ante), and the
@@ -1073,9 +1073,9 @@ theorem rules_override_veil :
 ends (0). The others are at 1 under both. -/
 noncomputable def wK2 (l : Bool) (_ : Fin 3 × Unit) (b : Fin 3) : ℝ := if b = 0 then (if l then 0 else -2) else 1
 
-/-- **Where the requester suffers, the veil and step 0 already reject the ban (model K2; every chooser, G3).** The law
+/-- **Where the requester suffers, the veil and step 1 already reject the ban (model K2; every chooser, G3).** The law
 that grants the request is better for the requester and worse for none, so it is superior and the ban is not
-justified; the ban also fails P5 ex ante (step 0), while the law that grants the request protects. -/
+justified; the ban also fails P5 ex ante (step 1), while the law that grants the request protects. -/
 theorem request_suffering_model :
     ∃ (C : Contract (Worlds.pers 3 kd hna)) (lB lR : C.Law),
       BadMinority C ∧ C.Superior lR lB ∧ ¬ C.Justified lB ∧ ¬ C.ProtectsExAnte lB ∧ C.ProtectsExAnte lR := by

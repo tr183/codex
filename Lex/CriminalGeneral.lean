@@ -97,7 +97,7 @@ NOT DERIVABLE, AND THE SUGGESTED PRIORITY RULES
 - Guardians' duties to act: not derived here; they rest on the undertaking (Lex.Contracts) and on guardianship
   (Lex.Family).
 - Rescue of an animal: `EasyRescue` needs equal chances behind the veil; an animal's lower standing breaks it. Such a
-  duty goes through P5 (step 0 of the cascade, unweighted by standing), not derived here.
+  duty goes through P5 (step 1 of the cascade, unweighted by standing), not derived here.
 - `becker_prison_listed` rests on Lex.Criminal's two-person Becker class, which G3 excludes;
   Lex.ThreeActors re-proves it.
 

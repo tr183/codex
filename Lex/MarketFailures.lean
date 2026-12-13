@@ -1724,7 +1724,7 @@ variable {W : World} {C : Contract W}
 `G`: the sellers' owners, their buyers, the rivals) where a conduct the law leaves free lowers the market's surplus
 by `D` (a deadweight loss, a foreclosed efficiency, a wasted cost), and a rule that forbids it there costs `e` to
 administer and obey, the law without the rule is not justified whenever `e < D`: the law with the rule, its gain
-shared out by transfers (Const. Art. 41), is better for some being and worse for none
+shared out by transfers (Const. Art. 129), is better for some being and worse for none
 (`Contract.Transfers.not_justified_of_surplus`). -/
 theorem rule_required [Nonempty C.State] {G : Finset W.Being} {k0 : C.State → ℝ} {lFree lRule : C.Law}
     {x D e : ℝ} (hT : Contract.Transfers C G) (hR : lRule ∈ C.feasible)

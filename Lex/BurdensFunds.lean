@@ -5,7 +5,7 @@ exactly for every chooser.
 Every result is in the general axiom system (`Contract`, every increasing concave chooser). Models show the
 hypotheses are not vacuous.
 
-(1) Who proves that a term could not be read (Chapter 3, Article V9; Courts K16d(1)). On Lex.StandardsBurdens'
+(1) Who proves that a term could not be read (Chapter 3, Article V43; Courts K48(1)). On Lex.StandardsBurdens'
 `BurdenK` (the claimant pays its cost of proof `kC` where the claim is valid, the defendant its cost `kD` where it is
 not; equal positions and chances), the exact conditions for every chooser. Every chooser weakly prefers the burden on
 the defendant exactly when the defendant's proof costs no more and its expected cost of proof is no greater
@@ -195,7 +195,7 @@ theorem prefers_onDefendant_iff_of_lt (hk : B.kC < B.kD) :
 
 open Classical in
 /-- **Every chooser weakly prefers the burden on the defendant exactly when** its proof costs no more and its
-expected cost of proof is no greater, or it never has to prove (Chapter 3, Article V9; Courts K16d(1)). -/
+expected cost of proof is no greater, or it never has to prove (Chapter 3, Article V43; Courts K48(1)). -/
 theorem prefers_onDefendant_iff :
     C.Prefers B.onDefendant B.onClaimant ↔ (B.kD ≤ B.kC ∧ B.kD * B.PN ≤ B.kC * B.PV) ∨ B.PN = 0 := by
   rcases le_or_gt B.kD B.kC with hk | hk

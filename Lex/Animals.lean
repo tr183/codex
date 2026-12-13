@@ -10,15 +10,15 @@ Articles 002.34, 004.31 (the animal part), 004.40, 005.43, 006.25, 006.30, 008.1
 Lex.Suffering, Lex.Freedom, Lex.MarketFailures and Lex.Environment.
 
 The code's position on animals and suffering:
-protection from suffering does not rank above the veil; it is step 0 of the cascade below the veil, placed
+protection from suffering does not rank above the veil; it is step 1 of the cascade below the veil, placed
 first, and a being's lower standing does not discount its suffering there. Animals hold positions behind the veil at
 a lower standing than persons; which animals have standing, and how much, is a parameter of the code. Every result below
 therefore holds for every positive weighting: the general theorems hold in every `Contract`, whatever its `chance`,
 and every model is stated for every chance `α` of the dolphin with `0 < α < 1`.
 
 **What is derived** (general axiom system unless a model is named; "every chooser" = every increasing concave φ).
-1. Step 0 and animals (§1). `Relieves C l' l a`: a feasible law spares the animal `a` some of `l`'s suffering, leaves
-   it better off ex ante, and gives no being as much expected suffering as `a` bears under `l`. Then `l` fails step 0
+1. Step 1 and animals (§1). `Relieves C l' l a`: a feasible law spares the animal `a` some of `l`'s suffering, leaves
+   it better off ex ante, and gives no being as much expected suffering as `a` bears under `l`. Then `l` fails step 1
    (`Relieves.not_protectsExAnte`), is never admitted by the cascade when some justified law protects ex ante
    (`Relieves.not_mem_cascade`), nor by the whole order of decision (`Relieves.not_mem_order`). Gains in goods to
    others never enter. A sufficient condition: `Relieves.of_spare`. The step-0 verdict is blind to standing
@@ -27,17 +27,17 @@ and every model is stated for every chance `α` of the dolphin with `0 < α < 1`
 2. Not things (004.01; model M1). For every α, the "thing" law (a keeper may impose suffering on the animal for its own
    gain in goods) and the "being" law are both justified, the utilitarian strictly prefers the thing law, and the
    cascade admits the being law alone (`thing_model`). The veil alone does not make an animal more than a thing;
-   step 0 does.
+   step 1 does.
 3. Life at its standing (§2, 002.34). Harm for no counted gain is rejected (`harm_without_gain_rejected`, every
    chooser): needless killing, killing for malice (`killing_for_malice_rejected`, premise H of Lex.Lineages), and any
    sanction on the animal itself. Killing for a gain is weighed at the animal's standing: when the gainers start no
    lower than the spared animal, the sparing law is superior exactly when the gain, weighted by the gainers' chances,
    is at most the loss of life weighted by the animal's chance (`killing_net`, `killing_weighed_at_standing`; every
-   chooser, exact). Painless killing is not suffering: step 0 does not reach it. Model M2: the sparing law beats the
+   chooser, exact). Painless killing is not suffering: step 1 does not reach it. Model M2: the sparing law beats the
    killing law exactly when α ≥ 1/2 (`life_model`). Model M4: without the ordering (a subsistence hunt by the
    worst-off) the veil does not reject the hunt even when the standing-weighted loss exceeds the gain
    (`hunt_model`).
-4. Habitat (§3, 002.34, 006.25(b,c), 008.12(c)). Under the sustainability floor (cascade step 4), the environment of
+4. Habitat (§3, 002.34, 006.25(b,c), 008.12(c)). Under the sustainability floor (cascade step 5), the environment of
    the place where an animal lives cannot fall below what its goods need (`floor_habitat`, `floor_habitat_level`); if
    beings depending on it live there in every generation, never in any generation (`floor_protects_habitat`), and every
    law the cascade admits keeps it so when the floor can be met (`cascade_protects_habitat`). Read with any being with
@@ -45,9 +45,9 @@ and every model is stated for every chance `α` of the dolphin with `0 < α < 1`
    premise is consistent in Lex.Environment's animal world (`habitat_consistent`) and, with G3, in M7
    (`habitat_model`).
 5. Trustees and damages (§4, 004.31(b)). Damages that leave the animal's suffering unrelieved (paid to the keeper)
-   fail step 0 against the same damages paid for its relief (`damages_to_keeper_fail_step0`). Higher damages never
+   fail step 1 against the same damages paid for its relief (`damages_to_keeper_fail_step0`). Higher damages never
    raise the expected harm the injurer chooses (`care_mono_damages`), so damages discounted by the animal's standing
-   fail step 0 against undiscounted damages wherever they lead to strictly more expected suffering.
+   fail step 1 against undiscounted damages wherever they lead to strictly more expected suffering.
 6. Keepers (§5, 004.40). Under negligence the keeper keeps at least as many animals as is efficient, strictly more
    where activity matters (`keeper_negligence_excess`, `keeper_negligence_strict`, from Lex.Torts); under strict
    liability its payoff is the social surplus (`keeper_strict_efficient`). The animal is never liable: a sanction on a
@@ -55,7 +55,7 @@ and every model is stated for every chance `α` of the dolphin with `0 < α < 1`
    animal's guardian: the freedom clause for a being that cannot judge its own good is the veil's own verdict
    (`keeper_guardian`, from Lex.Freedom).
 7. Cruelty offences (§6, 005.43). A law permitting cruelty is rejected by the veil where the cruel gain is malice
-   (`cruelty_permit_rejected`, every chooser), and at step 0 whatever the gain (`cruelty_fails_step0`). Damages
+   (`cruelty_permit_rejected`, every chooser), and at step 1 whatever the gain (`cruelty_fails_step0`). Damages
    claimed with chance `p` deter a gain `m` exactly when `m ≤ p D`; with nobody able to sue they deter nothing; the
    least deterring sanction is `m / p`, above the harm when the cruel gain exceeds the expected damages
    (`cruelty_sanction`). For animals WITHOUT standing a ban whose only benefit is others' disapproval is not superior
@@ -67,10 +67,10 @@ and every model is stated for every chance `α` of the dolphin with `0 < α < 1`
    a budget, funding follows Weitzman's ranking (1998): moving funds to a project with a higher ratio of
    (distinctiveness + utility) × survival gain to cost raises the worth (`weitzman_exchange`), so an optimum funds a
    project only when every project of a higher ratio is fully funded (`weitzman_ranking`; utilitarian, linear).
-9. Production and research (§8, 006.30). Suffering imposed for gains in goods fails step 0 (§1; model M1 read as
+9. Production and research (§8, 006.30). Suffering imposed for gains in goods fails step 1 (§1; model M1 read as
    intensive farming). Harms that are not suffering (a painless death, a lost habitat) are priced: the charge that
    aligns the producer with the utilitarian veil is the loss weighted by the ratio of standings (`standing_charge`,
-   with Lex.MarketFailures' `pigou_charge`). Research (model M3, every α): step 0 keeps exactly the refined method
+   with Lex.MarketFailures' `pigou_charge`). Research (model M3, every α): step 1 keeps exactly the refined method
    (the 3Rs) when the research spares human suffering at least equal to what the refined method imposes, and exactly
    no research otherwise, though the crude method is justified by the veil (`research_model_worth`,
    `research_model_not_worth`).
@@ -79,7 +79,7 @@ and every model is stated for every chance `α` of the dolphin with `0 < α < 1`
     (`migratory_neither`), and a subsidiary law assigns its protection to a level reaching the whole range
     (`subsidiary_reaches_range`, `subsidiaryCapable_reaches_range`). A range polity acting alone protects only if its
     own share of the benefit covers the cost (`range_state_underprotects`). Trade that imposes suffering in capture or
-    transport fails step 0 (§1).
+    transport fails step 1 (§1).
 11. Models (§10). Three individuals and a dolphin; one bad individual per state, so bad actors are a minority (G3,
     `badMinority`, `models_badMinority`); the dolphin's chance any `α ∈ (0, 1)`. Every axiom of `Lex.Axioms` holds.
     M1 (thing, or intensive farming), M2 (life), M3 (research, two cases), M4 (subsistence hunt), M5 (veterinary
@@ -87,9 +87,9 @@ and every model is stated for every chance `α` of the dolphin with `0 < α < 1`
 
 **Premises introduced, each consistent and needed.**
 - `Relieves` (a description of the alternative law, not a world fact). Consistent: M1, M3. Its clauses are needed:
-  `better` (M5, `vet_model`: suffering imposed for the animal's own greater good passes step 0, as a guardian's
+  `better` (M5, `vet_model`: suffering imposed for the animal's own greater good passes step 1, as a guardian's
   treatment should) and `below` (M6, `subsistence_model`: suffering imposed to spare a person at least equal
-  suffering passes step 0, P5's qualified form).
+  suffering passes step 1, P5's qualified form).
 - The ordering in `killing_weighed_at_standing` (the gainers start no lower than the spared animal). Consistent: M2.
   Needed: M4 (`hunt_model`).
 - Habitat dependence (`Dependent`). Consistent: Lex.Environment's animal world and M7. Needed in the sense that the
@@ -100,7 +100,7 @@ and every model is stated for every chance `α` of the dolphin with `0 < α < 1`
 
 **Not derivable, and the suggested rank.**
 - A ban on painless killing of an animal with standing for a gain above its standing-weighted loss: the veil
-  justifies the killing (M2 with α < 1/2) and step 0 does not reach it. Suggested rank: no new rule; the veil's
+  justifies the killing (M2 with α < 1/2) and step 1 does not reach it. Suggested rank: no new rule; the veil's
   weighing at standing stands, and the code's parameter (how much standing) decides it.
 - Cruelty to animals without standing, where the only harm is others' disapproval
   (`ban_not_superior_of_disapproval`). Suggested remedy: the code's parameter (extend standing to every sentient animal),
@@ -110,7 +110,7 @@ and every model is stated for every chance `α` of the dolphin with `0 < α < 1`
 - Weitzman's ranking and the exact size of a charge are utilitarian results (linear valuation).
 
 **Choices made**.
-- D1. Step 0 is lexical over goods: suffering imposed on an animal with standing for others' gains in goods is
+- D1. Step 1 is lexical over goods: suffering imposed on an animal with standing for others' gains in goods is
   removed by the cascade wherever a justified law protects ex ante; it is not charged.
 - D2. Harms to animals that are not suffering (painless death, habitat) are weighed by the veil at the animal's
   standing; where priced, the charge is the loss times the ratio of standings.
@@ -137,7 +137,7 @@ namespace Lex.Animals
 open Contract (Relieves reweigh protectsExAnte_reweigh relieves_reweigh mass_pos floor_habitat floor_habitat_level
   Dependent floor_protects_habitat HarmInBadHands)
 
-/-! ## 1. Step 0 and animals: relief from suffering, blind to standing (002.34, 004.01) -/
+/-! ## 1. Step 1 and animals: relief from suffering, blind to standing (002.34, 004.01) -/
 
 section StepZero
 
@@ -278,7 +278,7 @@ section Habitat
 
 variable {W : World} {C : Contract W}
 
-/-- **The cascade protects the habitat.** If some law left by step 3 meets the floor `t`, every law the cascade admits
+/-- **The cascade protects the habitat.** If some law left by step 4 meets the floor `t`, every law the cascade admits
 keeps the habitat of the beings depending on it at `e₀` or above, in every generation. -/
 theorem cascade_protects_habitat {I : Institutions C} {t e₀ : ℝ}
     (hfl : ∃ l ∈ Contract.cascadeRights C I, Contract.Floor C t l) {l : C.Law} (hl : l ∈ Contract.Cascade C I t)
@@ -312,7 +312,7 @@ variable {W : World} {C : Contract W}
 /-- **Damages for the animal's relief, not the keeper's purse (every weighting).** `lK` pays the damages for harm to
 the animal `a` to its keeper and leaves `a`'s suffering unrelieved; `lC` pays the same damages to its trustee for its
 relief: `a`'s goods are the same, its suffering lower in some state and never higher, and nobody else suffers. Then
-`lK` fails step 0 (and, when some justified law protects ex ante, the cascade never admits it). -/
+`lK` fails step 1 (and, when some justified law protects ex ante, the cascade never admits it). -/
 theorem damages_to_keeper_fail_step0 {lK lC : C.Law} {a : W.Being} (ha : W.kind a = .animal)
     (hf : lC ∈ C.feasible) (hgoods : ∀ s, Suffering.goods C lC s a = Suffering.goods C lK s a)
     (hle : ∀ s, C.suffering lC s a ≤ C.suffering lK s a) (hlt : ∃ s, C.suffering lC s a < C.suffering lK s a)
@@ -323,7 +323,7 @@ theorem damages_to_keeper_fail_step0 {lK lC : C.Law} {a : W.Being} (ha : W.kind 
 `c x` against a chance of harm `π x`, paying damages `D` per harm, minimizes `c x + π x D`. If `x` is its choice under
 damages `D` and `x'` under larger damages `D'`, then `π x' ≤ π x`. So damages at the animal's full loss leave no more
 expected harm than damages discounted by its standing; where the difference is strict and the injurer's extra care
-costs only goods, the discounted law fails step 0 (`Relieves`). -/
+costs only goods, the discounted law fails step 1 (`Relieves`). -/
 theorem care_mono_damages {X : Type*} {c π : X → ℝ} {D D' : ℝ} {x x' : X} (hDD : D < D')
     (hx : ∀ y, c x + π x * D ≤ c y + π y * D) (hx' : ∀ y, c x' + π x' * D' ≤ c y + π y * D') :
     π x' ≤ π x := by
@@ -359,7 +359,7 @@ theorem keeper_negligence_strict {u : ℝ → ℝ} {a b sN sE uN uE : ℝ} (hab 
 
 /-- **Under strict liability the keeper's payoff is the social surplus (clean model, Lex.Torts).** A keeper of `s`
 animals with care `x` per animal, paying for its care and for every harm, chooses exactly the efficient number and
-care: the keeper controls the activity level (V13's condition). -/
+care: the keeper controls the activity level (V55's condition). -/
 theorem keeper_strict_efficient {X : Type*} {u : ℝ → ℝ} {c π : X → ℝ} {h : ℝ} {S : Set ℝ} {s : ℝ} {x : X} :
     (∀ s' ∈ S, ∀ x', u s' - s' * (c x' + π x' * h) ≤ u s - s * (c x + π x * h)) ↔
       ∀ s' ∈ S, ∀ x', u s' - s' * Torts.socialCost c π h x' ≤ u s - s * Torts.socialCost c π h x :=
@@ -399,7 +399,7 @@ theorem cruelty_permit_rejected {lP lB : C.Law} {k a : W.Being} (h : HarmInBadHa
     (hB : lB ∈ C.feasible) : ¬ C.Justified lP :=
   h.not_justified hB
 
-/-- **A permit for cruelty fails step 0, whatever the gain (every weighting).** If a feasible law relieves the animal
+/-- **A permit for cruelty fails step 1, whatever the gain (every weighting).** If a feasible law relieves the animal
 of the suffering a law permits, the permitting law does not protect ex ante: gains in goods, or pleasure in cruelty,
 never justify suffering at step 0. -/
 theorem cruelty_fails_step0 {lP lB : C.Law} {a : W.Being} (ha : W.kind a = .animal) (h : Relieves C lB lP a) :
@@ -641,7 +641,7 @@ noncomputable abbrev m1 (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) : Contract wo
 
 /-- **Not a thing, for every weighting (M1).** For every chance `α ∈ (0, 1)` of the dolphin: the thing law and the
 being law are both justified by the veil; the utilitarian strictly prefers the thing law (the keeper's gain outweighs
-the dolphin's suffering at its lower standing); the being law relieves the dolphin, so the thing law fails step 0
+the dolphin's suffering at its lower standing); the being law relieves the dolphin, so the thing law fails step 1
 while the being law passes; and the cascade admits the being law alone. -/
 theorem thing_model (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     (m1 α hα0 hα1).Justified false ∧ (m1 α hα0 hα1).Justified true ∧
@@ -689,7 +689,7 @@ theorem sf5_nonneg (l : Bool) (b : B) : 0 ≤ sf5 l b := by unfold sf5; split_if
 noncomputable abbrev m5 (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) : Contract world :=
   sl Bool α hα0 hα1 g5 g5_nonneg g5_le sf5 sf5_nonneg
 
-/-- **A guardian's treatment passes step 0 (M5, every α).** Not treating spares the dolphin the treatment's pain and
+/-- **A guardian's treatment passes step 1 (M5, every α).** Not treating spares the dolphin the treatment's pain and
 gives no being comparable suffering, yet the dolphin is better off treated: every clause of `Relieves` holds except
 `better`, and the treatment protects ex ante (its own greater good). So `better` is needed. -/
 theorem vet_model (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
@@ -717,7 +717,7 @@ theorem sf6_nonneg (l : Bool) (b : B) : 0 ≤ sf6 l b := by unfold sf6; split_if
 noncomputable abbrev m6 (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) : Contract world :=
   sl Bool α hα0 hα1 (fun _ _ => 0) (fun _ _ => le_rfl) (fun _ _ => zero_le_one) sf6 sf6_nonneg
 
-/-- **Sparing a person equal suffering passes step 0 (M6, every α).** The ban spares the dolphin and leaves it better
+/-- **Sparing a person equal suffering passes step 1 (M6, every α).** The ban spares the dolphin and leaves it better
 off, but makes individual 0 suffer as much: every clause of `Relieves` holds except `below`, and both laws protect ex
 ante (P5's qualified form). So `below` is needed. -/
 theorem subsistence_model (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
@@ -751,8 +751,8 @@ noncomputable abbrev m2 (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) : Contract wo
 
 /-- **Life at its standing (M2, every α).** The killing gains individual 0 a quarter and costs the dolphin a half.
 The sparing law is superior exactly when `α ≥ 1/2`; it is always justified; the killing law is justified exactly when
-`α < 1/2`; and both protect ex ante, since a painless killing imposes no suffering: step 0 does not reach it. The
-veil's verdict depends on the animal's standing; step 0's does not. -/
+`α < 1/2`; and both protect ex ante, since a painless killing imposes no suffering: step 1 does not reach it. The
+veil's verdict depends on the animal's standing; step 1's does not. -/
 theorem life_model (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     ((m2 α hα0 hα1).Superior true false ↔ 1 / 2 ≤ α) ∧ (m2 α hα0 hα1).Justified true ∧
       ((m2 α hα0 hα1).Justified false ↔ α < 1 / 2) ∧
@@ -830,7 +830,7 @@ gain) and the utilitarian strictly prefers sparing; yet the sparing law is not s
 because the hunter is the worst-off being and a prioritarian chooser (`min (·, 1/4)`) prefers the hunt. The ordering
 fails: the spared dolphin is better off than the hunter. Readings: subsistence hunting by the poor (the IWC's
 aboriginal subsistence whaling), where the veil alone does not reject the hunt; a painful method still answers to
-step 0 (M6). -/
+step 1 (M6). -/
 theorem hunt_model (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) (hα : 1 / 2 < α) :
     (1 / 4 : ℝ) * (m4 α hα0 hα1).chance 0 ≤ 1 / 2 * (m4 α hα0 hα1).chance 3 ∧
       (∀ T, (m4 α hα0 hα1).value T id false < (m4 α hα0 hα1).value T id true) ∧
@@ -879,7 +879,7 @@ noncomputable abbrev m3 (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) (Dz : ℝ) (h
 
 /-- **Research worth doing (M3 with the disease's suffering 1/2, every α).** The crude method is justified by the veil,
 and so is the refined one; the refined method protects ex ante (it spares individual 1 more suffering than it
-imposes); the crude method fails step 0 (the refined one relieves the dolphin); no research fails step 0 (the refined
+imposes); the crude method fails step 1 (the refined one relieves the dolphin); no research fails step 1 (the refined
 method spares individual 1 and imposes less); and the cascade admits the refined method alone. -/
 theorem research_model_worth (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     (m3 α hα0 hα1 (1 / 2) (by norm_num)).Justified 1 ∧ (m3 α hα0 hα1 (1 / 2) (by norm_num)).Justified 2 ∧
@@ -921,7 +921,7 @@ theorem research_model_worth (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
   · exact absurd rfl hl
 
 /-- **Research not worth doing (M3 with the disease's suffering 1/8, every α).** Now the refined method imposes more
-suffering than it spares: it fails step 0 (no research spares the dolphin, and individual 1's suffering without it is
+suffering than it spares: it fails step 1 (no research spares the dolphin, and individual 1's suffering without it is
 smaller); no research protects ex ante and is justified; and the cascade admits no research alone. -/
 theorem research_model_not_worth (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     (m3 α hα0 hα1 (1 / 8) (by norm_num)).Justified 0 ∧

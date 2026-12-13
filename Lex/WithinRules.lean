@@ -1,8 +1,8 @@
 /-
-Lex.WithinRules: the derived principles for a law justified only within the ranked rules (Article 22(3)), and the
-guarantees of the ranked rules (Article 24(4)).
+Lex.WithinRules: the derived principles for a law justified only within the ranked rules (Article 61(3)), and the
+guarantees of the ranked rules (Article 64(4)).
 
-Where a ranked rule of Article 24 excludes a law the contract would otherwise not reject, the order of decision admits
+Where a ranked rule of Article 64 excludes a law the contract would otherwise not reject, the order of decision admits
 laws that are justified only within the permitted laws (`Contract.JustifiedWithin`). `Derived.justified_principlesV3`
 assumes a law justified among all feasible laws. This module asks, principle by principle, what survives.
 
@@ -14,10 +14,10 @@ assumes a law justified among all feasible laws. This module asks, principle by 
    `sovereign_restrict`, `oneEarthGen_restrict`, `mattersEnough_restrict`, `presentEnv_restrict`); a premise that
    supplies a better law carries over where that law is permitted.
 2. **Principle by principle, for the contract as it is** (section 2): which principle holds of a law justified within
-   the rules, and on what condition. The condition is in each case the one Article 22(3)(c) names: the law by which the
+   the rules, and on what condition. The condition is in each case the one Article 61(3)(c) names: the law by which the
    derivation beats a law that breaks the principle is itself permitted. Freedom needs no condition at all wherever the
    paternalism rules bind (`exAnteFreedom_of_mem_paternalismRules`, `justifiedRules_tRules_exAnteFreedom`).
-3. **Article 24(4)** (section 3): the rules taken in rank order. A rule binds whenever some law the rules ranked before
+3. **Article 64(4)** (section 3): the rules taken in rank order. A rule binds whenever some law the rules ranked before
    it left meets it, whatever the rules ranked after it (`rule_binds`); otherwise it is set aside as a whole for the
    decision and every law left breaks it (`rule_set_aside`, `set_aside_broken`); membership in what the three rules
    leave, exactly (`mem_ruleBase_tRules_iff`); and where some feasible law meets all three, the permitted laws are
@@ -57,7 +57,7 @@ theorem mem_feasible_restrict {l : C.Law} : l ∈ (restrict C S).feasible ↔ l 
 /-- Superiority is the same: the veil compares the same welfare. -/
 theorem superior_restrict {l l' : C.Law} : (restrict C S).Superior l l' ↔ C.Superior l l' := Iff.rfl
 
-/-- **Justified within the rules is justified in the contract within the rules** (Article 22(1)). -/
+/-- **Justified within the rules is justified in the contract within the rules** (Article 61(1)). -/
 theorem justified_restrict_iff {l : C.Law} : (restrict C S).Justified l ↔ C.JustifiedWithin S l :=
   ⟨fun h => ⟨h.1.1, h.1.2, fun l' hl' hS => h.2 l' ⟨hl', hS⟩⟩,
     fun h => ⟨⟨h.1, h.2.1⟩, fun l' hl' => h.2.2 l' hl'.1 hl'.2⟩⟩
@@ -83,7 +83,7 @@ def instR (I : Institutions C) (S : Set C.Law) : Institutions (restrict C S) whe
   owner := I.owner
   owner_member := I.owner_member
 
-/-- **The principles within the rules, in general** (Article 22(3)(c)). A law justified within the permitted laws
+/-- **The principles within the rules, in general** (Article 61(3)(c)). A law justified within the permitted laws
 satisfies every principle of `Derived.justified_principlesV3`, read for the contract within the rules, whenever the
 premises of that theorem hold for the contract within the rules: that is, wherever each premise that supplies a better
 law (a granted right, a mirror and a shared law, a check, a reassigned task, a law that keeps the floor) supplies a
@@ -149,14 +149,14 @@ Each theorem takes a law justified within the permitted laws `S` and the premise
 principle uses, for the contract as it is, and adds only the condition that the law the derivation uses to beat a law
 breaking the principle is permitted. -/
 
-/-- **P1 within the rules** (Article 5). A law justified within the permitted laws gives equal rights among the alike
+/-- **P1 within the rules** (Article 8). A law justified within the permitted laws gives equal rights among the alike
 wherever P1's premise holds with its better laws permitted (for a non-rival right, the law that grants it; for a rival
 one, the mirror image and the law that shares). Every chooser. -/
 theorem equalRightsAmong_within {alike : W.Being → W.Being → Prop} {l : C.Law} (h : C.JustifiedWithin S l)
     (hp : EqualRights.PremiseAmong (restrict C S) alike) : C.EqualRightsAmong alike l :=
   EqualRights.equalRightsAmong (C := restrict C S) (justified_restrict_iff.2 h) hp
 
-/-- **P2 within the rules** (Article 8). Under premise M, for a law justified within the permitted laws, every measure
+/-- **P2 within the rules** (Article 20). Under premise M, for a law justified within the permitted laws, every measure
 in force whose removal leaves a permitted law is suitable and not rejected by the contract, and no permitted feasible
 law is Pareto-better than the law (necessity among the permitted laws). Every chooser. -/
 theorem proportionate_within {l : C.Law} {m : C.Measure} (h : C.JustifiedWithin S l)
@@ -166,7 +166,7 @@ theorem proportionate_within {l : C.Law} {m : C.Measure} (h : C.JustifiedWithin 
     (justified_restrict_iff.2 h) (measuresMatter_restrict hp) m ⟨hm, hmS⟩
   exact ⟨h1, fun ⟨l'', hf, hS, hpb⟩ => h2 ⟨l'', ⟨hf, hS⟩, hpb⟩, h3⟩
 
-/-- **P3 within the rules** (Articles 25–26). Under P3's premise with common control, a law justified within the
+/-- **P3 within the rules** (Articles 67–68). Under P3's premise with common control, a law justified within the
 permitted laws lets every office be stopped by an office whose holder is under different control, and needs two such
 offices for every coercive act, wherever every law that adds a check to it (every remedy of the premise) is permitted;
 and no permitted feasible law that concentrates power less, by holder or by controller, is superior to it. Every
@@ -188,7 +188,7 @@ theorem checked_within {holder : C.Office → W.Being} {K : Control C} {l : C.La
     obtain ⟨l', hl', R, -, -, hw, hpr⟩ := hp.act l h.1 a ha hn
     exact h.2.2 l' hl' (hrep l' hl' R) (R.superior hpr hw)
 
-/-- **P4 within the rules** (Article 36), in full. Under premises R and H, a law justified within the permitted laws
+/-- **P4 within the rules** (Article 111), in full. Under premises R and H, a law justified within the permitted laws
 is subsidiary (each task at a level capable of it, no smaller level capable of it), wherever the law with a task moved
 to a level that can do it is permitted, and wherever premise U's law that beats a law leaving a task with an incapable
 level is permitted. Every chooser. -/
@@ -208,7 +208,7 @@ theorem subsidiaryCapable_within {move : C.Law → C.Task → C.Level → C.Law}
   exact h.2.2 _ (hR.feasible l h.1 t j hjc.2.1) (hmove t j hjc.2.1)
     (superior_of_superior_of_prefers hsup (hR.prefers_self l t))
 
-/-- **P5 within the rules** (Article 9), with no further condition. Under the triage premise at the law, a law
+/-- **P5 within the rules** (Article 21), with no further condition. Under the triage premise at the law, a law
 justified within the permitted laws protects from suffering ex ante against every permitted law that would spare a
 being some suffering. Every chooser. -/
 theorem protectsExAnte_within {l : C.Law} (h : C.JustifiedWithin S l) (hp : Suffering.TriageAt C l) :
@@ -223,7 +223,7 @@ theorem protectsExAnte_of_sparing_permitted {l : C.Law} (h : C.JustifiedWithin S
     (hsp : ∀ l', Suffering.Spares C l' l → l' ∈ S) : ProtectsExAnte C l :=
   fun s b l' hl' hlt => protectsExAnte_within h hp s b l' hl' (hsp l' ⟨hl', s, b, hlt⟩) hlt
 
-/-- **P6 within the rules** (Article 2; Article 22(3)(a)): no permitted feasible law is Pareto-better. -/
+/-- **P6 within the rules** (Article 2; Article 61(3)(a)): no permitted feasible law is Pareto-better. -/
 theorem efficient_within {l : C.Law} (h : C.JustifiedWithin S l) :
     ¬ ∃ l' ∈ C.feasible, l' ∈ S ∧ C.ParetoBetter l' l :=
   fun ⟨l', hl', hS, hpb⟩ => h.2.2 l' hl' hS (superior_of_paretoBetter hpb)
@@ -233,7 +233,7 @@ theorem efficient_of_better_permitted {l : C.Law} (h : C.JustifiedWithin S l)
     (hS : ∀ l' ∈ C.feasible, C.ParetoBetter l' l → l' ∈ S) : C.Efficient l :=
   fun ⟨l', hl', hpb⟩ => efficient_within h ⟨l', hl', hS l' hl' hpb, hpb⟩
 
-/-- **P7 within the rules** (Article 6). Under sovereignty, a law justified within the permitted laws passes the ex
+/-- **P7 within the rules** (Article 12). Under sovereignty, a law justified within the permitted laws passes the ex
 ante weighing for every curtailment whose lift is permitted. Every chooser. -/
 theorem exAnteFreedom_within {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law}
     {l : C.Law} (h : C.JustifiedWithin S l) (hS : Freedom.Sovereign C compt lift) :
@@ -255,7 +255,7 @@ theorem mem_first_of_ruleBase_cons {R : Set C.Law} {rules : List (Set C.Law)} {l
   have hl' : l ∈ rules.foldl (fun S R => filterOr C S (· ∈ R)) (filterOr C C.feasible (· ∈ R)) := hl
   exact filterOr_of_exists hex (foldl_rules_subset rules _ hl')
 
-/-- **P7 within the rules of Article 24, with no premise and no condition** (Article 6, Article 22(3)): wherever some
+/-- **P7 within the rules of Article 64, with no premise and no condition** (Article 12, Article 61(3)): wherever some
 feasible law meets the paternalism rules, every law justified within the three ranked rules, and so every law the
 order of decision admits, passes the ex ante weighing of freedom. -/
 theorem justifiedRules_tRules_exAnteFreedom {L : Liberties C}
@@ -273,7 +273,7 @@ theorem orderL_tRules_exAnteFreedom {I : Institutions C} {t : ℝ}
     C.ExAnteFreedom I.competent I.lift l :=
   justifiedRules_tRules_exAnteFreedom (orderL_subset I t _ h) hP
 
-/-- **E4 within the rules** (Article 39), in full. With one Earth read per generation, the present environment a
+/-- **E4 within the rules** (Article 126), in full. With one Earth read per generation, the present environment a
 given fact and mattering enough, a law justified within the permitted laws never runs Earth's environment down for
 good, wherever a feasible law that keeps every generation at the sustainable welfare is permitted. Every chooser. -/
 theorem protectsEnvForGood_within {l lS : C.Law} {e0 t a c ρ : ℝ} (h : C.JustifiedWithin S l)
@@ -282,7 +282,7 @@ theorem protectsEnvForGood_within {l lS : C.Law} {e0 t a c ρ : ℝ} (h : C.Just
   Environment.justified_protectsEnvForGood_gen (C := restrict C S) (oneEarthGen_restrict hE) hP.present
     (mattersEnough_restrict hM) ⟨hSf, hSS⟩ hS (justified_restrict_iff.2 h)
 
-/-! ## 3. Article 24(4): the rules in rank order -/
+/-! ## 3. Article 64(4): the rules in rank order -/
 
 /-- The rules ranked before a point still bind: what a longer list leaves is part of what its first rules leave. -/
 theorem ruleBase_append_subset (pre post : List (Set C.Law)) : ruleBase C (pre ++ post) ⊆ ruleBase C pre := by
@@ -297,7 +297,7 @@ theorem ruleBase_append_cons (pre post : List (Set C.Law)) (R : Set C.Law) :
   unfold ruleBase
   rw [List.foldl_append, List.foldl_cons]
 
-/-- **A rule binds whenever some law the rules ranked before it left meets it** (Article 24(4)(b)): every law the
+/-- **A rule binds whenever some law the rules ranked before it left meets it** (Article 64(4)(b)): every law the
 whole list leaves meets it, whatever the rules ranked after it. A rule is never set aside to satisfy a rule ranked
 after it. -/
 theorem rule_binds (pre post : List (Set C.Law)) (R : Set C.Law) (hex : ∃ l ∈ ruleBase C pre, l ∈ R) {l : C.Law}
@@ -306,14 +306,14 @@ theorem rule_binds (pre post : List (Set C.Law)) (R : Set C.Law) (hex : ∃ l �
   exact filterOr_of_exists hex (foldl_rules_subset post _ hl)
 
 /-- **A rule that no law left by the rules ranked before it meets is set aside, as a whole, for that decision**
-(Article 24(4)(b)): the list leaves what it would leave without the rule. -/
+(Article 64(4)(b)): the list leaves what it would leave without the rule. -/
 theorem rule_set_aside (pre post : List (Set C.Law)) (R : Set C.Law) (hno : ¬ ∃ l ∈ ruleBase C pre, l ∈ R) :
     ruleBase C (pre ++ R :: post) = ruleBase C (pre ++ post) := by
   rw [ruleBase_append_cons, filterOr_eq_of_not hno]
   unfold ruleBase
   rw [List.foldl_append]
 
-/-- **In that case every law left breaks the rule set aside** (Article 24(4)(b), last sentence): so the order, which
+/-- **In that case every law left breaks the rule set aside** (Article 64(4)(b), last sentence): so the order, which
 admits some law wherever finitely many laws are feasible, admits only laws that break it. -/
 theorem set_aside_broken (pre post : List (Set C.Law)) (R : Set C.Law) (hno : ¬ ∃ l ∈ ruleBase C pre, l ∈ R)
     {l : C.Law} (hl : l ∈ ruleBase C (pre ++ R :: post)) : l ∉ R :=
@@ -327,7 +327,7 @@ theorem mem_ruleBase_append_singleton_iff (rules : List (Set C.Law)) (R : Set C.
   exact ⟨fun h => ⟨h.1, h.2.imp_right fun h' ⟨l', hl', hR⟩ => h' l' hl' hR⟩,
     fun h => ⟨h.1, h.2.imp_right fun h' l' hl' hR => h' ⟨l', hl', hR⟩⟩⟩
 
-/-- **The rank-order fallback of Article 24(4)(b), exactly as `Contract.filterOr` behaves.** A law is permitted by
+/-- **The rank-order fallback of Article 64(4)(b), exactly as `Contract.filterOr` behaves.** A law is permitted by
 the three ranked rules exactly when it is feasible; it meets the paternalism rules or no feasible law does; it does
 not permit torture or no law the paternalism rules left fails to; and it does not kill an innocent or no law the first
 two rules left fails to. -/
@@ -349,7 +349,7 @@ theorem mem_ruleBase_tRules_iff (L : Liberties C) (bySurrender irreversible : C.
     mem_ruleBase_append_singleton_iff, ← e1]
   exact ⟨fun ⟨⟨⟨h0, h1⟩, h2⟩, h3⟩ => ⟨h0, h1, h2, h3⟩, fun ⟨h0, h1, h2, h3⟩ => ⟨⟨⟨h0, h1⟩, h2⟩, h3⟩⟩
 
-/-- **The guarantees of Article 24(4)(b) for the three ranked rules, at the order of decision.** Every law the order
+/-- **The guarantees of Article 64(4)(b) for the three ranked rules, at the order of decision.** Every law the order
 admits meets the paternalism rules whenever some feasible law does; does not permit torture whenever some law the
 paternalism rules leave does not; and does not kill an innocent whenever some law the first two rules leave does not.
 -/
@@ -368,7 +368,7 @@ theorem orderL_tRules_binds {I : Institutions C} {t : ℝ}
   exact ⟨fun hex => h1.resolve_right (not_not.2 hex), fun hex => h2.resolve_right (not_not.2 hex),
     fun hex => h3.resolve_right (not_not.2 hex)⟩
 
-/-- **Article 24(4)(a) for the three ranked rules.** Where some feasible law meets all three, the permitted laws are
+/-- **Article 64(4)(a) for the three ranked rules.** Where some feasible law meets all three, the permitted laws are
 exactly the feasible laws that meet all three, and every law the order of decision admits meets all three. -/
 theorem tRules_all_bind (I : Institutions C) (t : ℝ) (bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop)
     (permits kills : C.Law → Prop)
@@ -417,7 +417,7 @@ def lW : LawV := ⟨false, true, false, 1, true, false⟩
 any predicate is an instance of the rule) that, in this model, only `lW` meets. -/
 def permitsW (l : LawV) : Prop := l ≠ lW
 
-/-- The three ranked rules of Article 24 in the model: the paternalism rules (no surrender enforced), the rule above,
+/-- The three ranked rules of Article 64 in the model: the paternalism rules (no surrender enforced), the rule above,
 and a rule against killing an innocent that no law breaks. -/
 noncomputable abbrev rulesW : List (Set LawV) :=
   contractV.TRules instV.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) permitsW (fun _ => False)
@@ -474,7 +474,7 @@ theorem star_paretoBetter_W : contractV.ParetoBetter lStar lW := by
     linarith
   · norm_num [welfareV, sufV, penV, harmV, envV, useV, lW, lStar]
 
-/-- **Counterexample to P1, P2, P3, P4, P6 and E4 within the rules** (Article 22(3)(c)). In the joint model, every
+/-- **Counterexample to P1, P2, P3, P4, P6 and E4 within the rules** (Article 61(3)(c)). In the joint model, every
 premise these derivations use holds (P1's premise, P2's premise M, P3's premise with common control, P4's premises R,
 H and U, E4's one Earth per generation, present environment, mattering enough and a law keeping the floor), and all
 three ranked rules bind (some feasible law meets them all); yet the order of decision admits `lW`, which gives unequal
@@ -538,7 +538,7 @@ theorem true_meets : ∀ R ∈ rules7, true ∈ R := by
   · exact fun h => Bool.noConfusion h
   · exact fun h => h
 
-/-- **Counterexample to P5 within the rules** (Article 9, Article 22(3)(c)). In world 7 of `Lex.Suffering` (a triage
+/-- **Counterexample to P5 within the rules** (Article 21, Article 61(3)(c)). In world 7 of `Lex.Suffering` (a triage
 among equals: the triage premise holds at every law), all three ranked rules bind and the law `true` is justified
 within them; yet it breaks P5 ex ante: the law `false`, which the rules exclude, spares its victim more than it makes
 anyone suffer. -/
@@ -575,11 +575,11 @@ open Contract Model
 of the paternalism rules (those exclude `false` there). -/
 noncomputable def ruleM : Set Bool := TortureRule contract (fun l => l = true)
 
-/-- **Counterexample to P2's suitability and non-rejection and to P7 within a ranked rule** (Article 22(3)(c)). In the
+/-- **Counterexample to P2's suitability and non-rejection and to P7 within a ranked rule** (Article 61(3)(c)). In the
 model of `Lex.Model`, P2's premise M and P7's premise of sovereignty hold, and the bad law is justified within a single
 ranked rule; yet its measure is neither suitable nor left unrejected by the contract (the law without it, which the
 rule excludes, is Pareto-better), and its curtailment of the dolphin's liberty fails the ex ante weighing (the lift is
-excluded too). Within the rules of Article 24 this cannot happen to P7 wherever the paternalism rules bind
+excluded too). Within the rules of Article 64 this cannot happen to P7 wherever the paternalism rules bind
 (`orderL_tRules_exAnteFreedom`). -/
 theorem p2_p7_fail_within :
     Proportionality.MeasuresMatter contract ∧ Freedom.Sovereign contract inst.competent inst.lift ∧

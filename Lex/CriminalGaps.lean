@@ -3,7 +3,7 @@ Lex.CriminalGaps: exact verdicts for the open points of Chapter 4 (criminal law)
 settle. Every result is in the general axiom system (`Contract`, every increasing concave chooser) unless it is
 marked clean (arithmetic on the parameters of a clean model). Models show the hypotheses are not vacuous.
 
-1. Exceptions with deep losses (Chapter 4, Articles R19(4), R25(3), R28(4); Constitution, Article 11). For every
+1. Exceptions with deep losses (Chapter 4, Articles R19(4), R25(2), R28(4); Constitution, Article 32). For every
    exception premise `Contract.Exception` whose losses are deep (`Contract.Banded`, with every loss strictly below the
    band, `DeepLoss`): the rule "never" is never rejected for the standard, at every chance of being bad
    (`rule_never_rejected`); every chooser weakly prefers the rule exactly when the expected abuse is at least the
@@ -26,7 +26,7 @@ marked clean (arithmetic on the parameters of a clean model). Models show the hy
 4. Entity fine against a sanction in person, where both deter (Article R6(4)). Exact conditions for every chooser
    (`EntityCase.personal_prefers_iff`, `EntityCase.entity_prefers_iff`), and the split between them
    (`EntityCase.split`, model `entity_split_model`).
-5. Penal labour against a sanction of equal deterrent cost (Constitution, Article 7b(2); Article R4): the sanction
+5. Penal labour against a sanction of equal deterrent cost (Constitution, Article 15(2); Article R4): the sanction
    whose yield to others is larger is superior, exactly (`YieldCase.prefers_iff`, `YieldCase.superior_iff`).
 6. Solicitation as its own offence (Article R12(3); clean, utilitarian): the threshold of harm above which
    sanctioning an unaccepted solicitation pays (`solicitation_pays_iff`), at least the thresholds for preparation and
@@ -86,7 +86,7 @@ theorem pair_iff {a b a' b' : ℝ} :
 
 end Tools
 
-/-! ## 1. Exceptions with deep losses: exact verdicts (Articles R19(4), R25(3), R28(4); Const. Art. 11) -/
+/-! ## 1. Exceptions with deep losses: exact verdicts (Articles R19(4), R25(2), R28(4); Const. Art. 32) -/
 
 section Exception
 
@@ -225,7 +225,7 @@ theorem honestTotal_const {o : W.Being} {hon : C.State → ℝ} {c : ℝ} (hc : 
 /-! ### Readings for the articles -/
 
 /-- **Incapacitation only on announced criteria is never rejected for designation after the act** (Chapter 4,
-Article R19(4); Constitution, Article 11; every contract). Read `Contract.Exception C lDes lAnn o G A hon` as in
+Article R19(4); Constitution, Article 32; every contract). Read `Contract.Exception C lDes lAnn o G A hon` as in
 `StandardsBurdens.announced_incapacitation_superior`: a bad designator incapacitates for malice. Where the wrongful
 incapacitations are strictly deep losses and every being that gains from designation (a would-be victim spared) starts
 from the band, announced criteria are justified against designation at every chance of being bad, below the abuse
@@ -236,14 +236,14 @@ theorem announced_never_rejected {lDes lAnn : C.Law} {o : W.Being} {G : Finset W
   rule_never_rejected hE hg hd hA
 
 /-- **Announced criteria are superior exactly when the expected abuse is at least the expected gain of accurate
-designation** (Article R19(4); Const. Art. 11; every contract, deep losses). -/
+designation** (Article R19(4); Const. Art. 32; every contract, deep losses). -/
 theorem announced_superior_iff {lDes lAnn : C.Law} {o : W.Being} {G : Finset W.Being} {A : ℝ}
     {hon : C.State → ℝ} (hE : Contract.Exception C lDes lAnn o G A hon) {lo hi : ℝ}
     (hB : Contract.Banded C lDes lAnn lo hi) (hlh : lo < hi) (hd : DeepLoss C lDes lAnn lo) (hA : 0 < A) :
     C.Superior lAnn lDes ↔ Contract.honestTotal C o hon ≤ Contract.pBad C o * A :=
   rule_superior_iff hE hB hlh hd hA
 
-/-- **Below the bound designation after the act is not rejected either** (Article R19(4); Const. Art. 11; every
+/-- **Below the bound designation after the act is not rejected either** (Article R19(4); Const. Art. 32; every
 contract): where an honest designator gains at least `h` per good state and its chance of being bad is below
 `h / (h + A)`, the utilitarian strictly prefers designation. With `announced_never_rejected`, both are justified on the
 two-law menu (`both_justified_below_bound`): announced criteria remain among the justified laws, and choosing them is a
@@ -254,7 +254,7 @@ theorem designation_not_rejected_below_bound {lDes lAnn : C.Law} {o : W.Being} {
     (hp : Contract.pBad C o / Contract.mass C < h / (h + A)) : ¬ C.Superior lAnn lDes :=
   standard_not_rejected_below_bound hE hh h0 hA hp
 
-/-- **The bar on lethal defence of property is never rejected for lethal force** (Chapter 4, Article R25(3); every
+/-- **The bar on lethal defence of property is never rejected for lethal force** (Chapter 4, Article R25(2); every
 contract). Read `Contract.Exception C lL lM o G A hon` as in `ForceDefence.lethal_property_rule_superior`. Where a
 pretextual killing is a strictly deep loss, the owners that lethal force spares start from the band, and abuse costs
 something, the bar is justified at every chance of being bad and whatever the deterrence. Model PF
@@ -265,7 +265,7 @@ theorem property_bar_never_rejected {lL lM : C.Law} {o : W.Being} {G : Finset W.
   rule_never_rejected hE hg hd hA
 
 /-- **The bar on lethal defence of property is superior exactly on a condition on the share of thefts deterred**
-(Article R25(3); every contract, deep losses). In each state in which the defender is good, lethal force deters the
+(Article R25(2); every contract, deep losses). In each state in which the defender is good, lethal force deters the
 share `δ` of thefts of goods worth `v` and costs `k` in the deaths of the undeterred (`hon s = δ v - k`). With `M` the
 total weight and `p` the defender's chance of being bad, the bar is superior exactly when
 `δ · (M - p) · v ≤ p · A + (M - p) · k`. Otherwise lethal force is justified too (`standard_not_rejected_iff`). -/
@@ -956,14 +956,14 @@ end EntityCase
 
 end EntitySec
 
-/-! ## 5. Two sanctions of equal deterrent cost (Const. Art. 7b(2); Article R4) -/
+/-! ## 5. Two sanctions of equal deterrent cost (Const. Art. 15(2); Article R4) -/
 
 section YieldSec
 
 variable {W : World}
 
 open Classical in
-/-- **Two sanctions of equal deterrent cost** (premise; Constitution, Article 7b(2), Chapter 4, Article R4). Both cost
+/-- **Two sanctions of equal deterrent cost** (premise; Constitution, Article 15(2), Chapter 4, Article R4). Both cost
 the offender the same, so under I1 conduct and convictions are the same, and every being but one is as well off under
 both. They differ in what reaches the being `recipient` in the states `active s` (a conviction): `y1` under `l1`, `y2`
 under `l2`: a fine paid to the victim or the fund yields what the offender pays; penal labour the worth of its product;
@@ -1006,7 +1006,7 @@ theorem mass_pos : 0 < ∑ s ∈ C.states, if Y.active s then C.prob s else 0 :=
   simp [h₀, C.prob_pos s₀]
 
 /-- **Of two sanctions of equal deterrent cost, every chooser weakly prefers the one that yields others no less,
-exactly** (Const. Art. 7b(2); every chooser). -/
+exactly** (Const. Art. 15(2); every chooser). -/
 theorem prefers_iff : C.Prefers Y.l1 Y.l2 ↔ Y.y2 ≤ Y.y1 := by
   have hk := mul_pos (C.chance_pos Y.recipient) Y.mass_pos
   rw [BurdensFunds.prefers_iff_delta _ Y.outside]

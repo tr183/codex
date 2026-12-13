@@ -7,7 +7,7 @@ Every chooser means every increasing concave `φ` (`Chooser`).
 budget-balanced scheme of welfare transfers within `G` (of any size), be a feasible law. With two or more members that
 makes every member's feasible welfare unbounded above and below (`Transfers.exists_welfare_eq`). Two other premises of
 the Codex bound welfare, so neither can hold beside it:
-- the present environment as a given fact (`PresentEnv`, the premise of Article M14 and Const. Art. 39): a being of
+- the present environment as a given fact (`PresentEnv`, the premise of Article M14 and Const. Art. 126): a being of
   the present generation then has welfare at most `good b (regen e0) e0` under every law (`welfare_le_of_presentEnv`),
   so `Transfers` fails for every group holding such a being and one other (`not_transfers_of_presentEnv`);
 - a non-sentient member (an AI that cannot suffer): its welfare is at least `good b 0 0` under every law

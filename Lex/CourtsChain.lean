@@ -1,12 +1,12 @@
 /-
 Lex.CourtsChain: chains of review whose levels differ (full review, review of the cases appealed, a summary level that
-confirms or remits), their costs, and the veil's choice among them (Constitution Article 12a(2); Chapter 2, Articles
-K9(1a), K9(2), K10(1a), K10(3)).
+confirms or remits), their costs, and the veil's choice among them (Constitution Article 41(2); Chapter 2, Articles
+K14(2), K14(3), K15(2), K15(4)).
 
 `Lex.Courts` and `Lex.AppealsOscillating` treat a chain in which every layer reviews every case with the same rates.
 This module adds:
 
-1. Review that hurts (Article K10(3)). With `D = e r - (1 - e) e'` (the first layer's fall in wrong decisions) and
+1. Review that hurts (Article K15(4)). With `D = e r - (1 - e) e'` (the first layer's fall in wrong decisions) and
    `ρ = 1 - r - e'`, the rate after `n` layers is `e - D (1 + ρ + ... + ρⁿ⁻¹)` (`errAfter_eq_geom`). No number of
    layers gives fewer wrong decisions than none exactly when `D ≤ 0` and, unless `D = 0`, `ρ ≥ -1`
    (`errAfter_never_below_iff`); `ρ ≥ -1` holds whenever `r` and `e'` are chances. Where `D < 0` and `ρ > -1`,
@@ -15,7 +15,7 @@ This module adds:
    only justified number (`appeal_none_of_harm`, `appeal_none_of_harm_rates`). With the theorems of `Lex.Courts` and
    `Lex.AppealsOscillating`, every sign of `D` and `ρ` is covered.
 
-2. Stages (Articles K9(1a), K10(1a)). A stage maps the chance `x` that the decision entering it is wrong to
+2. Stages (Articles K14(2), K15(2)). A stage maps the chance `x` that the decision entering it is wrong to
    `x (1 - r) + (1 - x) e'`, at an expected cost `c₀ + c₁ x`. Three kinds of level are stages:
    - full review of every case (`Stage.full`), the layer of `Lex.Courts` (`errAfter_eq_chain`);
    - review of the cases appealed (`Stage.selected`): a wrong decision is appealed with chance `aw`, a right one with
@@ -58,7 +58,7 @@ This module adds:
    decisions).
 
 What is not modelled: a remand that sends a case more than one level down, delay, the effect of costs on a losing
-appellant on who appeals (Article 12a(3)), and interim effect (Article 12a(4)). The rates and costs of a procedure are
+appellant on who appeals (Article 41(3)), and interim effect (Article 41(4)). The rates and costs of a procedure are
 inputs: the module derives the veil's choice from them, not them.
 -/
 import Lex.AppealsOscillating
@@ -113,7 +113,7 @@ theorem geom_pos {ρ : ℝ} (hρ : -1 < ρ) {n : ℕ} (hn : 1 ≤ n) : 0 < ∑ i
     have := mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ 1 - ρ by linarith) (not_lt.1 hneg)
     linarith
 
-/-- **Article K10(3): when no number of layers helps, exactly.** No number of layers of review gives fewer wrong
+/-- **Article K15(4): when no number of layers helps, exactly.** No number of layers of review gives fewer wrong
 decisions than none if and only if the first layer does not lower the rate (`e r ≤ (1 - e) e'`) and, unless it leaves
 the rate unchanged, `1 - r - e' ≥ -1` (true whenever `r` and `e'` are chances). Where `1 - r - e' < -1` and the first
 layer raises the rate, two layers lower it. -/
@@ -142,7 +142,7 @@ theorem errAfter_never_below_iff :
       show e ≤ _
       linarith
 
-/-- **Article K10(3): review that makes more errors than it catches hurts at every number of layers.** Where
+/-- **Article K15(4): review that makes more errors than it catches hurts at every number of layers.** Where
 `e r < (1 - e) e'` and `1 - r - e' > -1`, every positive number of layers gives strictly more wrong decisions than
 none. -/
 theorem errAfter_harm_lt (hD : e * r - (1 - e) * e' < 0) (hρ : -1 < 1 - r - e') {n : ℕ} (hn : 1 ≤ n) :
@@ -152,7 +152,7 @@ theorem errAfter_harm_lt (hD : e * r - (1 - e) * e' < 0) (hρ : -1 < 1 - r - e')
   show e < _
   linarith
 
-/-- **Article K10(3): where review hurts and `0 < 1 - r - e'`, each layer is worse than the one before.** -/
+/-- **Article K15(4): where review hurts and `0 < 1 - r - e'`, each layer is worse than the one before.** -/
 theorem errAfter_strictMono_of_harm (hD : e * r - (1 - e) * e' < 0) (hρ : 0 < 1 - r - e') :
     StrictMono (errAfter e r e') := by
   refine strictMono_nat_of_lt_succ fun n => ?_
@@ -161,7 +161,7 @@ theorem errAfter_strictMono_of_harm (hD : e * r - (1 - e) * e' < 0) (hρ : 0 < 1
   have := mul_neg_of_neg_of_pos hD (pow_pos hρ n)
   linarith
 
-/-- **Article K10(3), the veil, every chooser: where the first layer does not lower errors, no review is the only
+/-- **Article K15(4), the veil, every chooser: where the first layer does not lower errors, no review is the only
 justified number of full layers** (whoever pays), whenever `1 - r - e' ≥ -1` and a layer costs something. This
 covers the case `0 ≤ 1 - r - e' < 1` that `AppealsOscillating.appeal_none_oscillating` leaves out. -/
 theorem appeal_none_of_harm (Lad : Courts.Ladder C) (hE : Lad.E = errAfter e r e')
@@ -261,7 +261,7 @@ theorem selected_lowers_iff (r e' aw ar c x : ℝ) :
   simp only [selected, Stage.apply]
   constructor <;> intro h <;> linarith
 
-/-- **A summary level that confirms or remits** (Article K10(1a)). It remits a wrong decision with chance `rs` and a
+/-- **A summary level that confirms or remits** (Article K15(2)). It remits a wrong decision with chance `rs` and a
 right one with chance `es`; it does not put its own decision in place of the one under appeal. A remitted case is
 decided anew, wrongly with chance `e₀`. Each case costs `cs` to decide summarily and each new decision `ct`. -/
 def remand (rs es e₀ cs ct : ℝ) : Stage := ⟨rs * (1 - e₀), es * e₀, cs + ct * es, ct * (rs - es)⟩
@@ -274,7 +274,7 @@ theorem remand_apply (rs es e₀ cs ct x : ℝ) :
       (remand rs es e₀ cs ct).cost x = cs + ct * (x * rs + (1 - x) * es) := by
   constructor <;> simp only [remand, apply, cost] <;> ring
 
-/-- **Article K10(1a): when a summary level lowers the rate of wrong decisions.** Exactly when the wrong decisions it
+/-- **Article K15(2): when a summary level lowers the rate of wrong decisions.** Exactly when the wrong decisions it
 remits and that are decided rightly anew outnumber the right decisions it remits and that are decided wrongly anew:
 `x rs (1 - e₀) > (1 - x) es e₀`. So a summary level is accuracy-neutral only on the knife-edge
 `x rs (1 - e₀) = (1 - x) es e₀`. -/
@@ -611,7 +611,7 @@ theorem superior_iff (hp : Pl.Progressive) (hV : 0 < Pl.stake) (hB : 0 < Pl.perU
         (by rw [reform_gain, reform_burden]; exact hle)
         (by rw [reform_gain]; exact mul_pos (sub_pos.2 hE) hV)
 
-/-- **The veil's choice of procedure, exactly, for every chooser** (Articles K9(1a), K10). Under progressive funding,
+/-- **The veil's choice of procedure, exactly, for every chooser** (Articles K14(2), K15). Under progressive funding,
 with something at stake and cost charged to someone, the procedure `π` is justified if and only if every cheaper
 procedure errs strictly more, and every procedure that costs no less and errs strictly less improves on `π` by less
 than its extra cost: `(E π - E π') · stake < (cost π' - cost π) · perUnit`. -/
@@ -663,7 +663,7 @@ theorem justified_of_util_best (hp : Pl.Progressive) (hV : 0 < Pl.stake) (hB : 0
       linarith [not_lt.1 hle]
     exact absurd (hlow π' heq) (not_le.2 hE)
 
-/-- **Two procedures, one with an extra stage that costs something** (Articles K9(1a), K10(1a)). Where the feasible
+/-- **Two procedures, one with an extra stage that costs something** (Articles K14(2), K15(2)). Where the feasible
 procedures are `π` and the dearer `π'`: `π'` is justified exactly when it errs less, whatever it costs, and `π` is
 justified exactly when the fall in wrong decisions `π'` brings, times the stake, is less than its extra cost. So
 every chooser requires `π'` (it alone is justified) exactly when its extra cost is at most that fall times the stake;
@@ -702,7 +702,7 @@ theorem two_justified (hp : Pl.Progressive) (hV : 0 < Pl.stake) (hB : 0 < Pl.per
         · exact absurd hx' (lt_irrefl _)
         · exact h
 
-/-- **Adding a stage to a chain, for every chooser** (Articles K9(1a), K10(1a)). Where the feasible procedures are
+/-- **Adding a stage to a chain, for every chooser** (Articles K14(2), K15(2)). Where the feasible procedures are
 a chain without and with the stage `S` (inserted where the error entering it is `y = chainErr x pre`), the stage
 costs something net, and the later stages' slopes multiply to a positive number: the chain with the stage is
 justified exactly when `S` lowers the error where it sits, and the chain without it exactly when the fall in final
@@ -771,7 +771,7 @@ theorem toPolicy_progressive (hp : Lad.Progressive) : (toPolicy Lad).Progressive
     mul_le_mul_of_nonneg_right (Nat.cast_le.2 π.2) (Lad.tax_nonneg s j)
   linarith
 
-/-- **The veil's number of rungs for any rates, exactly, for every chooser** (Articles K8, K10; one theorem for
+/-- **The veil's number of rungs for any rates, exactly, for every chooser** (Articles K11, K15; one theorem for
 the ladder results of `Lex.Courts`, `Lex.AppealsOscillating` and `Lex.CorrelatedBenches`). Under progressive funding,
 with something at stake and each rung costing something, and with no assumption on how the rate of wrong decisions
 `E` moves with the number of rungs: the court system with `n ≤ K` rungs is justified if and only if every smaller
@@ -968,7 +968,7 @@ theorem PM_perUnit : PM.perUnit = 1 := by
   simp [Fintype.sum_prod_type, Fin.sum_univ_five, luck5]
   norm_num
 
-/-- **The costed appeal-chain witness, every chooser** (Const. Art. 12a; Articles K9(1a), K10(1a), K10(3)(b)). In the
+/-- **The costed appeal-chain witness, every chooser** (Const. Art. 41; Articles K14(2), K15(2), K15(4)(b)). In the
 model, where full review over-corrects, only FS is justified: full review at the first level, a summary level that
 confirms or remits above it. FF and SF are beaten by FS, which is cheaper and errs less; SS, the cheapest, is beaten
 by FS, whose extra cost (`0.006875`) is below the fall in wrong decisions (`0.0975`) times the stake. Every level of

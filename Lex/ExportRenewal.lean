@@ -1,6 +1,6 @@
 /-
 Lex.ExportRenewal: the charge on exports in a general linear market (Trade X33(2)(a)), and the renewal of emergency
-powers when concurrence by another office has a cost (Const. Art. 35(4)).
+powers when concurrence by another office has a cost (Const. Art. 102(4)).
 
 Every chooser means every increasing concave `φ` (`Chooser`). "Clean" means a model without the veil.
 
@@ -25,7 +25,7 @@ equilibrium (`lPrice`, `lHome`, `lForeign`, `l_clears`):
 So "(h + f)/2" is exact only where demand abroad and foreign supply respond with equal slopes; the general rule
 weights the home harm by the foreign cost slope and the foreign charge by the demand slope.
 
-**(B) Renewal with a cost of concurrence, Const. Art. 35(4)** (section `RenewalCost`). `TermsEmergencies.Renewal`
+**(B) Renewal with a cost of concurrence, Const. Art. 102(4)** (section `RenewalCost`). `TermsEmergencies.Renewal`
 compares the executive's own renewal (`solo`) with costless renewal by the legislature (`renewed`). Here `concur` is
 renewal by the legislature costing each governed being `b` the amount `cost b ≥ 0` in every state (its share of the
 cost of the concurring office). `P` is the total weight of the states (`totalW`), `q` the weight of the states in which
@@ -204,7 +204,7 @@ theorem review_export_gain :
 
 end Export
 
-/-! ## 2. (B) Renewal with a cost of concurrence, Const. Art. 35(4) -/
+/-! ## 2. (B) Renewal with a cost of concurrence, Const. Art. 102(4) -/
 
 section RenewalCostSec
 
@@ -268,7 +268,7 @@ theorem lin (b : W.Being) (hb : b ∈ R.S) :
 noncomputable def net : ℝ :=
   ∑ b ∈ R.S, C.chance b * (R.scale b * R.q * (1 - R.θ) * (R.H - R.G) - totalW C * R.cost b)
 
-/-- **The utilitarian's gain from requiring concurrence** (Const. Art. 35(4)): `net`, that is
+/-- **The utilitarian's gain from requiring concurrence** (Const. Art. 102(4)): `net`, that is
 `Σ_b chance b · (scale b · q (1 - θ)(H - G) - P · cost b)`. -/
 theorem delta_id_cost : delta C R.S id R.concur R.solo = R.net := by
   unfold Contract.delta net
@@ -468,7 +468,7 @@ theorem net_prop {κ : ℝ} (hκ : ∀ b ∈ R.S, R.cost b = κ * R.scale b) :
   rw [Finset.sum_mul]
   exact Finset.sum_congr rfl fun b hb => by rw [hκ b hb]; ring
 
-/-- **Never bad together, cost in proportion to the stake: the exact rule** (every chooser; Const. Art. 35(4)).
+/-- **Never bad together, cost in proportion to the stake: the exact rule** (every chooser; Const. Art. 102(4)).
 Requiring concurrence is every chooser's rule iff `P κ ≤ q (1 - θ)(H - G)`: the cost per unit of stake is at most the
 chance of a mixed state times the harm prevented net of the benefit lost. -/
 theorem superior_iff_of_no_joint (hnj : ∀ s, C.bad s R.exec → ¬ C.bad s R.leg) {κ : ℝ}
@@ -501,7 +501,7 @@ theorem superior_iff_renewed (h0 : ∀ b ∈ R.S, R.cost b = 0) :
     simp only [R.welfare_eq_of_zero h0]
   simp only [Contract.Superior, Contract.Prefers, hv]
 
-/-- **Possibly bad together, cost in proportion to the stake: the exact rule** (every chooser; Const. Art. 35(4)).
+/-- **Possibly bad together, cost in proportion to the stake: the exact rule** (every chooser; Const. Art. 102(4)).
 Requiring concurrence is every chooser's rule iff it costs nothing and `G ≤ H`. -/
 theorem superior_iff_of_joint (hj : ∃ s, C.bad s R.exec ∧ C.bad s R.leg) {κ : ℝ} (hκ0 : 0 ≤ κ)
     (hκ : ∀ b ∈ R.S, R.cost b = κ * R.scale b) :
@@ -518,7 +518,7 @@ theorem superior_iff_of_joint (hj : ∃ s, C.bad s R.exec ∧ C.bad s R.leg) {κ
     have h0 : ∀ b ∈ R.S, R.cost b = 0 := fun b hb => by rw [hκ b hb, hk, zero_mul]
     exact (R.superior_iff_renewed h0).2 (R.toRenewal.superior hGH)
 
-/-- **A worked example** (Const. Art. 35(4)): where a genuine emergency gains at least what a pretext harms
+/-- **A worked example** (Const. Art. 102(4)): where a genuine emergency gains at least what a pretext harms
 (`H ≤ G`, as with `H = G = 100`) and some governed being bears a positive cost, requiring concurrence is not every
 chooser's rule, whatever the chances: the utilitarian's net gain is negative. -/
 theorem not_superior_of_H_le_G (hHG : R.H ≤ R.G) (hc : ∃ b ∈ R.S, 0 < R.cost b) :

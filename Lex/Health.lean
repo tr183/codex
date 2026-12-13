@@ -10,7 +10,7 @@ PREMISES. The veil (`Contract.Justified`, the one normative axiom); G1–G3 (eve
 `Worlds.Kinds.mk`: three actors, one bad in each state, so G3 holds, `Worlds.Kinds.mk_badMinority`); I1 and I2
 (a seller tests, a provider recommends, an infected being reports, a polity notifies, exactly when it pays it); the
 paternalism rules above the veil (`Contract.ExAnteFreedomStrict`; no hard paternalism over the competent, soft
-measures first); the code's choices that suffering counts unweighted by standing (P5, step 0) and that a copy's claim is
+measures first); the code's choices that suffering counts unweighted by standing (P5, step 1) and that a copy's claim is
 diluted (A6); the transfers premise (`Contract.Transfers`) where a regime comparison is by total cost. Every result
 holds for every chooser (every increasing concave `φ`: Rawls and Harsanyi at once) unless it says otherwise. "Clean
 model" marks a statement about real numbers or real functions, proved for all values, without the veil.
@@ -104,7 +104,7 @@ PREMISES INTRODUCED, each shown consistent and needed (section 9):
 NOT DERIVABLE, AND THE SUGGESTED RANK
 1. Benefit against urgency where the one who gains more is better off untreated: the choosers split
    (`Models.urgency_split`). Rank: DEFAULT below the veil: medical benefit (the expected gain over no treatment, the
-   loss from waiting included), with suffering relieved counted unweighted (step 0); the alternative is priority to
+   loss from waiting included), with suffering relieved counted unweighted (step 1); the alternative is priority to
    the worse off (the cautious chooser's choice).
 2. Where the lag lies between the bounds, the veil's verdict depends on the numbers; the office decides by
    `approval_iff` on evidence, its errors counted both ways.
@@ -322,7 +322,7 @@ theorem package_drop {ι : Type*} [DecidableEq ι] {S : Finset ι} {i : ι} (hi 
   rw [← Finset.add_sum_erase S _ hi]
   linarith
 
-/-- **Suffering relieved counts unweighted** (clean model; P5, step 0). The benefit of a treatment is its
+/-- **Suffering relieved counts unweighted** (clean model; P5, step 1). The benefit of a treatment is its
 standing-weighted gain `σ a` (`σ` the standing weight, `a` the gain) plus the suffering it relieves `s`, counted at
 full weight. If the relief alone clears the threshold, the treatment is in the package, whatever the standing. -/
 theorem inPackage_of_relief {σ a s k c : ℝ} (hσ : 0 ≤ σ) (ha : 0 ≤ a) (hs : k * c ≤ s) : 0 ≤ σ * a + s - k * c := by

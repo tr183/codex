@@ -88,7 +88,7 @@ EII1 academic freedom protects research, teaching and extramural speech of every
 dismissal, demotion, non-renewal or defunding for content; cause (fabrication, plagiarism, neglect, harm to others)
 found only by a body independent of the employer and funder, reviewable by a court. EII2 tenure after probation until
 an age limit (DEFAULT), lifetime tenure decided against under premise D; chains of renewed fixed-term research
-posts decided against. EII3 campus speech: competent students and staff hold the full freedom of Const. Art. 15;
+posts decided against. EII3 campus speech: competent students and staff hold the full freedom of Const. Art. 45;
 restriction only for direct harm to specific beings or by content-neutral time, place and manner rules; offence never a
 ground; no heckler's veto; for wards the school adds only guardianship over the ward's own education (unlimited
 campus speech and speech codes against offence both decided against). EII4 discipline: the standard of proof graded by

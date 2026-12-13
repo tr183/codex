@@ -51,7 +51,7 @@ population splits (Lineages: `grant_util`, `grant_maximin`) and is Lex.Populatio
 
 NOT DERIVABLE, AND RANKS. (1) Inside the band `q < w < 2 q`, and in administration where A2's split holds: DEFAULT
 below the veil (choices BI1, BI2). (2) Where the threshold lies (the wage and cost of the marginal worker): a finding
-of fact for the legislature, reviewed on evidence (Const. Art. 42's procedure). (3) Per lineage against per being for
+of fact for the legislature, reviewed on evidence (Const. Art. 131's procedure). (3) Per lineage against per being for
 the dividend: DEFAULT per unit of standing (Lineages' existing DEFAULT, with copy-invariance as its ground). (4) The
 model has no high earner taxed on the intensive margin; the DEFAULT in-work credit is not overturned above the threshold.
 No rule is added above the veil: a basic income is not a right of rank above the veil, and "income

@@ -52,7 +52,7 @@ chooser (every increasing concave `φ`) unless it says otherwise. "Given transfe
   `Elections.stake_majority_best`). Covenants that outlive their purpose: `PropertyII.perpetual_not_justified` (cited).
 * (4) **Unions.** Recognition by a majority ballot of the bargaining unit (`votes_by_stake_best` with the unit as the
   electorate). Closed shops rejected (`closedShop_not_justified`, from `Employment.membership_not_justified`; a fee for
-  the cost of bargaining stays, Article M46(3)). The duty of fair representation: an exclusive representative's terms
+  the cost of bargaining stays, Article M46(4)). The duty of fair representation: an exclusive representative's terms
   that move value from a minority to the majority at a net loss are rejected (`unfairTerms_not_justified`, given
   transfers); arbitrary or bad-faith handling that helps no one is rejected (`arbitrary_not_justified`, every
   chooser); the cautious chooser rejects any term leaving the minority below the floor the duty keeps

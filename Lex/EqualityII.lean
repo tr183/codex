@@ -87,7 +87,7 @@ individual facility (consistent: `Models.f_results`; needed: `Models.split_resul
    the legislature's and the courts' (DEFAULT).
 3. Where the capacity relevant to a category cannot be assessed at reasonable cost, the best available proxy (sex
    included) is chosen by the surplus test among proxies (`groupRule_best`); which proxy is best is a fact (DEFAULT).
-4. Rules above the veil: none added. The paternalism rules apply to the record (Const. Art 7(1)).
+4. Rules above the veil: none added. The paternalism rules apply to the record (Const. Art 13(1)).
 
 **Choices made**: (1) temporary measures
 targeted on individual signals, group-conscious only where no individual signal exists; (2) disparate impact as

@@ -3,7 +3,7 @@ Lex.MarketGaps: open items of the chapter on market failures, closed or correcte
 
 Every chooser means every increasing concave `φ` (`Chooser`); a result for fewer says so.
 
-**1. The freedom step where the curtailed being is also protected (Articles M3(2), M24(2)).** Under the regulation
+**1. The freedom step where the curtailed being is also protected (Articles M3(3), M24(2)).** Under the regulation
 premise (`Contract.Regulation`), let the regulation curtail a liberty of a being `b` that is itself among the beings
 it protects, let lifting the curtailment give the market law's welfare, and let `b` be able to judge its own good. With
 `D` the regulation's expected gain per protected being and `L` the expected excess of the market over the regulation
@@ -16,7 +16,7 @@ proves sufficient; here it is shown necessary as well.
 **2. One model meets every premise of the freedom step together, earlier steps of the cascade included.** In a
 three-person model with three equally likely states, one bad actor in each (G3), a market law (`0` for everyone) and a
 regulation (`2` for the two protected persons where the regulated party is good, `-1` where it is bad and captures the
-regulation): both laws are justified, both protect ex ante (so both survive step 0 of the cascade, `cascadeSuffering`),
+regulation): both laws are justified, both protect ex ante (so both survive step 1 of the cascade, `cascadeSuffering`),
 and the freedom step keeps both, whether the curtailed being is the regulated party (`Models.regulation_freedom_step`,
 for `RegulationMenu.Regulation.weighedFreedomStrict`) or a protected bank under supervision
 (`Models.supervision_freedom_step`, premise SV, for `CoreInstances.Supervision.weighedFreedomStrict`).
@@ -25,10 +25,10 @@ for `RegulationMenu.Regulation.weighedFreedomStrict`) or a protected bank under 
 with its lift** (`judged_eq_of_holder_gains`, `weighedFreedomStrict_iff_of_holder_gains`), and the author's rule
 against hard paternalism holds wherever the utilitarian strictly prefers the law to its lift
 (`exAnteFreedomStrict_of_utilitarian`). Applications:
-- **Home instruction (Article M117(2)).** A ban on home instruction passes the freedom step if and only if the
+- **Home instruction (Article M117(3)).** A ban on home instruction passes the freedom step if and only if the
   utilitarian strictly prefers the ban to examined home instruction: the children's expected protection strictly
   exceeds the families' loss (`ban_weighing_iff`). In the school model where the examination misses some neglect
-  (Lex.Education's model S2), the veil admits both, both survive step 0, and the freedom step keeps examined
+  (Lex.Education's model S2), the veil admits both, both survive step 1, and the freedom step keeps examined
   instruction and drops the ban (`Models.home_instruction_kept`).
 - **A minimum wage in the monopsony band (Article M65).** Where lifting the floor for an employer restores the
   monopsony and the employer gains from it, the floor meets the author's rule against hard paternalism whenever it
@@ -118,7 +118,7 @@ theorem Regulation.weighing_eq (hR : C.Regulation G lf lr base m y) {b : W.Being
   rw [h1, h2, h3, hδb, h4, ← Finset.sum_mul]
   ring
 
-/-- **M3(2), M24(2): the freedom step where the curtailed being is protected, exactly (every contract).** Under the
+/-- **M3(3), M24(2): the freedom step where the curtailed being is protected, exactly (every contract).** Under the
 regulation premise, suppose that lifting any curtailment the regulation makes (where the lift is feasible) gives the
 market law's welfare, and that each being whose liberty it curtails is one it protects and can judge its own good.
 Then the regulation passes the strict ex ante weighing if and only if, for each such curtailment, the holder's chance
@@ -224,7 +224,7 @@ theorem justifiedB {P : Finset (Fin 3)} (hP : P.Nonempty) (k : Fin 3) :
   RegulationMenu.Regulation.both_justified_of_pair (regB P k) hP (gtB P k) (s1 := ((0 : Fin 3), ()))
     (by norm_num [yB]) (by ext l; cases l <;> simp)
 
-/-- In every band model both laws protect ex ante (step 0 of the cascade): the market law causes no suffering, and
+/-- In every band model both laws protect ex ante (step 1 of the cascade): the market law causes no suffering, and
 against the regulation the market law leaves every being's expected welfare no higher. -/
 theorem protectsB (P : Finset (Fin 3)) (k : Fin 3) :
     ProtectsExAnte (cB (kd := kd) (hna := hna) P k) true ∧ ProtectsExAnte (cB (kd := kd) (hna := hna) P k) false := by
@@ -246,13 +246,13 @@ theorem protectsB (P : Finset (Fin 3)) (k : Fin 3) :
         norm_num
       · simp [wB, hb]
 
-/-- In every band model with someone protected, both laws survive step 0 of the cascade. -/
+/-- In every band model with someone protected, both laws survive step 1 of the cascade. -/
 theorem cascadeSufferingB {P : Finset (Fin 3)} (hP : P.Nonempty) (k : Fin 3) :
     true ∈ cascadeSuffering (cB (kd := kd) (hna := hna) P k) ∧
       false ∈ cascadeSuffering (cB (kd := kd) (hna := hna) P k) :=
   ⟨mem_filterOr (justifiedB hP k).1 (protectsB P k).1, mem_filterOr (justifiedB hP k).2 (protectsB P k).2⟩
 
-/-- The band model of Article M3(2): the regulation protects persons `1` and `2` and curtails the regulated party
+/-- The band model of Article M3(3): the regulation protects persons `1` and `2` and curtails the regulated party
 `0`. -/
 noncomputable abbrev cR : Contract (pers 3 kd hna) := cB (kd := kd) (hna := hna) {1, 2} 0
 
@@ -263,10 +263,10 @@ noncomputable abbrev cS : Contract (pers 3 kd hna) := cB (kd := kd) (hna := hna)
 /-- The band model in which the regulation protects only the being it curtails. -/
 noncomputable abbrev cO : Contract (pers 3 kd hna) := cB (kd := kd) (hna := hna) {1} 1
 
-/-- **M3(2): one model meets every premise of the freedom step, with the earlier step of the cascade.** The
+/-- **M3(3): one model meets every premise of the freedom step, with the earlier step of the cascade.** The
 regulation protects persons `1` and `2` and curtails the liberty of the regulated party `0`. The regulation premise
 holds, the regulation wins in expectation (`3 > 0`) and does worse than the market in the capture state; both laws
-are justified and protect ex ante, so both survive step 0 (`cascadeSuffering`); lifting the curtailment gives the
+are justified and protect ex ante, so both survive step 1 (`cascadeSuffering`); lifting the curtailment gives the
 market law, the curtailed being is not protected, and the freedom step keeps both
 (`RegulationMenu.Regulation.freedom_step_keeps_both`). G3 holds. -/
 theorem regulation_freedom_step :
@@ -331,7 +331,7 @@ theorem loss_sum {dec : ∀ s : (cS (kd := kd) (hna := hna)).State, Decidable (s
 cascade, the curtailed bank being one of the supervised (protected) positions.** Premise SV holds (cost `1`, loss
 stopped `3` where the supervisor is good); supervision passes the capture test (`3 < 6`); each supervised position's
 chance times the freedom's worth plus the gain (`1 · (1 + 3)`) is below the gain times the chance of all the
-supervised (`3 · 2`); both laws are justified and survive step 0; the freedom step keeps both
+supervised (`3 · 2`); both laws are justified and survive step 1; the freedom step keeps both
 (`CoreInstances.Supervision.weighedFreedomStrict`). G3 holds. -/
 theorem supervision_freedom_step :
     Finance.Supervision (cS (kd := kd) (hna := hna)) {1, 2} true false 0 1 3 (fun s => s.1 ≠ 0) ∧
@@ -362,8 +362,8 @@ theorem supervision_freedom_step :
     (justifiedB hP 1).1, (justifiedB hP 1).2, hsf, hsr,
     mem_filterOr hsf (weighedFreedomStrict_of_free fun _ _ => Or.inl rfl), mem_filterOr hsr hW⟩
 
-/-- **The premise of M3(2) on the curtailed party is needed.** In the band model whose regulation protects only
-person `1` and curtails person `1`'s liberty, both laws are justified and survive step 0, but the regulation fails
+/-- **The premise of M3(3) on the curtailed party is needed.** In the band model whose regulation protects only
+person `1` and curtails person `1`'s liberty, both laws are justified and survive step 1, but the regulation fails
 the strict freedom step (`Regulation.fails_weighing_of_sole`): the freedom step keeps the market law alone. G3
 holds. -/
 theorem sole_protected_dropped :
@@ -436,7 +436,7 @@ theorem weighedFreedomStrict_iff_of_one_lift {lB lE : C.Law} (hlift : ∀ b x, �
   · intro h b x hx _
     rwa [hlift b x hx]
 
-/-- **M117(2): a ban on home instruction passes the freedom step exactly when the children's expected protection
+/-- **M117(3): a ban on home instruction passes the freedom step exactly when the children's expected protection
 strictly exceeds the families' loss (every contract).** Let the ban `lB` curtail only guardians' liberty to instruct
 at home, lifting it give examined home instruction `lE` (feasible), and each curtailed guardian be at least as well
 off under `lE` in every state. Then the ban passes the strict ex ante weighing if and only if the utilitarian strictly
@@ -533,7 +533,7 @@ theorem block_weighing_iff_surplus [Nonempty C.State] {lB lM : C.Law} {xB xM : �
   exact util_lt_iff_of_surplus hχ0 hχ hB hM hout
 
 /-- **M8(6): where the merger keeps or raises the total surplus, the freedom step drops the block.** Under the
-hypotheses of `block_weighing_iff_surplus`, with `xB ≤ xM`, if the merger law curtails nothing and survives step 0 of
+hypotheses of `block_weighing_iff_surplus`, with `xB ≤ xM`, if the merger law curtails nothing and survives step 1 of
 the cascade, blocking is not kept by the freedom step, whatever the earlier steps did with it. -/
 theorem block_dropped [Nonempty C.State] {I : Institutions C} {lB lM : C.Law} {xB xM : ℝ}
     (hlift : ∀ b x, ¬ C.free lB b x → I.lift lB b x = lM) (hfe : lM ∈ C.feasible)
@@ -594,7 +594,7 @@ namespace Models
 
 open Classical Worlds
 
-/-! #### Home instruction (Article M117(2)): Lex.Education's model S2 with the ban's curtailment -/
+/-! #### Home instruction (Article M117(3)): Lex.Education's model S2 with the ban's curtailment -/
 
 section School
 
@@ -681,7 +681,7 @@ theorem justifiedE : cE.Justified .exam ∧ cE.Justified .school ∧ ¬ cE.Justi
       norm_num
     | school => exact Contract.superior_irrefl _
 
-/-- **M117(2): the freedom step keeps examined home instruction and drops the ban (model S2 with liberties).**
+/-- **M117(3): the freedom step keeps examined home instruction and drops the ban (model S2 with liberties).**
 Where the examination misses some neglect, the veil admits both examined home instruction and the ban (the
 utilitarian prefers the first, the cautious `min (·, 7)` the second) and rejects the parent's absolute right; both
 admitted laws protect ex ante, so both survive step 0. The ban curtails the parent's liberty to instruct at home;
@@ -829,7 +829,7 @@ theorem surplusW (l : Bool) :
 
 /-- **M65: a floor in the monopsony band meets the author's rule and the freedom step (model).** The floor of `3`
 raises employment and the total surplus (`15/2` against `6`); it curtails the employer's liberty to pay less, and
-lifting it restores the monopsony, which the employer prefers. The floor is justified, survives step 0, passes the
+lifting it restores the monopsony, which the employer prefers. The floor is justified, survives step 1, passes the
 strict freedom step and is among the author's paternalism rules: it is not hard paternalism. G3 holds. -/
 theorem wage_floor_meets_rule :
     (cW (kd := kd) (hna := hna)).Justified false ∧ BadMinority (cW (kd := kd) (hna := hna)) ∧

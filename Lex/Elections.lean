@@ -53,7 +53,7 @@ WHAT IS DERIVED
    (`referendum_superior`, from the jury theorem); on the representatives' own stake it wins whenever voters are at
    least as good as a coin (`referendum_on_own_stake`, with I2); representation wins where voters are worse than a
    coin (`representation_superior`); the cost of a referendum enters the utilitarian test (`referendum_cost_iff`); and
-   a referendum is bound by the contract like any law (`referendum_bound`, Article 22).
+   a referendum is bound by the contract like any law (`referendum_bound`, Article 61).
 7. **Compulsory voting** (002.49). Forcing two abstainers of competence `q` to vote changes the chance of a right
    majority by `C(2m+1, m) p^m (1-p)^m (q²(1-p) - (1-q)² p)` (`forced_sub`), so it helps exactly when
    `q²(1-p) > (1-q)² p` (`forced_raises_iff`); forcing the uninformed lowers accuracy (`forced_uninformed_lowers`), and
@@ -64,7 +64,7 @@ WHAT IS DERIVED
    tending to the whole transfer (`tullock_tendsto`). A transfer by rule (or lot) is Pareto-better than the same
    transfer at an office's discretion (`Contest.rule_superior`, `Contest.discretion_not_justified`).
 9. **Campaign finance** (002.48(b), (c)). Contributions buy political power, so a contribution cap at which bought
-   power stays under the political-domain cap implements Article 29 (`contribution_cap`), counted per controller
+   power stays under the political-domain cap implements Article 72 (`contribution_cap`), counted per controller
    (`contribution_cap_ctrl`), at the least restrictive level (`least_restrictive_cap`); disclosure comes before caps
    (`disclosure_before_cap`, `informed_ge`); public funding per vote is preferred by every chooser where it costs less
    than the capture risk it removes (`public_funding_every_chooser`, `private_funding_not_justified`).
@@ -86,7 +86,7 @@ PREMISES (hypotheses and premise structures; no new axiom)
 - `Bought` (power bought rises with what is given). `Threshold` (consistent: `Models.threshold`). `Proxy`.
 - G3 holds in every model (`Models.models_badMinority`).
 
-NOT DERIVABLE, AND THE RANK PROPOSED (below the veil, DEFAULTs for the legislature at step 5)
+NOT DERIVABLE, AND THE RANK PROPOSED (below the veil, DEFAULTs for the legislature at step 6)
 - Which divisor method (all are population monotone; none satisfies quota in general: Balinski–Young, cited, not
   proved in general). DEFAULT: Webster–Sainte-Laguë.
 - Whether to have a threshold (`Models.threshold_open`). DEFAULT: none.
@@ -233,7 +233,7 @@ section Proxy
 variable {W : World} {C : Contract W}
 
 /-- **An age limit as a proxy for capacity** (002.28(a)). Under `lTest` the capacity to vote is checked case by case (a
-soft check that keeps the choice the being's own, Article 7(4)), which costs each being `c b`; under `lAge` a fixed age
+soft check that keeps the choice the being's own, Article 13(4)), which costs each being `c b`; under `lAge` a fixed age
 decides, which costs nothing to run but costs each being `m b` through misclassification (a capable being below the
 age loses its vote; an incapable one above it is counted). Nothing else differs. -/
 structure Proxy (C : Contract W) (lAge lTest : C.Law) where
@@ -1026,7 +1026,7 @@ noncomputable def power (k : K) : ℝ := psi (Q.m k) * Q.beta k
 /-- Every voter has some power. -/
 theorem power_pos (k : K) : 0 < Q.power k := mul_pos (psi_pos _) (Q.beta_pos k)
 
-/-- **Penrose's rule** (002.46; equal rights in the vote, Article 5): every voter of every polity has the same power
+/-- **Penrose's rule** (002.46; equal rights in the vote, Article 8): every voter of every polity has the same power
 exactly when each delegate's pivotal chance is inversely proportional to its voters' decisive chance,
 `beta k = c / psi (m k)`. -/
 theorem equal_power_iff [Nonempty K] :
@@ -1199,8 +1199,8 @@ theorem referendum_cost_iff {pR pA g w κ : ℝ} :
   simp only [Concentration.lv, id]
   constructor <;> intro h <;> nlinarith
 
-/-- **A referendum is bound by the contract like any law** (002.47; Article 22). A measure adopted by referendum to
-which some feasible law meeting the priority rules is Pareto-better is not among the laws step 5 can pick, whatever majority
+/-- **A referendum is bound by the contract like any law** (002.47; Article 61). A measure adopted by referendum to
+which some feasible law meeting the priority rules is Pareto-better is not among the laws step 6 can pick, whatever majority
 votes for it (`Contract.not_mem_decision_of_better`). -/
 theorem referendum_bound {I : Institutions C} {t : ℝ}
     {bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop} {task : C.Task} {j : C.Level}
@@ -1413,7 +1413,7 @@ theorem rule_superior (K : Contest C lD lR) [Nonempty C.State] : C.Superior lR l
   · obtain ⟨b, hb⟩ := K.nonempty
     exact ⟨Classical.arbitrary _, b, by rw [K.wel_in _ b hb]; linarith [K.spend_pos]⟩
 
-/-- **Discretion is not justified** where the rule is feasible: hence rules over discretion (Article 10) wherever an
+/-- **Discretion is not justified** where the rule is feasible: hence rules over discretion (Article 29) wherever an
 office would grant a transfer. -/
 theorem discretion_not_justified (K : Contest C lD lR) [Nonempty C.State] (hR : lR ∈ C.feasible) :
     ¬ C.Justified lD :=
@@ -1458,12 +1458,12 @@ structure Bought (C : Contract W) (l : C.Law) (π : ℝ → ℝ) where
 
 /-- **A contribution cap that keeps bought power under the political cap** (002.48(b)). If what a holder can give is
 capped at `c` (`given ≤ c`), power bought rises with what is given (`π` monotone), and `π c ≤ κ`, no holder's
-political power exceeds `κ`: the cap on contributions implements the political-domain cap of Article 29. -/
+political power exceeds `κ`: the cap on contributions implements the political-domain cap of Article 72. -/
 theorem contribution_cap {l : C.Law} {π : ℝ → ℝ} (B : Bought C l π) (hπ : Monotone π) {c κ : ℝ}
     (hcap : ∀ s h, B.given s h ≤ c) (hc : π c ≤ κ) : ∀ s h, C.power l s .political h ≤ κ :=
   fun s h => (B.bought s h).trans ((hπ (hcap s h)).trans hc)
 
-/-- **The least restrictive such cap** (002.48(b); the freedom step and Article 29(4) for the political domain): where
+/-- **The least restrictive such cap** (002.48(b); the freedom step and Article 72(4) for the political domain): where
 power bought rises strictly with what is given and the amount `c*` buys exactly the derived cap `κ`, a contribution
 cap `c` keeps bought power within `κ` exactly when `c ≤ c*`; so the cap is `c*`, and no lower. -/
 theorem least_restrictive_cap {π : ℝ → ℝ} (hπ : StrictMono π) {cStar κ : ℝ} (hc : π cStar = κ) (c : ℝ) :
@@ -1471,7 +1471,7 @@ theorem least_restrictive_cap {π : ℝ → ℝ} (hπ : StrictMono π) {cStar κ
   rw [← hc]
   exact hπ.le_iff_le
 
-/-- **Contributions are capped per controller** (002.48(b); Article 29(2): holders under common control count as one).
+/-- **Contributions are capped per controller** (002.48(b); Article 72(2): holders under common control count as one).
 If what each controller gives through all the holders it controls is capped at `c`, the power each controller's
 holders buy together is at most `π` of what it gives, and `π c ≤ κ`, then every holder's political power is at most
 `κ` (`Contract.cap_of_ctrlCap`). A cap per donor that does not add up a controller's donors is evaded by giving
@@ -1482,7 +1482,7 @@ theorem contribution_cap_ctrl {K : Type*} [DecidableEq K] {l : C.Law} {π : ℝ 
     (hcap : ∀ s k, given s k ≤ c) (hc : π c ≤ κ) : ∀ s, ∀ h ∈ H, C.power l s .political h ≤ κ :=
   fun s => Contract.cap_of_ctrlCap fun k => (bought s k).trans ((hπ (hcap s k)).trans hc)
 
-/-- **Disclosure before caps** (002.48(b); Article 43's least restrictive measure, and the freedom tie-break). If a law
+/-- **Disclosure before caps** (002.48(b); Article 132's least restrictive measure, and the freedom tie-break). If a law
 requiring disclosure of contributions is justified, leaves free every liberty a law capping contributions leaves free,
 and leaves free a contribution the cap forbids, the cap law is not the freest justified law
 (`Contract.not_freestJustified_of_freer`). -/

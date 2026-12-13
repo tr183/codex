@@ -7,14 +7,14 @@ choosers it says so. Every model is a `Contract` over three persons of any kinds
 actor per state, so bad actors are a minority (G3).
 
 WHAT IS DERIVED
-1. Lethal force for property where deterrence is strong (Chapter 4, Article R25(3)).
+1. Lethal force for property where deterrence is strong (Chapter 4, Article R25(2)).
    (a) Without abuse the rule is not derived: where the threat of lethal force deters every theft, the law that
-       allows it is better for some being and worse for none, so it is superior to the law of R25(3) for every chooser
+       allows it is better for some being and worse for none, so it is superior to the law of R25(2) for every chooser
        (`Models.deterred_lethal_model`). What rules lethal force for property out is G's abuse term, not the veil.
    (b) With abuse, the rule holds whatever the strength of deterrence. Lethal force can at most save the goods at
        stake, `v` per state in which the defender is good (`honest_le_goods`: a deterred share of the thefts, at most
        all, less the deaths of the undeterred). So the abuse bound is `v / (v + A)`, `A` the loss from pretextual
-       killings by a bad defender, and above it the law of R25(3) is superior for every chooser
+       killings by a bad defender, and above it the law of R25(2) is superior for every chooser
        (`lethal_property_rule_superior`; deep losses). The bound is below one half, within G3's reach, exactly when the
        abuse exceeds the goods at stake (`lethal_property_bound_lt_half_iff`). Model: `Models.abused_lethal_model`
        (full deterrence, goods 2, a pretextual killing 6: the rule superior and justified).
@@ -53,7 +53,7 @@ namespace Lex.ForceDefence
 
 open Contract (superior_irrefl superior_asymm not_superior_of_lt superior_of_paretoBetter PairShift)
 
-/-! ## 1. Lethal force for property (Article R25(3)) -/
+/-! ## 1. Lethal force for property (Article R25(2)) -/
 
 section Property
 
@@ -67,10 +67,10 @@ variable {W : World} {C : Contract W}
 
 /-- **Lethal force for property is rejected above the abuse bound, whatever the strength of deterrence (every
 chooser, deep losses).** Read `Contract.Exception C lL lM o G A hon`: `lL` lets the defender `o` use lethal force when
-it judges that a theft is under way, `lM` allows only non-lethal force (Article R25(3)). Where `o` is bad, it kills
+it judges that a theft is under way, `lM` allows only non-lethal force (Article R25(2)). Where `o` is bad, it kills
 on the pretext of a theft, the loss `A`; where it is good, the honest use brings at most the goods at stake `v`
 (`honest_le_goods`, deterrence included). If the losses are deep (`Contract.Banded`) and the chance that the defender
-is bad exceeds `v / (v + A)`, the law of R25(3) is superior. -/
+is bad exceeds `v / (v + A)`, the law of R25(2) is superior. -/
 theorem lethal_property_rule_superior {lL lM : C.Law} {o : W.Being} {G : Finset W.Being} {A : ℝ}
     {hon : C.State → ℝ} (hE : Contract.Exception C lL lM o G A hon) {lo hi : ℝ} (hB : Contract.Banded C lL lM lo hi)
     (hlh : lo < hi) {v : ℝ} (hv : ∀ s, ¬ C.bad s o → hon s ≤ v) (hv0 : 0 ≤ v) (hA : 0 < A)
@@ -90,7 +90,7 @@ theorem lethal_property_bound_lt_half_iff {v A : ℝ} (hv : 0 ≤ v) (hA : 0 < A
     v / (v + A) < 1 / 2 ↔ v < A :=
   Contract.bound_lt_half_iff hv hA
 
-/-- **The utilitarian's exact account** of lethal force for property under G: it prefers the law of R25(3) exactly
+/-- **The utilitarian's exact account** of lethal force for property under G: it prefers the law of R25(2) exactly
 when the expected pretextual killings outweigh the honest use, deterrence included. -/
 theorem lethal_property_util_iff {lL lM : C.Law} {o : W.Being} {G : Finset W.Being} {A : ℝ} {hon : C.State → ℝ}
     (hE : Contract.Exception C lL lM o G A hon) :
@@ -259,7 +259,7 @@ only non-lethal force is allowed (`false`) the theft succeeds and the owner fall
 noncomputable def wPF (l : Bool) (s : Fin 3 × Unit) (b : Fin 3) : ℝ :=
   if l then 2 else (if b = s.1 + 1 then 0 else 2)
 
-/-- **Without abuse, the rule of R25(3) is not derived (model PF; every chooser, G3).** Where the threat of lethal
+/-- **Without abuse, the rule of R25(2) is not derived (model PF; every chooser, G3).** Where the threat of lethal
 force deters every theft, allowing it is better for some being and worse for none: it is superior to allowing only
 non-lethal force, which is not justified. So the rule rests on G's abuse term. -/
 theorem deterred_lethal_model :
@@ -287,7 +287,7 @@ noncomputable def wPA (l : Bool) (s : Fin 3 × Unit) (b : Fin 3) : ℝ :=
 /-- The honest use of lethal force in model PA: the goods saved, 2, in each state in which person 0 is good. -/
 noncomputable def honPA (s : Fin 3 × Unit) : ℝ := if s.1 = 0 then 0 else 2
 
-/-- **With abuse the rule of R25(3) is derived, deterrence full (model PA; every chooser, G3).** The exception premise
+/-- **With abuse the rule of R25(2) is derived, deterrence full (model PA; every chooser, G3).** The exception premise
 holds with abuse 6 and the goods at stake 2; the losses are deep (banded at `0, 2`); the defender's chance of being bad,
 one third, exceeds the bound `2 / (2 + 6)`; so allowing only non-lethal force is superior for every chooser and
 justified, and lethal force is not justified, though it deters every theft. -/

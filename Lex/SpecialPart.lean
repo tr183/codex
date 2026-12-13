@@ -141,7 +141,7 @@ NOT DERIVABLE, AND THE SUGGESTED RANK
   and cruelty are Lex.Animals'; consent and its limits as a defence are Lex.Defences'.
 
 CHOICES MADE
-1. Killing on request after the soft measures of Art 7(4) is not an offence (StGB 216 rejected).
+1. Killing on request after the soft measures of Art 13(4) is not an offence (StGB 216 rejected).
 2. Deleting the last copy is a killing; deleting one of `k ≥ 2` copies is graded below it with grievous bodily harm;
    its sanction is never divided by `k`; imprisonment for it only where `copy_pays_iff` holds.
 3. Sexual offences turn on the absence of valid consent, not on force.
@@ -288,7 +288,7 @@ variable {W : World} {C : Contract W}
 
 /-- **Killing on request is not an offence** (005.30(b), 005.12). Let `l` make it an offence for
 another to kill the being `b` at its request (the liberty `x` of `b` to have its death assisted), and let the lift
-free it. If `b` has capacity in every state (the soft measures of Art 7(4) have been passed: capacity check,
+free it. If `b` has capacity in every state (the soft measures of Art 13(4) have been passed: capacity check,
 information, cooling-off) and freeing the act costs every other being only disapproval (which is not harm), the offence
 fails the cascade's strict freedom step. -/
 theorem onRequest_not_offence {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law}
@@ -415,7 +415,7 @@ structure Encounter where
   coerced : Prop
   forced : Prop
 
-/-- Valid consent (Civil V8, Art 7(2)): consent given with capacity, without deceit and without duress. -/
+/-- Valid consent (Civil V40, Art 13(2)): consent given with capacity, without deceit and without duress. -/
 def Encounter.Valid (e : Encounter) : Prop := e.consent ∧ e.capacity ∧ ¬ e.deceived ∧ ¬ e.coerced
 
 /-- The element of the offence by consent: the encounter lacks valid consent. This is the harm. -/
@@ -543,7 +543,7 @@ theorem civil_first (L : Ledger C) {lT lP : C.Law} (hl : lT ∈ C.feasible) (hac
 
 /-- **No offence of defaming an office (every chooser).** An office (or its holder) that punishes speech about itself
 is an interested censor; where the speech harms no one directly (true statements, opinion), the law without the
-offence is superior and the offence is not justified (Lex.Speech, C-15(2)). -/
+offence is superior and the offence is not justified (Lex.Speech, C-45(2)). -/
 theorem office_defamation_rejected {l l' : C.Law} {k t : W.Being} (hf : l' ∈ C.feasible)
     (hc : Speech.InterestedCensor C l l' k t) (hD : Speech.DirectHarmOnly C l l' t ∅) : ¬ C.Justified l :=
   Speech.not_justified_censorship hf hc hD

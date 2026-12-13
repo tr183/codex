@@ -24,14 +24,14 @@ WHAT IS DERIVED
    condition holding and failing.
 3. **Through the order of decision** (section 3). A justified law that meets every ranked rule, or for each rule
    either meets it or no feasible law does (`MeetsOrVoid`), is justified within the rules
-   (`justifiedRules_of_justified_void`). It then passes steps 0–4 (`mem_stepFloor_of_steps`) wherever for each step
+   (`justifiedRules_of_justified_void`). It then passes steps 1–5 (`mem_stepFloor_of_steps`) wherever for each step
    it meets the step's test or no law of the set the steps start from does (`StepsOk`; the steps narrow that set, so
    the condition is read on the largest set), hence lies in the cascade (`mem_cascade_of_steps`) and in the order of
-   decision (`mem_orderL_of_steps`); step 5 keeps it if it is unbeaten or every admitted law is beaten
-   (`mem_decisionL_of_unbeaten`). Where every step's test is constant on a set, steps 0–4 keep all of it
+   decision (`mem_orderL_of_steps`); step 6 keeps it if it is unbeaten or every admitted law is beaten
+   (`mem_decisionL_of_unbeaten`). Where every step's test is constant on a set, steps 1–5 keep all of it
    (`stepFloor_eq_of_const`, modelled on `ChecksOrder.filterOr_eq_of_const`), so the cascade is the justified set
    (`cascade_eq_of_const`). The only justified law is always in the cascade (`mem_cascade_of_unique`), and the only
-   law justified within the rules is always in the order of decision and in step 5's set
+   law justified within the rules is always in the order of decision and in step 6's set
    (`mem_orderL_of_unique`, `mem_decisionL_of_unique`). `Models.unique_in_cascade` shows a chooser's strict optimum
    that is the only justified law, in the cascade for every set of institutions and every floor.
 4. **Fixed shifts from unequal starting levels** (section 4). Two laws that differ only on a finite set of beings,
@@ -225,7 +225,7 @@ theorem justifiedRules_of_justified_void {rules : List (Set C.Law)} {l : C.Law} 
 /-- A law meets a step's test, or no law of `S` does (the step cannot exclude it). -/
 def StepOk (S : Set C.Law) (P : C.Law → Prop) (l : C.Law) : Prop := P l ∨ ∀ l' ∈ S, ¬ P l'
 
-/-- **The five tests of steps 0–4 cannot exclude `l`** when read on the set `S` they start from. -/
+/-- **The five tests of steps 1–5 cannot exclude `l`** when read on the set `S` they start from. -/
 structure StepsOk (C : Contract W) (I : Institutions C) (t : ℝ) (S : Set C.Law) (l : C.Law) : Prop where
   suffering : StepOk S (ProtectsExAnte C) l
   freedom : StepOk S (WeighedFreedomStrict C I.competent I.lift) l
@@ -237,8 +237,8 @@ theorem mem_filterOr_of_ok {S S' : Set C.Law} (hS' : S' ⊆ S) {P : C.Law → Pr
     (h : StepOk S P l) : l ∈ filterOr C S' P :=
   ⟨hl, h.imp id fun hn l' hl' => hn l' (hS' hl')⟩
 
-/-- **Steps 0–4 keep a law no test can exclude.** If `l ∈ S` and for each step `l` meets its test or no law of `S`
-does, steps 0–4 keep `l`. (The intermediate sets lie inside `S`, so a test no law of `S` meets excludes nothing.) -/
+/-- **Steps 1–5 keep a law no test can exclude.** If `l ∈ S` and for each step `l` meets its test or no law of `S`
+does, steps 1–5 keep `l`. (The intermediate sets lie inside `S`, so a test no law of `S` meets excludes nothing.) -/
 theorem mem_stepFloor_of_steps {I : Institutions C} {t : ℝ} {S : Set C.Law} {l : C.Law} (hl : l ∈ S)
     (h : StepsOk C I t S l) : l ∈ stepFloor C I t S := by
   have s0 := mem_filterOr_of_ok subset_rfl hl h.suffering
@@ -261,7 +261,7 @@ theorem mem_orderL_of_steps {I : Institutions C} {t : ℝ} {rules : List (Set C.
     (h : StepsOk C I t {l | JustifiedRules C rules l} l) : l ∈ OrderL C I t rules :=
   mem_stepFloor_of_steps (justifiedRules_of_justified_void hj hr) h
 
-/-- **Step 5 keeps an admitted law that no admitted law beats by the weighted majority, or any admitted law if every
+/-- **Step 6 keeps an admitted law that no admitted law beats by the weighted majority, or any admitted law if every
 one is beaten.** -/
 theorem mem_decisionL_of_unbeaten {I : Institutions C} {t : ℝ} {rules : List (Set C.Law)} {task : C.Task}
     {j : C.Level} {E : Finset W.Being} {l : C.Law} (hl : l ∈ OrderL C I t rules)
@@ -269,7 +269,7 @@ theorem mem_decisionL_of_unbeaten {I : Institutions C} {t : ℝ} {rules : List (
     l ∈ DecisionL C I t rules task j E :=
   mem_filterOr_of_ok subset_rfl hl h
 
-/-- **Where no test separates the laws of `S`, steps 0–4 keep all of `S`**: each of the five tests holds of all the
+/-- **Where no test separates the laws of `S`, steps 1–5 keep all of `S`**: each of the five tests holds of all the
 laws of `S` or of none. -/
 theorem stepFloor_eq_of_const {I : Institutions C} {t : ℝ} {S : Set C.Law}
     (h0 : ∀ l ∈ S, ∀ l' ∈ S, ProtectsExAnte C l → ProtectsExAnte C l')

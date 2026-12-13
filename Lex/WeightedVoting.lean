@@ -1,7 +1,7 @@
 /-
 Lex.WeightedVoting: collective decisions with votes weighted by standing.
 
-The constitution (Arts 3, 16–21) weighs each vote by its holder's standing: a copy in an AI lineage of k copies
+The constitution (Arts 5, 51–60) weighs each vote by its holder's standing: a copy in an AI lineage of k copies
 weighs 1/k of its lineage's standing, and individuals, AIs and merged beings weigh 1 per lineage. Lex.Majority proved
 the two-option case with these weights; Lex.Arrow (Condorcet, Arrow, Black) and Lex.Supermajority (quotas) counted
 heads. This module proves the weighted versions. It imports `Lex.Arrow`. The definitions it needs from Lex.Arrow (`Pref`, `Profile`, `SWF`, `SinglePeaked`), Lex.Supermajority
@@ -91,9 +91,9 @@ PREMISES (hypotheses of the theorems; no new axiom)
 NOT DERIVABLE, AND THE SUGGESTED PRIORITY RULES (all below the veil, as tie-breaks)
 - Which of Arrow's conditions to relax: the mathematics says only that one of weak Pareto, IIA and standing-respecting
   non-dictatorship must go. Keep Pareto (`Contract.Justified.efficient`) and respect for standing (the rule of
-  Article 16), relax IIA; anonymity is not available under weights. The completion rule for cycles (ranked pairs,
-  Schulze, ...) and the agenda are fixed in advance by law (Article 18(2)).
-- Ties. The adopted weights are not generic, so exact half splits occur. For two options Article 17 keeps the status quo. For
+  Article 51), relax IIA; anonymity is not available under weights. The completion rule for cycles (ranked pairs,
+  Schulze, ...) and the agenda are fixed in advance by law (Article 55(2)).
+- Ties. The adopted weights are not generic, so exact half splits occur. For two options Article 54 keeps the status quo. For
   a question on a line, the weighted medians form an interval, every point of which is unbeaten
   (`wmedian_unbeaten`); suggested tie-break: the weighted median nearest the status quo (the status quo itself if it
   is a weighted median).
@@ -250,7 +250,7 @@ section Tally
 
 variable {ι : Type u} {α : Type v} [Fintype ι] (w : ι → ℝ)
 
-/-- The standing a coalition `S` carries: the sum of its members' weights. Under the adopted rule (Article 3) a copy in a
+/-- The standing a coalition `S` carries: the sum of its members' weights. Under the adopted rule (Article 5) a copy in a
 lineage of `k` copies weighs `1/k` of its lineage's standing, and individuals, AIs and merged beings weigh 1 per
 lineage. -/
 noncomputable def standing (S : Finset ι) : ℝ := ∑ i ∈ S, w i
@@ -474,7 +474,7 @@ section TWeights
 
 variable {ι : Type u} {α : Type v} {Λ : Type*} [Fintype ι] [DecidableEq Λ]
 
-/-- **The standing rule as voting weights** (Article 3). A voter of lineage `ℓ v` casts its lineage's standing
+/-- **The standing rule as voting weights** (Article 5). A voter of lineage `ℓ v` casts its lineage's standing
 `σ (ℓ v)` divided by the number of its lineage's copies among the voters. With `σ = 1` every person's lineage weighs 1
 and a copy in a lineage of `k` copies weighs `1/k` (`Lex.Majority.lineageWeight`). -/
 noncomputable def tweight (ℓ : ι → Λ) (σ : Λ → ℝ) (v : ι) : ℝ :=
@@ -515,7 +515,7 @@ theorem total_tweight (ℓ : ι → Λ) (σ : Λ → ℝ) : total (tweight ℓ �
 /-- **Condorcet cycles occur among three lineages, whatever their copy counts.** Let the voters belong to three
 lineages (`ℓ` onto `Fin 3`) with standings `σ`, none carrying half the electorate's, each copy voting with the adopted weight.
 If each lineage's copies vote alike, by the Condorcet profile, weighted majority cycles. For persons (equal standing,
-Article 3(1)) the condition always holds. -/
+Article 5(1)) the condition always holds. -/
 theorem cycle_three_lineages {ℓ : ι → Fin 3} (hℓ : Function.Surjective ℓ) {σ : Fin 3 → ℝ}
     (hσ : ∀ k, 2 * σ k < σ 0 + σ 1 + σ 2) {x y z : α} (hxy : x ≠ y) (hyz : y ≠ z) (hxz : x ≠ z) :
     WMaj (tweight ℓ σ) (cycleProfile ℓ x y z) x y ∧ WMaj (tweight ℓ σ) (cycleProfile ℓ x y z) y z ∧

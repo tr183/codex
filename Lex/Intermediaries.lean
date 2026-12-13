@@ -51,7 +51,7 @@ WHAT IS DERIVED
    contract it is superior where worth its cost (`appeal_superior`, every chooser weakly, the utilitarian strictly;
    consistent with G3: `Models.appeal_model`), and in the band the choosers split (`Models.appeal_band`). Reasons
    raise the value of the appeal (`reasons_raise_appeal`); an appeal to a body independent of the platform's
-   controller catches strictly more than an internal one (`independent_appeal_better`, Art. 25's `p (1 − p)` term).
+   controller catches strictly more than an internal one (`independent_appeal_better`, Art. 67's `p (1 − p)` term).
    Must-carry against freedom to moderate: must-carry costs the users `u` (content they do not want), freedom to
    moderate costs the removed speaker `L`, interoperability costs `k + sI`. Must-carry is rejected wherever
    competition holds the loss below `u` (`mustcarry_rejected_of_competition`) or interoperability costs less

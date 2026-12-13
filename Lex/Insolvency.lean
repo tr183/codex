@@ -6,7 +6,7 @@ Imports `Lex.Finance` (the Diamond–Dybvig run, reused as the creditors' race),
 entity, the tort shield, the vehicle) and `Lex.Contracts` (consent defects).
 Premises: the veil (`Contract.Justified`, the one normative axiom); G and G3 (every model has three actors and
 one bad actor per state, `Models.mk3_badMinority`); I (I1, I2); the rule above the veil on irreversible surrender
-(`Contract.NoSurrenderEnforced`, Const. Art. 7(5)); the code's choices that malice is not counted, that a bad actor's own
+(`Contract.NoSurrenderEnforced`, Const. Art. 13(5)); the code's choices that malice is not counted, that a bad actor's own
 welfare counts, and that redistribution corrects a market failure (the core's one transfers premise, read here as the
 price and terms of credit). Every result holds for every chooser (every increasing concave `φ`: Rawls and Harsanyi at
 once) unless it says otherwise.
@@ -42,7 +42,7 @@ once) unless it says otherwise.
   Priority is a transfer between the creditors (`fp_sum`, `co_sum`, `priority_transfer`, `tortFP_le`); full priority
   for secured credit makes the debtor judgment-proof toward its victims (`secured_shrinks_reach`,
   `fullPriority_underdeters`), the carve-out restores deterrence where the assets cover the harm
-  (`carveout_deters`); with V30's insurance as the first line, full priority over involuntary creditors is rejected
+  (`carveout_deters`); with V87's insurance as the first line, full priority over involuntary creditors is rejected
   (`fullPriority_not_justified`; every chooser weakly, the utilitarian strictly). Notice filing: a secret lien costs a
   later lender (`secret_lien_loss`), a public register restores the price (`notice_restores`).
 * (f) **Personal insolvency** (004.51, 003.52(b), 006.35). A debt that can never be discharged breaks the rule
@@ -99,9 +99,9 @@ choice between two actions).
 5. The every-chooser form of the stay is proved for creditors of equal chance. A copy of a `k`-copy lineage has `1/k`
    of an individual's chance: its claims are held by the lineage estate (section 10), which counts once.
 
-**Choices made**: Art. 7(5) read as requiring discharge of
+**Choices made**: Art. 13(5) read as requiring discharge of
 debts from agreements (premise PD); discharge and exemptions judged ex ante as priced insurance, not ex post
-transfers; involuntary creditors before secured creditors, with V30's insurance or capital first; the market test
+transfers; involuntary creditors before secured creditors, with V87's insurance or capital first; the market test
 (options or an auction) as the default way to decide reorganization; one estate per lineage under common control.
 -/
 
@@ -639,9 +639,9 @@ variable {W : World} {C : Contract W}
 `Corporations.tortShield_not_justified`, read for priority. Under full priority (`lP`) the debtor's owners choose the
 care `xA` that minimizes what they bear when victims reach only `max (A - S) 0` (`fullPriority_underdeters`), and every
 being of `G` bears the social cost of `xA` on average (premise R, reciprocal exposure: behind the veil one may be the
-debtor's owner or its victim). Under the carve-out with the insurance or capital of Article V30 (`lC`) the owners
+debtor's owner or its victim). Under the carve-out with the insurance or capital of Article V87 (`lC`) the owners
 choose efficient care `xs` (`carveout_deters`) and every being of `G` bears its social cost for sure. If `xA` is not
-efficient, `lC` is superior and `lP` is not justified. The insurance or capital rule of V30 is the first line; the
+efficient, `lC` is superior and `lP` is not justified. The insurance or capital rule of V87 is the first line; the
 carve-out is the second, for what insurance and capital do not cover. -/
 theorem fullPriority_not_justified {X : Type*} {c q : X → ℝ} {h : ℝ} {xA xs : X} {G : Finset W.Being}
     {lP lC : C.Law} {base : W.Being → ℝ} (hs : Corporations.EfficientCare c q h xs)
@@ -656,7 +656,7 @@ end SecuredVeil
 
 /-! ## 7. (f) Personal insolvency: discharge, exemptions, debts not discharged
 
-A debt that can never be discharged binds the debtor's future self for good. The rule against enforced irreversible surrender (Const. Art. 7(5): no agreement
+A debt that can never be discharged binds the debtor's future self for good. The rule against enforced irreversible surrender (Const. Art. 13(5): no agreement
 that binds one's future self irreversibly is enforced; core `Contract.NoSurrenderEnforced`, ranked above the veil)
 then requires discharge after a period: it is a requirement, not a policy (premise PD). The veil adds the reason for
 the rest: discharge and exemptions are insurance against bad luck, bought at a fair price through the price of
@@ -680,7 +680,7 @@ structure PerpetualDebt (C : Contract W) (bySurrender irreversible : C.Law → W
   forever : irreversible lN b z
   discharge_reversible : ∀ b' z', bySurrender lD b' z' → ¬ irreversible lD b' z'
 
-/-- **(f) A debt that can never be discharged breaks the rule against enforced irreversible surrender** (Const. Art. 7(5)). -/
+/-- **(f) A debt that can never be discharged breaks the rule against enforced irreversible surrender** (Const. Art. 13(5)). -/
 theorem PerpetualDebt.breaks_rule (h : PerpetualDebt C bySurrender irreversible lN lD b z) :
     ¬ NoSurrenderEnforced C bySurrender irreversible lN :=
   fun hr => hr b z h.bound h.by_agreement h.forever
@@ -737,7 +737,7 @@ theorem PerpetualDebt.discharge_justifiedWithin (h : PerpetualDebt C bySurrender
 
 /-- **(f) The rule against enforced irreversible surrender does not reach debts from malice.** A law meets the rule as soon as every curtailment it enforces
 by agreement can be undone; what it does about debts that come from no agreement (intentional torts, fines) does not
-enter. So excluding those debts from discharge never conflicts with Const. Art. 7(5). -/
+enter. So excluding those debts from discharge never conflicts with Const. Art. 13(5). -/
 theorem rule_ignores_nonconsensual {l : C.Law} (hrev : ∀ b z, bySurrender l b z → ¬ irreversible l b z) :
     NoSurrenderEnforced C bySurrender irreversible l :=
   fun b z _ hb => hrev b z hb
@@ -827,7 +827,7 @@ A guarantee moves the creditor's loss in default to the guarantor. Between infor
 other, and it is enforced. An informed, self-interested guarantor gives one only for a benefit at least its expected
 payment; a guarantee given for nothing by someone close to the debtor (the "emotional" surety of the BGB 138 case
 law) is the mark of missing information or of a creditor exploiting a relationship. The veil's answer is Const.
-Art. 7(6) with `Lex.Contracts`' consent defects: the exploiter is restricted (the guarantee is voidable where the
+Art. 13(6) with `Lex.Contracts`' consent defects: the exploiter is restricted (the guarantee is voidable where the
 creditor knew or should have known), not every guarantee banned. -/
 
 section SuretyClean
@@ -864,7 +864,7 @@ theorem selfish_refuses_unpaid (hb : W.actor b) (hs : C.selfish s b) (h : Choice
 (`Contracts.ConsentDefect.not_justified`, read for suretyship). The creditor `x` obtains a guarantee from `y` by
 exploiting `y`'s dependence or ignorance in the states where `x` is bad; enforcing it is a transfer from `y` that
 gains nothing and costs the pair something. With `x` and `y` of equal standing, voidability (`lV`) is superior to
-enforcement (`lE`). The guarantee is restricted on the exploiter's side (Const. Art. 7(6)), and informed guarantees
+enforcement (`lE`). The guarantee is restricted on the exploiter's side (Const. Art. 13(6)), and informed guarantees
 stand. -/
 theorem exploitedSurety_not_justified {x y : W.Being} {lE lV : C.Law} (h : Contracts.ConsentDefect C x y lE lV)
     (hxy : x ≠ y) (hch : C.chance x = C.chance y) (hx : W.actor x)

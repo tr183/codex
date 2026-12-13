@@ -4,9 +4,9 @@ relief. Its tool `loss_ratio`, `err_le` moved to the core (`Contract.loss_ratio`
 `Contract.err_le`; deprecated aliases here). Articles 003.61 and 003.62.
 
 Imports: `Lex.Worlds` (the one-bad-actor model builder; it imports `Lex.Axioms`). Cited, not imported (no declaration of theirs is needed in a proof): Lex.CriminalProcedure (`detain_iff`,
-`least_bond`: the detention threshold D/(D + H) of Courts K15b, of which the protection-order threshold below is the
-same form), Lex.Contracts (`expectation_paretoBetter_specific`: V7(2), no compelled performance of contracts, not
-re-derived), Lex.ContractsII (agreed sums, V7a, not re-derived), Lex.TortsII (damages, not re-derived), Lex.Litigation
+`least_bond`: the detention threshold D/(D + H) of Courts K38, of which the protection-order threshold below is the
+same form), Lex.Contracts (`expectation_paretoBetter_specific`: V35(2), no compelled performance of contracts, not
+re-derived), Lex.ContractsII (agreed sums, V36, not re-derived), Lex.TortsII (damages, not re-derived), Lex.Litigation
 (settlement), Lex.CriminalGeneral (the R14 boundary and R4(3): non-monetary sanctions only where a fine cannot deter),
 Lex.Family, Lex.Adjudication, Lex.Property (V-property (5): property rules where bargaining is cheap).
 
@@ -41,7 +41,7 @@ at most another's and its harm is no larger, every chooser weighs it no more. `l
   is worth its error cost, using what only it knows about its case. `undercap_overapplies`: liability capped below the
   loss (a bond that caps recovery, FRCP 65(c); none at all) lets a plaintiff gain from relief that costs more than it
   saves. `least_security`: the security needed is only the shortfall of the plaintiff's reachable assets.
-- Protection orders (Family; K15b form). `protection_threshold`: an order restricting a respondent pays exactly when
+- Protection orders (Family; K38 form). `protection_threshold`: an order restricting a respondent pays exactly when
   the posterior of danger `q` exceeds `D / (D + H)`, the same form as pre-trial detention. `lighter_dominates`,
   `monitoring_example`: a lighter measure that prevents at least as much at no more cost is never worse; a lighter
   measure that prevents less can still be strictly better.
@@ -137,7 +137,7 @@ the irreparable harm `Hp` of waiting for the judgment (harm that final damages d
 def errDeny (p Hp : ℝ) : ℝ := p * Hp
 
 /-- **The Leubsdorf–Posner threshold.** With harms not both zero, granting has the lower expected error cost exactly
-when the plaintiff's chance of success exceeds `Hd / (Hp + Hd)`. The threshold is the form of Courts K15b
+when the plaintiff's chance of success exceeds `Hd / (Hp + Hd)`. The threshold is the form of Courts K38
 (`CriminalProcedure.detain_iff`, `D / (D + H)`). -/
 theorem lp_threshold_iff {p Hp Hd : ℝ} (hs : 0 < Hp + Hd) :
     errGrant p Hd < errDeny p Hp ↔ Hd / (Hp + Hd) < p := by

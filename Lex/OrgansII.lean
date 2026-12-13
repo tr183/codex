@@ -22,7 +22,7 @@ PREMISES INTRODUCED (as hypotheses of the theorems; each shown consistent in §3
 - ERROR: a share `e` of final sentences is wrong (Courts: no court is infallible); an honest clemency office corrects
   a wrong sentence it sees with chance `c`; a bad one corrects nothing and remits deserved sentences for favour in a
   share `β` of cases (capture, the M2 test of Lex.Organs).
-- REOPENING (needed for the dominance result): a court reopening on new evidence (CriminalProcedure 003.16, Courts K11b)
+- REOPENING (needed for the dominance result): a court reopening on new evidence (CriminalProcedure 003.16, Courts K18)
   corrects a wrong sentence with chance `r ≥ (1 − p) c`, at least as often as an honest single pardon office would in
   expectation. Needed: without it a board under concurrence corrects less (`board_alone_gap`, `board_alone_worse`).
 - INDEPENDENCE: the offices that concur are bad independently. Needed: holders bad together (common control, an
@@ -43,7 +43,7 @@ WHAT IS DERIVED
   `p² β < e (1 − r)(1 − p)² c`. Under G3 and with honest correction worth anything, typically it does; it is a
   weighing, not an absolute.
 (3) Self-pardon and pardons of associates. A self-interested holder for whom pardoning pays more does not refuse,
-  whatever the merits (`self_pardon`; Art. 30e(2) recusal); an associate's concurrence (bad together) leaves the
+  whatever the merits (`self_pardon`; Art. 79(2) recusal); an associate's concurrence (bad together) leaves the
   capture chance at one office's (`Courts.together_mass`): it prevents nothing.
 (4) General amnesties. An expected amnesty of share `θ` with chance `q` cuts the expected sanction to
   `ρ S (1 − q θ)` (`amnesty_lowers`), un-deters every offence with gain between the two (`amnesty_undeters`), and under
@@ -177,7 +177,7 @@ theorem board_alone_not_superior {l l' : C.Law} (R : Courts.Reform C l l') {case
 
 /-- **Self-pardon fails recusal (I).** A self-interested holder for whom pardoning (itself, an associate, an agent)
 pays more than refusing does not refuse, whatever the merits: its decision follows its interest, not the case. Hence
-Art. 30e(2): no being decides on a check of its own acts. -/
+Art. 79(2): no being decides on a check of its own acts. -/
 theorem self_pardon {l : C.Law} {s : C.State} {h : W.Being} (hh : W.actor h) (hs : C.selfish s h)
     {refuse pardon : C.Action} (hlt : C.payoffIf l s h refuse < C.payoffIf l s h pardon) :
     C.act l s h ≠ refuse :=
@@ -274,7 +274,7 @@ theorem minority_right_superior {l l' : C.Law} (R : Courts.Reform C l l') (hp : 
 
 /-- **Compelled answers usable against the witness raise its expected sanction (clean).** If an answer raises the
 chance of conviction from `ρ` (silence) to `ρ'`, compulsion without immunity costs the witness `(ρ' − ρ) S`: the
-inquiry would obtain what the prosecution could not compel (Chapter 2, K15c). -/
+inquiry would obtain what the prosecution could not compel (Chapter 2, K39). -/
 theorem compelled_use_raises {ρ ρ' S : ℝ} (hS : 0 < S) (h : ρ < ρ') : ρ * S < ρ' * S :=
   mul_lt_mul_of_pos_right h hS
 

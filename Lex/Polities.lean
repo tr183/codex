@@ -35,7 +35,7 @@ WHAT IS DERIVED
   not reach every being a task affects cannot handle it), `Justified.secession_level` (premise U of
   Lex.Subsidiarity: every justified law gives a secession to a level whose reach contains both the seceding part and
   the remainder), `subsidiary_secession_level` (the same for the earlier form of P4, `SubsidiaryCapable`), `decides_reaches`,
-  `part_level_cannot_decide` and `remainder_votes` (step 5: the part's own level cannot decide; at the level that
+  `part_level_cannot_decide` and `remainder_votes` (step 6: the part's own level cannot decide; at the level that
   decides, every affected party of the remainder is in the electorate). `recognition_no_weight` (every chooser): a polity's recognition, as such, changes no verdict; a
   polity is a level, recognized for the tasks it is able to handle (Montevideo's territory is not required: the
   model's cyber club, `Models.levels_model`).
@@ -304,7 +304,7 @@ theorem not_able_of_unreached {j : C.Level} {t : C.Task} {b : W.Being} (hb : b �
     (hj : b ∉ C.scope j) : ¬ C.able j t :=
   fun h => hj (C.able_scope j t h hb)
 
-/-- **The seceding part's own level cannot decide the secession** (step 5). A level that does not reach some being
+/-- **The seceding part's own level cannot decide the secession** (step 6). A level that does not reach some being
 of the remainder affected by the secession is not the level that decides it (`Decides` needs a level that reaches
 everyone affected). -/
 theorem part_level_cannot_decide {V : Levels C} {t : C.Task} {j : C.Level} {b : W.Being} (hb : b ∈ C.affected t)
@@ -325,12 +325,12 @@ theorem subsidiary_secession_level {move : C.Law → C.Task → C.Level → C.La
     (hR : R ⊆ C.affected t) : S ∪ R ⊆ C.scope (C.assigned l t) :=
   fun _ hb => (hP4 t).1.1 (Set.union_subset hS hR hb)
 
-/-- **The level that decides reaches everyone affected** (step 5's `Decides`). -/
+/-- **The level that decides reaches everyone affected** (step 6's `Decides`). -/
 theorem decides_reaches {V : Levels C} {t : C.Task} {j : C.Level} (h : Decides C V t j) :
     C.affected t ⊆ C.scope j :=
   h.1.1
 
-/-- **The remainder votes** (step 5). At the level that decides a secession, every affected party on the roll `E`,
+/-- **The remainder votes** (step 6). At the level that decides a secession, every affected party on the roll `E`,
 the remainder's members included, is in the electorate. -/
 theorem remainder_votes {V : Levels C} {t : C.Task} {j : C.Level} (h : Decides C V t j) {E : Finset W.Being}
     {b : W.Being} (hE : b ∈ E) (ha : b ∈ C.affected t) (hp : W.party b) : b ∈ electorate C t j E := by
@@ -404,7 +404,7 @@ theorem dual_ban_rejected (L : Liberties C) {l : C.Law} {b : W.Being} {x : W.Lib
   International.restriction_rejected L hx hf hu hself hgain
 
 /-- **A being votes where its body or hardware is** (premise `International.Territorial`: each level reaches exactly
-the beings whose body or hardware is in its territory). At any level, a being is in step 5's electorate exactly when
+the beings whose body or hardware is in its territory). At any level, a being is in step 6's electorate exactly when
 it is on the roll, affected, placed in the level's territory, and a party. -/
 theorem electorate_territorial {terr : C.Level → Set Place} (hT : International.Territorial C terr) (t : C.Task)
     (j : C.Level) (E : Finset W.Being) (b : W.Being) :
@@ -431,7 +431,7 @@ theorem electorate_in_territory {V : Levels C} (T : Territory V) {t : C.Task} {j
 
 /-- **`electorate_territorial` stated with the core's `Territory`**. `International.Territorial` is the
 exact form of the premise (each level reaches exactly the beings placed in its territory); read with a `Territory`'s
-territories, a being is in step 5's electorate exactly when it is on the roll, affected, in the territory, and a
+territories, a being is in step 6's electorate exactly when it is on the roll, affected, in the territory, and a
 party. -/
 theorem electorate_territory {V : Levels C} (T : Territory V) (hT : International.Territorial C T.territory)
     (t : C.Task) (j : C.Level) (E : Finset W.Being) (b : W.Being) :
@@ -449,7 +449,7 @@ open Classical
 variable {W : World} {C : Contract W}
 
 /-- **A restriction on leaving fails the freedom step where the leaver gains at least its net fiscal
-contribution** (the cascade's step 1, utilitarian, as the step is). Let `l` keep `b` from leaving (its liberty `x`),
+contribution** (the cascade's step 2, utilitarian, as the step is). Let `l` keep `b` from leaving (its liberty `x`),
 the lift be feasible and never make `b` worse off. If over every horizon the others' expected losses from its
 leaving, at their standing, add up to no more than `b`'s net fiscal contribution `τ` at `b`'s standing (the taxes it
 would have paid less the services it would have drawn: a pecuniary effect), and `b`'s expected gain from leaving is

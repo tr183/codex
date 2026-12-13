@@ -1,11 +1,11 @@
 /-
-Lex.VotingMath: voting mathematics that the Codex cited without proof (Articles 15, 18, 19 and 31b of the
+Lex.VotingMath: voting mathematics that the Codex cited without proof (Articles 45, 55, 56 and 93 of the
 constitution, Article I1(5) of the international chapter). Imports `Lex.Elections` (with it `Lex.Arrow` and
 `Lex.WeightedVoting`) and re-uses their definitions: `Elections.Quota` for apportionment, `Arrow.SinglePeaked`,
 `Arrow.IsMedian`, `WeightedVoting.SinglePeaked`, `WeightedVoting.IsWMedian`, `WeightedVoting.wfor` and
 `WeightedVoting.WMaj` for voting.
 
-1. **Quota against population monotonicity, in general** (Article 31b). No apportionment method for four regions
+1. **Quota against population monotonicity, in general** (Article 93). No apportionment method for four regions
    satisfies quota at every house size and never moves a seat between two regions whose populations are both
    unchanged (`no_quota_and_monotone`); so in particular none satisfies quota and population monotonicity in
    either the absolute or the relative form (`no_quota_and_popMonotone`, `no_quota_and_relMonotone`). No order
@@ -13,11 +13,11 @@ constitution, Article I1(5) of the international chapter). Imports `Lex.Election
    (a finite gadget of thirteen profiles; the construction is the four-state one in the literature on apportionment
    without order preservation). Whether the impossibility holds when only equal house sizes are compared is not
    settled here.
-2. **The median rule is strategy-proof on single-peaked preferences** (Article 19). A voter whose preference is
+2. **The median rule is strategy-proof on single-peaked preferences** (Article 56). A voter whose preference is
    single-peaked can never obtain, by reporting a different peak, a median it strictly prefers to the median of the
    sincere reports: for head counts (`median_strategyProof`) and for votes weighted by standing
    (`wmedian_strategyProof`; with generic weights every weighted median qualifies, `wmedian_strategyProof_generic`).
-3. **Schulze and ranked pairs** (Article 18). The Schulze relation (beatpath strength) is irreflexive and transitive
+3. **Schulze and ranked pairs** (Article 55). The Schulze relation (beatpath strength) is irreflexive and transitive
    for every margin function (`schulze_irrefl`, `schulze_trans`), so on finitely many options someone is unbeaten
    (`schulze_unbeaten_exists`); with antisymmetric margins it elects a Condorcet winner and nothing beats it
    (`schulze_condorcet`; weighted by standing, `schulze_condorcet_weighted`). Every locked set with the ranked-pairs
@@ -27,7 +27,7 @@ constitution, Article I1(5) of the international chapter). Imports `Lex.Election
    two vote no, some borders make one-vote-per-polity reject the measure, and splitting one polity into its members
    makes it pass, while the beings' head count is the same (`polity_split_flips`).
 
-Not proved: the converse of Blackwell's theorem (Article 15), even with two states. It needs a separation (linear
+Not proved: the converse of Blackwell's theorem (Article 45), even with two states. It needs a separation (linear
 programming duality) argument over the experiments' posterior distributions, which is not built here.
 -/
 import Lex.Elections
@@ -36,7 +36,7 @@ open Finset
 
 namespace Lex.VotingMath
 
-/-! ## 1. Quota against population monotonicity (Article 31b) -/
+/-! ## 1. Quota against population monotonicity (Article 93) -/
 
 section Apportionment
 
@@ -321,7 +321,7 @@ theorem relabel_unchanged {f : Method (Fin 4)} (hn : NoUnchangedTransfer f) (σ 
   exact hn h h' (fun k => p (σ k)) (fun k => p' (σ k)) (σ.symm i) (σ.symm j) (σ.symm.injective.ne hij)
     (by simp [hi]) (by simp [hj])
 
-/-- **The Balinski–Young impossibility, in general** (Article 31b). No apportionment method for four regions satisfies
+/-- **The Balinski–Young impossibility, in general** (Article 93). No apportionment method for four regions satisfies
 quota at every house size and never moves a seat between two regions whose populations are both unchanged. Nothing
 else is assumed: no order preservation, anonymity, neutrality or homogeneity. -/
 theorem no_quota_and_monotone (f : Method (Fin 4)) (hQ : SatisfiesQuota f) (hn : NoUnchangedTransfer f) : False := by
@@ -360,7 +360,7 @@ theorem no_quota_and_relMonotone (f : Method (Fin 4)) (hQ : SatisfiesQuota f) : 
 end Apportionment
 
 
-/-! ## 2. The median rule is strategy-proof on single-peaked preferences (Article 19) -/
+/-! ## 2. The median rule is strategy-proof on single-peaked preferences (Article 56) -/
 
 section Median
 
@@ -415,7 +415,7 @@ theorem median_not_left (pk : ι → α) (i : ι) (t : α) {m m' : α} (hm : Arr
   have h2 : Fintype.card ι < 2 * S2.card := hm'.1
   omega
 
-/-- **The median rule is strategy-proof** (Article 19; head counts, Moulin's theorem for the median). Let `m` be the
+/-- **The median rule is strategy-proof** (Article 56; head counts, Moulin's theorem for the median). Let `m` be the
 median of the reported peaks `pk` (an odd electorate has exactly one, `Arrow.exists_median`, `Arrow.winner_unique`)
 and let voter `i`'s true preference be single-peaked with peak `pk i`. Whatever peak `t` the voter reports instead,
 the median `m'` of the new reports is not strictly preferred by the voter to `m`. Assumed: single-peaked preferences
@@ -495,7 +495,7 @@ theorem wmedian_not_left {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (pk : ι → �
   have := hm'.1
   linarith
 
-/-- **The weighted median rule is strategy-proof** (Article 19(2); votes weighted by standing). If `m` is a strict
+/-- **The weighted median rule is strategy-proof** (Article 56(2); votes weighted by standing). If `m` is a strict
 weighted median of the reported peaks and voter `i`'s true preference is single-peaked with peak `pk i`, then for
 every other report `t`, no weighted median `m'` of the new reports is strictly preferred by the voter to `m`. Assumed:
 nonnegative weights; single-peaked preferences on a line. -/
@@ -518,7 +518,7 @@ theorem wmedian_strategyProof {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (pk : ι 
     · rw [← h] at hrel
       exact p.irrefl _ hrel
 
-/-- **With generic weights the weighted median rule is strategy-proof outright** (Article 19(2)): no coalition carries
+/-- **With generic weights the weighted median rule is strategy-proof outright** (Article 56(2)): no coalition carries
 exactly half the standing, so every weighted median is strict (`WeightedVoting.IsWMedian.strict_of_generic`) and no
 report by a single-peaked voter yields a weighted median it strictly prefers. -/
 theorem wmedian_strategyProof_generic {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (hg : Generic w) (pk : ι → α) (i : ι)
@@ -528,7 +528,7 @@ theorem wmedian_strategyProof_generic {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (
 
 end Median
 
-/-! ## 3. Schulze and ranked pairs (Article 18) -/
+/-! ## 3. Schulze and ranked pairs (Article 55) -/
 
 section Schulze
 
@@ -591,7 +591,7 @@ theorem path_into_winner_le {c : α} (hanti : ∀ x y, d y x = - d x y) (hc : �
     have := hanti c z
     linarith
 
-/-- **Schulze elects a Condorcet winner** (Article 18(1); margins antisymmetric, `d y x = - d x y`). If `c` beats
+/-- **Schulze elects a Condorcet winner** (Article 55(1); margins antisymmetric, `d y x = - d x y`). If `c` beats
 every other option by a positive margin, then `c` beats every other option under Schulze and nothing beats `c`. -/
 theorem schulze_condorcet {c : α} (hanti : ∀ x y, d y x = - d x y) (hc : ∀ x, x ≠ c → 0 < d c x) :
     (∀ x, x ≠ c → Schulze d c x) ∧ ∀ x, ¬ Schulze d x c := by
@@ -611,7 +611,7 @@ open WeightedVoting (wfor WMaj)
 noncomputable def wmargin {ι : Type*} [Fintype ι] (w : ι → ℝ) (P : WeightedVoting.Profile ι α) (x y : α) : ℝ :=
   wfor w P x y - wfor w P y x
 
-/-- **Schulze on margins weighted by standing elects the weighted Condorcet winner** (Articles 16 and 18(1)): if a
+/-- **Schulze on margins weighted by standing elects the weighted Condorcet winner** (Articles 51 and 55(1)): if a
 weighted majority prefers `c` to each other option, `c` beats every other option under Schulze and nothing beats
 it. -/
 theorem schulze_condorcet_weighted {ι : Type*} [Fintype ι] (w : ι → ℝ) (P : WeightedVoting.Profile ι α) {c : α}
@@ -633,7 +633,7 @@ structure RankedPairsLock (d : α → α → ℝ) (L : α → α → Prop) : Pro
   acyclic : ∀ a, ¬ Relation.TransGen L a a
   greedy : ∀ a b, 0 < d a b → ¬ L a b → Relation.TransGen (fun x y => L x y ∧ d a b ≤ d x y) b a
 
-/-- **Ranked pairs elects a Condorcet winner** (Article 18(1); margins antisymmetric). For every locked set with the
+/-- **Ranked pairs elects a Condorcet winner** (Article 55(1); margins antisymmetric). For every locked set with the
 ranked-pairs property, a Condorcet winner `c` is locked over every other option and no option is locked over `c`, so
 `c` heads the locked ranking. -/
 theorem rankedPairs_condorcet {L : α → α → Prop} (hL : RankedPairsLock d L) {c : α}

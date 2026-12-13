@@ -11,7 +11,7 @@ core), `Lex.Employment` (it brings `Lex.Insurance` and `Lex.Insolvency`), `Lex.C
 
 THE VEIL'S TOOL. Most verdicts compare a market's surplus under two laws, through the core's
 `Contract.not_justified_of_surplus` as `Contract.Transfers.not_justified_of_surplus`: every chooser, given the transfers
-premise `Contract.Transfers` (the gain is shared out by Const. Art. 41's transfers). Section 0 states the two forms
+premise `Contract.Transfers` (the gain is shared out by Const. Art. 129's transfers). Section 0 states the two forms
 every conduct rule below takes: `MarketFailures.rule_required` (leaving a harmful conduct free is rejected where a rule costs less
 than the harm) and `MarketFailures.ban_not_justified_of_harmless` (a ban that reaches a harmless case is rejected). Where a conduct
 harms is shown in clean models (statements about real numbers, with I1 where an actor chooses), section by section.
@@ -647,7 +647,7 @@ theorem opening_markets {I : Finset ι} {u : ι → ℝ → ℝ} {c : ℝ} {q q0
 
 variable {W : World} {C : Contract W}
 
-/-- **Prices by kind, substrate or lineage are rejected where the trait carries no cost (Const. Art. 5; every
+/-- **Prices by kind, substrate or lineage are rejected where the trait carries no cost (Const. Art. 8; every
 chooser weakly, the cautious strictly).** If under `lT` each buyer in `G` pays `ρ (τ b)` by a trait `τ` that says
 nothing about the cost of serving it, and under `lU` one price `q` that raises as much (`hbud`), and some buyer pays
 more than `q` under `lT`, then `lU` is superior and `lT` is not justified: the price difference is a pure transfer
@@ -788,7 +788,7 @@ theorem standards_diverge : ts 10 1 4 6 < ts 10 1 3 5 ∧ consumerSurplus 1 5 < 
 variable {W : World} {C : Contract W}
 
 /-- **(b) Decision 7, the welfare standard: total surplus, given transfers (every chooser).** Under `lBlock` the
-market's surplus is `x`; under `lMerge` it is `y > x` (`williamson_iff`). Where the transfers of Const. Art. 41 share
+market's surplus is `x`; under `lMerge` it is `y > x` (`williamson_iff`). Where the transfers of Const. Art. 129 share
 the gain among the market's beings (its buyers, the merging firms' owners, the rivals), blocking the merger is not
 justified, though the buyers lose from the price rise: the veil's standard is total surplus, not the buyers' surplus. -/
 theorem blocking_not_justified [Nonempty C.State] {G : Finset W.Being} {k0 : C.State → ℝ} {lBlock lMerge : C.Law}

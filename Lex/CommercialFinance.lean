@@ -2,7 +2,7 @@
 Lex.CommercialFinance: secured transactions, mortgages, receivables, payments and the bankruptcy interface. Its
 two premise shapes are in the core: `Saving` and `Costlier` are `Contract.Saving` and `Contract.Costlier`, and Lex.Insolvency's
 `Waste`, `Cut`, `Choice` are the core's `Contract.Waste`, `Contract.Cut`, `Contract.Choice` Articles
-004.78–004.84 and the contract-level theorem that V48(2) (Lex.Insolvency, 004.48(c)) left [NOT YET DERIVED].
+004.78–004.84 and the contract-level theorem that V124(2) (Lex.Insolvency, 004.48(c)) left [NOT YET DERIVED].
 
 Imports `Lex.Insolvency` only: its tool `Race` and the core's `Waste`, `Cut`, `Choice`,
 its credit pricing (`breakEven`, `breakEven_spec`, `breakEven_lt`, `secret_lien_loss`, `notice_restores`) and its model
@@ -33,7 +33,7 @@ Rawls and Harsanyi at once) unless they say otherwise.
   one where the law lets it bind (`selfish_double_pledges`). Where later lenders verify at a cost, the register is
   cheaper eventually (`register_cheaper_iff`, `register_pays_eventually`) and the law of secret liens is rejected for
   every chooser (`secretLien_not_justified`, through `Saving`); where they cannot verify and ration or overprice
-  credit instead, given transfers (`hiddenLien_not_justified`, through `Costlier`). This is V48(2) at the level of the
+  credit instead, given transfers (`hiddenLien_not_justified`, through `Costlier`). This is V124(2) at the level of the
   contract. Notice filing beats transaction filing where filing a notice and asking the debtor cost no more than
   filing and reading the documents (`notice_le_transaction`), and one notice covers every later advance
   (`one_filing_covers`). Possession and control are signals of the same kind: the price depends only on what the
@@ -92,7 +92,7 @@ Rawls and Harsanyi at once) unless they say otherwise.
 2. The length of the preference period and the threshold below which consumer goods need no filing: ranges.
 3. Recourse or non-recourse: both are priced; non-recourse is a stop-loss cover (`Cut`) that every chooser weakly
    prefers only at a fair price that includes the losses of strategic default. Suggested: recourse as the default,
-   bounded by discharge and the exempt floor (V53, V54), non-recourse by agreement (the freedom step).
+   bounded by discharge and the exempt floor (V149, V150), non-recourse by agreement (the freedom step).
 4. Without transfers the choosers split on every `Costlier` result: the utilitarian rejects the costlier law, a
    cautious chooser may not (`Models.costlier_transfers_needed`). Suggested: DEFAULT, the cheaper rule.
 
@@ -199,7 +199,7 @@ theorem selfish_double_pledges (hb : W.actor b) (hs : C.selfish s b) (h : Choice
     C.act l s b ≠ a' :=
   h.takes hb hs hg
 
-/-- **(V48(2) at the level of the contract) Secret liens are rejected, for every chooser.** Where later lenders
+/-- **(V124(2) at the level of the contract) Secret liens are rejected, for every chooser.** Where later lenders
 protect themselves by verifying, at a cost passed on to the debtor through the price of credit, and the register costs
 less (`register_pays_eventually`), the lenders break even under both laws and the debtor saves the difference
 (premise `Saving`): the law under which an unregistered interest binds later creditors is not justified. No transfers

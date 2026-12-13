@@ -63,9 +63,9 @@ never worse off for being free to move), every restriction that stands protects 
 `migration_weighing`, `migration_passes_iff` (utilitarian choosers; the weak weighing, `WeighedFreedom`): a
 restriction passes the ex ante weighing exactly when the others' expected protection, at their standing, is at least
 the mover's expected gain, at its standing: the migration condition. In its strict form (`migration_passes_strict_iff`;
-the freedom step, step 1 of the cascade, `WeighedFreedomStrict`: in doubt, freedom) the protection must strictly
+the freedom step, step 2 of the cascade, `WeighedFreedomStrict`: in doubt, freedom) the protection must strictly
 exceed the gain. `WeighedFreedom.movement`, `WeighedFreedomStrict.movement`, `cascade_movement`,
-`cascade_movement_strict`: every law the cascade admits meets the strict condition, provided some law left by step 0
+`cascade_movement_strict`: every law the cascade admits meets the strict condition, provided some law left by step 1
 (`cascadeSuffering`) passes the strict weighing. `migration_persons`: among individuals the condition is a head count, so
 membership of the receiving polity adds no weight. `mover_risk_same` (G2): the risk that a mover is a bad actor equals
 a resident's, so the risk of bad actors alone gives no ground to restrict movers more than residents.
@@ -830,7 +830,7 @@ theorem WeighedFreedomStrict.movement (L : Liberties C) {l : C.Law}
 
 open Classical in
 /-- **Every law the cascade admits restricts movement only where protection outweighs the gain**, provided some law
-left by step 0 (`cascadeSuffering`: the justified laws that protect from suffering ex ante, or all justified laws if
+left by step 1 (`cascadeSuffering`: the justified laws that protect from suffering ex ante, or all justified laws if
 none does) passes the freedom step's strict weighing (the step then binds; `cascade_freedom`). The conclusion is the
 weak migration condition (at most); `cascade_movement_strict` gives the strict one. -/
 theorem cascade_movement (I : Institutions C) {t : ℝ}
@@ -843,7 +843,7 @@ theorem cascade_movement (I : Institutions C) {t : ℝ}
 
 open Classical in
 /-- **Every law the cascade admits restricts movement only where protection strictly outweighs the gain** (the
-cascade, strict freedom step: a tie goes to free movement), provided some law left by step 0 passes the strict
+cascade, strict freedom step: a tie goes to free movement), provided some law left by step 1 passes the strict
 weighing. Over every long enough horizon the mover's expected gain at its standing is strictly less than the others'
 expected protection at theirs. -/
 theorem cascade_movement_strict (I : Institutions C) {t : ℝ}
@@ -1739,7 +1739,7 @@ section CoreV7
 variable {W : World} {C : Contract W}
 
 open Contract in
-/-- **The cascade's freedom step rejects a curtailment whose lift harms no one** (step 1, strict: a tie goes to
+/-- **The cascade's freedom step rejects a curtailment whose lift harms no one** (step 2, strict: a tie goes to
 freedom; from `Lex.Polities`, generalizing `restriction_rejected`). If lifting the curtailment of `b`'s liberty `x` is feasible, leaves every other being no worse off, and
 leaves `b` no worse off wherever `b` cannot judge its own good, the curtailing law fails the strict ex ante weighing:
 the lift, judged with `b`'s floor, is worth at least as much to the utilitarian over every horizon. Three readings:

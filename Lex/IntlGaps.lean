@@ -37,7 +37,7 @@ indivisible stake no settlement may be preferred by both to war; a court (a lott
 band (`court_band_iff`, `court_exists`, `court_worth`); where the stake is divisible bargaining beats any costly court
 (`bargain_beats_court`).
 
-**5. Border adjustments and large coalitions (Article I71).** In Barrett's model with the export part of the cost
+**5. Border adjustments and large coalitions (Article I70).** In Barrett's model with the export part of the cost
 removed (`ba_stable_iff`), a stable coalition of all members gains each less than one polity's own benefit
 (`ba_large_gain_small`), and the adjustment does not enlarge the stable coalition (`ba_not_larger`).
 
@@ -475,11 +475,11 @@ theorem court_worth :
 
 end Settlement
 
-/-! ## 5. Whether a border adjustment alone stabilizes a large coalition (Article I71) -/
+/-! ## 5. Whether a border adjustment alone stabilizes a large coalition (Article I70) -/
 
 section BorderCoalition
 
-/-- **With a border adjustment, stability turns on the domestic cost alone** (clean; Article I71). In Barrett's binary
+/-- **With a border adjustment, stability turns on the domestic cost alone** (clean; Article I70). In Barrett's binary
 model (Lex.GlobalGoods) let the cost of abating be `cD + cX`: a domestic part `cD` and an export part `cX`, the market
 share a member's exporters lose to outsiders who do not charge the harm. A border adjustment charges outsiders'
 exports the same, so it removes `cX`; the coalition of `k + 1` is then stable exactly when `k b < cD ≤ (k + 1) b`. -/
@@ -489,7 +489,7 @@ theorem ba_stable_iff {b cD : ℝ} (hbc : b < cD) (k : ℕ) :
   GlobalGoods.stable_iff hbc k
 
 /-- **A border adjustment alone stabilizes a coalition of all `N` only where cooperation gains little** (clean;
-Article I71). If, with the export part removed, the coalition of all `N = k + 1` polities is stable while abating still
+Article I70). If, with the export part removed, the coalition of all `N = k + 1` polities is stable while abating still
 costs more than its own benefit (`b < cD`), the gain of full cooperation to each polity, `N b − cD`, is below `b`, one
 polity's own benefit: Barrett's paradox with the domestic cost. Where the gain is larger, the adjustment does not keep
 the coalition together; the enforced treaty does (Article I40(1)). -/
@@ -500,7 +500,7 @@ theorem ba_large_gain_small {b cD : ℝ} (hbc : b < cD) {k : ℕ}
   push_cast
   linarith
 
-/-- **The adjustment does not enlarge the stable coalition in this model** (clean; Article I71). Removing the export
+/-- **The adjustment does not enlarge the stable coalition in this model** (clean; Article I70). Removing the export
 part of the cost (`cX ≥ 0`) never raises the size `k + 1` of the stable coalition: if `k + 1` is stable with the cost
 `cD` and `k' + 1` with the cost `cD + cX`, then `k ≤ k'`. -/
 theorem ba_not_larger {b cD cX : ℝ} (hb : 0 < b) (hcX : 0 ≤ cX) {k k' : ℕ} (hk : (k : ℝ) * b < cD)

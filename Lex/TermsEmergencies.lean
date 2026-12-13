@@ -2,10 +2,10 @@
 Lex.TermsEmergencies: term limits, emergency powers, the renewal of emergency powers and the frequency of elections,
 for every chooser.
 
-`Lex.Accountability` derived the term limit of Const. Art. 32 (`limit_best`, `no_limit_best`, `termTake_eq`) and the
-sunset of Const. Art. 35(2) (`sunset_optimal`) for the utilitarian chooser only, in clean models of expected value;
-`Lex.NationalSecurity` derived the renewal of emergency economic powers by the legislature (Const. Art. 35h(1), Chapter
-5 Art. M135(1); `renewal_pays_iff`) in expected value too. This module restates each model in the contract, with a
+`Lex.Accountability` derived the term limit of Const. Art. 98 (`limit_best`, `no_limit_best`, `termTake_eq`) and the
+sunset of Const. Art. 102(2) (`sunset_optimal`) for the utilitarian chooser only, in clean models of expected value;
+`Lex.NationalSecurity` derived the renewal of emergency economic powers by the legislature (Const. Art. 110(1), Chapter
+5 Art. M134(1); `renewal_pays_iff`) in expected value too. This module restates each model in the contract, with a
 welfare for every governed being in every state of the world, and asks what every chooser (every increasing concave
 valuation, from the utilitarian to the maximin) admits. "Admissible" means justified: feasible and not rejected by a superior
 feasible law (`Contract.Justified`).
@@ -19,7 +19,7 @@ mean (`TwoState.prefers`); with a strict rise of the low outcome it is superior,
 (`TwoState.not_superior_mean`). Every governed being `b` may have its own base welfare and its own scale of loss
 (`base b + scale b · outcome`), so the governed need not be alike.
 
-**(a) Term limits, Const. Art. 32** (`TermLimits`). The renewal model of `Lex.Accountability`, per state: a disciplined
+**(a) Term limits, Const. Art. 98** (`TermLimits`). The renewal model of `Lex.Accountability`, per state: a disciplined
 term costs the governed the base, a last term (the last-period problem) or an entrenched bad holder's term costs the
 excess. Under a limit of `n` terms the excess per term is `1/n` when the holder is good, and `1/n` (for `n ≤ m + 1`)
 or `(n - m)/n` (beyond) when it is bad, `m ≥ 1` being the terms entrenchment takes. The utilitarian mean is
@@ -35,7 +35,7 @@ or `(n - m)/n` (beyond) when it is bad, `m ≥ 1` being the terms entrenchment t
   tenure): where `p (m + 1) ≥ 1`, exactly the limit `m + 1`; otherwise every limit from `m + 1` to `N` terms. The
   utilitarian's "no limit" (`N`) is then one admissible choice among several, not every chooser's optimum.
 
-**(b) The sunset of emergency powers, Const. Art. 35(1)–(3)** (`Sunset`). `Lex.Accountability`'s model per state:
+**(b) The sunset of emergency powers, Const. Art. 102(1)–(3)** (`Sunset`). `Lex.Accountability`'s model per state:
 powers held for `D` are worth `B D - β D²/2` with a good holder and `-(a D + α D²/2)` with a bad one (`β, α > 0`,
 `a, B ≥ 0`). The utilitarian mean is `emValue` with `A = pG B - pB a`, `K = pG β + pB α`, and the optimal period
 `Dstar = A/K` is `Accountability`'s `D* = emA/emK` (`Sunset.dstar_eq`). For every chooser:
@@ -43,10 +43,10 @@ powers held for `D` are worth `B D - β D²/2` with a good holder and `-(a D + �
 - no period in `[0, D*]` is rejected by another (`Sunset.longer_not_superior`, the maximin prefers the shorter;
   `Sunset.shorter_not_superior`, the utilitarian prefers the longer);
 - hence the admissible periods are exactly `[0, D*]` (`Sunset.justified_iff`); where `p a ≥ (1 - p) B` the period
-  `0` (no powers) is superior to every positive one (`Sunset.none_superior`), Art. 35(3) for every chooser.
+  `0` (no powers) is superior to every positive one (`Sunset.none_superior`), Art. 102(3) for every chooser.
 So "at most `D*`" is every chooser's rule; "exactly `D*`" is the utilitarian's choice within it.
 
-**(c) Renewal by another office, Const. Art. 35(4), 35h(1), Chapter 5 Art. M135(1)** (`Renewal`).
+**(c) Renewal by another office, Const. Art. 102(4), 110(1), Chapter 5 Art. M134(1)** (`Renewal`).
 `Lex.NationalSecurity`'s model per state: the executive alone gives `G` (good) or `-H` (a pretext, bad); with renewal
 by an independently chosen legislature after a fraction `θ < 1` of the course, a good legislature renews a genuine
 emergency and ends a pretext, a bad one does the opposite. The legislature need not be independent of the executive;
@@ -56,7 +56,7 @@ equally likely (`Renewal.q_eq`). For every chooser: renewal is superior to the e
 never superior to renewal by the legislature (`Renewal.solo_not_superior`); where `G > H` both are admissible
 (`Renewal.renewed_not_superior`), the utilitarian preferring the executive alone.
 
-**(d) How often elections are held, Const. Art. 31** (`Frequency`, a clean model new to this module). A term of length
+**(d) How often elections are held, Const. Art. 91** (`Frequency`, a clean model new to this module). A term of length
 `t`: each election costs `c`, per unit of time `c/t`; a bad holder's abuse grows at rate `α` from its last election and
 an election ends it (it is removed, or must start afresh), per unit of time `α t/2`. For every chooser the admissible
 terms are exactly `[tB, tU]` (`Frequency.justified_iff`), `tB = √(2c/α)` (shorter terms are worse in every state,
@@ -265,7 +265,7 @@ theorem not_superior_mean {i j : ι}
 
 end TwoState
 
-/-! ## 3. (a) Term limits, Const. Art. 32 -/
+/-! ## 3. (a) Term limits, Const. Art. 98 -/
 
 /-- The excess take per term when the holder is bad, under a limit of `n` terms, `m` being the terms a bad holder
 needs to entrench: `1/n` (only the last term) up to `m + 1` terms, `(n - m)/n` beyond. -/
@@ -387,7 +387,7 @@ theorem shorter_not_superior (hq : M.m * M.pB < M.pG) {k n : ℕ} (hk : 1 ≤ k)
 
 /-- **The admissible term limits, for every chooser.** With the limits `1, …, N` feasible (`N ≥ m + 1` the natural
 tenure), the limit `n` is justified iff `n ≥ m + 1` and, where `p (m + 1) ≥ 1`, `n = m + 1`. So: where bad holders are
-common enough, exactly `m + 1` terms (Art. 32 for every chooser); otherwise any limit of at least `m + 1` terms, the
+common enough, exactly `m + 1` terms (Art. 98 for every chooser); otherwise any limit of at least `m + 1` terms, the
 utilitarian's "no limit" among them but not imposed by the veil. -/
 theorem justified_iff {N : ℕ} (hfeas : C.feasible = M.law '' {n | 1 ≤ n ∧ n ≤ N}) (hN : M.m + 1 ≤ N) {n : ℕ}
     (hn : 1 ≤ n) (hnN : n ≤ N) :
@@ -423,7 +423,7 @@ theorem justified_iff {N : ℕ} (hfeas : C.feasible = M.law '' {n | 1 ≤ n ∧ 
 
 end TermLimits
 
-/-! ## 4. (b) The sunset of emergency powers, Const. Art. 35(1)–(3) -/
+/-! ## 4. (b) The sunset of emergency powers, Const. Art. 102(1)–(3) -/
 
 /-- **The sunset in the contract** (`Lex.Accountability`'s model, per state). `law D` grants emergency powers for the
 period `D`. A governed being gets `B D - β D²/2` (scaled by `scale b`) when the holder is good (the emergency met,
@@ -497,7 +497,7 @@ theorem vB_le_vG {D : ℝ} (hD : 0 ≤ D) (hDs : D ≤ M.Dstar) : M.vB D ≤ M.v
 
 /-- **Every period longer than `D*` is rejected, for every chooser** (where powers pay at all, `A ≥ 0`): `D*` is
 superior to it. Shortening the period to `D*` raises the bad-state outcome and does not lower the mean
-(`Accountability.sunset_optimal`). Art. 35(1)–(2) as a ceiling, for every chooser. -/
+(`Accountability.sunset_optimal`). Art. 102(1)–(2) as a ceiling, for every chooser. -/
 theorem sunset_superior (hA : 0 ≤ M.A) {D : ℝ} (h : M.Dstar < D) : C.Superior (M.law M.Dstar) (M.law D) := by
   refine M.superior (M.vB_anti (M.dstar_nonneg hA) h) (M.vB_le_vG (M.dstar_nonneg hA) le_rfl) ?_
   rw [M.mean_eq, M.mean_eq]
@@ -538,7 +538,7 @@ theorem justified_iff (hfeas : C.feasible = M.law '' Set.Ici 0) (hA : 0 ≤ M.A)
     · subst h; exact superior_irrefl _
     · exact M.longer_not_superior hD hDs h
 
-/-- **No emergency powers where `p a ≥ (1 - p) B`, for every chooser** (Art. 35(3); `A ≤ 0` is
+/-- **No emergency powers where `p a ≥ (1 - p) B`, for every chooser** (Art. 102(3); `A ≤ 0` is
 `Accountability.sunset_pos_iff`'s condition in the contract's weights): the period `0` is superior to every positive
 one. -/
 theorem none_superior (hA : M.A ≤ 0) {D : ℝ} (hD : 0 < D) : C.Superior (M.law 0) (M.law D) := by
@@ -549,7 +549,7 @@ theorem none_superior (hA : M.A ≤ 0) {D : ℝ} (hD : 0 < D) : C.Superior (M.la
 
 end Sunset
 
-/-! ## 5. (c) Renewal by another office, Const. Art. 35(4), 35h(1), Chapter 5 Art. M135(1) -/
+/-! ## 5. (c) Renewal by another office, Const. Art. 102(4), 110(1), Chapter 5 Art. M134(1) -/
 
 /-- **Renewal of emergency powers in the contract** (`Lex.NationalSecurity`'s model, per state). `solo`: the executive
 (`exec`) holds the powers and renews them itself; a governed being gets `G` (scaled by `scale b`) when the executive
@@ -719,7 +719,7 @@ theorem superior_iff : C.Superior R.renewed R.solo ↔ R.G ≤ R.H :=
 
 end Renewal
 
-/-! ## 6. (d) How often elections are held, Const. Art. 31 -/
+/-! ## 6. (d) How often elections are held, Const. Art. 91 -/
 
 /-- **The length of a term in the contract** (a clean model, new here). `law t` holds elections every `t > 0`. Each
 election costs the governed `c`, per unit of time `c/t`. A bad holder's abuse grows at rate `α` from its last election,

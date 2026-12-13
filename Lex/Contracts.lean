@@ -1707,7 +1707,7 @@ theorem irreversible_world :
 
 /-- **(e) The cascade's freedom step does not deliver the rule.** In the irreversible world, with non-enforcement as
 the lift of the curtailment and every being able to judge its own good, the compelling law passes the strict ex ante
-weighing of the cascade's freedom step (step 1, `WeighedFreedomStrict`: "in doubt, freedom"): the
+weighing of the cascade's freedom step (step 2, `WeighedFreedomStrict`: "in doubt, freedom"): the
 utilitarian chooser counts the counterparty's gain from the bound service as protection that strictly outweighs the
 bound being's freedom (`4` against `5`, in chance-weighted totals over the four states), even with the being's own
 losses from binding itself left out. So the rule (no enforced irreversible surrender) is not derived from the veil or

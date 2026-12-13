@@ -8,7 +8,7 @@ taxes), 007.39 (public debt), 007.40 (seigniorage) and 008.26 (sovereign debt). 
 discount and no discount by date; its model builder `econS`, now `Worlds.Gen3.econS`), `Lex.Insolvency` (the
 creditors' race and the stay; with it `Lex.Finance`, money and the bound central bank), `Lex.Elections`
 (referendums on the representatives' own stake; weights of events) and
-`Lex.WeightedSupermajority` (entrenchment and unamendability with votes weighted by standing, Const. Art. 21).
+`Lex.WeightedSupermajority` (entrenchment and unamendability with votes weighted by standing, Const. Art. 60).
 `Lex.Tax` comes in through `Lex.CostBenefit`. `Lex.Supermajority` (its equal-weight `QuotaVote.unamendable`),
 `Lex.Environment` and `Lex.LongRun` are cited, not imported: nothing of theirs is used in a proof.
 Later generations sit behind the same veil at their standing, with no
@@ -60,12 +60,12 @@ WHAT IS DERIVED
    utilitarian rejects it where it costs more (`Audit.not_superior_of_costly`). Under G misuse happens at least where
    the official is bad (`chanceOf_mis_ge_pBad`). An audit the audited can remove is removed when it would report
    (`selfish_removes`, I1), deters nothing, and is not justified (`dependent_audit_not_justified`): removal for cause
-   only (Const. Art. 34) is what gives it value.
+   only (Const. Art. 100) is what gives it value.
 7. **Seigniorage** (007.40; 002.70(e)). Inflation is a tax on money holdings (`inflation_tax`). With quadratic costs
    the least costly mix of the inflation tax and another tax is Ramsey's (`ramsey_split`, `ramsey_raises`): inflation is
    the lower rate exactly where money is the smaller or costlier base, and zero beside a costless tax
    (`inflation_below_other`; the Friedman rule's direction). Inflation above the revenue peak is dominated
-   (`inflation_laffer`; C-42). An office that keeps seigniorage inflates and a bound one does better
+   (`inflation_laffer`; C-131). An office that keeps seigniorage inflates and a bound one does better
    (`seigniorage_bias`, from `Finance.discretion_best`, `Finance.commitment_better`; in the axioms
    `Finance.Monetary.superior`, M-28).
 8. **User charges, Lindahl, earmarking** (007.25). A charge equal to marginal cost is the efficient price
@@ -565,7 +565,7 @@ theorem selfish_votes_for_debt {l : C.Law} {s : C.State} {v : W.Being} {yes no :
   act_ne_of_lt hv hs (a' := yes) (by rw [hpay]; linarith)
 
 /-- **(d) The core of the debt brake is unamendable by the living** (every chooser;
-`WeightedSupermajority.WVote.unamendable`, Const. Art. 21). Read the vote on repealing the brake: the living vote,
+`WeightedSupermajority.WVote.unamendable`, Const. Art. 60). Read the vote on repealing the brake: the living vote,
 weighted by standing (total `W`); later generations (`others`, total chance `m`) have no vote and lose `F₁` if the
 repeal passes. If the most the repeal can give the voters is below its harm to later generations at their standing,
 `b W < m F₁`, every justified quota law never passes the repeal: the threshold follows the side that bears the
@@ -575,7 +575,7 @@ theorem brake_unamendable (Q : WeightedSupermajority.WVote C) (hF₂ : Q.F₂ = 
     (hfeas : Q.law θ₀ ∈ C.feasible) {θ : ℝ} (hJ : C.Justified (Q.law θ)) (s : C.State) : ¬ Q.pass θ s :=
   Q.unamendable hF₂ ha hb hbF hharm hnever hfeas hJ s
 
-/-- **(d) The trustees' veto agrees with the cascade's floor** (Const. Art. 23, step 4: trustees for
+/-- **(d) The trustees' veto agrees with the cascade's floor** (Const. Art. 63, step 5: trustees for
 those who cannot vote hold a veto confined to breaches of the floor). If some law that survives the rights step leaves
 every position at or above the floor `t`, no law leaving some position below `t` (a later generation pushed below the
 floor by debt) is in the cascade: a veto confined to such breaches vetoes only laws the order of decision excludes. -/
@@ -685,7 +685,7 @@ theorem chanceOf_mis_ge_pBad {mis : C.State → Prop} {o : W.Being} (hmis : ∀ 
 office can remove an auditor at will, a self-interested official removes one that would report it (I1:
 `selfish_removes`), so the audit deters nothing; it then only costs each member of `G` the amount `κ > 0`, and the law
 with it is not justified (the law without it is better for some and worse for none). Removal for cause only (Const.
-Art. 34) is what gives an audit its value. -/
+Art. 100) is what gives an audit its value. -/
 theorem dependent_audit_not_justified [Nonempty C.State] {G : Finset W.Being} {lN lD : C.Law} {κ : ℝ}
     (hD : ∀ s, ∀ b ∈ G, C.welfare lD s b = C.welfare lN s b - κ)
     (hout : ∀ s b, b ∉ G → C.welfare lD s b = C.welfare lN s b) (hκ : 0 < κ) (hG : G.Nonempty)
@@ -752,7 +752,7 @@ theorem inflation_below_other {a c M Y G : ℝ} (hG : 0 < G) (hD : 0 < M ^ 2 * c
 /-- The inflation tax's revenue when money demand falls linearly with inflation, `M (1 - π/k)`. -/
 noncomputable def inflRev (M k π : ℝ) : ℝ := π * (M * (1 - π / k))
 
-/-- **Inflation above the revenue peak is dominated** (C-42's revenue peak, for the inflation tax). Above `k/2`, the
+/-- **Inflation above the revenue peak is dominated** (C-131's revenue peak, for the inflation tax). Above `k/2`, the
 lower inflation `k - π` raises the same revenue and leaves holders more real money. -/
 theorem inflation_laffer {M k π : ℝ} (hM : 0 < M) (hk : 0 < k) (hπ : k / 2 < π) :
     inflRev M k (k - π) = inflRev M k π ∧ k - π < π ∧ M * (1 - π / k) < M * (1 - (k - π) / k) := by

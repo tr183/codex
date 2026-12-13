@@ -41,7 +41,7 @@ WHAT IS DERIVED
    question.
 6. Central review (002.87). A reviewer under the same control as the rulemaking office is bad when it is, so it
    catches honest errors only (`same_review_gain`: `(1 − p) ε r`); an independent reviewer catches more, by exactly
-   `p (1 − p) r (1 − ε)` (`same_sub_indep`, `indep_lt_same`): Art. 25's `p (1 − p)` term. Central review is superior
+   `p (1 − p) r (1 − ε)` (`same_sub_indep`, `indep_lt_same`): Art. 67's `p (1 − p)` term. Central review is superior
    where it lowers wrong rules by more than its cost (`central_review_superior`). A captured reviewer is checked by
    publishing its changes (`publish_changes_superior`, from `Administration.disclosure_superior`).
 7. Petitions and inaction (002.87). A duty to answer petitions with reasons is worth it exactly when its cost is
@@ -280,7 +280,7 @@ rules by `(1 − p) ε r`, the honest errors it catches, and by nothing of what 
 theorem same_review_gain (p ε r : ℝ) : (p + (1 - p) * ε) - sameRate p ε r = (1 - p) * ε * r := by
   unfold sameRate; ring
 
-/-- **What independence adds is Art. 25's term** (002.87; clean): `p (1 − p) r (1 − ε)`, the chance that the office is
+/-- **What independence adds is Art. 67's term** (002.87; clean): `p (1 − p) r (1 − ε)`, the chance that the office is
 bad and the reviewer good, times the catch rate. -/
 theorem same_sub_indep (p ε r : ℝ) : sameRate p ε r - indepRate p ε r = p * (1 - p) * r * (1 - ε) := by
   unfold sameRate indepRate; ring
@@ -396,7 +396,7 @@ theorem hearing_cautious {l l' : C.Law} (R : Courts.Reform C l l') (hp : R.Progr
 `Courts.Reform.band_both_justified` (this module's `hearing_band_both_justified`, moved there), read for
 a hearing. -/
 
-/-- **The investigator who decides errs more** (003.59; clean; Courts K12 applied to offices). A decider bad with
+/-- **The investigator who decides errs more** (003.59; clean; Courts K19 applied to offices). A decider bad with
 chance `p` and otherwise erring with chance `e` decides wrongly with chance `finalErr p e`; one who also investigated
 the case, and so has a stake in its own findings (`β > 0`, read as capture), errs strictly more
 (`Administration.own_power_de_novo` with equal expertise). -/

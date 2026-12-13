@@ -2,7 +2,7 @@
 Lex.WeightedSupermajority: supermajorities, entrenchment, unamendability and the duty to act, with votes weighted by
 standing. It imports only `Lex.Axioms`.
 
-The constitution (Art. 21) had these results only for voters of equal standing (`Lex.Supermajority`) and,
+The constitution (Art. 60) had these results only for voters of equal standing (`Lex.Supermajority`) and,
 for the lower edge of the band only, with weights (`Lex.WeightedVoting`). This module proves the weighted forms, the
 quota being a fraction `θ` of the standing cast: the measure passes iff the standing in favour `f` is at least `θ W`,
 `W` the standing cast. Weights are the veil's chances (`C.chance`), which are the adopted weights: a copy in an AI lineage of

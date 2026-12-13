@@ -172,7 +172,7 @@ section Lapse
 /-- **A warrant lapses** (clean). A warrant issued on evidence that pays a search at issue loses its ground as the
 evidence goes stale: if the chance that the search still finds what it seeks falls by a factor `δ < 1` per period
 (`q₀ δᵗ`), a search that saves `h` and costs the searched `c > 0` stops paying after some period `T`, and pays at no
-later period. This is the emergency-power sunset (Const. Art. 35) for a single act. -/
+later period. This is the emergency-power sunset (Const. Art. 102) for a single act. -/
 theorem warrant_lapses {q₀ δ h c : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hc : 0 < c) :
     ∃ T : ℕ, ∀ t, T ≤ t → q₀ * δ ^ t * h < c := by
   have ht : Tendsto (fun t : ℕ => q₀ * δ ^ t * h) atTop (nhds 0) := by

@@ -12,7 +12,7 @@ legal assistance), 008.37 (private international law).
 Imports: Lex.Cyberspace (the hardware rule, premises J and E, cooperation; it brings Lex.Subsidiarity, Lex.International, Lex.Lineages,
 Lex.Courts, Lex.Checks, Lex.Criminal, Lex.Policing), Lex.Treaties (premise `Harms`, review by a tribunal;
 it brings Lex.Contracts, Lex.ContractsII, Lex.Family), Lex.Litigation (arbitration and unread clauses),
-Lex.HumanRights (step 0 against a return), Lex.CriminalProcedure (double jeopardy). Lex.Space is not
+Lex.HumanRights (step 1 against a return), Lex.CriminalProcedure (double jeopardy). Lex.Space is not
 imported; what colonies need is restated from Lex.International and Lex.Subsidiarity (§8).
 
 "Every chooser" means every increasing concave valuation (Rawls and Harsanyi at once); "clean" means a statement about
@@ -21,9 +21,9 @@ no standing of their own: every rule is judged by what it gives beings (`Interna
 
 **What is derived.**
 1. Choice of law in contract (§1; 008.37 (a)). Informed parties agree on a governing law exactly when it gains one at
-   least what it costs the other (`autonomy_agreed_iff`, clean): party autonomy, Chapter 3's V6. A choice in unread
+   least what it costs the other (`autonomy_agreed_iff`, clean): party autonomy, Chapter 3's V27. A choice in unread
    standard terms that strips the reader's protection is not enforced (`unread_choice_not_justified`, every chooser
-   weakly, the utilitarian strictly; V9). The parties' choice ignores what it costs third parties
+   weakly, the utilitarian strictly; V43). The parties' choice ignores what it costs third parties
    (`choice_ignores_third`, clean), and a chosen law does not govern a third party's claims
    (`third_party_choice_rejected`, every chooser weakly, the utilitarian strictly, premise `Contract.Harms`).
 2. Torts: the law of the place of harm (§2; 008.37 (b)). An injurer bearing more of the harm takes at least as much
@@ -48,7 +48,7 @@ no standing of their own: every rule is judged by what it gives beings (`Interna
    never pays (`return_removes_gain`, `return_deters`); without it abduction pays whenever the gain exceeds its cost
    (`keep_invites`, clean). The rule that keeps the child where it was taken is rejected (`keep_rule_rejected`, every
    chooser weakly, the utilitarian strictly, `Contract.Harms`). Return that would make the child suffer what a lesser
-   measure spares fails step 0 (`grave_risk_exception`, from Lex.HumanRights). Custody is then decided by the child's
+   measure spares fails step 1 (`grave_risk_exception`, from Lex.HumanRights). Custody is then decided by the child's
    interest (`custody_by_interest`, Lex.Family). Once the child is settled the return's cost passes its benefit for
    good (`return_window`, clean): a time limit, its length a DEFAULT.
 6. Criminal jurisdiction (§6; 005.46). The level able to handle a cross-border offence reaches the offender and every
@@ -65,7 +65,7 @@ no standing of their own: every rule is judged by what it gives beings (`Interna
    the requested polity may not impose (the death penalty: Lex.Sanctions' `ErrorSanction.irreversible_not_justified`).
    Extradition to a court that may be captured, without review of its independence, is rejected
    (`extradition_to_captured_rejected`, `Contract.Harms`); the decision by an independent court is superior when worth
-   its cost (`extradition_review_superior`). Extradition to suffering that prosecution at home spares fails step 0
+   its cost (`extradition_review_superior`). Extradition to suffering that prosecution at home spares fails step 1
    (`extradition_fails_step0`, Lex.HumanRights). A polity that neither extradites nor prosecutes leaves the offender
    undeterred; either one restores deterrence (`aut_dedere_aut_judicare`, clean).
 8. Colonies and cyberspace (§8; 008.37 (f), 005.46 (d)). A case on a colony that must be decided faster than a signal
@@ -87,7 +87,7 @@ forums. `Checks.Remedy` for review by the recognizing or requested polity's cour
   which connecting factor approximates it best is not derived (DEFAULT: the closest connection, presumed the
   habitual residence of the party whose performance characterizes the contract).
 - Extradition to torture by the requesting polity. The rule against torture binds a polity's own officials; it does not, as written, bind a
-  transfer. The derived verdict: step 0 drops the extradition wherever prosecution at home or elsewhere spares
+  transfer. The derived verdict: step 1 drops the extradition wherever prosecution at home or elsewhere spares
   the suffering without imposing as much (`extradition_fails_step0`), and `Contract.through_another_le` rejects it
   wherever the veil itself rejects torture (Lex.PersonalRights above its bound). Below the bound, with no lesser
   measure, the veil does not give "never". The alternative is to read the rule against torture as covering
@@ -97,12 +97,12 @@ forums. `Checks.Remedy` for review by the recognizing or requested polity's cour
   the alternative the code keeps beside it.
 - The length of the settled-child window (`return_window` gives a threshold, not its value): DEFAULT one year.
 
-**Choices made.** CL1 party autonomy limited by V9 and by
+**Choices made.** CL1 party autonomy limited by V43 and by
 third parties' claims, default law by closest connection; CL2 lex loci damni; CL3 general jurisdiction where the
 defendant's body, hardware or assets are, special jurisdiction at the place of harm enforced through cooperation;
 CL4 recognition conditional on the foreign court's independence and procedure, no review of the merits, no
 reciprocity requirement, public policy only as "no recognition of what we may not do"; CL5 prompt return of abducted
-children, grave-risk exception by step 0 after protective measures, settled-child window one year; CL6 criminal
+children, grave-risk exception by step 1 after protective measures, settled-child window one year; CL6 criminal
 jurisdiction by territory and effects, membership subsidiary, universality for the gravest offences, credit across
 polities; CL7 extradition only to courts meeting volumes 003 and 005, by an independent court, double criminality
 read as "a harm to others", no extradition to a sanction we may not impose, members not exempt, aut dedere aut
@@ -149,7 +149,7 @@ end Shift
 
 section ChoiceOfLaw
 
-/-- **(a) Party autonomy** (clean; Chapter 3's V6, `Contracts.informed_agree`). Two informed parties agree to have
+/-- **(a) Party autonomy** (clean; Chapter 3's V27, `Contracts.informed_agree`). Two informed parties agree to have
 their contract governed by a law that gains one of them `g` and costs the other `h` (at some price `ρ` passed between
 them) exactly when `h ≤ g`: the law they choose is the one of greater joint gain, and the veil enforces it. -/
 theorem autonomy_agreed_iff (g h : ℝ) : (∃ ρ, h ≤ ρ ∧ ρ ≤ g) ↔ h ≤ g := Contracts.informed_agree
@@ -163,7 +163,7 @@ theorem choice_ignores_third {g h : ℝ} (hg : 0 < g) (hgh : g < h) : 0 < g ∧ 
 variable {W : World} {C : Contract W}
 
 /-- **(a) A choice of law in unread standard terms that strips the reader's protection is not enforced** (every
-chooser weakly, the utilitarian strictly; Chapter 3's V9). Read premise S with the drafter `x` choosing a law that
+chooser weakly, the utilitarian strictly; Chapter 3's V43). Read premise S with the drafter `x` choosing a law that
 gains it `g` and costs the reader `y` (a consumer, a worker, a hosted being) `h > g`: the law that enforces the choice
 only where informed parties would have agreed to it (otherwise the reader keeps the protection of the law that would
 apply without the choice) is superior, and enforcing the choice is not justified. -/
@@ -312,7 +312,7 @@ theorem award_agreed_iff (g h : ℝ) : (∃ ρ, h ≤ ρ ∧ ρ ≤ g) ↔ h ≤
   Litigation.arbitration_agreed_iff g h
 
 /-- **(d) An arbitration clause abroad in unread standard terms is not enforced** (every chooser weakly, the
-utilitarian strictly; Lex.Litigation's `unread_clause_not_justified`, V9): where it gains the drafter `g` and costs the
+utilitarian strictly; Lex.Litigation's `unread_clause_not_justified`, V43): where it gains the drafter `g` and costs the
 reader `h > g`, neither the clause nor an award resting on it binds the reader. -/
 theorem unread_award_not_justified {x y : W.Being} {g h : ℝ} {lA lT : C.Law}
     (hT : Contracts.ExploitativeTerm C x y g h lA lT) (hxy : x ≠ y) (hch : C.chance x = C.chance y) (hg : 0 ≤ g)
@@ -393,10 +393,10 @@ theorem keep_rule_rejected {k t : W.Being} {lK lR : C.Law} (h : Contract.Harms C
     (hf : lR ∈ C.feasible) : ¬ C.Justified lK :=
   h.not_justified hk hf
 
-/-- **(e) The grave-risk exception is step 0** (Lex.HumanRights' `return_fails_step0`). A law ordering the return,
+/-- **(e) The grave-risk exception is step 1** (Lex.HumanRights' `return_fails_step0`). A law ordering the return,
 where a lesser measure (protective arrangements in the place of return, or a custody decision without return) spares
 the child some suffering it does not consent to, gives it more expected welfare, and gives no being as much expected
-suffering, fails protection from suffering ex ante; the cascade drops it at step 0, whatever the child's standing. -/
+suffering, fails protection from suffering ex ante; the cascade drops it at step 1, whatever the child's standing. -/
 theorem grave_risk_exception {l l' : C.Law} (hl' : l' ∈ C.feasible) {s : C.State} {b : W.Being}
     (hless : C.suffering l' s b < C.suffering l s b) (hnc : ¬ C.consents l s b)
     (hexp : C.expWelfare l b < C.expWelfare l' b)
@@ -512,7 +512,7 @@ theorem extradition_review_superior {holder : C.Office → W.Being} {l l' : C.La
     (hp : R.Progressive) (hw : R.Worth) : C.Superior l' l :=
   R.superior hp hw
 
-/-- **(a) Extradition to suffering that prosecution at home spares fails step 0** (Lex.HumanRights'
+/-- **(a) Extradition to suffering that prosecution at home spares fails step 1** (Lex.HumanRights'
 `return_fails_step0`). If prosecuting the being at home (or in another forum meeting volumes 003 and 005), `l'`,
 spares it suffering it does not consent to, gives it more expected welfare, and gives no being as much expected
 suffering as extradition gives it, the extraditing law fails protection from suffering ex ante, and the cascade drops

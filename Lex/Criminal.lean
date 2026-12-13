@@ -40,8 +40,8 @@ well off) and `OfUse` (it is of some use to its holder).
   cascade's freedom step ("in doubt, freedom": a curtailment stands only if the protection of others
   strictly exceeds the freedom's value; `criminalizing_not_weighedStrict`), so the freedom step drops it whatever
   earlier steps left (`criminalizing_not_kept` for the weak filter, `criminalizing_not_kept_strict` for the strict one,
-  for any set). The core's cascade (step 0, protection from suffering, then the strict freedom step) admits no such law
-  when some law left by step 0 passes the strict weighing (`criminalizing_not_in_cascade`), in particular when some
+  for any set). The core's cascade (step 1, protection from suffering, then the strict freedom step) admits no such law
+  when some law left by step 1 passes the strict weighing (`criminalizing_not_in_cascade`), in particular when some
   justified law that protects ex ante does, or, if no justified law protects ex ante, some justified law does
   (`criminalizing_not_in_cascade_of_justified`).
 - Disapproval is not harm: conduct whose only cost to other beings is their disapproval of it
@@ -1192,15 +1192,15 @@ theorem criminalizing_not_kept {S : Set C.Law} (hS : ∃ l' ∈ S, C.WeighedFree
 /-- **(b) The freedom step of the cascade excludes it** (the strict weighing, "in doubt, freedom"), whatever
 the earlier steps left (`S`): if some law of `S` passes the strict ex ante weighing (`WeighedFreedomStrict`), a law
 that criminalizes self-regarding conduct of a being with capacity is not kept. (Stated for any `S`; in the core's
-cascade `S` is what step 0, protection from suffering, leaves of the justified laws.) -/
+cascade `S` is what step 1, protection from suffering, leaves of the justified laws.) -/
 theorem criminalizing_not_kept_strict {S : Set C.Law} (hS : ∃ l' ∈ S, C.WeighedFreedomStrict compt lift l')
     {l : C.Law} {b : W.Being} {x : W.Liberty} (hb : ∀ s, compt s b) (hx : ¬ C.free l b x)
     (hf : lift l b x ∈ C.feasible) (hsr : SelfRegarding C lift l b x) (hu : OfUse C lift l b x) :
     l ∉ C.filterOr S (C.WeighedFreedomStrict compt lift) :=
   fun hl => criminalizing_not_weighedStrict hb hx hf hsr hu (Contract.filterOr_of_exists hS hl)
 
-/-- **(b) Not admitted by the core's cascade** (step 0, protection from suffering, then step 1, the strict
-weighing): if some law left by step 0 (`cascadeSuffering`) passes the strict ex ante weighing, no law that
+/-- **(b) Not admitted by the core's cascade** (step 1, protection from suffering, then step 2, the strict
+weighing): if some law left by step 1 (`cascadeSuffering`) passes the strict ex ante weighing, no law that
 criminalizes self-regarding conduct of a being with capacity is admitted. -/
 theorem criminalizing_not_in_cascade (I : Institutions C) (t : ℝ)
     (hS : ∃ l' ∈ Contract.cascadeSuffering C, C.WeighedFreedomStrict I.competent I.lift l') {l : C.Law}
@@ -1210,7 +1210,7 @@ theorem criminalizing_not_in_cascade (I : Institutions C) (t : ℝ)
   criminalizing_not_kept_strict hS hb hx hf hsr hu (Contract.cascade_subset_freedom I t h)
 
 /-- **(b) Not admitted by the core's cascade, from a justified law.** If some justified law passes the strict ex ante
-weighing and protects ex ante (or no justified law protects ex ante, so step 0 keeps every justified law), no law that
+weighing and protects ex ante (or no justified law protects ex ante, so step 1 keeps every justified law), no law that
 criminalizes self-regarding conduct of a being with capacity is admitted by the cascade. -/
 theorem criminalizing_not_in_cascade_of_justified (I : Institutions C) (t : ℝ) {l' : C.Law} (hj : C.Justified l')
     (h0 : C.ProtectsExAnte l' ∨ ∀ l'', C.Justified l'' → ¬ C.ProtectsExAnte l'')

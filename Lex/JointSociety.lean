@@ -17,7 +17,7 @@ mod 3 are bad, G3). The merged beings are not actors: a feature of the model.
 **The laws** (`LawS`): the joint model's six provisions and six more, each a separate switch: the animal regime (no
 protection, protection, a ban on use), the right to leave an association at a capped cost, the exception to
 confidentiality for future harm, open ownership with owners' liability, a burden that buys nothing, and a check on
-guardians. The eligible (feasible) laws are those that respect the animal-use limit (Art. 9g(4)): no ban. The
+guardians. The eligible (feasible) laws are those that respect the animal-use limit (Art. 28(4)): no ban. The
 justified law `lStar` sets every provision for the beings it concerns and protects animals.
 
 **How premise AW enters.** Where animals are unprotected every human suffers a concern of 2; protection takes 1 from
@@ -1474,13 +1474,13 @@ theorem transfers_one : Contract.Transfers C₁ {(0, 0)} := fun l' hl' τ hτ =>
 
 /-! ## The headline -/
 
-/-- **One model of a whole society** (Constitution Articles 1(6), 3, 4 and 9g; the core's premises; the subject
+/-- **One model of a whole society** (Constitution Articles 1(6), 5, 7 and 28; the core's premises; the subject
 modules' premise structures listed below). One world, one contract, one set of institutions and one justified law
 satisfy at once:
 
 | premise structure | in the joint society | witness |
 |---|---|---|
-| parties' boundary (Art. 3): every being has a human part | yes | `kind_all` |
+| parties' boundary (Art. 5): every being has a human part | yes | `kind_all` |
 | equal standing of every lineage | yes, 1/2 each | `F₁` |
 | lineages of copies (one standing per lineage) | yes, a merged being copied twice per generation | `copies_merged` |
 | CG: copies share a generation | yes | `copiesShareGen` |
@@ -1492,7 +1492,7 @@ satisfy at once:
 | C: common control, between lineages and within a lineage | yes | `controlTogetherS`, `sameS_real` |
 | NC: a child never created, the overusing law rejected | yes | `ncS`, `nc_rejectsS` |
 | AW: protection through human concern, costly, unprotected law rejected | yes | `concernS`, `aw_rejects` |
-| animal-use limit (Art. 9g(4)) as a domain limit on the eligible laws | yes; the ban here is also Pareto-worse | `ban_limit` |
+| animal-use limit (Art. 28(4)) as a domain limit on the eligible laws | yes; the ban here is also Pareto-worse | `ban_limit` |
 | exit premise `ExitCap` | yes | `exitCap` |
 | Profession's `FutureHarm` and `OwnerLiability` | yes | `futureHarm`, `ownerLiability` |
 | Remedies' `Burdens` | yes | `burdens` |

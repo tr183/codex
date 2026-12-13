@@ -1,6 +1,6 @@
 /-
 Lex.RetreatRegion: the duty to retreat, the exact region in which every chooser agrees, and its reading for polities
-(Chapter 4, Article R25(5); Chapter 7, Article I17(5)). Imports Lex.ForceDefence.
+(Chapter 4, Article R25(4); Chapter 7, Article I17(5)). Imports Lex.ForceDefence.
 
 "Every chooser" means every increasing concave valuation. The model is `ForceDefence.Retreat` with the starting levels
 named (`RetreatAt`): in each state the pair of attacker and defender, of equal standing, is untouched, or the attack is
@@ -10,7 +10,7 @@ attacker starts at `wA`, the defender at `wD`. `F` is the weight of the fought s
 the duty, so `s = F / M` is the share of attacks fought.
 
 WHAT IS DERIVED
-1. Common baseline (`wA = wD`), exactly (Article R25(5)):
+1. Common baseline (`wA = wD`), exactly (Article R25(4)):
    (a) every chooser weakly prefers the duty iff `c M ≤ f F`, i.e. `c ≤ s f`: retreat costs no more than the force
        times the share of attacks fought (`retreat_prefers_iff`); the duty is superior iff moreover `c < f` and some
        attack is fought (`retreat_superior_iff`);
@@ -21,7 +21,7 @@ WHAT IS DERIVED
    `ForceDefence.Models.retreat_split_model` (`s = 1/3`, `f = 2`, `c = 1`) lies in the split region;
    `Models.retreat_dominance_model` (`s = 1/3`, `f = 4`, `c = 1`) lies in region (a): attacks are let through and the
    duty is still superior and justified, standing not justified.
-2. Unequal starting levels (Article R25(5)): `retreat_exact` gives the exact conditions for any `wA`, `wD`
+2. Unequal starting levels (Article R25(4)): `retreat_exact` gives the exact conditions for any `wA`, `wD`
    (`GainCovers`, proved exact for every chooser in `gain_covers_iff`). If the defender starts no worse off than the
    attacker (`wA ≤ wD`), rule (a) survives unchanged (`retreat_prefers_iff_of_le`). If the attacker starts higher by
    `Δ > 0`, every chooser prefers the duty iff `c M ≤ (f − Δ) F` (`retreat_prefers_iff_of_lt`): the head start is
@@ -219,7 +219,7 @@ theorem superior_iff_of_eq {l l' : C.Law} {P Q f c wA wD : ℝ} (hP : 0 ≤ P) (
 
 end Values
 
-/-! ## 3. A duty to retreat between two beings (Article R25(5)) -/
+/-! ## 3. A duty to retreat between two beings (Article R25(4)) -/
 
 section Retreat
 
@@ -332,7 +332,7 @@ theorem value_sub_eq {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD 
     ← Finset.sum_filter, ← Finset.sum_filter]
   rfl
 
-/-- **A duty to retreat, exactly, at any starting levels (every chooser; Article R25(5)).** Write `F` for the fought
+/-- **A duty to retreat, exactly, at any starting levels (every chooser; Article R25(4)).** Write `F` for the fought
 weight, `M` for the attack weight (`F ≤ M`; the share of attacks fought is `F / M`). Every chooser weakly prefers the
 duty exactly when `GainCovers F M f c wA wD`; every chooser weakly prefers standing exactly when
 `GainCovers M F c f wD wA`; the duty is superior exactly when the first holds and the second fails, and standing is
@@ -352,7 +352,7 @@ theorem retreat_exact {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD
         f c wA wD) :=
   superior_iff_of_eq foughtMass_nonneg (foughtMass_nonneg.trans foughtMass_le) hf hc (value_sub_eq h)
 
-/-- **The duty to retreat at a common baseline: every chooser (Article R25(5)).** Where attacker and defender start
+/-- **The duty to retreat at a common baseline: every chooser (Article R25(4)).** Where attacker and defender start
 level (`wA = wD = w`), every chooser weakly prefers the duty exactly when `c · M ≤ f · F`: the retreat cost is at most
 the force cost times the share of attacks that are fought. -/
 theorem retreat_prefers_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f w : ℝ}
@@ -383,7 +383,7 @@ theorem retreat_prefers_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f
       linarith
     exact ⟨by linarith, by linarith⟩
 
-/-- **Standing at a common baseline: every chooser (Article R25(5)).** Where attacker and defender start level, every
+/-- **Standing at a common baseline: every chooser (Article R25(4)).** Where attacker and defender start level, every
 chooser weakly prefers standing exactly when the force costs no more than retreat (`f ≤ c`), or no attack is fought. -/
 theorem stand_prefers_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f w : ℝ}
     (h : RetreatAt C lS lR att vic c f w w) (hc : 0 ≤ c) (hf : 0 ≤ f) :
@@ -409,7 +409,7 @@ theorem stand_prefers_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f w
       exact Or.inr ⟨by linarith, by nlinarith⟩
     · exact Or.inl (by rw [h1, zero_mul])
 
-/-- **The duty is superior at a common baseline (every chooser weakly, some strictly; Article R25(5)).** Exactly when
+/-- **The duty is superior at a common baseline (every chooser weakly, some strictly; Article R25(4)).** Exactly when
 `c · M ≤ f · F`, `c < f` and some attack is fought. -/
 theorem retreat_superior_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f w : ℝ}
     (h : RetreatAt C lS lR att vic c f w w) (hc : 0 ≤ c) (hf : 0 ≤ f) :
@@ -424,7 +424,7 @@ theorem retreat_superior_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c 
   rw [(retreat_exact h hc hf).2.2.1, e1, e2, not_or, not_le]
   exact and_congr_right fun _ => and_congr_right fun _ => ⟨fun h0 => lt_of_le_of_ne hF (Ne.symm h0), ne_of_gt⟩
 
-/-- **Standing is superior at a common baseline (Article R25(5)).** Exactly when `f ≤ c` or no attack is fought, and
+/-- **Standing is superior at a common baseline (Article R25(4)).** Exactly when `f ≤ c` or no attack is fought, and
 `f · F < c · M` (the utilitarian strictly prefers standing). -/
 theorem stand_superior_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f w : ℝ}
     (h : RetreatAt C lS lR att vic c f w w) (hc : 0 ≤ c) (hf : 0 ≤ f) :
@@ -436,7 +436,7 @@ theorem stand_superior_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f 
   rw [(retreat_exact h hc hf).2.1] at e2
   rw [(retreat_exact h hc hf).2.2.2, e1, e2, not_le]
 
-/-- **The split region, exactly (Article R25(5)).** At a common baseline the choosers split — some strictly prefer the
+/-- **The split region, exactly (Article R25(4)).** At a common baseline the choosers split — some strictly prefer the
 duty, some strictly prefer standing, and neither law is superior — exactly when `f · F < c · M`, `c < f` and some
 attack is fought: retreat is cheaper than the force, but dearer than the force times the share of attacks fought. There
 the utilitarian strictly prefers standing and the cautious chooser `min (·, w − c)` strictly prefers the duty. -/
@@ -450,7 +450,7 @@ theorem retreat_split_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f w
   rw [retreat_prefers_iff h hc hf, stand_prefers_iff h hc hf, not_or, not_le, not_le]
   exact and_congr_right fun _ => and_congr_right fun _ => ⟨fun h0 => lt_of_le_of_ne hF (Ne.symm h0), ne_of_gt⟩
 
-/-- **The witnesses of the split (Article R25(5)).** In the split region the utilitarian strictly prefers standing and
+/-- **The witnesses of the split (Article R25(4)).** In the split region the utilitarian strictly prefers standing and
 `min (·, w − c)` strictly prefers the duty, over every long enough horizon; neither law is superior. -/
 theorem retreat_split {lS lR : C.Law} {att vic : C.State → W.Being} {c f w : ℝ}
     (h : RetreatAt C lS lR att vic c f w w) (hc : 0 ≤ c)
@@ -469,7 +469,7 @@ theorem retreat_split {lS lR : C.Law} {att vic : C.State → W.Being} {c f w : �
   exact ⟨hU, hM, Contract.not_superior_of_lt chooser_id hU,
     Contract.not_superior_of_lt (chooser_min _) hM⟩
 
-/-- **Unequal starting levels: the defender no worse off (Article R25(5)).** If the defender starts at least as well
+/-- **Unequal starting levels: the defender no worse off (Article R25(4)).** If the defender starts at least as well
 off as the attacker (`wA ≤ wD`), the common-baseline rule survives: every chooser weakly prefers the duty exactly when
 `c · M ≤ f · F`. -/
 theorem retreat_prefers_iff_of_le {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD : ℝ}
@@ -499,7 +499,7 @@ theorem retreat_prefers_iff_of_le {lS lR : C.Law} {att vic : C.State → W.Being
       linarith
     exact ⟨by linarith, by linarith⟩
 
-/-- **Unequal starting levels: the attacker better off (Article R25(5)).** If the attacker starts higher by
+/-- **Unequal starting levels: the attacker better off (Article R25(4)).** If the attacker starts higher by
 `Δ = wA − wD > 0`, every chooser weakly prefers the duty exactly when retreat costs nothing at stake (`c · M = 0`) or
 `c · M ≤ (f − Δ) · F`: the attacker's head start is taken off the force cost. -/
 theorem retreat_prefers_iff_of_lt {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD : ℝ}

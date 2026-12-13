@@ -1384,8 +1384,8 @@ theorem not_superior_of_lt (ha : W.actor (holder R.acting)) (hc : W.actor (holde
     mul_neg_of_pos_of_neg hZ (by linarith)
   linarith
 
-/-- **No veto over ordinary laws** (002.52(a), with Article 21(1)). For a class of laws whose wrongful passage costs as
-much as their wrongful rejection (`H̄ = L̄`, the ordinary laws of Article 21(1)), a second chamber, or any other veto
+/-- **No veto over ordinary laws** (002.52(a), with Article 60(1)). For a class of laws whose wrongful passage costs as
+much as their wrongful rejection (`H̄ = L̄`, the ordinary laws of Article 60(1)), a second chamber, or any other veto
 with obstruction counted, that delays at all (`D̄ > 0`) is never superior, and the utilitarian chooser strictly
 prefers to do without it. The same holds for a mutual veto between an executive and a legislature over ordinary
 business. -/

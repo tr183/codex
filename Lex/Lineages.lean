@@ -563,7 +563,7 @@ theorem ban_not_in_orderL (I : Institutions C) (t : ℝ)
     l ∉ Contract.OrderL C I t (Contract.TRules C I.toLiberties bySurrender irreversible permits kills) := fun hl =>
   not_mem_paternalismRules I.toLiberties hz hf hp (Contract.orderL_tRules_mem hl hR).1
 
-/-- **(e) ... and the cascade drops it** whenever some law left after step 0 passes the freedom step. -/
+/-- **(e) ... and the cascade drops it** whenever some law left after step 1 passes the freedom step. -/
 theorem not_mem_cascade (I : Institutions C) (t : ℝ)
     (hex : ∃ l' ∈ Contract.cascadeSuffering C, C.WeighedFreedomStrict I.competent I.lift l') {l : C.Law} {b : W.Being}
     {x : W.Liberty} (hx : ¬ C.free l b x) (hf : I.lift l b x ∈ C.feasible)
@@ -655,7 +655,7 @@ theorem emancipated_same_not_owner {K : Control C} {e b : W.Being} (hL : W.linea
 
 end Identity
 
-/-! ## 6. Recusal and benches count a lineage as one holder (003.08; Courts K7, K8, K11) -/
+/-! ## 6. Recusal and benches count a lineage as one holder (003.08; Courts K9, K11, K16) -/
 
 section Courts
 
@@ -678,7 +678,7 @@ open Classical in
 /-- **(003.08) A copy of a party has the party's stake.** Under premise L, if a judge who is a copy of a party sits,
 and a bad judge decides for its lineage while any other errs at the base rate `e₀`, the rate of wrong decisions is
 `p + (mass − p) e₀`, `p` the party's chance of being bad: the rate of a judge with a stake in `Lex.Courts`'
-`assignment_rates`. So K7's recusal result (`Courts.recusal_superior`) applies to it. -/
+`assignment_rates`. So K9's recusal result (`Courts.recusal_superior`) applies to it. -/
 theorem copy_judge_rate (hL : Corporations.LineageControl C) {j p : W.Being} (hjp : W.lineage j = W.lineage p)
     (e₀ : ℝ) :
     ∑ s ∈ C.states, C.prob s * (if C.bad s j then 1 else e₀) =
@@ -691,7 +691,7 @@ open Classical in
 noncomputable def bad3 (C : Contract W) (s : C.State) (x y z : W.Being) : ℕ :=
   (if C.bad s x then 1 else 0) + (if C.bad s y then 1 else 0) + (if C.bad s z then 1 else 0)
 
-/-- **(K8, K11) Two copies of one lineage decide a bench of three.** Under premise L, a bench of two copies of one
+/-- **(K11, K16) Two copies of one lineage decide a bench of three.** Under premise L, a bench of two copies of one
 lineage and any third judge has a bad majority exactly when the copies are bad. -/
 theorem bench_copies_iff (hL : Corporations.LineageControl C) {c₁ c₂ j : W.Being}
     (h12 : W.lineage c₁ = W.lineage c₂) (s : C.State) : 2 ≤ bad3 C s c₁ c₂ j ↔ C.bad s c₁ := by
@@ -704,7 +704,7 @@ theorem bench_copies_iff (hL : Corporations.LineageControl C) {c₁ c₂ j : W.B
     by_cases hj : C.bad s j <;> simp [h1, h2, hj]
 
 open Classical in
-/-- **(K8, K11) Such a bench errs exactly as often as one judge.** Under premise L, the chance that the bench of two
+/-- **(K11, K16) Such a bench errs exactly as often as one judge.** Under premise L, the chance that the bench of two
 copies and a third judge has a bad majority is one copy's chance of being bad, which by G2 is any actor's: the bench
 is no better than a single judge. Benches and panels must count the copies of one lineage as one holder. -/
 theorem bench_copies_rate (hL : Corporations.LineageControl C) {c₁ c₂ j : W.Being}
@@ -718,12 +718,12 @@ theorem bench_copies_rate (hL : Corporations.LineageControl C) {c₁ c₂ j : W.
   rw [Finset.sum_congr rfl fun s _ => by rw [key s], Contract.sum_ite_bad]
   ring
 
-/-- **Three independent judges do better** (the arithmetic of K8): if each is bad independently with chance
+/-- **Three independent judges do better** (the arithmetic of K11): if each is bad independently with chance
 `0 < p < 1/2` (G3), a bad majority has chance `3p² − 2p³ < p`. -/
 theorem three_independent_lt {p : ℝ} (hp0 : 0 < p) (hp : p < 1 / 2) : 3 * p ^ 2 - 2 * p ^ 3 < p := by
   nlinarith [mul_pos (mul_pos hp0 (by linarith : (0 : ℝ) < 1 - p)) (by linarith : (0 : ℝ) < 1 - 2 * p)]
 
-/-- **(K8, K11) Under G3, a bench with two copies of one lineage errs more than three independent judges.** Under
+/-- **(K11, K16) Under G3, a bench with two copies of one lineage errs more than three independent judges.** Under
 G3 (`BadMinority`) and premise L, with `p` an actor's chance of being bad as a share of the states' weight: the bench
 of two copies and a third judge has a bad majority with chance `p`, while three independent judges would have one with
 chance `3p² − 2p³ < p`. -/

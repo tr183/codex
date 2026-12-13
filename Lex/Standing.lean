@@ -37,12 +37,12 @@ unless a model is named).
    animal, in a body and no party (`core_low_cap_animal`); no animal can have a person's capacity.
 3. Robustness over weightings (§3, 002.02(b)). `Weighting` is any weighting T might set (through `Animals.reweigh`).
    Stated once: every theorem proved for an arbitrary contract holds under every weighting (`robust`). Pareto
-   verdicts, step 0 and the floor do not depend on the weighting (`paretoBetter_on`, `protectsExAnte_on`, `floor_on`,
+   verdicts, step 1 and the floor do not depend on the weighting (`paretoBetter_on`, `protectsExAnte_on`, `floor_on`,
    `efficient_on`, `not_justified_on_of_better`, `not_superior_on_of_floor`). The veil's verdict against a regressive
    law survives every reweighting that weighs its losers no less and its gainers no more (`superior_on_mono`,
    `superior_on_of_raise`; every chooser). Wherever only animals can lose, the weighting decides: if the persons a
    move affects gain (one of them strictly), some admissible weighting leaves the law unbeaten by the alternative
-   (`weighting_decides`). Animals' protection beyond step 0 and the floor rests on the code's parameter.
+   (`weighting_decides`). Animals' protection beyond step 1 and the floor rests on the code's parameter.
 4. Entities (§4, 002.02(c)). Counting an entity's interest beside its members' is a standing rule that raises the
    members' weight. It is exact only at weight zero (`withEntity_exact_iff`); otherwise it approves, in a sure
    regressive transfer from a non-member to a member, a law the veil rejects (`withEntity_band` with

@@ -823,7 +823,7 @@ theorem PV_add_PN : B.PV + B.PN = ∑ s ∈ C.states, C.prob s := by
 /-- **The burden of proof lies on the accusation** (every chooser weakly, the utilitarian strictly; derived from
 G3). Where the claim is that the defendant (an actor) is a bad actor, bad actors are a minority (`BadMinority`), so
 the claim is less likely than not a priori, and the burden goes on the one who makes it. In criminal cases this is
-the accusation's burden (`DueProcess.Trial.acquits_without_evidence`, Courts K15(1)); in civil cases, the burden of
+the accusation's burden (`DueProcess.Trial.acquits_without_evidence`, Courts K36(1)); in civil cases, the burden of
 proving fraud or bad faith. -/
 theorem on_accusation (hB : BadMinority C) (hc : ∀ s, B.claim s ↔ C.bad s B.defendant)
     (hact : W.actor B.defendant) : C.Superior B.onClaimant B.onDefendant := by
@@ -1266,7 +1266,7 @@ theorem uncalibrated_any_posterior {PG PI π : ℝ} (hG : 0 < PG) (hI : 0 < PI) 
     · unfold reportPost
       exact key (1 - 1 / 2) (1 / (2 * ρ)) (by norm_num) (by positivity) (by field_simp; ring)
 
-/-- **Kind-blind weight** (C-5; every source): the code gives a report weight only through its error rates, so the
+/-- **Kind-blind weight** (C-8; every source): the code gives a report weight only through its error rates, so the
 reports of an individual, an AI, a merged being or a machine with the same rates weigh the same. -/
 theorem report_kind_blind (rate : W.Being → ℝ × ℝ) (PG PI : ℝ) {x y : W.Being} (h : rate x = rate y) :
     reportPost PG PI (rate x).1 (rate x).2 = reportPost PG PI (rate y).1 (rate y).2 := by

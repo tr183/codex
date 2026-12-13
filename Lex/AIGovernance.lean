@@ -38,12 +38,12 @@ numbers or a game, without the veil. A "reading" is an imported theorem restated
   justified (`release_not_justified`); not using the capability at all beats release too (`release_vs_prohibition`).
   Below the hazard class release is free (`release_free_ordinary`), and a release is tested against waiting
   (`release_option`, from `Lex.henry_bias`).
-§5 (006.60) Information hazards. The exception to Article V5 and Const. Art. 15 holds exactly where liability cannot
+§5 (006.60) Information hazards. The exception to Article V12 and Const. Art. 45 holds exactly where liability cannot
   deter and the channel costs no more than the expected harm (`infohazard_boundary`, every chooser); a leaky channel
   beats publication (`channel_superior`, `publication_not_justified`) and, where its worst case is no worse,
   suppression (`channel_beats_suppression`). A court's rule on a class defined in advance beats an office's discretion
   (`class_rule_superior`, `discretion_not_justified`); a restriction the veil keeps protects someone directly
-  (`restriction_protects`, Art. 15(3)'s test); it binds every holder alike (`restriction_general`).
+  (`restriction_protects`, Art. 45(3)'s test); it binds every holder alike (`restriction_general`).
 §6 (006.61) Worked instances with stated numbers: synthesis screening as a bottleneck (`screening_instance`,
   `leak_mono_evasion`), materials accounting (`accounting_fixed`, `accounting_improving`), challenge inspections
   (`inspections_tighten`).
@@ -310,7 +310,7 @@ theorem improving_evals_justified {N σ₀ r : ℝ} (hL : LeakBound Z fun k => N
 
 /-- **(b) ... and the cascade then keeps deployment under evaluations, not prohibition.** With the same stated total
 `E = N σ₀ / (1 - r)` and `E (g - w) < g - z`, if prohibition curtails a liberty whose lift is deployment under the
-evaluations, prohibition is not in the cascade's admissible set whenever some law left by step 0 passes the freedom
+evaluations, prohibition is not in the cascade's admissible set whenever some law left by step 1 passes the freedom
 step (`LongRun.prohibition_out_of_cascade`). -/
 theorem improving_evals_cascade (I : Institutions C) (t : ℝ) {N σ₀ r : ℝ}
     (hL : LeakBound Z fun k => N * σ₀ * r ^ k) (hr0 : 0 ≤ r) (hr1 : r < 1) (hV : Leaky Z lV g w)
@@ -323,7 +323,7 @@ theorem improving_evals_cascade (I : Institutions C) (t : ℝ) {N σ₀ r : ℝ}
     hfree hlift hVf hpass
   rw [ht]; exact hm
 
-/-- **(b) The stated slip chance decides (Article M34(4)–(5)), exactly, for independent slips.** Let a regime
+/-- **(b) The stated slip chance decides (Article M34(4)–(6)), exactly, for independent slips.** Let a regime
 state its slip chance `ε k < 1` per generation, slips being independent across generations. Under F, with a
 catastrophe worse than losing the capability (`w < z`, harm not negative) and only deployment under the regime and
 prohibition on offer:
@@ -435,18 +435,18 @@ theorem release_option {σ : Type*} {S : Finset σ} {π : σ → ℝ} {φ : ℝ 
 
 end Release
 
-/-! ## 5. Information hazards: a court-decided exception to Article V5 and Const. Art. 15 (006.60) -/
+/-! ## 5. Information hazards: a court-decided exception to Article V12 and Const. Art. 45 (006.60) -/
 
 section InfoHazards
 
 variable {W : World} {C : Contract W}
 
-/-- **(a) The exception, exactly (every chooser).** Publication (`lPub`, Article V5 and Const. Art. 15 as they stand)
+/-- **(a) The exception, exactly (every chooser).** Publication (`lPub`, Article V12 and Const. Art. 45 as they stand)
 gives every position `v`, or `v - H` when a bad actor's misuse of the information strikes it (chance `p`, premise X);
 a bad actor whose gain `m` liability can take away (`m ≤ θ A`) is deterred. Restriction to a controlled channel that
 stops every misuse costs `c > 0` (the honest users get the benefit through the channel). Every chooser weakly prefers
 the restriction **iff** liability cannot deter (`θ A < m`: Article M30's condition) **and** the channel costs no more
-than the expected harm (`c ≤ p H`) (`Bottlenecks.boundary`). Outside this, V5 and Art. 15 stand. -/
+than the expected harm (`c ≤ p H`) (`Bottlenecks.boundary`). Outside this, V12 and Art. 45 stand. -/
 theorem infohazard_boundary (E : Concentration.Exposure C) {lPub lCh : C.Law} {v H c θ A m : ℝ}
     (hPub : E.Gives lPub v (if m ≤ θ * A then v else v - H)) (hCh : ∀ s b, C.welfare lCh s b = v - c)
     (hc : 0 < c) : C.Prefers lCh lPub ↔ (θ * A < m ∧ c ≤ E.p * H) :=
@@ -495,7 +495,7 @@ theorem discretion_not_justified {lOff lCls : C.Law} {k t : W.Being} (hf : lCls 
 
 /-- **(b) A restriction the veil keeps protects someone directly** (`Speech.speech_boundary`): wherever a justified law
 restricts information through an office and the free law is feasible, some being of the class `D` the information
-harms directly can expect strictly less under the free law, by some chooser's lights. This is Const. Art. 15(3)'s test,
+harms directly can expect strictly less under the free law, by some chooser's lights. This is Const. Art. 45(3)'s test,
 met by an information hazard because its misuse harms the exposed positions directly. -/
 theorem restriction_protects {l l' : C.Law} {k t : W.Being} {D : Set W.Being} (h : C.Justified l)
     (hf : l' ∈ C.feasible) (hc : Speech.InterestedCensor C l l' k t) (hD : Speech.DirectHarmOnly C l l' t D) :
@@ -515,7 +515,7 @@ end InfoHazards
 /-! ## 6. Biosecurity and nuclear materials: worked instances (006.61)
 
 The numbers are illustrative parameters, not estimates: the legislature and the controlling office set them (Article
-M30's range, M34(5)). -/
+M30's range, M34(6)). -/
 
 /-- **Synthesis screening as a bottleneck.** With detection `d (y) = min y 1` (screening effort `y` per point buys
 detection up to certainty), a budget of 100, ten synthesis providers through which nearly every order passes
@@ -917,7 +917,7 @@ theorem ai_control_alike {x y : W.Being} (hx : W.actor x) (hy : W.actor y) {lx l
 /-- **(002.33(a)) Controlling the capability beats suspending the being (every chooser).** If controlling the training
 run (`lCt`) protects every other being as well as suspending the AI that runs it (`lS`) does, and leaves the AI no
 worse off in any state and better off in some, the control is superior: suspension is not the least restrictive means,
-and remains lawful only as a sanction or a measure of guardianship (Const. Art. 7a(4)). -/
+and remains lawful only as a sanction or a measure of guardianship (Const. Art. 14(4)). -/
 theorem control_beats_suspension {lS lCt : C.Law} {b : W.Being}
     (hothers : ∀ s c, c ≠ b → C.welfare lS s c ≤ C.welfare lCt s c) (hb : ∀ s, C.welfare lS s b ≤ C.welfare lCt s b)
     (hlt : ∃ s, C.welfare lS s b < C.welfare lCt s b) : C.Superior lCt lS := by
@@ -1404,7 +1404,7 @@ noncomputable def gI : Institutions gcon where
   owner h := Sum.elim id (fun _ => (0, 0)) h
   owner_member _ := Set.mem_univ _
 
-/-- Controlled access protects from suffering ex ante (step 0 of the cascade): every being can expect at least as much
+/-- Controlled access protects from suffering ex ante (step 1 of the cascade): every being can expect at least as much
 under it as under release or prohibition. -/
 theorem gcon_protects : Contract.ProtectsExAnte gcon (1 : Fin 3) := by
   have key : ∀ (l : Fin 3) (n : ℕ),

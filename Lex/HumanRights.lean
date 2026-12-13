@@ -63,7 +63,7 @@ WHAT IS DERIVED (general axiom system unless a clean model or a model is named)
    the cascade (`return_not_in_cascade`): non-refoulement a fortiori from I-4. With transfers among those affected
    (burden sharing), every chooser rejects return where the escaped harm exceeds the receivers' costs
    (`return_rejected_with_sharing`). Persecution is suffering: where admission spares it and gives no being as much
-   expected suffering, return fails step 0 and the cascade drops it (`return_fails_step0`,
+   expected suffering, return fails step 1 and the cascade drops it (`return_fails_step0`,
    `return_not_in_cascade_step0`). Exclusion by status (origin, kind, group) is rejected under premise K
    (`exclusion_by_status_rejected`); a mover is bad with a resident's chance (`International.mover_risk_same`). The
    weighing sees only the harm, never its cause: a being displaced by climate with the same harm has the same claim
@@ -91,7 +91,7 @@ NOT DERIVABLE, AND THE RANK
   or under its control, and above the bound; with an independent declarer below the bound the veil admits a
   derogation (`Derogation.not_rejected`, `derog_indep_model`). Not ranked (no rule is added above the contract); stated as derived.
 - Return of an excluded (dangerous) being to torture: not decided by the rule against torture, which bans torture by
-  officials, not exposure to it; decided by step 0 and the freedom weighing (`return_fails_step0`).
+  officials, not exposure to it; decided by step 1 and the freedom weighing (`return_fails_step0`).
 - How a refugee's own choice of destination enters the quota market (Moraga–Rapoport's matching) is not derived.
 - Whether the review above the polity is a court of the level above or of a neighbouring polity: the veil gives "an
   office outside the government's control"; "above" follows from recusal (Lex.Courts `recusal_superior`: a
@@ -390,7 +390,7 @@ theorem return_fails_freedom_step (L : Liberties C) {l : C.Law} {b : W.Being} {x
   have := mul_le_mul_of_nonneg_left hR.escapes (C.chance_pos b).le
   linarith
 
-/-- **The cascade drops the return** whenever some law left by step 0 passes the strict freedom step. -/
+/-- **The cascade drops the return** whenever some law left by step 1 passes the strict freedom step. -/
 theorem return_not_in_cascade (I : Institutions C) {t : ℝ}
     (hex : ∃ l' ∈ cascadeSuffering C, WeighedFreedomStrict C I.competent I.lift l') {l : C.Law} {b : W.Being}
     {x : W.Liberty} {H : ℝ} (hx : ¬ C.free l b x) (hf : I.lift l b x ∈ C.feasible)
@@ -422,7 +422,7 @@ theorem return_rejected_with_sharing {G : Finset W.Being} {l l' : C.Law} {b : W.
     have := hdiff s
     linarith [hgain s]
 
-/-- **Persecution is suffering: step 0 against the return.** If admission spares the mover some suffering in some
+/-- **Persecution is suffering: step 1 against the return.** If admission spares the mover some suffering in some
 state, the mover does not consent to its return, it expects more under admission, and under admission no being's
 expected suffering reaches the mover's under return, the returning law fails protection from suffering ex ante. -/
 theorem return_fails_step0 {l l' : C.Law} (hl' : l' ∈ C.feasible) {s : C.State} {b : W.Being}
@@ -431,7 +431,7 @@ theorem return_fails_step0 {l l' : C.Law} (hl' : l' ∈ C.feasible) {s : C.State
     (hno : ∀ b', Contract.expSuffering C l' b' < Contract.expSuffering C l b) : ¬ ProtectsExAnte C l :=
   Contract.not_protectsExAnte_of hl' hless hnc hexp hno
 
-/-- **Step 0 binds first**: where some justified law protects from suffering ex ante, the cascade drops a return that
+/-- **Step 1 binds first**: where some justified law protects from suffering ex ante, the cascade drops a return that
 does not, before the freedom weighing, and whatever the mover's standing (standing does not discount suffering). -/
 theorem return_not_in_cascade_step0 (I : Institutions C) (t : ℝ) (h : ∃ l', C.Justified l' ∧ ProtectsExAnte C l')
     {l : C.Law} (hl : ¬ ProtectsExAnte C l) : l ∉ Cascade C I t :=

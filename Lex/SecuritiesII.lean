@@ -67,11 +67,11 @@ chooser given transfers (`Burns.not_justified`), by the utilitarian without them
    all-in number (Lex.Simplicity; restricting manipulation by others is protection, the paternalism rule).
 2. Without transfers, every `Alloc` and `Burns` result holds for the utilitarian only. DEFAULT: the efficient rules.
 3. Numbers: the registration threshold, the capacity test, crowdfunding caps, the audit term, clearing classes, margin
-   levels, the batch interval. DEFAULTs for the legislature (cascade step 5) within the derived bounds.
+   levels, the batch interval. DEFAULTs for the legislature (cascade step 6) within the derived bounds.
 4. Several clearing houses rest on T⁺ per share, adopted only for force and computation; for clearing it is a
    DEFAULT (interoperable houses where links keep netting).
 5. Between defined-benefit and defined-contribution plans the veil does not choose once both are funded and priced:
-   freedom (cascade step 1) leaves the choice to the parties.
+   freedom (cascade step 2) leaves the choice to the parties.
 
 **Choices made**: no issuer-paid damages for misstatements
 in trading markets (circular), individual liability and gatekeeper liability with public enforcement instead, issuer
@@ -258,7 +258,7 @@ register and who may buy without it.
   from access `v ≥ 0`) and loses when it cannot (`v ≤ 0`). A wealth proxy (accredited investors) lets in some who
   cannot judge and keeps out some who can; a test of the capacity to judge (Choi 2000) corrects both errors. Through
   `Alloc` the proxy is rejected where the test is feasible (`proxy_not_justified`, every chooser given transfers). The
-  test is of capacity, never of kind (Const. Art. 7), so an AI or merged investor passes by the same test.
+  test is of capacity, never of kind (Const. Art. 13), so an AI or merged investor passes by the same test.
 * **Crowdfunding.** A cap `κ` on what one investor may put into one small issue bounds its loss at `κ`
   (`cap_bounds_loss`); a cap at the share `θ` of wealth bounds the loss at `θ w`.
 * **Choice of regime** (Romano 1998). Where investors price the regime, an issuer's choice maximizes their value, and
@@ -318,7 +318,7 @@ end Offerings
 An auditor is a second check on disclosure (Kraakman 1986; Coffee 2006). A misstatement reaches investors only if the
 issuer makes it (chance `p`) and the auditor misses it (chance `e`): `p e` (`slip_independent`), less than `p` when the
 auditor catches anything. The check is worth this only if the auditor's miss is independent of the issuer's intent:
-under common control (an auditor paid by and dependent on those it audits, V33) it misses with a share `ρ` of the
+under common control (an auditor paid by and dependent on those it audits, V102) it misses with a share `ρ` of the
 misstatements for sure, and the slip `p (ρ + (1 − ρ) e)` rises with `ρ` to `p` (`slip_common_mono`, `slip_captured`).
 The same holds for those who oversee auditors: oversight by the profession itself is common control.
 

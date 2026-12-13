@@ -428,7 +428,7 @@ theorem consistent_v3 :
       BadMinority C ∧ C.Justified l ∧ PrinciplesV3 C I l :=
   ⟨world, contract, inst, true, badMinority, good_law_justified, good_law_v3⟩
 
-/-- **The cascade in the model** (version 3: steps 0–4) admits exactly the good law, for the sustainable level 1 (what
+/-- **The cascade in the model** (version 3: steps 1–5) admits exactly the good law, for the sustainable level 1 (what
 the good law gives every being). -/
 theorem cascade_eq : contract.Cascade inst 1 = {true} := by
   ext l
@@ -458,7 +458,7 @@ theorem bad_law_not_rules (bs irr : Bool → B → Unit → Prop) :
   rw [e]
   exact (Contract.superior_of_paretoBetter true_paretoBetter_false).1
 
-/-- **The order of decision in the model** (the paternalism rules, the veil, steps 0–4) admits exactly the good law, whatever
+/-- **The order of decision in the model** (the paternalism rules, the veil, steps 1–5) admits exactly the good law, whatever
 counts as a surrender and as irreversible. -/
 theorem order_eq (bs irr : Bool → B → Unit → Prop) : contract.Order inst 1 bs irr = {true} := by
   have hR : (Contract.PaternalismRules contract inst.toLiberties bs irr ∩ contract.feasible).Nonempty :=
@@ -479,7 +479,7 @@ theorem order_eq (bs irr : Bool → B → Unit → Prop) : contract.Order inst 1
     · exact fun _ _ h => absurd (Or.inl rfl) h
     · exact fun s b => (welfare_true s b).ge
 
-/-- **Step 5 in the model** keeps the good law, for any task, level and roll of voters. -/
+/-- **Step 6 in the model** keeps the good law, for any task, level and roll of voters. -/
 theorem decision_eq (bs irr : Bool → B → Unit → Prop) (task : Unit) (j : Fin 2) (E : Finset B) :
     contract.Decision inst 1 bs irr task j E = {true} := by
   refine Set.Subset.antisymm (fun l hl => order_eq bs irr ▸ Contract.decision_subset inst 1 bs irr task j E hl) ?_
@@ -521,7 +521,7 @@ theorem orderL_eq (bs irr : Bool → B → Unit → Prop) (permits kills : Bool 
     · exact fun _ _ h => absurd (Or.inl rfl) h
     · exact fun s b => (welfare_true s b).ge
 
-/-- **Step 5 with all three of the priority rules** keeps the good law, for any task, level and roll of voters. -/
+/-- **Step 6 with all three of the priority rules** keeps the good law, for any task, level and roll of voters. -/
 theorem decisionL_eq (bs irr : Bool → B → Unit → Prop) (permits kills : Bool → Prop) (hp : ¬ permits true)
     (hk : ¬ kills true) (task : Unit) (j : Fin 2) (E : Finset B) :
     contract.DecisionL inst 1 (contract.TRules inst.toLiberties bs irr permits kills) task j E = {true} := by

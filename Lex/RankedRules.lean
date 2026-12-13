@@ -1,6 +1,6 @@
 /-
-Lex.RankedRules: the three rules the code ranks above the contract (Volume 01 Part III.C; constitution Articles 7(1)
-and (5), 9c(3), 24(1)), derived from the veil wherever named premises hold, with the counterexamples that mark where
+Lex.RankedRules: the three rules the code ranks above the contract (Volume 01 Part III.C; constitution Articles 13(1)
+and (5), 24(3), 64(1)), derived from the veil wherever named premises hold, with the counterexamples that mark where
 they do not. 12 December 2026.
 
 "Every chooser" means every increasing concave valuation (`Chooser`); where a result needs less (only monotonicity) or
@@ -14,11 +14,11 @@ WHAT IS DERIVED
    law `lP`, the permission is not justified, the prohibition is justified within the pair `{lB, lP}`, and it is
    justified over all feasible laws wherever the pair covers them (`Bridges.Covers`, `Bridges.justified_of_family`).
    Pareto gives a verdict (`verdict_of_pareto`). Where a verdict holds for every law a priority rule excludes, the
-   rule changes nothing (`rule_idle`, from `Contract.justifiedWithin_iff_of_dominated`; Article 24(4)(d)); for the
+   rule changes nothing (`rule_idle`, from `Contract.justifiedWithin_iff_of_dominated`; Article 64(4)(d)); for the
    torture rule under premise U, `torture_rule_idle`; for the rule against killing an innocent under premise T,
    `sacrifice_rule_idle`.
 
-1. **Torture** (§1, Article 9c: because torture's results are unreliable, everyone would agree to live in a world
+1. **Torture** (§1, Article 24: because torture's results are unreliable, everyone would agree to live in a world
    without it).
    - `Torture`: what torture does to anyone other than its victim, it does through the information it yields
      (`avert`, increasing in the net actionable information `info`, true leads less the harm of acting on false ones);
@@ -37,7 +37,7 @@ WHAT IS DERIVED
      justified. So the absolute rule is not derivable from the veil alone; U (or the abuse bound of Lex.PersonalRights,
      or deep losses with expected harm above expected prevention) is the premise that carries it.
 
-2. **Killing an innocent to save others** (§2, Article 24(1)(c)).
+2. **Killing an innocent to save others** (§2, Article 64(1)(c)).
    - `DeathToll`: the welfare of the dead is `lo` (no higher under the permission, no lower under the ban); every
      living being under the permission is at most `m ≥ lo` (the insecurity of living where anyone may be sacrificed
      may lower it) and every living being under the ban at least `m`.
@@ -57,7 +57,7 @@ WHAT IS DERIVED
      avoidance, no insecurity and an equal loss: the permission is superior for every chooser and the prohibition is
      not justified. In the bare trolley the rule is NOT derivable; it stays a priority rule there.
 
-3. **Hard paternalism** (§3, Article 7(1) and (5)).
+3. **Hard paternalism** (§3, Article 13(1) and (5)).
    - `SelfKnowledge`: the curtailing law `lC` only removes options from the being `b` (`sub`); under the lift `lL` the
      being, knowing its own state (capacity and self-knowledge), picks an option best for it (`best`); its welfare
      is what the option gives it; nobody else is worse off under the lift (no externality, or compensated); the
@@ -69,11 +69,11 @@ WHAT IS DERIVED
      justified; cf. `Freedom.Small.risk_rule`) is then rejected as a ban by every chooser. This is why the rule turns
      on irreversibility.
    - Misinformation (`Models.inform_model`): where the being errs about its state, the veil does not reject the ban
-     against the uninformed liberty, but a soft measure that informs it (Article 7(4)) beats both for every chooser.
+     against the uninformed liberty, but a soft measure that informs it (Article 13(4)) beats both for every chooser.
    - `Exit`: an agreement surrendering a liberty; under the law that does not enforce it irreversibly (`lN`) the
      later self may leave on paying damages and does so only when leaving is better for it (`welfare_N_b`, the max);
      damages make the counterparty whole; nobody else is affected; in some state the later self would leave.
-     `Exit.lift_verdict`: EVERY chooser rejects the irreversible enforcement (`lE`). That is Article 7(5) exactly:
+     `Exit.lift_verdict`: EVERY chooser rejects the irreversible enforcement (`lE`). That is Article 13(5) exactly:
      irreversible surrender is not enforced, a reversible commitment with damages may be.
    - Boundary (`Models.judgmentProof_boundary`): where the being cannot pay damages and the counterparty's loss is
      deeper than the being's gain from leaving, the veil itself prefers enforcement for every chooser, and the law
@@ -134,7 +134,7 @@ theorem verdict_of_pareto {lB lP : C.Law} (hle : ∀ s b, C.welfare lP s b ≤ C
     (hlt : ∃ s b, C.welfare lP s b < C.welfare lB s b) : Verdict C lB lP :=
   verdict_of_superior (superior_of_paretoBetter ⟨hle, hlt⟩)
 
-/-- **Where the verdict holds against every law a rule excludes, the rule changes nothing** (Article 24(4)(d)). If
+/-- **Where the verdict holds against every law a rule excludes, the rule changes nothing** (Article 64(4)(d)). If
 every feasible law outside `S` meets a verdict from a feasible law in `S`, being justified within `S` is being justified
 and in `S`. The core's `Contract.justifiedWithin_iff_of_dominated`. -/
 theorem rule_idle {S : Set C.Law}
@@ -146,7 +146,7 @@ theorem rule_idle {S : Set C.Law}
 
 end Verdict
 
-/-! ## 1. Torture: unreliability (Article 9c) -/
+/-! ## 1. Torture: unreliability (Article 24) -/
 
 section Torture
 
@@ -195,7 +195,7 @@ theorem torture_ban_of_deep {lT lB : C.Law} {lo hi : ℝ} (hB : Banded C lT lB l
     (hnet : ∀ᶠ T in atTop, netGain C lT lB T < 0) : Verdict C lB lT :=
   verdict_of_superior (superior_of_banded hB hlh hnet)
 
-/-- **Under U the torture rule changes nothing** (Article 9c(3), 24(1)(b), 24(4)(d)). If every feasible law that
+/-- **Under U the torture rule changes nothing** (Article 24(3), 64(1)(b), 64(4)(d)). If every feasible law that
 permits torture has a feasible counterpart that does not, with premise U between them, the laws justified within the
 rule against torture (`Contract.TortureRule`) are exactly the justified laws that do not permit it. -/
 theorem torture_rule_idle {permits : C.Law → Prop}
@@ -207,7 +207,7 @@ theorem torture_rule_idle {permits : C.Law → Prop}
 
 end Torture
 
-/-! ## 2. Killing an innocent to save others (Article 24(1)(c)) -/
+/-! ## 2. Killing an innocent to save others (Article 64(1)(c)) -/
 
 section Killing
 
@@ -332,7 +332,7 @@ theorem ban_verdict (M : DeathToll C lB lP) : Verdict C lB lP := by
 
 end DeathToll
 
-/-- **Under premise T the rule against killing an innocent changes nothing** (Article 24(1)(c), 24(4)(d)). If every
+/-- **Under premise T the rule against killing an innocent changes nothing** (Article 64(1)(c), 64(4)(d)). If every
 feasible law that lets a being kill an innocent has a feasible counterpart that does not, with premise T between
 them, the laws justified within the rule (`Contract.SacrificeRule`) are exactly the justified laws that do not let
 one kill an innocent. -/
@@ -375,7 +375,7 @@ theorem numbers_defeat_fixed_costs {e a v : ℝ} (he : e < 1) :
 
 end Killing
 
-/-! ## 3. Hard paternalism (Article 7(1) and (5)) -/
+/-! ## 3. Hard paternalism (Article 13(1) and (5)) -/
 
 section Paternalism
 
@@ -436,7 +436,7 @@ structure Exit (C : Contract W) (lE lN : C.Law) (b cp : W.Being) where
 /-- **No enforced irreversible surrender, derived (every chooser).** With damages that make the counterparty whole and
 a later self that leaves only when leaving is better for it, the law that lets it leave is better for the later self in
 the states in which it leaves and worse for nobody: every chooser rejects irreversible enforcement. The law with exit
-is the reversible commitment that Article 7(5) allows. -/
+is the reversible commitment that Article 13(5) allows. -/
 theorem Exit.lift_verdict {lE lN : C.Law} {b cp : W.Being} (M : Exit C lE lN b cp) : Verdict C lN lE := by
   refine verdict_of_pareto (fun s c => ?_) ?_
   · by_cases hc : c = b
@@ -675,7 +675,7 @@ noncomputable def wML (l : Bool) (_ : Fin 3 × Unit) (b : Fin 3) : ℝ :=
 /-- **Where being killed as a means is the deepest loss, the veil does not reject the prohibition (model ML; G3).**
 The utilitarian prefers the permission (−4 against −6), the cautious chooser `min (·, −3)` the prohibition; neither is
 superior and both are justified. The rule against killing the innocent then picks the prohibition without overriding
-the contract (and step 0 of the cascade picks it too where the innocent is outside the pool: Lex.Defences, model SO). -/
+the contract (and step 1 of the cascade picks it too where the innocent is outside the pool: Lex.Defences, model SO). -/
 theorem meansLoss_model :
     ∃ (C : Contract (Worlds.pers 3 kd hna)) (lB lP : C.Law),
       BadMinority C ∧ (∀ s b, (-3 : ℝ) ≤ C.welfare lB s b) ∧ (∃ s b, C.welfare lP s b < -3) ∧
@@ -749,7 +749,7 @@ noncomputable def wRK (l : Bool) (s : Fin 3 × Bool) (b : Fin 3) : ℝ := if b =
 
 /-- **The boundary: an irreversible risk (model RK; G3).** The utilitarian strictly prefers the liberty, the cautious
 chooser `min (·, 0)` strictly prefers the curtailment: both laws are justified, so the veil does not reject hard
-paternalism here, and the priority rule (Article 7(1)) is what picks the liberty (cf. `Freedom.Small.risk_rule`). -/
+paternalism here, and the priority rule (Article 13(1)) is what picks the liberty (cf. `Freedom.Small.risk_rule`). -/
 theorem risk_boundary :
     ∃ (C : Contract (Worlds.pers 3 kd hna)) (lC lL : C.Law),
       BadMinority C ∧ ¬ C.free lC 0 () ∧ (∀ T, C.value T id lC < C.value T id lL) ∧
@@ -769,7 +769,7 @@ theorem risk_boundary :
     (mk3_justified_iff _ _ _ true).2 (not_superior_of_lt chooser_id (Eventually.of_forall hU))⟩
 
 /-- Model IF (misinformation and a soft measure): law `0` bans the gamble; law `1` leaves it to person 0, who,
-misinformed, always takes it; law `2` leaves it and informs (Article 7(4)): person 0 then takes it only where it
+misinformed, always takes it; law `2` leaves it and informs (Article 13(4)): person 0 then takes it only where it
 turns out well. -/
 noncomputable def wIF (l : Fin 3) (s : Fin 3 × Bool) (b : Fin 3) : ℝ :=
   if b = 0 then (if l = 0 then 0 else if l = 1 then gVal s true else gVal s s.2) else 1

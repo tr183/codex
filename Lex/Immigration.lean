@@ -70,7 +70,7 @@ NOT DERIVABLE, AND THE RANK (no rule is added above the veil)
   entry, the time to settlement. DEFAULTs below the veil, set by the level that makes the migration rule (I4(7)).
 - A fixed cap on detention: not derived; the limit is where the weighing turns (`hold_limit`). DEFAULT backstop: a
   statutory maximum (choice IM6).
-- Return to torture abroad and other absolutes of refugee law: Lex.HumanRights' (step 0 and the weighing).
+- Return to torture abroad and other absolutes of refugee law: Lex.HumanRights' (step 1 and the weighing).
 
 CHOICES MADE: IM1 asylum granted above the error-cost threshold (the benefit of the
 doubt); IM2 removal of settled beings on clear and convincing proof; IM3 screens only screen in; IM4 no removal

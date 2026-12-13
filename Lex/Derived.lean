@@ -14,9 +14,9 @@ and for which choosers it holds. Chapter headlines are cited as aliases (one the
    person; jointly consistent with bite in `Lex.Joint`). Every chooser, except where a docstring says otherwise.
 2. **The order of decision**. The paternalism rules rank above the veil (no hard paternalism over beings
    with capacity; no enforced IRREVERSIBLE surrender of liberty); the veil chooses within them; then the cascade below
-   the veil: step 0 protection from suffering (unweighted by standing), step 1 freedom (the strict ex ante weighing: in
-   doubt, freedom), step 2 checks by holders under different control, step 3 equal rights, step 4 the sustainability
-   floor, step 5 majority weighted by standing among those affected at the smallest able level. It always leaves a
+   the veil: step 1 protection from suffering (unweighted by standing), step 2 freedom (the strict ex ante weighing: in
+   doubt, freedom), step 3 checks by holders under different control, step 4 equal rights, step 5 the sustainability
+   floor, step 6 majority weighted by standing among those affected at the smallest able level. It always leaves a
    choice, stays within the rules where they can be met, and never overrides the veil (`order_of_decision`,
    `cascade_six_steps`). The cascade picks a deterring rule, never "never convict" (`never_convict_not_in_cascade`).
 3. **Markets.** Regulation limited to market failures; the pre-birth insurance; the one transfers premise.
@@ -27,7 +27,7 @@ and for which choosers it holds. Chapter headlines are cited as aliases (one the
    irreversible hazards over generations, `Lex.LongRun`), tax.
 6. **The list of priority rules** (section 8): the order of decision with a LIST of priority rules (the paternalism
    rules, then the rule against torture, which binds only where its derivation fails: `order_of_decision_rules`); the
-   victims' fund inside the contract; collective offices; step 5 as a head count; certainty equivalents and full
+   victims' fund inside the contract; collective offices; step 6 as a head count; certainty equivalents and full
    insurance as one argument; banded moves.
 7. **The first group of chapter modules and Lex.Simplicity** (section 9): one headline theorem per module (lineages, evidence, the criminal
    general part, family, insolvency, the three-actor repair, organs, insurance, personal rights, criminal procedure,
@@ -52,13 +52,13 @@ and for which choosers it holds. Chapter headlines are cited as aliases (one the
    `Costlier`, `Burns`, `OperatesAs` and `ExitCap`, the loss form of the surplus step, comparing errors and spreading a
    loss for every chooser, selection, individual assessment, one Mathews test and review graded by exit, the reform gap
    form and the two-law band (section 17); one or two headline theorems per module of the group (section 18); and
-   chapter 3's three readings, proved (section 19: grandfathering is not first possession, Article V72 limits claims
+   chapter 3's three readings, proved (section 19: grandfathering is not first possession, Article V167 limits claims
    and not the registered right, the damages multiplier is the civil measure only where no criminal sanction reaches).
 14. **Lex.BenchmarkGaps** (section 20): one headline for each question that a comparison with existing legal systems
-   raised and the derivations had not asked: apportionment by fault (V14), the even bench with a status-quo tie (K8), unanimity as a
-   standard of proof (K8, K15), debts from negligent harm in insolvency (V53, V55), the oral hearing (K20a).
+   raised and the derivations had not asked: apportionment by fault (V57), the even bench with a status-quo tie (K11), unanimity as a
+   standard of proof (K11, K36), debts from negligent harm in insolvency (V149, V151), the oral hearing (K82).
 15. **Lex.BenchmarkGapsII** (section 21): one headline for each question that a comparison with the law-and-economics
-   literature raised: IP terms for unlike polities (I67), a standard of proof that changes who applies (I85), targeted
+   literature raised: IP terms for unlike polities (I67), a standard of proof that changes who applies (I84), targeted
    sanctions and lending (I11), a subsidy to bequests (X8).
 -/
 import Lex.Existence
@@ -426,9 +426,9 @@ theorem freestJustified_exists [Finite C.Law] (h : ∃ l, C.Justified l) : ∃ l
 /-- **The order of decision always leaves a choice, stays within the paternalism rules where they can be met, and its last step
 picks from what the cascade leaves** (`Contract.order_nonempty`, `Contract.order_justifiedWithin`,
 `Contract.order_justified_of_none`, `Contract.decision_subset`, `Contract.decision_nonempty`). The paternalism rules
-first; the veil within them; steps 0–4; step 5, majority weighted by standing among the voters affected, at the level
-`j` that decides the task. With finitely many feasible laws, at least one: the laws step 5 keeps are a nonempty part of
-what steps 0–4 leave; each is justified within the paternalism rules where some feasible law meets them, and justified by the veil
+first; the veil within them; steps 1–5; step 6, majority weighted by standing among the voters affected, at the level
+`j` that decides the task. With finitely many feasible laws, at least one: the laws step 6 keeps are a nonempty part of
+what steps 1–5 leave; each is justified within the paternalism rules where some feasible law meets them, and justified by the veil
 alone otherwise. -/
 theorem order_of_decision (I : Institutions C) (t : ℝ) (bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop)
     (task : C.Task) (j : C.Level) (E : Finset W.Being) (hfin : C.feasible.Finite) (hne : C.feasible.Nonempty) :
@@ -445,9 +445,9 @@ theorem order_of_decision (I : Institutions C) (t : ℝ) (bySurrender irreversib
 /-- **The six steps of the cascade bind when they can** (`Contract.stepFloor_suffering`,
 `Contract.stepFloor_freedom`, `Contract.filterOr_of_exists`, `Contract.stepFloor_floor`): of any base set `S` (the
 laws the veil justifies, or the laws justified within the paternalism rules), if some law of `S` protects from suffering ex ante
-(step 0, unweighted by standing), every law steps 0–4 keep does; if some law left by step 0 passes the strict freedom
-weighing (step 1, in doubt freedom), every kept law does; if some law left by step 3 keeps every generation at or
-above `t` (step 4), every kept law does; and every kept law is in `S`. Step 5 (`Contract.Decision`) then picks the
+(step 1, unweighted by standing), every law steps 1–5 keep does; if some law left by step 1 passes the strict freedom
+weighing (step 2, in doubt freedom), every kept law does; if some law left by step 4 keeps every generation at or
+above `t` (step 5), every kept law does; and every kept law is in `S`. Step 6 (`Contract.Decision`) then picks the
 weighted Condorcet winner among them when there is one (`Contract.decision_eq_of_winner`). -/
 theorem cascade_six_steps {I : Institutions C} {t : ℝ} {S : Set C.Law} {l : C.Law}
     (hl : l ∈ Contract.stepFloor C I t S) :
@@ -458,8 +458,8 @@ theorem cascade_six_steps {I : Institutions C} {t : ℝ} {S : Set C.Law} {l : C.
   ⟨Contract.stepFloor_subset I t S hl, fun h => Contract.stepFloor_suffering h hl,
     fun h => Contract.stepFloor_freedom h hl, fun h => Contract.stepFloor_floor h hl⟩
 
-/-- **Step 5 picks the weighted Condorcet winner** (`Contract.decision_eq_of_winner`): if an admitted law beats every
-other admitted law by a positive margin of standing among the voters affected, step 5 keeps it alone. -/
+/-- **Step 6 picks the weighted Condorcet winner** (`Contract.decision_eq_of_winner`): if an admitted law beats every
+other admitted law by a positive margin of standing among the voters affected, step 6 keeps it alone. -/
 alias decision_eq_of_winner := Contract.decision_eq_of_winner
 
 /-- **The cascade picks a deterring rule, never "never convict"** (`Lex.Criminal.DeterCase.never_not_justified`,
@@ -772,8 +772,8 @@ alias longrun_leaks_threshold_iff := LongRun.leaks_threshold_iff
 /-- With the two laws on offer, verification is justified when its leaks (any dependence) are summable and
 `(1 - E) c + E H < V` with `E = ∑ ε n` (`Lex.LongRun.justified_of_summable`; the utilitarian blocks prohibition). -/
 alias longrun_justified_of_summable := LongRun.justified_of_summable
-/-- With leaks that die out and `(1 - Q) c + Q H < V`, the cascade (steps 0–4) keeps verification, not
-prohibition, whenever some law left by step 0 passes the strict freedom step (`Lex.LongRun.prohibition_out_of_cascade`;
+/-- With leaks that die out and `(1 - Q) c + Q H < V`, the cascade (steps 1–5) keeps verification, not
+prohibition, whenever some law left by step 1 passes the strict freedom step (`Lex.LongRun.prohibition_out_of_cascade`;
 utilitarian weighing, as the freedom step is). -/
 alias longrun_prohibition_out_of_cascade := LongRun.prohibition_out_of_cascade
 /-- The strict form: at a tie, `(1 - Q) c + Q H = V`, the cascade's strict freedom step still keeps verification, not
@@ -829,9 +829,9 @@ alias civil_common_control_bad := Corporations.LineageControl.same_bad
 
 /-- **The order of decision with three priority rules** (`Contract.OrderL`, `Contract.DecisionL`, `Contract.TRules`). The priority rules
 in rank order (the paternalism rules, the rule against torture, the rule against killing an innocent to
-save others), the veil within what they leave, steps 0–4 of the cascade, and step 5, majority weighted
+save others), the veil within what they leave, steps 1–5 of the cascade, and step 6, majority weighted
 by standing among the voters affected at the level `j`.
-- With finitely many feasible laws, at least one, step 5 keeps a nonempty part of what steps 0–4 leave.
+- With finitely many feasible laws, at least one, step 6 keeps a nonempty part of what steps 1–5 leave.
 - Where some feasible law meets all three rules, every admitted law meets them and is justified within them (no
   feasible law meeting them all is superior to it).
 - Where the veil already derives both bans (every law the paternalism rules leave that permits torture is beaten by one
@@ -873,7 +873,7 @@ theorem order_of_decision_rules (I : Institutions C) (t : ℝ)
 alias order_one_rule := Contract.orderL_single
 /-- **A rule the veil already derives changes nothing** in the order of decision (`Contract.orderL_append_of_dominated`). -/
 alias order_rule_dominated := Contract.orderL_append_of_dominated
-/-- **Article 22 with a list of rules**: a law Pareto-worse than a feasible law meeting every rule is never admitted,
+/-- **Article 61 with a list of rules**: a law Pareto-worse than a feasible law meeting every rule is never admitted,
 whatever majority adopts it (`Contract.not_mem_orderL_of_better`). -/
 alias void_whatever_majority := Contract.not_mem_orderL_of_better
 /-- **The order of decision in the core's model**, with all three priority rules, admits exactly the good law
@@ -891,7 +891,7 @@ separate control are the checks with common control (`Bodies.checkedBodies_ofHol
 alias bodies_checks := Bodies.checkedBodies_ofHolders_iff
 /-- **Recusal inside a body never raises its chance of error** (`Bodies.errChance_recuse_le`). -/
 alias bodies_recusal := Bodies.errChance_recuse_le
-/-- **Step 5 is a head count among voters of equal standing**: integer utilities ordering the laws as expected welfare
+/-- **Step 6 is a head count among voters of equal standing**: integer utilities ordering the laws as expected welfare
 does give a head-count majority exactly when the standing-weighted margin is positive (`Contract.beats_iff_margin_pos`). -/
 alias step5_head_count := Contract.beats_iff_margin_pos
 /-- **A certainty equivalent behind the veil** (Jensen with `superior_of_expect`; `Contract.superior_of_certain`). -/
@@ -926,7 +926,7 @@ alias same_conduct_heavier_sanction := Contract.Ledger.not_justified_of_same_con
 
 One headline theorem per module, cited by alias; each holds under the premises its module states. -/
 
-/-- **Lex.Lineages: no being with standing is property** (Const. Art. 7a; every chooser). Under premise H (harm in bad
+/-- **Lex.Lineages: no being with standing is property** (Const. Art. 14; every chooser). Under premise H (harm in bad
 hands, `Contract.HarmInBadHands`), a law that lets a being with standing be owned is not justified: a bad owner harms
 the owned being, and a contract it can leave gives the owner all the veil counts (`Lex.Lineages.ownership_rejected`). -/
 alias lineages_no_property := Lineages.ownership_rejected
@@ -970,7 +970,7 @@ alias organs_votes_only := Organs.votes_only
 delay is never superior to doing without it (`Lex.Checks.Chamber.equal_stakes_not_superior`, moved to Lex.Checks). -/
 alias organs_second_chamber := Checks.Chamber.equal_stakes_not_superior
 
-/-- **Lex.Organs, step 5**: weighted pairwise majority with voters weighted by their chances is a positive
+/-- **Lex.Organs, step 6**: weighted pairwise majority with voters weighted by their chances is a positive
 standing-weighted margin (`Lex.Organs.wmaj_iff_margin`). -/
 alias organs_wmaj_margin := Organs.wmaj_iff_margin
 
@@ -1081,7 +1081,7 @@ alias open_unlisted_by_class := OpenWorld.unlisted_by_class
 admissible allocation improves for some type and worsens for none is not justified (`HiddenAbility.not_justified`). -/
 alias hidden_ability := HiddenAbility.not_justified
 
-/-- **Step 0 is lexical over goods for an animal** (every weighting): a law an animal could be relieved
+/-- **Step 1 is lexical over goods for an animal** (every weighting): a law an animal could be relieved
 of never passes the cascade (`Contract.Relieves.not_mem_cascade`, moved to the core from Lex.Animals). -/
 alias relief_step0 := Contract.Relieves.not_mem_cascade
 
@@ -1112,7 +1112,7 @@ alias weighting_decides := Weighting.weighting_decides
 `Contract.Transfers.not_justified_of_surplus`, from Lex.Employment). -/
 alias surplus_shared := Contract.Transfers.not_justified_of_surplus
 
-/-- **No rate beyond the revenue peak** (Const. Art. 42(1) as a core theorem; every chooser;
+/-- **No rate beyond the revenue peak** (Const. Art. 131(1) as a core theorem; every chooser;
 `Contract.Justified.not_past_peak`, from Lex.TaxBases). -/
 alias rate_not_past_peak := Contract.Justified.not_past_peak
 
@@ -1128,7 +1128,7 @@ alias shift_ledger := Contract.Shift.netGain_eq
 
 /-! ## 12. The second group: one headline theorem per module -/
 
-/-- **Lex.Animals: a permit for cruelty fails step 0, whatever the gain** (every weighting). If a
+/-- **Lex.Animals: a permit for cruelty fails step 1, whatever the gain** (every weighting). If a
 feasible law relieves the animal of the suffering a law permits, the permitting law does not protect ex ante
 (`Lex.Animals.cruelty_fails_step0`). -/
 alias animals_cruelty_step0 := Animals.cruelty_fails_step0
@@ -1591,7 +1591,7 @@ alias interpretation_lex_superior := Interpretation.lexSuperior_superior
 /-- **Lex.Interpretation: lex specialis is superior when worth its cost** (002.76(c); every chooser weakly, the utilitarian strictly). -/
 alias interpretation_lex_specialis := Interpretation.specialis_superior
 
-/-- **Lex.CommercialFinance: secret liens are not justified** (V48(2) at the level of the contract; premise `Saving`; every chooser, no transfers needed). -/
+/-- **Lex.CommercialFinance: secret liens are not justified** (V124(2) at the level of the contract; premise `Saving`; every chooser, no transfers needed). -/
 alias commercialFinance_secret_lien := CommercialFinance.secretLien_not_justified
 
 /-- **Lex.CommercialFinance: an anti-assignment clause that only blocks financing is not justified** (004.82; premise `Saving`; every chooser, no transfers needed). -/
@@ -1711,7 +1711,7 @@ section Readings
 
 variable {W : World} {C : Contract W}
 
-/-- **V5c's reading: grandfathering under Article V1(4) is not first possession** (every law; clean). A law under which
+/-- **V15's reading: grandfathering under Article V3(4) is not first possession** (every law; clean). A law under which
 some being of a group fares strictly better, in some state, than its welfare without the resource is not a race for
 first possession over that group with that base (`Space.Race`): a race leaves every racer no better off than without
 the resource (`Space.Race.welfare_le`, Barzel). -/
@@ -1720,11 +1720,11 @@ theorem not_race_of_gain {G : Finset W.Being} {l : C.Law} {base : W.Being → �
     (hb : b ∈ G) (hgain : base b < C.welfare l s b) : ¬ Space.Race C G l base V c win t e :=
   fun hR => absurd (hR.welfare_le s b hb) (not_le.2 hgain)
 
-/-- **V5c's reading, for grandfathered quotas** (clean). Quotas in proportion to open-access use give every active
+/-- **V15's reading, for grandfathered quotas** (clean). Quotas in proportion to open-access use give every active
 user `b` (effort `ei > 0`) strictly more than its open-access rent `ei (A E − c)` wherever open access wastes surplus
 (`Property.proportional_quota_gt`). So, taking each user's open-access rent as its base, a law that grandfathers the
 users in proportion to use is never a race for first possession over them (`not_race_of_gain`): grandfathering under
-V1(4) is an allocation by past use that no being claims first, not first possession, and Article V5c's ban on first
+V3(4) is an allocation by past use that no being claims first, not first possession, and Article V15's ban on first
 possession does not reach it. -/
 theorem grandfathering_not_first_possession {G : Finset W.Being} {l : C.Law} {base : W.Being → ℝ} {V : ℝ}
     {c : ℝ → ℝ} {win : C.State → W.Being} {t : C.State → ℝ} {e : C.State → W.Being → ℝ} {s : C.State}
@@ -1733,17 +1733,17 @@ theorem grandfathering_not_first_possession {G : Finset W.Being} {l : C.Law} {ba
     (hquota : C.welfare l s b = ei * Xs / E * (A Xs - cu)) : ¬ Space.Race C G l base V c win t e :=
   not_race_of_gain hb (by rw [hbase, hquota]; exact Property.proportional_quota_gt hE hei hS)
 
-/-- **V5g's reading: Article V72 limits claims, not the registered right** (clean). The two periods answer different
+/-- **V19's reading: Article V167 limits claims, not the registered right** (clean). The two periods answer different
 cost structures. A claim's late suit loses value with time, so some date after the act gives it negative value: a
-finite long-stop (`Litigation.period_finite`, Article V72(1)). Against a registered right the proof of title does not
-get dearer with age, so every period is beaten by a longer one (`PropertyII.registered_no_best`, Article V5g(1)): no
+finite long-stop (`Litigation.period_finite`, Article V167(1)). Against a registered right the proof of title does not
+get dearer with age, so every period is beaten by a longer one (`PropertyII.registered_no_best`, Article V19(1)): no
 period runs against the right itself. Both hold together under their premises. -/
 theorem limitation_claims_not_registered_right {d δ L k : ℝ} {e : ℕ → ℝ} (hδ1 : δ < 1) (hk : 0 < k)
     (hLe : ∀ t, 0 ≤ L * e t) {a : ℝ → ℝ} (ha : StrictAnti a) {c g0 : ℝ} (hc : 0 < c) :
     (∃ t, Litigation.lateValue d δ L k e t < 0) ∧ ∀ T : ℝ, c * a (T + 1) + g0 < c * a T + g0 :=
   ⟨Litigation.period_finite hδ1 hk hLe, PropertyII.registered_no_best ha hc⟩
 
-/-- **V11d's reading: the civil measure net of a criminal sanction restores deterrence** (clean). If the injurer is
+/-- **V51's reading: the civil measure net of a criminal sanction restores deterrence** (clean). If the injurer is
 held liable with chance `p > 0` and a criminal sanction `S` reaches the act with chance `r`, damages
 `(h − r S) / p` make its expected payment `h`, and it minimizes its cost exactly at efficient care (as
 `TortsII.multiplier_restores` for `r S = 0`). -/
@@ -1753,14 +1753,14 @@ theorem civil_measure_net_restores {X : Type*} {c π : X → ℝ} {h p r S : ℝ
   rw [e]
   exact Iff.rfl
 
-/-- **V11d's reading: the multiplier is the civil measure exactly where the criminal sanction does not reach**
+/-- **V51's reading: the multiplier is the civil measure exactly where the criminal sanction does not reach**
 (clean). The net civil measure `(h − r S) / p` equals the multiplier `h / p` exactly when the sanction's expected value
 `r S` is zero. -/
 theorem civil_measure_eq_multiplier_iff {h p r S : ℝ} (hp : 0 < p) : (h - r * S) / p = h / p ↔ r * S = 0 := by
   rw [div_left_inj₀ hp.ne']
   constructor <;> intro h' <;> linarith
 
-/-- **V11d's reading: the multiplier beside a criminal sanction that reaches the act overdeters** (clean;
+/-- **V51's reading: the multiplier beside a criminal sanction that reaches the act overdeters** (clean;
 `TortsII.overmultiplier_less_risk`). Damages `h / p` paid with chance `p` and a sanction of expected value `r S > 0`
 make the expected payment exceed the harm: the injurer takes at least the efficient care, so the deterrence measure
 is paid twice. -/
@@ -1775,30 +1775,30 @@ end Readings
 
 /-! ## 20. Questions from a comparison with existing legal systems (Lex.BenchmarkGaps): one headline per question -/
 
-/-- **V14 against apportionment by fault: the exact condition** (`BenchmarkGaps.ap_nash_iff`; clean). Under strict
+/-- **V57 against apportionment by fault: the exact condition** (`BenchmarkGaps.ap_nash_iff`; clean). Under strict
 liability with an apportioning defence of share `θ`, the efficient pair is an equilibrium exactly when the victim's
-share of the expected harm covers its saving from less care; V14 (`θ = 1`) always meets it, every share below one fails
+share of the expected harm covers its saving from less care; V57 (`θ = 1`) always meets it, every share below one fails
 in some world (`BenchmarkGaps.ap_fails`). With victims who cannot respond the choosers split
 (`BenchmarkGaps.ApModels.split_justified`): a DEFAULT. -/
 alias benchmark_v14_apportionment := BenchmarkGaps.ap_nash_iff
 
-/-- **K8: an even bench whose tie keeps the status quo** (`BenchmarkGaps.even_loss_sub`; clean). Its expected loss
+/-- **K11: an even bench whose tie keeps the status quo** (`BenchmarkGaps.even_loss_sub`; clean). Its expected loss
 less the odd bench's one smaller is half the tie chance times the weight of change cases less that of keep cases: it
 errs less exactly where wrongly changing weighs more. -/
 alias benchmark_k8_even_bench := BenchmarkGaps.even_loss_sub
 
-/-- **K8 and K15: unanimity is a verdict at a standard of proof** (`BenchmarkGaps.unanimity_iff_threshold`; clean).
+/-- **K11 and K36: unanimity is a verdict at a standard of proof** (`BenchmarkGaps.unanimity_iff_threshold`; clean).
 On a jury of `n`, the verdict "convict iff the chance of guilt given the votes exceeds `t`" is unanimity exactly for the
 standards `t` in a band; outside it unanimity is strictly worse than the verdict at the chooser's standard
 (`BenchmarkGaps.unanimity_worse`). -/
 alias benchmark_k8_unanimity := BenchmarkGaps.unanimity_iff_threshold
 
-/-- **V55: debts from negligent harm are not discharged where discharge would under-deter**
+/-- **V151: debts from negligent harm are not discharged where discharge would under-deter**
 (`BenchmarkGaps.negligentDebt_not_justified`; every chooser weakly, the utilitarian strictly). -/
 alias benchmark_v55_negligent_debt := BenchmarkGaps.negligentDebt_not_justified
 
-/-- **K20a(2): with premise V (being heard is worth its cost), the oral hearing is always due**
-(`BenchmarkGaps.Hearing.always_due`; every chooser weakly, the utilitarian strictly); without it, Article K20a(2)'s
+/-- **K82(2): with premise V (being heard is worth its cost), the oral hearing is always due**
+(`BenchmarkGaps.Hearing.always_due`; every chooser weakly, the utilitarian strictly); without it, Article K82(2)'s
 test, which counts the value of being heard (`BenchmarkGaps.Hearing.prefers_iff`, every chooser). -/
 alias benchmark_k20a_hearing := BenchmarkGaps.Hearing.always_due
 
@@ -1811,7 +1811,7 @@ uniform terms are derived only where those costs are alike (`BenchmarkGapsII.equ
 where costs are linear (`BenchmarkGapsII.linear_nonuniform`). -/
 alias benchmark_i67_unlike_polities := BenchmarkGapsII.uniform_not_justified
 
-/-- **I85(1): with the claims a standard draws, the grant threshold is `k (1 + εN) / ((H − k)(1 + εR) + k (1 + εN))`**
+/-- **I84(1): with the claims a standard draws, the grant threshold is `k (1 + εN) / ((H − k)(1 + εR) + k (1 + εN))`**
 (`BenchmarkGapsII.marg_pos_iff`; clean). It is below one half whenever `H > 2k` only where the lower standard draws
 refugees' claims at least as readily as others' (`BenchmarkGapsII.thr_lt_half`, `BenchmarkGapsII.thr_example`). -/
 alias benchmark_i85_induced_claims := BenchmarkGapsII.marg_pos_iff

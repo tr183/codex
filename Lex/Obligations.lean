@@ -36,7 +36,7 @@ unentitled gains).
    - (d) AI agents. An AI that is not a being with standing holds no position: it is its controller's instrument, and
      the controller, as the cheaper avoider (it sets and controls the instrument's authority), is bound by its acts
      (`cheaper_bearer_not_justified` read with the principal as bearer; strict liability of the controller,
-     `Lex.Torts` V17). An AI that is a being with standing is an agent like any other: no theorem of this module has a
+     `Lex.Torts` V60). An AI that is a being with standing is an agent like any other: no theorem of this module has a
      hypothesis on kind, and model G puts an AI in the agent's place (`Models.ai_agent_model`).
    - (e) Copies acting for opposed principals. Premise `BothSides`: a transfer between the principals that needs both
      agents (collusion: a good agent offers and accepts no side deal against its principal) and bites when both are
@@ -93,7 +93,7 @@ unentitled gains).
 - Tort damages for a mere failure of easy rescue (beyond the fine of CriminalGeneral R8): not derived; DEFAULT none.
 - The good copy acting for both sides without collusion: the veil is silent (a transfer between equals); the rule of
   disclosure and consent is chosen for the bad case (`BothSides`) and is costless otherwise.
-- The level of a salvage reward inside `[c / π, H]`: the legislature's or the court's (step 5).
+- The level of a salvage reward inside `[c / π, H]`: the legislature's or the court's (step 6).
 
 **Choices made.** O1 apparent authority by the least-cost avoider;
 O2 the agent without authority liable for the expectation, strictly, unless the third party knew or should have known;

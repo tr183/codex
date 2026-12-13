@@ -113,7 +113,7 @@ it has a clause that could be doubted, needed:
 - The mailbox rule where `2ρd < qK` (short delays, unreliable channels): the receipt rule is cheaper; DEFAULT the
   mailbox rule with the offeror free to require receipt.
 - The level of the consumer's cap on unauthorized payments, the cooling-off period and the form for gratuitous
-  promises: within the derived ranges, the legislature's (step 5).
+  promises: within the derived ranges, the legislature's (step 6).
 
 **Choices made**: C1 vote sales void; C2 organ and substrate sales
 by competent beings after the soft measures free, exploitation voidable; C3 no sale of beings with standing;
@@ -383,7 +383,7 @@ structure CapRations (C : Contract W) (b : W.Being) (lC lF : C.Law) : Prop where
   gain : ∃ s, C.welfare lC s b < C.welfare lF s b
 
 /-- **No interest caps (every chooser).** A cap that rations is beaten by free pricing: better for the refused borrower
-and worse for no one. Exploitation of incapacity is met by voidability (Const. Art. 7(6),
+and worse for no one. Exploitation of incapacity is met by voidability (Const. Art. 13(6),
 `Family.voidable_not_void_not_binding`), haste by cooling-off, a hidden cost by disclosure; with those soft measures
 the cap protects no one, and `ban_fails` puts it outside the paternalism rules too. -/
 theorem CapRations.not_justified {b : W.Being} {lC lF : C.Law} (h : CapRations C b lC lF) (hf : lF ∈ C.feasible) :

@@ -10,7 +10,7 @@ the checks and suffering steps on benches and layers of review, and the level of
    conditions of Lex.Checks carry over: the utilitarian value is the expected harm prevented less the expected cost
    (`EventRemedy.value_id_sub`), every chooser weakly prefers a progressive check worth its cost
    (`EventRemedy.prefers`), and it is superior (`EventRemedy.superior`).
-2. **Checks by bodies, derived from the veil** (Const. Art. 25(4), Market failures Art. M5(4)). Under a premise of
+2. **Checks by bodies, derived from the veil** (Const. Art. 67(4), Market failures Art. M5(4)). Under a premise of
    checks for bodies (`CheckPremiseBodies`: wherever a feasible law leaves an office without a check by a body under
    separate control, or a coercive act without two such bodies, a feasible law adds a check by bodies worth its cost
    with progressive cost), every justified law meets `Bodies.CheckedBodies` (`justified_checkedBodies`, every chooser).
@@ -21,20 +21,20 @@ the checks and suffering steps on benches and layers of review, and the level of
    every act the single checker would and more, and the extra cost is progressive and worth it, the law with the
    panel is superior for every chooser (`upgrade_superior`). Under G3 a panel of three drawn by lot stops a bad act
    more often than a single checker drawn independently (`lot_panel_stops_more`).
-4. **Checks before caps** (Const. Art. 30). In Lex.Concentration's two-outcome model (premise X): a check that cuts a
+4. **Checks before caps** (Const. Art. 74). In Lex.Concentration's two-outcome model (premise X): a check that cuts a
    bad holder's harm to what a lower cap would leave is weakly preferred by every chooser to the lower cap iff its
    cost is at most the gains of scale (and freedom) the lower cap gives up (`harmCut_check_prefers_iff`), superior
    where below (`harmCut_check_superior`), and the cap superior where above (`harmCut_cap_superior`). A check that
    only stops a bad holder with some chance (`Concentration.stopValue_eq`) is preferred by every chooser where it
    leaves no outcome worse (`stop_check_prefers`), but where its bad outcome is worse than the cap's, the cautious
-   chooser prefers the cap, so the check is not superior (`stop_check_not_prefers`): the order of Article 30 is a
+   chooser prefers the cap, so the check is not superior (`stop_check_not_prefers`): the order of Article 74 is a
    theorem for checks that cut harm, and not for every chooser for checks that only stop with a chance.
-5. **Assignment by lot against an assigning official** (Courts Art. K6). An official who assigns cases is an actor,
+5. **Assignment by lot against an assigning official** (Courts Art. K8). An official who assigns cases is an actor,
    bad with some chance `q`; a bad official steers the case to a judge who errs more. Assignment by lot saves
    `q (e_s − e_L)` of the rate of wrong decisions (`official_rates`) and is superior where its cost is below that times
    the stake (`lot_beats_official`); with the official steering the case to the judge with a stake, and `q = p` (G2),
    the saving is `p · p (1 − 1/N)(1 − e₀)` (`lot_beats_official_G`).
-6. **Benches and layers: the checks and suffering steps** (Courts Arts K8, K10). Where the rungs of a ladder (benches of
+6. **Benches and layers: the checks and suffering steps** (Courts Arts K11, K15). Where the rungs of a ladder (benches of
    different sizes, numbers of layers of review) have the same checks and concurrences, P3 with common control holds
    for all justified rungs or none (`checkedC_congr`), so the checks step of the cascade keeps every rung the freedom
    step keeps (`ladder_stepChecks_eq`). Where the rungs cause the same suffering, every rung protects ex ante and the
@@ -221,7 +221,7 @@ theorem ofRemedy_progressive {holder : C.Office → W.Being} {R : Checks.Remedy 
 
 end EventRemedy
 
-/-! ## 2. Checks by bodies, derived from the veil (Const. Art. 25(4), Art. M5(4)) -/
+/-! ## 2. Checks by bodies, derived from the veil (Const. Art. 67(4), Art. M5(4)) -/
 
 /-- The check `R` is **a check by the body of the office `checking` on the body of the office `acting`**: it stops
 an act exactly when the acting body errs (its bad members alone can carry its acts) and the checking body does not. -/
@@ -242,7 +242,7 @@ structure CheckPremiseBodies (C : Contract W) (B : Bodies C) (K : Control C) : P
     ∃ l' ∈ C.feasible, ∃ o o', ∃ R : EventRemedy C l l',
       R.ByBodies B o o' ∧ o ∈ C.needs l' a ∧ o' ∈ C.needs l' a ∧ R.Worth ∧ R.Progressive
 
-/-- **Checks by bodies, derived from the veil (every chooser; Const. Art. 25(4), Art. M5(4)).** Under the premise of
+/-- **Checks by bodies, derived from the veil (every chooser; Const. Art. 67(4), Art. M5(4)).** Under the premise of
 checks for bodies, a law the contract does not reject lets every office, held by a body, be stopped by an office whose
 body is under separate control, and makes every coercive act need the concurrence of two offices whose bodies are under
 separate control: `Bodies.CheckedBodies`. -/
@@ -366,7 +366,7 @@ theorem lot_panel_stops_more (hG : BadMinority C) {j : W.Being} (hj : W.actor j)
   have := mul_lt_mul_of_pos_left hlt hpos
   linarith
 
-/-! ## 4. Checks before caps (Const. Art. 30) -/
+/-! ## 4. Checks before caps (Const. Art. 74) -/
 
 section CapsAndChecks
 
@@ -401,7 +401,7 @@ theorem harmCut_check_superior (E : Exposure C) {lK lX : C.Law} {Gx Gc D κ : �
   linarith
 
 /-- **Caps before checks, where the check costs more than the cap gives up**: then the lower cap is superior. The
-order of Article 30 holds exactly where checks are the cheaper way to the same protection. -/
+order of Article 74 holds exactly where checks are the cheaper way to the same protection. -/
 theorem harmCut_cap_superior (E : Exposure C) {lK lX : C.Law} {Gx Gc D κ : ℝ}
     (hK : E.Gives lK (Gx - κ) (Gx - κ - D)) (hX : E.Gives lX Gc (Gc - D)) (hlt : Gx - Gc < κ) :
     C.Superior lX lK := by
@@ -424,7 +424,7 @@ theorem stop_check_prefers (E E' : Exposure C) {lK lX : C.Law} {Gx Gc Dx Dc κ :
 harm, when it fails to stop it, larger than the lower cap would (`Gx − κ − Dx < Gc − Dc`), and fails with positive
 chance, the cautious chooser `min (·) (Gc − Dc)` strictly prefers the lower cap: the law with the check is not weakly
 preferred by every chooser, so it is not superior. This holds even when the check's expected harm and cost equal the
-cap's, so the order of Article 30 is not a theorem for checks that only stop with a chance. -/
+cap's, so the order of Article 74 is not a theorem for checks that only stop with a chance. -/
 theorem stop_check_not_prefers (E E' : Exposure C) {lK lX : C.Law} {Gx Gc Dx Dc κ : ℝ}
     (hK : E'.Gives lK (Gx - κ) (Gx - κ - Dx)) (hX : E.Gives lX Gc (Gc - Dc)) (hDc : 0 ≤ Dc)
     (hp' : 0 < E'.p) (hw : Gx - κ - Dx < Gc - Dc) : ¬ C.Prefers lK lX := by
@@ -448,7 +448,7 @@ theorem stop_check_not_prefers (E E' : Exposure C) {lK lX : C.Law} {Gx Gc Dx Dc 
 
 end CapsAndChecks
 
-/-! ## 5. Assignment by lot against an assigning official (Courts Art. K6) -/
+/-! ## 5. Assignment by lot against an assigning official (Courts Art. K8) -/
 
 /-- **What an assigning official costs, in rates.** The official is an actor, bad with chance `q` (G). A good official
 assigns as impartially as the lot, with the rate of wrong decisions `e_L`; a bad one steers the case to a judge who
@@ -490,7 +490,7 @@ theorem lot_beats_official_G {l l' : C.Law} (R : Courts.Reform C l l') (hp : R.P
   have := mul_nonneg hp0 (mul_nonneg (mul_nonneg hp0 k1) (sub_nonneg.2 he₀))
   linarith
 
-/-! ## 6. Benches and layers of review: the checks and suffering steps (Courts Arts K8, K10) -/
+/-! ## 6. Benches and layers of review: the checks and suffering steps (Courts Arts K11, K15) -/
 
 /-- **A cascade step keeps every law where its test does not separate them**: if the property holds of all the laws
 of `S` or of none, the step keeps `S`. -/
@@ -585,7 +585,7 @@ theorem review_level {l : C.Law} (hS : C.Subsidiary l) (t : C.Task) :
       ∀ N : C.Level, (∃ b ∈ C.affected t, b ∉ C.scope N) → C.assigned l t ≠ N :=
   ⟨C.able_scope _ _ (hS t).1, (hS t).2, fun _ ⟨_, hb, hN⟩ => not_assigned_of_not_reach hS hb hN⟩
 
-/-- **A dispute between two polities goes to neither's own level** (Art. I5(2), with Courts Art. K20(1)). If the
+/-- **A dispute between two polities goes to neither's own level** (Art. I5(2), with Courts Art. K81(1)). If the
 dispute affects a being outside each polity's level, a subsidiary law assigns it to a third level, which reaches every
 being affected, both polities' included, and is the smallest able. -/
 theorem dispute_level {l : C.Law} (hS : C.Subsidiary l) {t : C.Task} {A B : C.Level} {a b : W.Being}

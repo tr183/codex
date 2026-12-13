@@ -1,6 +1,6 @@
 /-
-Lex.CorrelatedBenches: the size of a bench whose judges' errors are dependent (Article K8(5) of Chapter 2, with
-Articles K8(2), K10 and K11 where they use the fall in wrong decisions that more judges bring). Imports only core
+Lex.CorrelatedBenches: the size of a bench whose judges' errors are dependent (Article K11(5) of Chapter 2, with
+Articles K11(2), K15 and K16 where they use the fall in wrong decisions that more judges bring). Imports only core
 modules: `Lex.Adjudication` (the correlated bench `Adjudication.corrRight`, Ladha's model) and `Lex.ThreeActors`
 (the court world with three individuals, for the model).
 
@@ -35,7 +35,7 @@ What is proved.
    (`floor_indep_model`); at `ρ = 9/10` it is a single judge (`floor_corr_model`); three judges are worth their cost
    exactly when `ρ ≤ 59/75` (`model_three_iff`).
 
-What is not mathematics: the value of `ρ` for a class of case (an empirical premise; Article K8(5) has the
+What is not mathematics: the value of `ρ` for a class of case (an empirical premise; Article K11(5) has the
 legislature bound it on evidence), and the mixture form of the dependence (one common draw with chance `ρ`); other
 forms of dependence change the closed form, not the shape of the rule in `Courts.Ladder.justified_iff`.
 -/
@@ -55,7 +55,7 @@ open Adjudication (corrRight)
 right with chance `q`) and otherwise independently. -/
 noncomputable def corrErr (ρ q : ℝ) (m : ℕ) : ℝ := 1 - corrRight ρ q m
 
-/-- **The gain of a larger bench is discounted by `1 − ρ`** (clean; Article K8(5)): for any two bench sizes, the
+/-- **The gain of a larger bench is discounted by `1 − ρ`** (clean; Article K11(5)): for any two bench sizes, the
 difference in the chance of a right decision is `(1 − ρ)` times the difference for independent judges. -/
 theorem corrRight_diff (ρ q : ℝ) (m n : ℕ) :
     corrRight ρ q n - corrRight ρ q m = (1 - ρ) * (Majority.jury q n - Majority.jury q m) := by
@@ -69,7 +69,7 @@ theorem drop_corrErr (ρ q : ℝ) (m : ℕ) :
   unfold drop corrErr corrRight
   ring
 
-/-- **Residual gain, against the independent bench** (clean; Article K8(5)): each pair's fall in wrong decisions is
+/-- **Residual gain, against the independent bench** (clean; Article K11(5)): each pair's fall in wrong decisions is
 `(1 − ρ)` times what it is for independent judges. -/
 theorem drop_corrErr_indep (ρ q : ℝ) (m : ℕ) : drop (corrErr ρ q) m = (1 - ρ) * drop (corrErr 0 q) m := by
   rw [drop_corrErr, drop_corrErr]
@@ -113,7 +113,7 @@ theorem drop_corrErr_nonneg {ρ q : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1) (hρ : �
 
 /-- `floorPairs V B ρ q`: the first `k` at which the `(k+1)`-th pair of judges lowers the expected loss from wrong
 decisions (stake `V` times the fall in their chance) by less than a pair's cost `B`. A bench of `2k + 1` judges is
-the largest whose every pair is worth its cost (Article K8(2), with the fall of Article K8(5)). -/
+the largest whose every pair is worth its cost (Article K11(2), with the fall of Article K11(5)). -/
 noncomputable def floorPairs (V B ρ q : ℝ) : ℕ := sInf {k | V * drop (corrErr ρ q) k < B}
 
 /-- **Some pair is not worth its cost** when judges cost something, for every stake and every `ρ`, for competent
@@ -144,7 +144,7 @@ theorem floorPairs_eq {V B ρ q : ℝ} {k : ℕ} (hk1 : ∀ j < k, B ≤ V * dro
   have h2 : V * drop (corrErr ρ q) (floorPairs V B ρ q) < B := Nat.sInf_mem hne
   linarith
 
-/-- **More dependence, fewer judges** (Article K8(5)): the number of pairs worth their cost never rises as `ρ`
+/-- **More dependence, fewer judges** (Article K11(5)): the number of pairs worth their cost never rises as `ρ`
 rises, for competent judges, a stake `V ≥ 0` and a cost `B > 0`. -/
 theorem floorPairs_anti {V B q : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1) (hV : 0 ≤ V) (hB : 0 < B) {ρ ρ' : ℝ}
     (hρρ' : ρ ≤ ρ') : floorPairs V B ρ' q ≤ floorPairs V B ρ q := by
@@ -172,7 +172,7 @@ theorem floorPairs_zero_eq {V B q : ℝ} {k : ℕ}
   floorPairs_eq (fun j hj => by rw [drop_corrErr, sub_zero, one_mul]; exact hk1 j hj)
     (by rw [drop_corrErr, sub_zero, one_mul]; exact hk2)
 
-/-- **When three judges are worth their cost** (Article K8(5)): the bench of three or more is worth its cost exactly
+/-- **When three judges are worth their cost** (Article K11(5)): the bench of three or more is worth its cost exactly
 when the cost of a pair is at most the stake times `(1 − ρ) q (1 − q) (2q − 1)`, the discounted gain of three judges
 over one. -/
 theorem one_le_floorPairs_iff {V B ρ q : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1) (hB : 0 < B) :
@@ -195,7 +195,7 @@ theorem one_le_floorPairs_iff {V B ρ q : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1) (h
 
 variable {W : World} {C : Contract W}
 
-/-- **The veil's bench size under dependent errors, for every chooser** (Article K8(2) with K8(5)). In a ladder whose
+/-- **The veil's bench size under dependent errors, for every chooser** (Article K11(2) with K11(5)). In a ladder whose
 rungs are pairs of judges (`lay n`: a bench of `2n + 1`), whose rate of wrong decisions is `corrErr ρ q` (judges right
 with chance `1/2 < q < 1`, deciding as one with chance `ρ < 1`), under progressive funding, with something at stake
 and judges costing something: a bench of `2n + 1` (`n ≤ K`) is justified exactly when `n` is at least the number of
@@ -210,7 +210,7 @@ theorem bench_size_corr (Lad : Courts.Ladder C) {ρ q : ℝ} (hq : 1 / 2 < q) (h
   have hA : Antitone (drop Lad.E) := by rw [hE]; exact corrErr_drop_antitone hq hq1 hρ.le
   exact Courts.Ladder.justified_iff hp hS hA hV h1 h2 hn
 
-/-- **The utilitarian's bench under dependent errors** (Article K8(3)): the expected loss from wrong decisions plus
+/-- **The utilitarian's bench under dependent errors** (Article K11(3)): the expected loss from wrong decisions plus
 the cost of the judges is least at the floor, for every `ρ ≤ 1`. -/
 theorem util_best_corr {V B ρ q : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1) (hρ : ρ ≤ 1) (hV : 0 ≤ V) (hB : 0 < B)
     (n : ℕ) :
@@ -218,7 +218,7 @@ theorem util_best_corr {V B ρ q : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1) (hρ : ρ
   obtain ⟨h1, h2⟩ := floorPairs_spec (V := V) (ρ := ρ) hq hq1 hB
   exact Courts.util_best hV (corrErr_drop_antitone hq hq1 hρ) h1 h2 n
 
-/-- **A larger bench whose discounted gain is below its cost is never superior**, whoever pays (Article K8(5)): if
+/-- **A larger bench whose discounted gain is below its cost is never superior**, whoever pays (Article K11(5)): if
 the stake times `(1 − ρ)` times the independent bench's gain is less than the cost of the added judges, the larger
 bench is not superior to the smaller. -/
 theorem not_superior_corr (Lad : Courts.Ladder C) {ρ q : ℝ} (hE : Lad.E = corrErr ρ q) {m n : ℕ} (hmn : m ≤ n)
@@ -280,7 +280,7 @@ theorem fewer_superior_of_eq (Lad : Courts.Ladder C) (hB : 0 < Lad.perRung) {m n
     have := mul_pos hd hB
     linarith
 
-/-- **With `ρ = 1`, one judge is superior to every larger bench** (every chooser; Article K8(4) and (5)): judges
+/-- **With `ρ = 1`, one judge is superior to every larger bench** (every chooser; Article K11(4) and (5)): judges
 who always decide as one err as one judge does, and the others cost something. -/
 theorem one_judge_superior (Lad : Courts.Ladder C) {q : ℝ} (hE : Lad.E = corrErr 1 q) (hB : 0 < Lad.perRung)
     {n : ℕ} (hn0 : 0 < n) (hn : n ≤ Lad.K) : C.Superior (Lad.lay 0) (Lad.lay n) :=
@@ -298,7 +298,7 @@ theorem no_bench_beats_one (Lad : Courts.Ladder C) {q : ℝ} (hE : Lad.E = corrE
     simp only [sub_self, zero_mul, mul_zero]
     linarith
 
-/-- **With `ρ = 1` the single judge is the only justified bench** (every chooser; Article K8(5)): a bench of
+/-- **With `ρ = 1` the single judge is the only justified bench** (every chooser; Article K11(5)): a bench of
 `2n + 1` (`n ≤ K`) is justified exactly when `n = 0`. Unlike the independent case, the contract leaves no range: a
 larger bench is beaten by the single judge, whom every chooser weakly prefers. -/
 theorem bench_size_copies (Lad : Courts.Ladder C) {q : ℝ} (hE : Lad.E = corrErr 1 q) (hB : 0 < Lad.perRung)
@@ -418,7 +418,7 @@ theorem model_rho_zero (n : ℕ) (hn : n ≤ 1) :
 
 /-- **Judges deciding as one nine times in ten: a bench of three is not worth it** (every chooser; `ρ = 9/10`). The
 bench of three is not superior to one judge, the utilitarian strictly prefers one judge, and both are justified (the
-contract leaves the larger bench to the legislature, as Article K8(3) does, but the default is one judge). -/
+contract leaves the larger bench to the legislature, as Article K11(3) does, but the default is one judge). -/
 theorem model_rho_nine_tenths :
     ¬ (CC (9 / 10) ⟨by norm_num, by norm_num⟩ (1 / 50) (by norm_num)).Superior 1 0 ∧
     (∀ᶠ T in Filter.atTop, (CC (9 / 10) ⟨by norm_num, by norm_num⟩ (1 / 50) (by norm_num)).value T id 1 <

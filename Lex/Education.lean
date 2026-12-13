@@ -61,7 +61,7 @@ beings). These are the only rules above the veil used; none is added. "Every cho
 **Not derivable, with the suggested rank.** (1) The level of basic education and the subsidy to higher education:
 facts (returns, externalities), the legislature's estimates, DEFAULT below the veil. (2) A ban on home instruction
 against examined home instruction where the examination misses some neglect (model S2): the veil splits; the cascade's
-freedom step (step 1) keeps examined home instruction unless the expected protection of children strictly exceeds the
+freedom step (step 2) keeps examined home instruction unless the expected protection of children strictly exceeds the
 families' loss (`ban_iff`). (3) Public provision against vouchers in thin markets (model V2): the veil splits; DEFAULT
 vouchers, provision where the capture test passes and the legislature so decides.
 

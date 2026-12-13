@@ -25,7 +25,7 @@ WHAT IS DERIVED
   by `J + cd + cs - Δ`: the plaintiff ignores the defendant's and the court's costs and the deterrence it creates),
   `excess_suit`, `deficient_suit`, `neither_dominates`; `fee_aligns` (the fee `J + cd + cs - Δ`, a subsidy where
   negative, aligns the decision for every own cost), `suesWith_eq_best`; `free_court_test` (courts free at the point
-  of use, Chapter 2 Art. K2, are the fee 0 and must pass the same test); `selfish_sues`, `selfish_stays` (I1);
+  of use, Chapter 2 Art. K3, are the fee 0 and must pass the same test); `selfish_sues`, `selfish_stays` (I1);
   `suit_fee_not_justified` (every chooser, given transfers).
 (3) (003.45) Settlement. `settle_range`, `joint_saving` (common beliefs: settlement always beats trial for the
   parties); `trial_iff_optimism` (Landes 1971; Gould 1973); `demandLow`, `demandHigh`, `screen_iff` (Bebchuk 1984:
@@ -91,7 +91,7 @@ PREMISES INTRODUCED (structures `… : Prop`, or hypotheses), each consistent in
 NOT DERIVABLE, AND THE SUGGESTED RANK
 1. Loser pays against each side paying its own: for weak claims every chooser sides with the claimant against the
    English rule (`english_riskier`); for strong claims the choosers split (`strong_split`). DEFAULT below the veil:
-   loser pays, capped at the loser's means, with legal aid (Chapter 2, Art. K14); the admissible set runs from the
+   loser pays, capped at the loser's means, with legal aid (Chapter 2, Art. K24); the admissible set runs from the
    American rule to the capped rule. Reason: the cap keeps every litigant above its floor (`cap_not_beaten`) while the
    shift still screens weak suits (`english_favours_strong`).
 2. Offers of settlement with cost consequences (FRCP 68; cf. Spier 1994): not derived. Shifting costs to the
@@ -99,7 +99,7 @@ NOT DERIVABLE, AND THE SUGGESTED RANK
    stakes that cause screening trials (`screen_mono`); a consequence paid to the court widens the range
    (`court_fee_widens`) but loads risk onto parties in good faith, where the choosers split. Left open.
 3. The size of a corrective filing fee or subsidy, the discovery threshold `τ`, the diligence period from discovery:
-   empirical; DEFAULTs (none, beyond K2; a threshold at the cost of a proportionate request; a short period).
+   empirical; DEFAULTs (none, beyond K3; a threshold at the cost of a proportionate request; a short period).
 4. Remedies against suits without merit that would also chill honest suits: the veil does not decide
    (`Models.abuse_good_needed`); the error rates of the remedy decide, by Lex.Courts' Reform engine (not formalized).
 5. Without transfers the selection results hold for the utilitarian only (`Selects.util_lt`,
@@ -209,7 +209,7 @@ theorem suesWith_eq_best {ι : Type*} (J Δ cp cd cs : ι → ℝ) {τ : ℝ}
   exact decide_eq_decide.2 (fee_aligns (J i) (Δ i) (cp i) (cd i) (cs i))
 
 /-- **(003.44) The free court is a subsidy that must pass the test.** Courts paid from general revenue (Chapter 2,
-Article K2) charge the plaintiff no part of the court's cost `cs`: its decision is that of the fee `0`. Over a class
+Article K3) charge the plaintiff no part of the court's cost `cs`: its decision is that of the fee `0`. Over a class
 of cases this yields no more than the best rule, and strictly less wherever some case of positive weight is
 decided against its social value (a suit with negative value brought, or one with positive value not brought:
 `gain_lt_best`). -/
@@ -973,11 +973,11 @@ end Summary
 section Arbitration
 
 /-- **(003.53) An arbitration agreement is a contract: informed parties agree to it exactly when it gains one at least
-what it costs the other** (`Lex.Contracts.informed_agree`; Chapter 3, Article V6). -/
+what it costs the other** (`Lex.Contracts.informed_agree`; Chapter 3, Article V27). -/
 theorem arbitration_agreed_iff (g h : ℝ) : (∃ ρ, h ≤ ρ ∧ ρ ≤ g) ↔ h ≤ g := Contracts.informed_agree
 
 /-- **(003.53) An arbitration clause in unread standard terms binds only where informed parties would agree** (Chapter
-3, Article V9). A clause that gains the drafter `g` and costs the reader `h > g` is an exploitative term, and the veil
+3, Article V43). A clause that gains the drafter `g` and costs the reader `h > g` is an exploitative term, and the veil
 rejects enforcing it (`Lex.Contracts.ExploitativeTerm.not_justified`), given equal standing. -/
 theorem unread_clause_not_justified {x y : W.Being} {g h : ℝ} {lA lT : C.Law}
     (hT : Contracts.ExploitativeTerm C x y g h lA lT) (hxy : x ≠ y) (hch : C.chance x = C.chance y) (hg : 0 ≤ g)

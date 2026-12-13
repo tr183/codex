@@ -6,7 +6,7 @@ builder Lex.Treaties' `mk3` is `Worlds.Tab3.mk3`; the old names remain as deprec
 Articles 008.03, 008.39, 008.40, 008.41, 008.42.
 
 Imports `Lex.Treaties` (premise `Harms`, the captured enforcer, countermeasures, the
-tribunal; it brings `Lex.International`, `Lex.PublicDebt`, `Lex.Checks`, `Lex.ContractsII`), `Lex.Defences` (`PairShift`, the Hand threshold of belief, step 0 against a law; it brings
+tribunal; it brings `Lex.International`, `Lex.PublicDebt`, `Lex.Checks`, `Lex.ContractsII`), `Lex.Defences` (`PairShift`, the Hand threshold of belief, step 1 against a law; it brings
 `Lex.CriminalProcedure`, `Lex.PersonalRights`, `Lex.Evidence`, `Lex.CriminalGeneral`, `Lex.Proportionality`) and
 `Lex.Concentration`. Jus in bello is
 Lex.WarLaw's; armed forces, conscription and resistance are Lex.Defence's.
@@ -89,7 +89,7 @@ in their share `σ`; to bear `D` on them it must impose `D / σ` in all (`compre
 / σ`, on beings who did not decide (`bystander_burden`); a targeted sanction `D` deters exactly as much
 (`targeted_same_deterrence`). In the veil: `targeted_sanctions_superior` (every chooser weakly, the utilitarian
 strictly; `Treaties.targeted_countermeasure`): where the decision-makers can be identified, the comprehensive sanction
-is rejected. `comprehensive_fails_step0` (step 0, P5 ex ante unweighted by standing; `Contract.not_protectsExAnte_of`)
+is rejected. `comprehensive_fails_step0` (step 1, P5 ex ante unweighted by standing; `Contract.not_protectsExAnte_of`)
 and `comprehensive_not_in_cascade`: the bystanders' suffering is neither consented to, nor for their own good, nor to
 spare equal suffering: the cascade drops the comprehensive sanction. `listing_review_superior`
 (`Treaties.tribunal_superior`, `Checks.Remedy`): a listing (an asset freeze, a travel ban) is a coercive act on a being
@@ -113,7 +113,7 @@ the target polity decided, the two sanctions coincide).
 2. The size of the atrocity threshold and of the force: their forms are derived; the numbers are DEFAULTs.
 3. Self-defence against beings acting for no polity, and the duty to retreat: not modelled.
 4. Comprehensive sanctions where the decision-makers cannot be identified: the veil alone does not decide. DEFAULT:
-   never on goods whose denial causes suffering (food, medicine, the means of survival), which step 0 drops anyway.
+   never on goods whose denial causes suffering (food, medicine, the means of survival), which step 1 drops anyway.
 
 **Rules above the veil.** None added. Neither intuitive absolute is adopted: not "never intervene" (non-intervention is
 rejected above the threshold where a body can act), nor "intervene whenever one can" (a licence for any government to
@@ -385,7 +385,7 @@ theorem shift_war_iff {δ p0 p1 cB : ℝ} : 1 - δ * p1 < 1 - p0 - cB ↔ cB < �
   constructor <;> intro h <;> linarith
 
 /-- **Slow shifts remove the cause** (clean): if power shifts by no more than the cost of war per period
-(`p1 - p0 ≤ cB`), preventive war never pays. Caps on force that slow the growth of power (C-29) are this remedy. -/
+(`p1 - p0 ≤ cB`), preventive war never pays. Caps on force that slow the growth of power (C-72) are this remedy. -/
 theorem slow_shift_no_war {δ p0 p1 cB : ℝ} (hδ1 : δ ≤ 1) (hp1 : 0 ≤ p1) (hslow : p1 - p0 ≤ cB) :
     ¬ (1 - δ * p1 < 1 - p0 - cB) := by
   rw [shift_war_iff, not_lt]
@@ -528,7 +528,7 @@ theorem targeted_sanctions_superior [Nonempty C.State] {H R : Finset W.Being} {l
     (hne : ∃ b ∈ H, b ∉ R) (hlT : lT ∈ C.feasible) : C.Superior lT lP ∧ ¬ C.Justified lP :=
   Treaties.targeted_countermeasure hP hsame hσ hne hlT
 
-/-- **Comprehensive sanctions fail step 0** (P5 ex ante, unweighted by standing; `Contract.not_protectsExAnte_of`). A
+/-- **Comprehensive sanctions fail step 1** (P5 ex ante, unweighted by standing; `Contract.not_protectsExAnte_of`). A
 bystander `b` suffers more under the comprehensive sanction `lP` than under the targeted one `lT`, does not consent,
 can expect more under `lT` (the suffering is not for its own good), and no being can expect to suffer under `lT` as much
 as `b` does under `lP` (it spares nobody equal suffering). -/
@@ -653,7 +653,7 @@ def wS (l : Bool) (_s b : Fin 3) : ℝ := if l = true ∧ b = 2 then -2 else -1
 theorem wS_le (l : Bool) (s b : Fin 3) : wS l s b ≤ 0 := by
   unfold wS; split_ifs <;> norm_num
 
-/-- **The sanctions premises are consistent** (G3): the comprehensive sanction is not justified, and it fails step 0
+/-- **The sanctions premises are consistent** (G3): the comprehensive sanction is not justified, and it fails step 1
 (the bystander's suffering is neither consented to, nor for its own good, nor to spare equal suffering). -/
 theorem sanctions_model :
     ¬ (mk3 Bool wS wS_le).Justified true ∧ ¬ (mk3 Bool wS wS_le).ProtectsExAnte true := by

@@ -2,15 +2,15 @@
 Lex.CivilGaps: results for paragraphs of the civil chapter (Chapter 3) that the earlier modules left without a
 theorem. Each section names the article it supports.
 
-1. Piercing where it deters in no state (V31(4)): the contract-level form. Every chooser weakly prefers the shield
+1. Piercing where it deters in no state (V88(4)): the contract-level form. Every chooser weakly prefers the shield
    over the whole veil, for any number of victims of equal base, and a cautious chooser strictly where the entity
    pays part of the harm.
-2. The sorting rule itself (V28c(3), and every rule that applies a `Contract.Sorting` test): among the laws that differ
+2. The sorting rule itself (V82(3), and every rule that applies a `Contract.Sorting` test): among the laws that differ
    only in which items go ahead, the gain shared by fixed shares, the rule that lets through exactly what passes the
    test is justified (no such law is superior to it).
-3. The commons under I2 (V1(1), (2)): overuse needs only one self-interested user; under I2 open access overuses with
+3. The commons under I2 (V3(1), (2)): overuse needs only one self-interested user; under I2 open access overuses with
    chance above one half wherever the others use the resource.
-4. Caps on hours (V80(2)): a cap at the efficient level prices the fatigue externality: a self-interested being
+4. Caps on hours (V179(2)): a cap at the efficient level prices the fatigue externality: a self-interested being
    works at least the efficient hours without it; with the gain shared out the uncapped law is not justified (every
    chooser, given TU).
 -/
@@ -23,7 +23,7 @@ open Finset
 
 namespace Lex.CivilGaps
 
-/-! ## 1. Piercing where it deters in no state (V31(4)) -/
+/-! ## 1. Piercing where it deters in no state (V88(4)) -/
 
 section Shield
 
@@ -103,7 +103,7 @@ theorem state_le (hD : Corporations.PartialVehicle C k V lS lP base h a (fun _ =
     rw [h2, h4, eP, eS]
 
 open Classical in
-/-- **Where piercing deters in no state, every chooser weakly prefers the shield** (V31(4); the contract-level
+/-- **Where piercing deters in no state, every chooser weakly prefers the shield** (V88(4); the contract-level
 `Prefers` form of `Corporations.transfer_not_favoured`). Under premise D' with deterrence in no state
 (`Corporations.PartialVehicle` with `det` false), with the controller and its victims of equal base and the entity
 paying each victim `a`, `0 ≤ a ≤ h`, every increasing concave chooser weakly prefers the shield over the whole veil,
@@ -116,7 +116,7 @@ theorem shield_prefers (hD : Corporations.PartialVehicle C k V lS lP base h a (f
     (state_le hD hbase ha hah hφ.2 s) (C.prob_pos s).le) (C.chance_pos k).le
 
 open Classical in
-/-- **And strictly for a cautious chooser where the entity pays part of the harm** (V31(4)): with a victim, a state
+/-- **And strictly for a cautious chooser where the entity pays part of the harm** (V88(4)): with a victim, a state
 in which the controller is bad, and `0 < a < h`, the shield is superior to piercing that deters in no state (every
 chooser weakly, the chooser `min (·, m)` strictly, `m` the lower of the shield's two positions). -/
 theorem shield_superior (hD : Corporations.PartialVehicle C k V lS lP base h a (fun _ => False))
@@ -176,7 +176,7 @@ def AllocFamily (C : Contract W) (G : Finset W.Being) {ι : Type*} (I : Finset �
   {l | (∃ go : C.State → ι → Prop, SharedAlloc C G l I base θ v go) ∧
     ∀ s b, b ∉ G → C.welfare l s b ≤ C.welfare lE s b}
 
-/-- **The sorting rule is justified among the allocation rules** (every chooser; V28c(3) and every article that
+/-- **The sorting rule is justified among the allocation rules** (every chooser; V82(3) and every article that
 applies a `Contract.Sorting` test). If the test sorts (what passes has no negative value, what fails no positive
 value) and the shares are not negative, the law `lE` that lets through exactly what passes is at least as good for
 every being, in every state, as every law of the family; so no law of the family is superior to it. -/
@@ -199,7 +199,7 @@ theorem sorting_justified {lE : C.Law} (hS : Contract.Sorting v ok) (hθ : ∀ b
     (hall : C.feasible ⊆ AllocFamily C G I base θ v lE) : C.Justified lE :=
   ⟨hf, fun l hl => (sorting_justifiedWithin hS hθ hE hf).2.2 l hl (hall hl)⟩
 
-/-- **The non-profit rule is justified among the rules on the form** (every chooser; V28c(3)). The items are the
+/-- **The non-profit rule is justified among the rules on the form** (every chooser; V82(3)). The items are the
 activities; `v s i` is what the non-profit form adds over the best for-profit form; Hansmann's test `unver` (quality
 unverifiable, slack small) sorts. Among the laws that differ only in where the form may be used, its value shared by
 fixed shares, the law that allows the form exactly where the test passes is not beaten by any: the ban
@@ -212,7 +212,7 @@ theorem nonprofitRule_justifiedWithin {lE : C.Law} {unver : C.State → ι → P
 
 end SortingRule
 
-/-! ## 3. The commons under I2 (V1(1), (2)) -/
+/-! ## 3. The commons under I2 (V3(1), (2)) -/
 
 section Commons
 
@@ -271,7 +271,7 @@ theorem OpenAccess.overuse {lo : C.Law} {G : Finset W.Being} {A : ℝ → ℝ} {
   linarith
 
 open Classical in
-/-- **Under I2 open access overuses with chance above one half** (V1(1), (2), under the author's premise I2 rather
+/-- **Under I2 open access overuses with chance above one half** (V3(1), (2), under the author's premise I2 rather
 than `Property.Commons`' every user self-interested in every state). Wherever the others use the resource, the states
 in which the total effort is at least the efficient total carry more than half the chance: they include every state
 in which the one user `j` is self-interested, and by I2 those do. -/
@@ -291,7 +291,7 @@ theorem OpenAccess.overuse_mostly {lo : C.Law} {G : Finset W.Being} {A : ℝ →
 
 end Commons
 
-/-! ## 4. Caps on hours (V80(2)) -/
+/-! ## 4. Caps on hours (V179(2)) -/
 
 section Hours
 
@@ -338,7 +338,7 @@ theorem HoursCap.total_le {G : Finset W.Being} {lf lc : C.Law} {b : W.Being} {lv
   · rw [min_eq_right h]
     linarith [hC.efficient (lvl (C.act lf s b))]
 
-/-- **A cap on hours at the efficient level prices the fatigue externality** (V80(2); every chooser, given TU). In a
+/-- **A cap on hours at the efficient level prices the fatigue externality** (V179(2); every chooser, given TU). In a
 state in which the being is self-interested (I2 gives one), it works the hours that maximize its own payoff, at least
 the efficient hours (`market_hours_ge`), and wastes surplus (`MarketFailures.market_inefficient`); the cap brings it to
 the efficient level and never lowers the total. With the gain shared out (TU), the uncapped law is not justified

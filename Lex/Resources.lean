@@ -58,7 +58,7 @@ DERIVED.
        worth building (`beneficiary_pays`); equal ("postage stamp") shares can let a region veto an efficient line
        and regions alone under-build (`postage_example`); veil: the line with beneficiary pays is better for some
        and worse for none than no line (`noLine_not_justified`, no transfers premise); the level that reaches every
-       beneficiary decides (Const. Art. 36, `Subsidiarity.spill_internalized`, cited).
+       beneficiary decides (Const. Art. 111, `Subsidiarity.spill_internalized`, cited).
    (d) Subsidies to consumption (price caps on all units, subsidized clean power without a charge on harm) lose
        `CostBenefit.misprice_loss`; an inframarginal price brake (a capped price on a base quantity only) is a lump sum and
        keeps the efficient use (`priceBrake_payoff`, `priceBrake_best`).
@@ -124,7 +124,7 @@ transfers)", is the core's `Contract.Transfers.not_justified_of_surplus` (this m
 `lower_surplus_rejected`, now a deprecated alias). In a group `G` (the users of a
 basin, the customers and producers of a grid, the farmers and taxpayers of a support scheme) where a law gives the
 total `κ s + x` and a feasible law `κ s + y` with `x < y`, and nobody outside `G` is better off under the first, the
-first is not justified: the second, with its gain shared out by transfers (Const. Art. 41), is better for some being
+first is not justified: the second, with its gain shared out by transfers (Const. Art. 129), is better for some being
 and worse for none. -/
 
 end Tools
@@ -600,7 +600,7 @@ variable {W : World} {C : Contract W}
 premise).** Every being lives in a region (`home`); under `lL` each being's welfare is its welfare under no line
 `lN` plus its region's net `b j - (b j / Σ b) F` from the line with beneficiary-pays shares. If the total benefit
 exceeds the cost and some region benefits, `lL` is better for some being and worse for none. The level that decides
-must reach every region that benefits (Const. Art. 36; `Subsidiarity.spill_internalized`): regions deciding alone
+must reach every region that benefits (Const. Art. 111; `Subsidiarity.spill_internalized`): regions deciding alone
 build only lines each could pay for alone. -/
 theorem noLine_not_justified [Fintype J] [Nonempty C.State] {home : W.Being → J} {lN lL : C.Law}
     (hL : lL ∈ C.feasible) {b : J → ℝ} {F : ℝ} (hb : ∀ j, 0 ≤ b j) (hF : F < ∑ j, b j)
@@ -733,7 +733,7 @@ variable {W : World} {C : Contract W}
 /-- **Rents of public lands are held in trust per being (every chooser weakly, the cautious chooser strictly).**
 Leases at fees below the rent hand it to the present lessees (each `x + R/|P|`), leaving later beings `x`; auctioned
 leases with the rent paid per being across generations give each `x + R/|P ∪ L|`. The second is superior
-(`Contract.superior_of_trust`; Market-failures M16, Civil V3). -/
+(`Contract.superior_of_trust`; Market-failures M16, Civil V5). -/
 theorem publicLandRent_in_trust [Nonempty C.State] [DecidableEq W.Being] {P L : Finset W.Being}
     (hdisj : Disjoint P L) (hP : P.Nonempty) (hL : L.Nonempty) {lp lt : C.Law} {w0 x R : ℝ} (hR : 0 < R)
     (hch : ∀ b ∈ P ∪ L, C.chance b = w0) (hp : ∀ s b, b ∈ P → C.welfare lp s b = x + R / P.card)

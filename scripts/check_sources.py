@@ -11,7 +11,8 @@ Checks:
      in comments and docstrings are not code and are not counted.
   2. The scanner's controls: a planted `sorry` and a planted `axiom` are found; a file that names them only in a
      docstring and a comment, with `--` and `/-` inside a string, passes.
-  3. The imports among Lex/'s modules form no cycle, and audit/Audit.lean imports every module of Lex/.
+  3. The imports among Lex/'s modules form no cycle, and audit/Audit.lean imports every module of Lex/ (its
+     subdirectories included: Lex/Bounded/X.lean is the module Lex.Bounded.X).
 """
 import os
 import re
@@ -91,11 +92,20 @@ def scan(text):
 def modules():
     d = os.path.join(ROOT, "Lex")
     mods = {}
-    for f in sorted(os.listdir(d)):
-        if f.endswith(".lean"):
-            code = strip_comments(open(os.path.join(d, f), encoding="utf-8").read())
-            mods["Lex." + f[:-5]] = [i for i in re.findall(r"^import\s+(\S+)", code, re.M) if i.startswith("Lex.")]
+    for f in lean_files(d):
+        code = strip_comments(open(os.path.join(d, f), encoding="utf-8").read())
+        mods["Lex." + f[:-5].replace(os.sep, ".")] = [i for i in re.findall(r"^import\s+(\S+)", code, re.M)
+                                                     if i.startswith("Lex.")]
     return mods
+
+
+def lean_files(d):
+    """The .lean files under d, subdirectories included (Lex/Bounded/), as paths relative to d, sorted."""
+    out = []
+    for dp, dns, fs in os.walk(d):
+        dns.sort()
+        out += [os.path.relpath(os.path.join(dp, f), d) for f in fs if f.endswith(".lean")]
+    return sorted(out)
 
 
 def order(mods):

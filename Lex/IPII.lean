@@ -1,7 +1,7 @@
 /-
 Lex.IPII: intellectual property, second part. Articles 004.59, 004.60, 004.61, 004.62, 006.57, 008.23.
 
-Imports `Lex.IP` (the least sufficient term V21, prizes V25, later generations V24, harmless uses V26), `Lex.Speech` (privacy:
+Imports `Lex.IP` (the least sufficient term V65, prizes V71, later generations V69, harmless uses V72), `Lex.Speech` (privacy:
 `Exposure`, `privacy_superior`, `privacy_boundary`), `Lex.Antitrust` (essential facilities, `access_least_cost`,
 `access_price_keeps_investment`), `Lex.International` (polities have no standing of their own), `Lex.Property` and
 `Lex.CriminalGeneral` (the three-person model builder `mk3`, G3).
@@ -56,7 +56,7 @@ for identifying it outweighs the one-time gain from cutting quality; confusion d
 identification no positive gain can be resisted. `mark_no_term`: a mark excludes no one from making the product (no
 deadweight loss), so a term limit gains nothing. `Confusion.not_justified` (every chooser): a law that lets sellers use
 confusing marks is rejected. `dilution_not_justified` (every chooser; `IP.HarmlessUse`): forbidding a use that confuses
-no one is rejected: protection reaches confusion only. Passing off is a case of `Confusion` (fraud, Civil V8).
+no one is rejected: protection reaches confusion only. Passing off is a case of `Confusion` (fraud, Civil V40).
 
 §5 (004.61) **Trade secrets** (Friedman, Landes and Posner 1991). `Misappropriation.not_justified` (every chooser):
 protection against theft and breach of confidence saves self-protection and harms no one whose gain counts.
@@ -74,7 +74,7 @@ outputs take sales, free training pays exactly when `d δ < g π`. `IP.licensed`
 incentive and beats both the ban and the free exception (with the term reset or not): the least restrictive measure.
 (b) `persona_control`, `persona_boundary` (`Speech.not_justified_exposure`, `Speech.privacy_boundary`; every chooser):
 a being's likeness, voice and persona are its personal information; a simulation of it held beyond its consent is
-exposure, allowed only under Civil V36. (c) `copy_no_exemption`: being a copy of the same lineage gives a holder no
+exposure, allowed only under Civil V106. (c) `copy_no_exemption`: being a copy of the same lineage gives a holder no
 exemption.
 
 §7 (006.57) **Basic research.** `basic_underfunded`: with an appropriable share `α < 1` of an uncertain return, private
@@ -92,7 +92,7 @@ sets `X = a - c/s`. `free_riding`: below `X*` for every polity with `s < 1`, the
 `term_not_justified` (every chooser, given transfers): every term other than `X*`, longer or shorter, is rejected:
 harmonized minimum AND maximum terms. `origin_rule_beaten`: a term by the creator's polity is beaten by protection by
 need (national treatment). `medicine_licence_not_justified`, `medicine_licence_iff`: a compulsory licence for a market
-the price excludes and from which no sales leak is required; with leakage, V26's test.
+the price excludes and from which no sales leak is required; with leakage, V72's test.
 
 **Premises introduced**, each shown consistent (with G3) and, where feasible, needed (§9): `Stacking`
 (`Models.stacking_model`; needed: `Models.stacking_needs_two`), `Confusion` (`Models.confusion_model`; needed:
@@ -112,7 +112,7 @@ harmonized as minimum and maximum; (5) research panels drawn by lot from qualifi
 1. Without transfers the surplus verdicts (§§1, 2, 7, 8) are the utilitarian's only (`Models.harmonize_needs_transfers`).
    DEFAULT: as derived, with transfers to the losers.
 2. Which market a breadth case is in (the ratio's slope) is measured, not derived.
-3. Whether a use takes sales (`δ`) and frees deadweight loss (`g`) is measured case by case (V26).
+3. Whether a use takes sales (`δ`) and frees deadweight loss (`g`) is measured case by case (V72).
 4. "Training without a licence is theft" and "moral rights are absolute" are NOT derived: each would be a rule above
    the veil and is not adopted.
 -/
@@ -282,7 +282,7 @@ theorem royalty_band_iff {v₁ v₂ c₁ c₂ ρ : ℝ} :
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
 /-- **The band is non-empty exactly when the pair is worth its cost** (clean): breadth must leave the follow-on
-innovator a reward that covers its cost (V24's direction), and a royalty in the band does so while still rewarding
+innovator a reward that covers its cost (V69's direction), and a royalty in the band does so while still rewarding
 the first. -/
 theorem royalty_band_nonempty_iff {v₁ v₂ c₁ c₂ : ℝ} :
     (∃ ρ, BothMade c₁ c₂ (v₁ + ρ) (v₂ - ρ)) ↔ c₁ + c₂ ≤ v₁ + v₂ := by
@@ -500,7 +500,7 @@ may not. Each being's loss from confusion is its use `use b ≥ 0` times the cos
 buying a quality it did not choose); otherwise no being's counted welfare is lower under `lC`. A confuser's gain
 from deceiving buyers is a gain from harming them, which the veil does not count; a rival free
 to sell the same product under its own mark loses nothing that counts. Passing off is the deliberate case (fraud,
-Civil V8). -/
+Civil V40). -/
 structure Confusion (C : Contract W) (lN lC : C.Law) (use : W.Being → ℝ) (σ : ℝ) : Prop where
   use_nonneg : ∀ b, 0 ≤ use b
   loss : ∀ s b, C.welfare lN s b + use b * σ ≤ C.welfare lC s b
@@ -621,7 +621,7 @@ theorem training_users_gain (w : IP.Work) {g x : ℝ} (hm : w.Made x) :
     (w.withException 0 g).usersGain x = w.usersGain x + g * x :=
   IP.Work.exception_usersGain hm
 
-/-- **(004.62(a)) Where outputs take sales, free training pays exactly when `d δ < g π`** (V26;
+/-- **(004.62(a)) Where outputs take sales, free training pays exactly when `d δ < g π`** (V72;
 `IP.Work.exception_better_iff`; clean). -/
 theorem substitutive_training_iff (w : IP.Work) {δ g : ℝ} (hπ : 0 < w.prof) (hδπ : δ < w.prof)
     (h : w.own < w.cost) :
@@ -685,7 +685,7 @@ theorem persona_control {l l' : C.Law} {a d : W.Being} (hf : l' ∈ C.feasible) 
     (hD : Speech.DirectHarmOnly C l l' d ∅) : ¬ C.Justified l :=
   Speech.not_justified_exposure hf he hD
 
-/-- **(004.62(b)) The exceptions are Civil V36's (every chooser; `Speech.privacy_boundary`).** A justified law uses a
+/-- **(004.62(b)) The exceptions are Civil V106's (every chooser; `Speech.privacy_boundary`).** A justified law uses a
 being's persona beyond its consent only where that protects a specific other being directly. -/
 theorem persona_boundary {l l' : C.Law} {a d : W.Being} {D : Set W.Being} (h : C.Justified l)
     (hf : l' ∈ C.feasible) (he : Speech.Exposure C l l' a d) (hD : Speech.DirectHarmOnly C l l' d D) :
@@ -741,12 +741,12 @@ theorem lot_panel_of_badMinority (hG : BadMinority C) {j : W.Being} (hj : W.acto
 
 /-- **(006.57) Results of funded research carry no exclusive right** (`IP.Work.anyway_no_right`; clean): once the
 grant covers the cost, the work is made anyway, and every positive term only adds deadweight loss: results free
-(Civil V5). -/
+(Civil V12). -/
 theorem results_free (w : IP.Work) (hπ : 0 < w.prof) (hd : 0 < w.dwl) (h : w.cost ≤ w.own)
     (hv : w.cost < w.val + w.own) {x : ℝ} (hx : 0 < x) : w.surplus x < w.surplus 0 :=
   IP.Work.anyway_no_right hπ hd h hv hx
 
-/-- **(006.57) Prizes for defined goals** (V25; `IP.Work.prize_better_iff`; clean): where the funder knows the goal's
+/-- **(006.57) Prizes for defined goals** (V71; `IP.Work.prize_better_iff`; clean): where the funder knows the goal's
 cost and value, a prize on delivery beats an exclusive right exactly when `ex · π < d · (1 - q)`. -/
 theorem prize_for_goal_iff (w : IP.Work) {ex q : ℝ} (hπ : 0 < w.prof) (hq : q < 1) (h : w.own < w.cost) :
     w.surplus w.least < w.prizeSurplus ex q (w.leastPrize q) ↔ ex * w.prof < w.dwl * (1 - q) :=
@@ -867,7 +867,7 @@ theorem medicine_licence_not_justified {l l' : C.Law} {patient : W.Being} (h : I
     ¬ C.Justified l :=
   h.not_justified
 
-/-- **(008.23) Where sales leak, V26's test** (`IP.Work.exception_better_iff`; clean): the licence pays exactly when
+/-- **(008.23) Where sales leak, V72's test** (`IP.Work.exception_better_iff`; clean): the licence pays exactly when
 the deadweight loss it frees per unit of profit exceeds the right's, `d δ < g π`. -/
 theorem medicine_licence_iff (w : IP.Work) {δ g : ℝ} (hπ : 0 < w.prof) (hδπ : δ < w.prof) (h : w.own < w.cost) :
     w.surplus w.least < (w.withException δ g).surplus (w.withException δ g).least ↔ w.dwl * δ < g * w.prof :=

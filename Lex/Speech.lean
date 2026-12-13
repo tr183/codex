@@ -56,10 +56,10 @@ protect a specific other being directly (`privacy_boundary`). The subject's expe
 vocabulary `Expression`). The ex ante weighing (`WeighedFreedom`, weak form) is, exactly, "the expected protection of
 others is at least the liberty's expected value to its holder plus its expected value to everyone else (for speech:
 speaker and listeners)": `Contract.weighing_identity`, `Contract.weighedFreedom_iff`, `weighedSpeech_iff`
-(utilitarian, as the cascade's step is). The cascade's freedom step (step 1, after step 0, protection from
+(utilitarian, as the cascade's step is). The cascade's freedom step (step 2, after step 1, protection from
 suffering) is the strict form, "in doubt, freedom" (`Contract.WeighedFreedomStrict`): a curtailment stands only if the
 protection strictly exceeds that value (`Contract.weighedFreedomStrict_iff`). Whenever the freedom step binds (some law
-left by step 0 passes the strict weighing), every law the cascade admits passes it (`cascade_weighs_strict`) and clears
+left by step 1 passes the strict weighing), every law the cascade admits passes it (`cascade_weighs_strict`) and clears
 the bar of (b) strictly (`cascade_censor_bar_strict`; the weak bar, `cascade_censor_bar`).
 
 Models (§5), each satisfying every axiom of `Lex.Axioms` (built with `Lex.Freedom.Small.mk`): the regime world
@@ -101,8 +101,8 @@ Not derivable, and the priority rules.
 
 The weighing's tools (`max_sub_max`, `valueP_id_eq`, `holderValue`, `protection`, `othersValue`, `weighing_identity`,
 `weighedFreedom_iff`) and `superior_of_bad_harm` are in the core (namespace `Lex.Contract`). The cascade results are
-stated for the cascade with step 0 first and a strict step 1: `cascade_weighs` and `cascade_censor_bar` assume that
-some law left by step 0 passes the strict weighing (`Contract.cascadeSuffering`), with strict corollaries.
+stated for the cascade with step 1 first and a strict step 2: `cascade_weighs` and `cascade_censor_bar` assume that
+some law left by step 1 passes the strict weighing (`Contract.cascadeSuffering`), with strict corollaries.
 -/
 import Lex.Freedom
 
@@ -747,8 +747,8 @@ theorem not_weighedStrict_of_harmless {compt : C.State → W.Being → Prop}
     ¬ C.WeighedFreedomStrict compt lift l :=
   fun hw => not_weighed_of_harmless hcur hf hc hv hharm hw.weighed
 
-/-- **The cascade's freedom step binds every admitted law (weak form)** (the freedom step is step 1, after
-step 0, protection from suffering, and weighs in the strict form). If some law left by step 0 passes the strict
+/-- **The cascade's freedom step binds every admitted law (weak form)** (the freedom step is step 2, after
+step 1, protection from suffering, and weighs in the strict form). If some law left by step 1 passes the strict
 weighing, every law the cascade admits passes the weighing. -/
 theorem cascade_weighs {I : Institutions C} {t : ℝ}
     (hstep : ∃ l ∈ C.cascadeSuffering, C.WeighedFreedomStrict I.competent I.lift l) {l : C.Law}
@@ -756,14 +756,14 @@ theorem cascade_weighs {I : Institutions C} {t : ℝ}
   (Contract.cascade_freedom hstep hl).weighed
 
 /-- **The cascade's freedom step binds every admitted law, strict form** ("in doubt, freedom"). If some law
-left by step 0 passes the strict weighing, every law the cascade admits passes it. -/
+left by step 1 passes the strict weighing, every law the cascade admits passes it. -/
 theorem cascade_weighs_strict {I : Institutions C} {t : ℝ}
     (hstep : ∃ l ∈ C.cascadeSuffering, C.WeighedFreedomStrict I.competent I.lift l) {l : C.Law}
     (hl : l ∈ C.Cascade I t) : C.WeighedFreedomStrict I.competent I.lift l :=
   Contract.cascade_freedom hstep hl
 
 /-- **Every law the cascade admits clears the censor's bar** (utilitarian; G2), whenever the freedom step binds:
-whenever some law left by step 0 passes the strict weighing. -/
+whenever some law left by step 1 passes the strict weighing. -/
 theorem cascade_censor_bar {I : Institutions C} {t : ℝ}
     (hstep : ∃ l ∈ C.cascadeSuffering, C.WeighedFreedomStrict I.competent I.lift l) {l : C.Law}
     (hl : l ∈ C.Cascade I t) {b : W.Being} {x : W.Liberty} {k : W.Being} {err : C.State → Prop} {v : ℝ}

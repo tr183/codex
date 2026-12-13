@@ -210,7 +210,7 @@ theorem longrun_justified_of_summable_nonvacuous :
   ⟨leakBound_D, εD_hasSum.summable, fun _ _ => rfl, fun _ _ => rfl, by norm_num,
     by rw [εD_hasSum.tsum_eq]; norm_num, Set.mem_univ _, only_two _ _ _ _ _ _⟩
 
-/-- In model D some law passes the cascade's steps 0 and 1: verification, justified, protecting ex ante and curtailing
+/-- In model D some law passes the cascade's steps 1 and 2: verification, justified, protecting ex ante and curtailing
 nothing (as in `Models.dying_model`). -/
 theorem pass_D : ∃ l' ∈ Contract.cascadeSuffering CD, Contract.WeighedFreedomStrict CD ID.competent ID.lift l' := by
   have hV : Leaky ZD true 1 0 := fun _ _ => rfl
@@ -650,7 +650,7 @@ theorem cCur_cascade (t : ℝ) : Contract.Cascade CCur ICur t = {false} :=
   LongRun.cascade_eq_singleton ICur t Set.finite_univ ⟨false, Set.mem_univ _⟩ cCur_only
 
 /-- **`const_speech_cascade` is not vacuous.** A model built here (two individuals; a curtailment of individual `0`'s
-liberty that costs it `1` and spares individual `1` a loss of `2`): the curtailment passes steps 0 and 1 of the
+liberty that costs it `1` and spares individual `1` a loss of `2`): the curtailment passes steps 1 and 2 of the
 cascade and is the law the cascade admits, its lift is feasible, and the holder (individual `1`) costs `0` nothing more
 than the curtailment (`v = 0`). -/
 theorem const_speech_cascade_nonvacuous :

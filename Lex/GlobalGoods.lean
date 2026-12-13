@@ -495,8 +495,8 @@ theorem marine_habitat_protected {t e₀ : ℝ} {l : C.Law} (hF : Contract.Floor
 /-- **Taking a marine animal with standing is weighed at its standing** (every chooser for "⇐", the utilitarian for
 "⇒"; `Animals.killing_weighed_at_standing`). A take that gives each being of `G` a gain `g ≥ 0` and costs the
 whale or dolphin `a` its life, `D > 0`, is rejected (the sparing law superior) exactly when `g` times the gainers'
-total chance is at most `D` times the animal's chance. A take that causes suffering answers to step 0 as well
-(unweighted by standing; Animals, Article 9e(2)). -/
+total chance is at most `D` times the animal's chance. A take that causes suffering answers to step 1 as well
+(unweighted by standing; Animals, Article 26(2)). -/
 theorem marine_take_weighed [Nonempty C.State] {lK lS : C.Law} {a : W.Being} {G : Finset W.Being}
     (haG : a ∉ G) {g D m : ℝ} (hg : 0 ≤ g) (hD : 0 < D)
     (hgain : ∀ s b, b ∈ G → C.welfare lK s b = C.welfare lS s b + g)
@@ -578,7 +578,7 @@ variable {W : World} {C : Contract W}
 `MarketFailures.equalize_superior`). The group `G` may span polities: one veil over birthplace (I-1). A law that gives
 each member of `G` the mean welfare (transfers from richer to poorer regions, costless here) is superior to leaving
 them unequal. The size of real transfers is bounded by the incentive cost (`MarketFailures.laffer_not_justified`,
-Const. Art. 42(1) at the planetary level). -/
+Const. Art. 131(1) at the planetary level). -/
 theorem global_equalize_superior {G : Finset W.Being} {lu le : C.Law}
     (hin : ∀ s b, b ∈ G → C.welfare le s b = MarketFailures.mean C G lu s)
     (hout : ∀ s b, b ∉ G → C.welfare le s b = C.welfare lu s b)

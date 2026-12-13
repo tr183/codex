@@ -57,7 +57,7 @@ It drives every "underdeters / overdeters" result below.
   the agent's torts that controls the agent's care (by monitoring or contract) faces the social cost and sets care
   efficiently. `vicarious_compensates`: the victim is paid in full rather than up to the agent's assets.
 - In the general axiom system, `agentOnly_not_justified` (every chooser weakly, the utilitarian strictly; premise R,
-  I1, I2): liability of an assetless agent alone is beaten by the principal's insured liability (extends V17, V31).
+  I1, I2): liability of an assetless agent alone is beaten by the principal's insured liability (extends V60, V88).
 - `selection_efficient`, `selection_example`: a principal choosing among agents of different risk selects efficiently
   when liable, and the cheapest, riskier agent when not.
 
@@ -77,7 +77,7 @@ It drives every "underdeters / overdeters" result below.
   the veil's weighted utilitarian objective is the injurer's weight times minus its social cost, for EVERY pair of
   weights: the copy's weight `1/k` drops out, and the injurer's own choice is the veil's. `diluted_more_risk`: damages
   divided by `k` underdeter. `dilution_split` (worked case): for harm that is not suffering, a weighted utilitarian
-  chooser can prefer the diluted measure while the copy is worse off: the choosers split; with suffering, step 0 keeps
+  chooser can prefer the diluted measure while the copy is worse off: the choosers split; with suffering, step 1 keeps
   the full measure (fewer accidents, `π` 0 against 1/2 in the case). In the general axiom system:
   `makeWhole_delta` (every chooser): two laws under which the victim is made whole alike differ in value by the
   injurer's weight times its own change: the victim's weight, and a copy's `1/k` (`Lineages.copy_chance`), do not
@@ -124,7 +124,7 @@ PREMISES INTRODUCED (each shown consistent and needed; details in the docstrings
 NOT DERIVABLE, AND THE SUGGESTED RANK (no rule above the veil is added)
 1. The measure for harm to one of `k` copies that is not suffering: the choosers split (`dilution_split`). DEFAULT
    below the veil: the full loss (make-whole), because `makeWhole_delta` shows the full measure makes the veil's
-   verdict independent of the weights, and step 0 decides for it wherever the harm includes suffering.
+   verdict independent of the weights, and step 1 decides for it wherever the harm includes suffering.
 2. The development-risk defence where buyers cannot insure themselves as cheaply, or where the producer's price
    would carry an estimate of unknown risks into the buyers' activity level: not derived; DEFAULT, the defence with
    the health rule (strict liability with compulsory insurance for products outside approval).
@@ -462,8 +462,8 @@ variable {W : World} {C : Contract W} {G : Finset W.Being} {base : W.Being → �
 /-- **(004.35) The veil rejects liability of an assetless agent alone (every chooser weakly, the utilitarian
 strictly).** Under premise R, with I1 and I2: an agent without assets (an AI, a worker without means) that alone is
 liable pays only its care (`Torts.judgmentProof_assetless`); the law `lM` under which the principal answers, with
-insurance rated on the care it sets, is superior (`Torts.assetless_not_justified`). This extends V17 (controllers of
-AIs) and V31 (entities) to every principal that can monitor or select. -/
+insurance rated on the care it sets, is superior (`Torts.assetless_not_justified`). This extends V60 (controllers of
+AIs) and V88 (entities) to every principal that can monitor or select. -/
 theorem agentOnly_not_justified [LinearOrder X] [OrderBot X] {c π : X → ℝ} {h : ℝ} (h0 : 0 ≤ h)
     (hc : StrictMono c) (hpays : ∃ y, socialCost c π h y < socialCost c π h ⊥) {lJ lM : C.Law}
     {i : W.Being} (hi : W.actor i) {care : C.Action → X} (hcare : Function.Surjective care) {r : C.State → ℝ}
@@ -642,7 +642,7 @@ noncomputable def cpπ : Bool → ℝ := fun x => if x then 0 else 1 / 2
 one of two copies, weight 1/2, a loss of 3 that is not suffering). With full damages 3 the injurer takes care; with
 damages 3/2 it does not. The weighted utilitarian objective is higher under the diluted measure (-9/8 against -6/5),
 while the copy's expected welfare is lower (-3/4 against 0) and accidents are more likely (1/2 against 0). The
-utilitarian chooser prefers dilution, a maximin-type chooser full damages; were the loss suffering, step 0 (blind to
+utilitarian chooser prefers dilution, a maximin-type chooser full damages; were the loss suffering, step 1 (blind to
 standing) would keep the full measure. -/
 theorem dilution_split :
     Minimizes (fun y => cpC y + cpπ y * 3) true ∧ Minimizes (fun y => cpC y + cpπ y * (3 / 2)) false ∧

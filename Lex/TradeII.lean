@@ -68,7 +68,7 @@ tariff, §1). `mutual_recognition` (premise `DoubleCompliance`; every chooser): 
 standard that protects no more is rejected (Cassis de Dijon). `harmonize_where_harm_crosses`
 (`International.planetary_of_global`, P4): a harm that crosses borders goes to a level reaching all it affects.
 **Animal-welfare measures** (`animal_measure`, from `Animals.M.thing_model`): for every standing `α` of the dolphin, a
-law that relieves the animals the trade makes suffer and the law that does not are both justified by the veil; step 0
+law that relieves the animals the trade makes suffer and the law that does not are both justified by the veil; step 1
 of the cascade (protection from suffering) admits the protective law alone. The one veil counts the dolphin wherever
 it lives. Applied to domestic and foreign producers alike (`Standards`), such a measure stands.
 
@@ -120,7 +120,7 @@ From the veil (every chooser, given transfers): `border_charge_not_justified`.
    (the insurance the exchange rate gave).
 3. The export rebate of a harm charge is neutral for the world (`rebate_neutral`): not derived either way. DEFAULT:
    rebate (the destination principle, as the VAT), pending a charge abroad.
-4. Animal-welfare trade measures: the veil alone does not decide (`animal_measure`); step 0 of the cascade does.
+4. Animal-welfare trade measures: the veil alone does not decide (`animal_measure`); step 1 of the cascade does.
 -/
 import Lex.Treaties
 import Lex.Antitrust
@@ -535,7 +535,7 @@ end Standards
 /-- **(008.20(b)) Animal-welfare trade measures** (from `Animals.M.thing_model`). For every standing `α ∈ (0, 1)` of
 the dolphin: the law that lets a keeper (a fishing or trading producer, at home or abroad; the one veil counts the
 dolphin wherever it lives) impose suffering on the dolphin for a gain in goods, and the law that relieves the dolphin,
-are both justified by the veil; the utilitarian prefers the first; step 0 of the cascade (protection from suffering,
+are both justified by the veil; the utilitarian prefers the first; step 1 of the cascade (protection from suffering,
 unweighted by standing) admits the protective law alone. Applied to every producer alike (`Standards`), the measure
 stands; the veil alone does not decide it. -/
 theorem animal_measure (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :

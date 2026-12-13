@@ -22,12 +22,12 @@ rejected by every chooser. Reading a prisoner's memory is an exposure of its per
 justified, it protects some specific other being directly (`memory_reading_boundary`, from `Speech.privacy_boundary`);
 without that, it is not justified (`memory_reading_not_justified`).
 
-**3. Refugees' own choice of destination in the quota market (Article I49(4)).** Clean. Each refugee `r` values a
+**3. Refugees' own choice of destination in the quota market (Article I49(6)).** Clean. Each refugee `r` values a
 destination `i` at `v r i`; polity `i` bears the hosting cost `K i n` for `n` refugees (any cost function). With a
 price `p i` paid to polity `i` per refugee hosted, if each refugee chooses the destination best for it net of the price
 and each polity hosts the number it would choose at that price, the assignment maximizes the total surplus, the
 refugees' values less the hosting costs, over every assignment (`choice_market_efficient`). The quota market of
-Article I49(4) without choice is the case of equal values; letting refugees choose gains exactly the difference in
+Article I49(6) without choice is the case of equal values; letting refugees choose gains exactly the difference in
 their values at the same loads (`choice_gain`), and an assignment that ignores the refugees' values loses strictly
 whenever some refugee prefers strictly another destination at no change in the loads (`choice_gain_strict`,
 `swap_example`).
@@ -154,7 +154,7 @@ theorem sum_price (p : I → ℝ) (d : R → I) : ∑ r, p (d r) = ∑ i, p i * 
   rw [Finset.sum_congr rfl fun r hr => by rw [(Finset.mem_filter.1 hr).2], Finset.sum_const, nsmul_eq_mul, load,
     mul_comm]
 
-/-- **Refugees' choice in a market for hosting is efficient** (clean; Article I49(4)). With prices `p i` per refugee
+/-- **Refugees' choice in a market for hosting is efficient** (clean; Article I49(6)). With prices `p i` per refugee
 paid to the hosting polity, if each refugee's destination is best for it net of the price, and each polity hosts the
 number it would choose to host at its price, the assignment maximizes the total surplus over every assignment. -/
 theorem choice_market_efficient (v : R → I → ℝ) (K : I → ℕ → ℝ) (p : I → ℝ) (d : R → I)
@@ -170,7 +170,7 @@ theorem choice_market_efficient (v : R → I → ℝ) (K : I → ℕ → ℝ) (p
   exact add_le_add (Finset.sum_le_sum fun r _ => hchoose r (d' r))
     (Finset.sum_le_sum fun i _ => hsupply i (load d' i))
 
-/-- **What choice gains at the same loads** (clean; Article I49(4)). Two assignments with the same load at every
+/-- **What choice gains at the same loads** (clean; Article I49(6)). Two assignments with the same load at every
 destination bear the same hosting costs; the surplus differs exactly by the refugees' values. -/
 theorem choice_gain (v : R → I → ℝ) (K : I → ℕ → ℝ) {d d₀ : R → I} (hl : ∀ i, load d i = load d₀ i) :
     surplus v K d - surplus v K d₀ = ∑ r, v r (d r) - ∑ r, v r (d₀ r) := by
@@ -179,7 +179,7 @@ theorem choice_gain (v : R → I → ℝ) (K : I → ℕ → ℝ) {d d₀ : R �
   rw [this]
   ring
 
-/-- **An assignment that ignores the refugees' values loses strictly** (clean; Article I49(4)). If at the same loads
+/-- **An assignment that ignores the refugees' values loses strictly** (clean; Article I49(6)). If at the same loads
 the refugees' values sum to strictly more under `d` (some refugee strictly prefers, none is worse off, as when two
 refugees swap destinations both prefer), the assignment `d₀` has strictly less surplus. -/
 theorem choice_gain_strict (v : R → I → ℝ) (K : I → ℕ → ℝ) {d d₀ : R → I} (hl : ∀ i, load d i = load d₀ i)
@@ -190,7 +190,7 @@ theorem choice_gain_strict (v : R → I → ℝ) (K : I → ℕ → ℝ) {d d₀
   have : ∑ r, v r (d₀ r) < ∑ r, v r (d r) := Finset.sum_lt_sum (fun r _ => hle r) ⟨r, mem_univ r, hr⟩
   linarith
 
-/-- **Two refugees, two destinations: a swap both prefer** (clean; Article I49(4)). Refugee 0 values destination 1 at
+/-- **Two refugees, two destinations: a swap both prefer** (clean; Article I49(6)). Refugee 0 values destination 1 at
 2 and destination 0 at 1; refugee 1 the reverse. Sending each where it prefers keeps one refugee at each destination,
 hence the hosting costs, and raises the surplus by 2 whatever the costs. -/
 theorem swap_example (K : Fin 2 → ℕ → ℝ) :

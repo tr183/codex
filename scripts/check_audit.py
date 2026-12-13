@@ -54,7 +54,9 @@ def main():
 
     pa, pc = procedure(os.path.join(ROOT, "audit", "Audit.lean")), procedure(os.path.join(ROOT, "audit", "AuditCtl.lean"))
     need(pa is not None and pa == pc, "the audit procedure is the same text in audit/Audit.lean and audit/AuditCtl.lean")
-    mods = sorted("Lex." + f[:-5] for f in os.listdir(os.path.join(ROOT, "Lex")) if f.endswith(".lean"))
+    lex = os.path.join(ROOT, "Lex")
+    mods = sorted("Lex." + os.path.relpath(os.path.join(dp, f), lex)[:-5].replace(os.sep, ".")
+                  for dp, _, fs in os.walk(lex) for f in fs if f.endswith(".lean"))
     t = rel.get("lex")
     need(t is not None and rerr == 0, "release: audit output present, no Lean error")
     if t is not None:

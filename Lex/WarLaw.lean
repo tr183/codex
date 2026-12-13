@@ -557,7 +557,7 @@ theorem complementarity_deters {a πN πI : ℝ} (ha0 : 0 ≤ a) (h : πI ≤ π
   nlinarith
 
 /-- **(a) ... and costs no more (clean).** Where the polity's courts, nearer the facts, prosecute at no greater cost
-(`cN ≤ cI`): the smallest able level first (subsidiarity, Const. Art. 36). -/
+(`cN ≤ cI`): the smallest able level first (subsidiarity, Const. Art. 111). -/
 theorem complementarity_cheaper {a cN cI : ℝ} (ha0 : 0 ≤ a) (h : cN ≤ cI) : compCost a cN cI ≤ cI := by
   unfold compCost
   nlinarith

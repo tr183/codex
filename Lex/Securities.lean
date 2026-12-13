@@ -41,7 +41,7 @@ chance-weighted gains at most the losses has a net gain that is eventually not p
   information is not justified (`Contract.RegressiveTransfer.not_justified`).
 * (d) **Manipulation** (006.52(d)). True information moves prices toward value, false signals away
   (`toward_value`, `false_signal_away`); manipulation is zero-sum between manipulator and buyers
-  (`manipulation_zero_sum`); I1 (`selfish_manipulates`, `sanctioned_refrains`). Manipulation is fraud (V8).
+  (`manipulation_zero_sum`); I1 (`selfish_manipulates`, `sanctioned_refrains`). Manipulation is fraud (V40).
 * (e) **Rating agencies** (006.52(e)). Inflation pays iff the fee exceeds expected liability (`inflate_pays_iff`);
   liability at the odds deters (`liability_deters`); shopping biases ratings by half the disagreement
   (`shopping_bias`, `shopping_bias_pos`); disclosing the conflict leaves the gain from naive investors
@@ -82,7 +82,7 @@ chance-weighted gains at most the losses has a net gain that is eventually not p
    efficient rules (disclosure, neutrality, fair exit, single resolution).
 3. The control threshold for the fair-exit duty, the squeeze-out threshold, the dilution level within
    `[c, vPost − vPre]`, the content of the standard disclosure set, the rating agencies' standard of care: DEFAULTs
-   for the legislature (step 5), within the derived bounds.
+   for the legislature (step 6), within the derived bounds.
 4. Full backing or capital with a lender of last resort for run-prone issuers: both are function rules; DEFAULT full
    liquid backing for payment tokens (the simpler rule, Lex.Simplicity), Finance's package for deposit-takers.
 
@@ -425,7 +425,7 @@ price away from the value (`false_signal_away`), while a trade on true informati
 (`toward_value`). What the manipulator gains, the buyers at the false price lose (`manipulation_zero_sum`); the false
 price also directs capital to the wrong issues, which is waste under `Alloc` (section 1). Under I1 a self-interested
 manipulator manipulates whenever unsanctioned manipulation pays (`selfish_manipulates`), and a sanction with
-disgorgement deters exactly at `ban_deters_iff`. So the rule bans false signals (fraud, V8), and nothing else: a trade
+disgorgement deters exactly at `ban_deters_iff`. So the rule bans false signals (fraud, V40), and nothing else: a trade
 that moves the price, on true information or for one's own needs, is not manipulation. -/
 
 section Manipulation
@@ -468,7 +468,7 @@ end Manipulation
 
 /-! ## 6. (006.52(e)) Rating agencies paid by issuers
 
-An agency paid by the issuer it rates has a stake in the rating (the logic of K-7: who judges must not gain from the
+An agency paid by the issuer it rates has a stake in the rating (the logic of K-9: who judges must not gain from the
 verdict). It inflates when the fee for a better rating exceeds its expected liability (`inflate_pays_iff`); liability
 at the odds deters (`liability_deters`). Issuers that can shop among agencies publish the best rating, which is biased
 upward by half the disagreement (`shopping_bias`, `shopping_bias_pos`). Disclosure of the conflict does not suffice

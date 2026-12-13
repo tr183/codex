@@ -7,8 +7,8 @@ Deprecated aliases keep the old names.
 
 Covers Articles 003.04 (term length), 003.05 (appointment of judges), 003.10 (lay participation), 003.11 (AI judges
 and correlated error), 003.12 (publicity and reasons), 003.13 (precedent and overruling) and 003.14 (specialized
-courts), and the open item of Chapter 2 Article K5 (elected judges against removal and review, compared in
-the contract), with the open item of K7(2) and K8(4) on judges under the same controller as a party.
+courts), and the open item of Chapter 2 Article K7 (elected judges against removal and review, compared in
+the contract), with the open item of K9(2) and K11(4) on judges under the same controller as a party.
 
 Imports `Lex.Evidence` (which brings `Lex.Courts`, `Lex.Majority`, `Lex.Criminal`), `Lex.Accountability`,
 `Lex.Lineages` and `Lex.ThreeActors` for the
@@ -46,7 +46,7 @@ DERIVED (every chooser where a contract theorem is given; "clean" = a statement 
    is no more capturable than an individual the lot is worse (`lot_worse_of_no_capture`). A panel of three drawn by lot
    errs `3ρ² − 2ρ³` (`Majority.lot_panel_err`), below any body-appointed judge biased with chance at least `ρ`
    (`lot_panel_beats_body`; the same statement as `TradeII.lot_beats_party`, restated through `Majority.jury`).
-3. Elected judges against removal and review (Maskin–Tirole; closes K5's open item). Under I a judge who must win
+3. Elected judges against removal and review (Maskin–Tirole; closes K7's open item). Under I a judge who must win
    re-election, for whom ruling for the side the electorate favours pays more than ruling on the merits, does not rule
    on the merits (`elected_panders`). In the share `σ` of cases the electorate notices, an elected judge errs exactly
    when the popular side is wrong (`1 − α`); an insulated judge under review and removal errs at `E`. Elections are
@@ -71,7 +71,7 @@ DERIVED (every chooser where a contract theorem is given; "clean" = a statement 
    is not admitted (`Courts.Reform.not_superior_of_raises`); without a disclosed error rate its verdict has no determinate weight
    (`undisclosed_any_weight`, from `Evidence.uncalibrated_any_posterior`). A model whose developer or controller is a
    party has the party's stake under premise C (`controlled_judge_rate`), so recusal applies
-   (`Courts.recusal_superior`). This also closes K7(2)'s "same controller" item under premise C.
+   (`Courts.recusal_superior`). This also closes K9(2)'s "same controller" item under premise C.
 6. Publicity and reasons (003.12). A public hearing raises the chance `d` that a bad judge's wrong ruling is noticed
    (and corrected): the rate falls by `p(d' − d)` (`publicity_gap`, `publicity_superior`); under I a selfish bad judge
    whose expected loss from being noticed exceeds its malice does not rule wrongly (`publicity_deters`). Reasons raise
@@ -126,7 +126,7 @@ CHOICES MADE (marked where an intuitive absolute falls).
 - Appointment: nomination by an independent commission from a qualified pool, confirmation by a two-thirds majority
   of the legislature (or the concurrence of two chambers under different control), and, failing confirmation within a
   fixed period, a draw by lot from the commission's shortlist (DEFAULT). Arbitral and trade panels by lot.
-- Judges are never elected (K5 confirmed in the contract) where `E < 1 − α`, which G3 with panel review and `α ≤ 1/2`
+- Judges are never elected (K7 confirmed in the contract) where `E < 1 − α`, which G3 with panel review and `α ≤ 1/2`
   guarantees. Note: the alternative, elected judges, wins only where the electorate knows the merits better than a
   reviewed court.
 - AI judges admitted on the same terms as any judge, by error rate, independence and insulation; no bench of copies of
@@ -294,7 +294,7 @@ theorem concurrence_superior {l l' : C.Law} (R : Courts.Reform C l l') (hp : R.P
 open Classical in
 /-- **Offices under one controller concur as one** (premise C). The chance that two appointing offices under common
 control are both bad is the chance that one of them is: their concurrence adds no check. Concurrence counts only
-offices under different control (Const. Art. 25(3), `Contract.CheckedC`). -/
+offices under different control (Const. Art. 67(3), `Contract.CheckedC`). -/
 theorem same_control_concur {K : Control C} (h : Corporations.ControlTogether C K) {a b : W.Being}
     (hab : K.Same a b) :
     ∑ s ∈ C.states, C.prob s * (if C.bad s a ∧ C.bad s b then 1 else 0) = C.pBad a := by
@@ -316,7 +316,7 @@ theorem controlled_pBad {K : Control C} (h : Corporations.ControlTogether C K) {
   rw [Finset.filter_congr fun s _ => h s j p hjp]
 
 open Classical in
-/-- **(K7(2), 003.11(c)) A judge under the same control as a party has the party's stake** (premise C). If a bad
+/-- **(K9(2), 003.11(c)) A judge under the same control as a party has the party's stake** (premise C). If a bad
 judge decides for its controller while any other errs at the base rate `e₀`, the rate is `p + (mass − p) e₀`, `p`
 the party's chance of being bad: the rate of a judge with a stake in `Courts.assignment_rates`, so recusal
 (`Courts.recusal_superior`) applies. This covers a model whose developer or operator is a party, and extends
@@ -414,7 +414,7 @@ theorem lot_panel_beats_body {ρ κ : ℝ} (h0 : 0 < ρ) (h1 : ρ < 1 / 2) (hκ 
   rw [Majority.lot_panel_err]
   exact (Lineages.three_independent_lt h0 h1).trans_le hκ
 
-/-! ## 3. Elected judges against removal and review (K5; Maskin–Tirole) -/
+/-! ## 3. Elected judges against removal and review (K7; Maskin–Tirole) -/
 
 /-- **An elected judge panders** (premise I; `Contract.act_ne_of_lt`). A selfish judge who must win re-election, for
 whom ruling for the side the electorate favours pays more (re-election) than ruling on the merits, does not rule on the
@@ -472,7 +472,7 @@ theorem review_beats_election_of_badMinority (hG : BadMinority C) {j : W.Being} 
       electedErr σ α (1 - Majority.jury (1 - C.pBad j / ∑ s ∈ C.states, C.prob s) 1) :=
   review_beats_election hσ hα (Majority.competence_gt_half hG hj) (Majority.competence_lt_one hj).le
 
-/-- **(K5) Removal and review rather than elections, for every chooser.** A progressively funded reform that replaces
+/-- **(K7) Removal and review rather than elections, for every chooser.** A progressively funded reform that replaces
 elected judges by judges insulated and held to account by review and removal is superior when its cost is below
 `σ ((1 − α) − E)` times the stake, which is positive whenever the reviewed court errs less than the electorate's
 favoured side is wrong. -/
@@ -548,7 +548,7 @@ independently (`Majority.jury q m`). The chance the bench is right. -/
 noncomputable def corrRight (ρ q : ℝ) (m : ℕ) : ℝ := ρ * q + (1 - ρ) * Majority.jury q m
 
 /-- **Copies decide as one** (clean): a bench whose members always vote alike is exactly one judge. Benches and panels
-count copies of one model as one judge (K8(4), K11). -/
+count copies of one model as one judge (K11(4), K16). -/
 theorem corrRight_one (q : ℝ) (m : ℕ) : corrRight 1 q m = Majority.jury q 0 := by
   simp [corrRight, Majority.jury_zero]
 
@@ -597,7 +597,7 @@ theorem corr_review_value (e r e' ρ : ℝ) :
 /-- **A bar on AI judges is not justified where an AI judge is the better judge** (every chooser). If a feasible law
 admitting an AI judge, progressively funded, takes the rate from `E` to `E' ≤ E` at a cost below `(E − E')` times the
 stake (its rate counting its independence from the other judges and its insulation), the law barring it is not
-justified. The verdict turns on rates and cost only: the judge's kind does not enter (C-5; `Evidence.report_kind_blind`
+justified. The verdict turns on rates and cost only: the judge's kind does not enter (C-8; `Evidence.report_kind_blind`
 for reports). -/
 theorem ai_bar_not_justified {l l' : C.Law} (R : Courts.Reform C l l') (hp : R.Progressive)
     {case : W.Being → ℝ} (hc : ∀ b ∈ R.parties, 0 ≤ case b) {E E' : ℝ}
@@ -628,7 +628,7 @@ theorem publicity_deters {l : C.Law} {s : C.State} {j : W.Being} (hj : W.actor j
   Contract.act_ne_of_lt (a := wrong) (a' := merits) hj hs (by rw [hw, hm]; linarith)
 
 /-- **Public hearings, for every chooser.** A progressively funded reform making hearings public is superior when its
-cost is below `p (d' − d)` times the stake. The exceptions are those of the privacy bar (Const. Art. 15(5)), case by
+cost is below `p (d' − d)` times the stake. The exceptions are those of the privacy bar (Const. Art. 45(5)), case by
 case: where a party's loss from publicity exceeds this gain. -/
 theorem publicity_superior {l l' : C.Law} (R : Courts.Reform C l l') (hp : R.Progressive) {case : W.Being → ℝ}
     (hc : ∀ b ∈ R.parties, 0 ≤ case b) {p d d' : ℝ} (hp0 : 0 ≤ p) (hd : d ≤ d')

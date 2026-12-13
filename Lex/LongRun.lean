@@ -36,7 +36,7 @@ and no catastrophe. `q n` is the chance that a position of generation `n` lives 
     on offer both are justified (`both_justified`): the veil is silent.
   * the cascade decides it: prohibition fails the freedom step's ex ante weighing and is not admitted; the cascade
     admits verification alone (`prohibition_out_of_cascade`, `cascade_eq_other`; model D). The cascade has
-    steps 0–4, whose freedom step is the strict weighing (`Contract.WeighedFreedomStrict`, "in doubt, freedom"): at a
+    steps 1–5, whose freedom step is the strict weighing (`Contract.WeighedFreedomStrict`, "in doubt, freedom"): at a
     tie, `(1 - Q) c + Q H = V`, prohibition is still not admitted (`prohibition_out_of_cascade_of_le`).
   * Every chooser prefers fewer leaks (`fewer_leaks_superior`): strengthening verification over the generations is
     superior wherever it costs nothing more.
@@ -99,8 +99,8 @@ the models' recurring leak strikes for certain by generation 1 (as in `Lex.Catas
   `prohibition_fails_weighing_strict`, `not_mem_cascade`, `not_mem_cascade_strict`;
 * from the core: `Contract.not_superior_of_lt`, and `Contract.mass`, the states' total weight (the restated
   `stateMass`).
-The cascade has steps 0–4: `prohibition_out_of_cascade` asks, as `Bottlenecks.not_mem_cascade` does,
-that some law left by step 0 pass the strict freedom step, and `prohibition_out_of_cascade_of_le` is its strict-form
+The cascade has steps 1–5: `prohibition_out_of_cascade` asks, as `Bottlenecks.not_mem_cascade` does,
+that some law left by step 1 pass the strict freedom step, and `prohibition_out_of_cascade_of_le` is its strict-form
 corollary (a tie goes to freedom).
 -/
 import Lex.Axioms
@@ -896,7 +896,7 @@ theorem justified_of_summable {ε : ℕ → ℝ} (hL : LeakBound Z ε) (hs : Sum
   · exact prohibition_not_superior Z hV hP hwg (LeakBound.le_tsum Z hL hs) hm hsup
   · exact Contract.superior_irrefl _ hsup
 
-/-! The cascade below the veil has steps 0–4 (`Contract.Cascade`), whose freedom step (step 1, after step 0,
+/-! The cascade below the veil has steps 1–5 (`Contract.Cascade`), whose freedom step (step 2, after step 1,
 protection from suffering) is the strict ex ante weighing, "in doubt, freedom" (`Contract.WeighedFreedomStrict`). The
 weighing tools are `Lex.Bottlenecks`': `value_le_judged`, `prohibition_fails_weighing` (the weak weighing fails when
 the utilitarian strictly prefers the lift), `prohibition_fails_weighing_strict` (the strict weighing fails as soon as
@@ -922,9 +922,9 @@ theorem verification_util_le (hV : Leaky Z lV g w) (hP : Sure C lP z) (hwg : w �
 
 /-- **(d) With leaks that die out, the cascade keeps verification, not prohibition (the long-run form of
 `Bottlenecks.prohibition_out_of_cascade`).** If the chance of ever having a catastrophe stays at most `Q` with
-`Q (g - w) < g - z`, the prohibition curtails a liberty whose lift is verification, and some law left by step 0 of the
+`Q (g - w) < g - z`, the prohibition curtails a liberty whose lift is verification, and some law left by step 1 of the
 cascade (`Contract.cascadeSuffering`) passes the freedom step (the strict weighing), prohibition is not in the
-cascade's admissible set (steps 0–4): the freedom step's ex ante weighing (the utilitarian's) decides what
+cascade's admissible set (steps 1–5): the freedom step's ex ante weighing (the utilitarian's) decides what
 the veil leaves open (`both_justified`). -/
 theorem prohibition_out_of_cascade (I : Institutions C) (t : ℝ) (hV : Leaky Z lV g w) (hP : Sure C lP z)
     (hwg : w ≤ g) {Q : ℝ} (hQ : ∀ n, Z.q n ≤ Q) (hQm : Q * (g - w) < g - z) {b : W.Being} {x : W.Liberty}
@@ -1288,7 +1288,7 @@ theorem dying_model (t : ℝ) :
   have hpos : ∃ s b, ZD.after s b = true := ⟨(0, 1), (0, 0), rfl⟩
   have hboth := both_justified ZD hV hP (Set.mem_univ _) (Set.mem_univ _) (only_two _ _ _ _ _ _)
     (by norm_num) (by norm_num) hQ hQm hpos
-  -- Step 0 of the cascade keeps verification: its expected welfare (one half) is above prohibition's (a
+  -- Step 1 of the cascade keeps verification: its expected welfare (one half) is above prohibition's (a
   -- quarter), so it protects from suffering ex ante. It curtails nothing, so it passes the strict freedom step.
   have hprot : Contract.ProtectsExAnte CD true := by
     intro s b l' _ _

@@ -82,7 +82,7 @@ by worked numbers (`holdup_example`, `monopsony_example`, and the numbers of mod
 **Not derivable, and the suggested rank.**
 1. Where transfers are not feasible, the choosers split on wage floors and on protection beyond the surplus test
    (model MN). Suggested: DEFAULT below the veil, the surplus-maximizing law (the utilitarian's choice), with the
-   safety-net floor (Civil V44) keeping the cautious chooser's worst case, as `Lex.Insurance` and `Lex.Insolvency` do.
+   safety-net floor (Civil V117) keeping the cautious chooser's worst case, as `Lex.Insurance` and `Lex.Insolvency` do.
 2. The size of the severance and of `D` (procedural cost) are facts the legislature estimates; the band is derived,
    the number is DEFAULT.
 3. That tenure proxies the specific investment (the severance is tied to it) is a premise about the job, stated in

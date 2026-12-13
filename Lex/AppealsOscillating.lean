@@ -1,9 +1,9 @@
 /-
-Lex.AppealsOscillating: how many layers of review where review over-corrects (Article K10(3)).
+Lex.AppealsOscillating: how many layers of review where review over-corrects (Article K15(4)).
 
-`Lex.Courts` derives the number of layers of review (Article K10(1)) where each layer is worth a fixed fraction
+`Lex.Courts` derives the number of layers of review (Article K15(1)) where each layer is worth a fixed fraction
 `0 < 1 - r - e' < 1` of the one before (`Courts.appeal_layers`). This module treats the other case, `r + e' ≥ 1`
-(Article K10(3)(b) is `r + e' > 1`), and names the floor statement of Article K10(3)(a).
+(Article K15(4)(b) is `r + e' > 1`), and names the floor statement of Article K15(4)(a).
 
 - The rate after `n` layers alternates around the level `e' / (r + e')` (`errAfter_alternates`), and the value of the
   layers alternates in sign: the first, third, fifth ... layer lowers the rate, every other layer raises it
@@ -19,7 +19,7 @@ Lex.AppealsOscillating: how many layers of review where review over-corrects (Ar
   (`util_best_first`, `util_best_first_lt`).
 - General form, any rates in which one rung is best and no rung is worse than none (`Ladder.justified_iff_first_best`),
   and the dominance it rests on: fewer rungs with no more wrong decisions are superior (`Ladder.superior_fewer`).
-- Article K10(3)(a): with `0 < 1 - r - e' < 1` and the first layer helping, the rate falls with every layer, stays
+- Article K15(4)(a): with `0 < 1 - r - e' < 1` and the first layer helping, the rate falls with every layer, stays
   above `e' / (r + e')` and tends to it (`errAfter_floor`).
 - Model: `e = 2/5`, `r = 9/10`, `e' = 1/5` (the level `2/11`; one layer gives `4/25 = 0.16`, two `23/125 = 0.184`).
   In a two-individual court model (every axiom holding) with zero, one or two layers feasible and a layer costing `τ`
@@ -310,7 +310,7 @@ theorem errAfter_osc_none (hρ1 : -1 ≤ 1 - r - e') (hρ0 : 1 - r - e' ≤ 0) (
   have := mul_le_mul_of_nonpos_right (pow_bounds hρ1 hρ0 n).1 hδ
   linarith
 
-/-- **Article K10(3)(b): the rate alternates around the level.** Where `r + e' > 1` and the first instance errs
+/-- **Article K15(4)(b): the rate alternates around the level.** Where `r + e' > 1` and the first instance errs
 more often than the level `e' / (r + e')` (equivalently, the first layer helps), an even number of layers leaves the
 rate above the level and an odd number brings it below. -/
 theorem errAfter_alternates (hρ : 1 - r - e' < 0) (hD : 0 < e * r - (1 - e) * e') (j : ℕ) :
@@ -325,7 +325,7 @@ theorem errAfter_alternates (hρ : 1 - r - e' < 0) (hD : 0 < e * r - (1 - e) * e
   have := mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (pow_pos hsq j) hρ) hδ
   linarith
 
-/-- **Article K10(3)(b): the layers' values alternate in sign.** Where `r + e' > 1` and the first layer helps, the
+/-- **Article K15(4)(b): the layers' values alternate in sign.** Where `r + e' > 1` and the first layer helps, the
 first, third, fifth ... layer lowers the rate and the second, fourth ... raises it: `Δ[2j] > 0 > Δ[2j+1]`. -/
 theorem drop_errAfter_alternates (hρ : 1 - r - e' < 0) (hD : 0 < e * r - (1 - e) * e') (j : ℕ) :
     0 < drop (errAfter e r e') (2 * j) ∧ drop (errAfter e r e') (2 * j + 1) < 0 := by
@@ -334,7 +334,7 @@ theorem drop_errAfter_alternates (hρ : 1 - r - e' < 0) (hD : 0 < e * r - (1 - e
     rw [pow_succ, pow_mul], show (1 - r - e') ^ (2 * j) = ((1 - r - e') ^ 2) ^ j from pow_mul _ _ _]
   exact ⟨mul_pos hD (pow_pos hsq j), mul_neg_of_pos_of_neg hD (mul_neg_of_pos_of_neg (pow_pos hsq j) hρ)⟩
 
-/-- **The rate tends to the level** `e' / (r + e')` whenever `|1 - r - e'| < 1`, in either case of Article K10(3). -/
+/-- **The rate tends to the level** `e' / (r + e')` whenever `|1 - r - e'| < 1`, in either case of Article K15(4). -/
 theorem errAfter_tendsto (hρ : |1 - r - e'| < 1) :
     Filter.Tendsto (errAfter e r e') Filter.atTop (nhds (e' / (r + e'))) := by
   have hs : r + e' ≠ 0 := by
@@ -348,7 +348,7 @@ theorem errAfter_tendsto (hρ : |1 - r - e'| < 1) :
   refine h2.congr fun n => ?_
   rw [errAfter_eq hs n]
 
-/-- **Article K10(3)(a): the floor.** Where `0 < 1 - r - e' < 1` and the first layer lowers the rate, the rate falls
+/-- **Article K15(4)(a): the floor.** Where `0 < 1 - r - e' < 1` and the first layer lowers the rate, the rate falls
 with every layer, stays above `e' / (r + e')` (the errors review itself makes) whatever the number of layers, and
 tends to it. -/
 theorem errAfter_floor (hρ0 : 0 < 1 - r - e') (hρ1 : 1 - r - e' < 1) (hD : 0 < e * r - (1 - e) * e') :
@@ -380,11 +380,11 @@ theorem exists_first_osc {V B : ℝ} (hV : 0 ≤ V) (hB : 0 < B) (hρ0 : 1 - r -
   have h2 := mul_nonpos_iff.2 (Or.inl ⟨hV, h1⟩)
   linarith
 
-/-- **Article K10(3)(b): the veil's number of layers where review over-corrects, for every chooser.** In a ladder
+/-- **Article K15(4)(b): the veil's number of layers where review over-corrects, for every chooser.** In a ladder
 whose rate of wrong decisions is the appeal recursion, with `1 ≤ r + e' ≤ 2` (`-1 ≤ 1 - r - e' ≤ 0`), the first layer
 helping strictly, progressive funding, something at stake and each layer costing something, the first layer not worth
 its cost is `k ≤ 1`, and the court system with `n ≤ K` layers is justified exactly when `min k K ≤ n ≤ 1`. The rule
-of Article K10(1) still gives the floor; the ceiling is one layer, not `K`. -/
+of Article K15(1) still gives the floor; the ceiling is one layer, not `K`. -/
 theorem appeal_layers_oscillating (Lad : Courts.Ladder C) (hE : Lad.E = errAfter e r e') (hp : Lad.Progressive)
     (hD : 0 < e * r - (1 - e) * e') (hρ1 : -1 ≤ 1 - r - e') (hρ0 : 1 - r - e' ≤ 0) (hV : 0 < Lad.stake)
     (hB : 0 < Lad.perRung) :
@@ -398,7 +398,7 @@ theorem appeal_layers_oscillating (Lad : Courts.Ladder C) (hE : Lad.E = errAfter
     (fun m _ => by rw [hE]; exact (hb m).1) (by rw [hE, drop_errAfter_zero]; exact hD)
     (by rw [hE]; exact hk1) (by rw [hE]; exact hk2) hn
 
-/-- **Article K10(3)(b), explicitly.** Under the premises of `appeal_layers_oscillating`, with at least one layer
+/-- **Article K15(4)(b), explicitly.** Under the premises of `appeal_layers_oscillating`, with at least one layer
 feasible: one layer is always justified; no layer is justified as well exactly when the first layer's value times the
 stake is less than a layer's cost; two or more layers are never justified. -/
 theorem appeal_layers_oscillating_iff (Lad : Courts.Ladder C) (hE : Lad.E = errAfter e r e')

@@ -7,27 +7,27 @@ A comparison of the Codex with US, German and French law found five questions wh
 that the models had never compared with the Codex's. Each section settles one.
 Every chooser means every increasing concave `φ` (Rawls and Harsanyi at once); a result for fewer says so.
 
-**1. Apportionment by fault (Article V14; BGB § 254, French case law, loi 85-677 art. 3).** Clean model (bilateral
+**1. Apportionment by fault (Article V57; BGB § 254, French case law, loi 85-677 art. 3).** Clean model (bilateral
 care, `Torts.Nash`, `Torts.Efficient2`): strict liability with an apportioning defence of share `θ` (`apInjurer`,
-`apVictim`; `θ = 1` is V14, `apInjurer_one`). The efficient pair is an equilibrium exactly when the victim's share of
+`apVictim`; `θ = 1` is V57, `apInjurer_one`). The efficient pair is an equilibrium exactly when the victim's share of
 the expected harm covers its saving from less care (`ap_nash_iff`); a larger share never loses it (`ap_nash_mono`);
-V14 always keeps it (`ap_one_nash`); every share below one loses it in some world (`ap_fails`); the traffic-victim
+V57 always keeps it (`ap_one_nash`); every share below one loses it in some world (`ap_fails`); the traffic-victim
 regime loses the victim's care wherever inexcusable fault is cheaper than due care (`inexcusable_not_nash`);
 apportionment under NEGLIGENCE keeps the efficient pair for every share (`compNeg_nash`: the German fault rule is as
 good at care as V13/V14). The injurer's incentives are the same under all these rules (it bears the harm whenever the
 victim meets the standard). Veil: where victims' care responds (premise RV: `Torts.Reciprocal` for the rule,
-`Torts.Insured` at the efficient pair), a rule that loses the efficient pair is rejected in favour of V14
+`Torts.Insured` at the efficient pair), a rule that loses the efficient pair is rejected in favour of V57
 (`inefficientRule_not_justified`; every chooser weakly, the utilitarian strictly); where the share keeps it, the rules
 give the same welfare and tie (`samePath_tie`); where the victims who fall short cannot respond and cannot pay
 (premise IV: the rule changes no care, only who bears the loss), full recovery is superior (`fullRecovery_superior`;
 every chooser weakly, a cautious chooser strictly). With both kinds of victim the CHOOSERS SPLIT: the utilitarian
-prefers V14, the cautious chooser full recovery, both are justified (`ApModels.split_justified`). RV is needed for V14
+prefers V57, the cautious chooser full recovery, both are justified (`ApModels.split_justified`). RV is needed for V57
 (`ApModels.inadvertent_only`), IV for full recovery (`ApModels.responsive_only`); both consistent with G3 (the
-models, `ApModels.g3`). Verdict: V14 is superior to apportionment and to the traffic-victim regime only where the
+models, `ApModels.g3`). Verdict: V57 is superior to apportionment and to the traffic-victim regime only where the
 victims' care responds and apportionment's share falls short; elsewhere it ties (apportionment that keeps the pair)
 or loses (victims who cannot respond); in mixed populations it is a DEFAULT.
 
-**2. Ties on an even bench (Article K8; BVerfGG § 15(4)).** In Condorcet's model (`Majority.tail`), an even bench of
+**2. Ties on an even bench (Article K11; BVerfGG § 15(4)).** In Condorcet's model (`Majority.tail`), an even bench of
 `2m + 2` whose tie keeps the status quo decides keep cases rightly with `evenKeep` and change cases with `evenChange`;
 their mean is the odd bench of `2m + 1` (`even_avg`), their gap the tie chance (`even_gap`, `tieChance_pos`): the
 rule errs toward the status quo by exactly the tie chance (`even_bias`). Its expected loss less the odd bench's is
@@ -36,12 +36,12 @@ when wrongly changing weighs more (`even_lt_iff`), and is worth its extra judge 
 (`even_worth_iff`). Veil (`Courts.Reform`): the harm prevented is `tieChance/2` times the keep side's stake less the
 change side's (`evenSQ_gain`); below the judge's cost the even bench is not superior (`evenSQ_not_superior`); with a
 favoured status quo and progressive funding the cautious chooser prefers it, so the odd bench is not superior
-(`odd_not_superior`), and the utilitarian prefers it exactly when worth its cost (`evenSQ_util`). Verdict: K8(1)'s
+(`odd_not_superior`), and the utilitarian prefers it exactly when worth its cost (`evenSQ_util`). Verdict: K11(1)'s
 exclusion holds where errors either way weigh alike (its premise); where the status quo deserves favour, the even
-bench with a status-quo tie is in the justified range, as K8(2)'s larger benches are: a DEFAULT, and section 4 shows
+bench with a status-quo tie is in the justified range, as K11(2)'s larger benches are: a DEFAULT, and section 4 shows
 the general form (a quota on any bench).
 
-**3. Unanimity (Articles K8, K15; FRCrP 31(a), Ramos).** Jurors vote guilty with chance `a` if guilty, `b < a` if
+**3. Unanimity (Articles K11, K36; FRCrP 31(a), Ramos).** Jurors vote guilty with chance `a` if guilty, `b < a` if
 innocent, independently. The likelihood ratio of `k` guilty votes rises with `k` (`lr_strictMono`); the verdict
 "convict iff the chance of guilt given the votes exceeds `t`" (`postG`, `post_gt_iff`) is a quota rule (`quota_iff`).
 Unanimity IS the verdict at standard `t` exactly for `t` in a band (`unanimity_iff_threshold`); majority for another
@@ -51,30 +51,30 @@ losses `c1` (convicting the innocent) and `c2`, is the verdict at `t* = c1/(c1 +
 it (`unanimity_worse`). Worked case (`jury_example`): jurors right 3/4, a jury of three, prior 1/3 (G3): Blackstone's
 10/11 and Due3's 2/3 call for unanimity, 1/2 for majority. So unanimity is not a second guard on top of a threshold:
 it is equivalent to a single verdict at a standard of proof, for the standards in its band, and to majority at no
-standard. Which is superior depends on the chooser's threshold (Article K15 and Chapter 4, Article R3: each chooser
+standard. Which is superior depends on the chooser's threshold (Article K36 and Chapter 4, Article R3: each chooser
 has its own): the
 choosers whose threshold lies in the band get unanimity.
 
-**4. Debts from negligent harm in insolvency (Articles V53, V55; InsO §§ 286, 302).** A discharge ends the debt's
+**4. Debts from negligent harm in insolvency (Articles V149, V151; InsO §§ 286, 302).** A discharge ends the debt's
 reach at what the estate and the waiting period's income cover. Less reach never buys more care (`reach_more_care`);
 below the harm it under-deters (`discharge_underdeters`); a surviving debt whose later income covers the harm
 restores efficient care (`exclusion_deters`); where the waiting period already covers the harm discharge changes
 nothing (`discharge_harmless`: the premise that the reach falls short is needed). Veil: under reciprocal exposure and
-the insurance of Articles V15 to V17 (`Corporations.Reciprocal`, `Corporations.Insured`; consistent in
+the insurance of Articles V58 to V60 (`Corporations.Reciprocal`, `Corporations.Insured`; consistent in
 `Corporations.Models.tort_consistent`), discharging debts from negligent harm is rejected where it under-deters
 (`negligentDebt_not_justified`; every chooser weakly, the utilitarian strictly). Discharge's own argument
 (`Insolvency.discharge_superior`, `Contract.Cut`) needs the discharge priced into credit, which an involuntary creditor
 cannot do; the rule does not reach debts from no agreement (`Insolvency.rule_ignores_nonconsensual`). Worked case:
-`negligentDebt_example`. Verdict: such debts are not discharged; the floor (V54) applies to them.
+`negligentDebt_example`. Verdict: such debts are not discharged; the floor (V150) applies to them.
 
-**5. The oral hearing (Article K20a(2); ZPO § 495a, ECHR Art. 6(1)).** A `Hearing` moves from written procedure to a
+**5. The oral hearing (Article K82(2); ZPO § 495a, ECHR Art. 6(1)).** A `Hearing` moves from written procedure to a
 hearing: parties gain state by state, at least their value of being heard `voice ≥ 0` (zero where only error
 detection counts), payers pay under progressive funding. Every chooser weakly prefers the hearing exactly when its
 worth to the parties is at least its cost (`Hearing.prefers_iff`); worth more, it is superior (`Hearing.superior`);
 worth less, not (`Hearing.not_superior`). Premise V (being heard is worth its cost: `burden < voiceWorth`) makes the
 hearing always due (`Hearing.always_due`; every chooser weakly, the utilitarian strictly), however little it adds to
 accuracy. V is needed (`HearModels.without_voice`: with error detection only and no gain in accuracy, written
-procedure is justified and the hearing is not) and consistent with G3 (`HearModels.with_voice`). Verdict: K20a(2)
+procedure is justified and the hearing is not) and consistent with G3 (`HearModels.with_voice`). Verdict: K82(2)
 stands as derived where being heard counts only for accuracy; its test should count the value of being heard;
 with V, the hearing is due on request (as § 495a ZPO).
 
@@ -84,20 +84,20 @@ progressive funding) and premise V (`Hearing.voiceWorth` above `Hearing.burden`)
 and 4 use the core's error model and `Lex.Corporations`' premises, consistent in their own modules. No rule above the
 veil is added.
 
-**Not derivable.** (1) V14 in a mixed population of responsive and inadvertent victims: the choosers split (DEFAULT).
+**Not derivable.** (1) V57 in a mixed population of responsive and inadvertent victims: the choosers split (DEFAULT).
 (2) Every chooser's verdict between the even and odd bench where the status quo is favoured: the utilitarian and the
 cautious chooser are derived; other choosers weigh the two sides' errors at their own slopes (DEFAULT, within the
-range). (3) Which threshold, hence which quota, a chooser's crime calls for is Article K15's and Chapter 4's (R3).
+range). (3) Which threshold, hence which quota, a chooser's crime calls for is Article K36's and Chapter 4's (R3).
 (4) Premise V is a premise about the value of being heard, left to the legislator.
 
-**Choices made.** D1: V14(1) stays the default (the
+**Choices made.** D1: V57(1) stays the default (the
 utilitarian's choice where victims' care responds); apportionment and full recovery for victims who could not respond
 are within the justified range; an addition: full recovery from the liable being's insurer where the victim
-lacked the capacity to take care. D2: K8(1) becomes a default: an even bench whose tie keeps the status quo is
-admissible where wrongly changing weighs more than wrongly keeping. D3: K8 and K15: a trier of fact of `n` convicts
+lacked the capacity to take care. D2: K11(1) becomes a default: an even bench whose tie keeps the status quo is
+admissible where wrongly changing weighs more than wrongly keeping. D3: K11 and K36: a trier of fact of `n` convicts
 only where at least the quota `k*` its threshold fixes (the least number of guilty votes whose chance of guilt passes
-the threshold) find guilt; unanimity where that quota is `n`. D4: V55(1) extended to harm caused by negligence. D5:
-K20a(2)'s test counts the value of being heard; premise V left to the legislator.
+the threshold) find guilt; unanimity where that quota is `n`. D4: V151(1) extended to harm caused by negligence. D5:
+K82(2)'s test counts the value of being heard; premise V left to the legislator.
 -/
 
 import Lex.Torts
@@ -109,7 +109,7 @@ open Finset
 
 namespace Lex.BenchmarkGaps
 
-/-! ## 1. Apportionment by fault (Article V14): the clean model -/
+/-! ## 1. Apportionment by fault (Article V57): the clean model -/
 
 section Apportion
 
@@ -117,7 +117,7 @@ variable {X Y : Type*}
 
 /-- **Strict liability with an apportioning defence**, the injurer's cost. When the victim's care `y` falls short of
 the standard `ybar`, the victim bears the share `θ` of the harm and the injurer the rest; otherwise the injurer bears it
-all. `θ = 1` is Article V14 (`apInjurer_one`); `0 < θ < 1` is apportionment by fault (BGB § 254 applied to strict
+all. `θ = 1` is Article V57 (`apInjurer_one`); `0 < θ < 1` is apportionment by fault (BGB § 254 applied to strict
 liability, ProdHaftG, StVG); a standard `ybar` below due care with `θ = 1` is the traffic-victim regime of loi 85-677
 art. 3 (only inexcusable fault counts). -/
 def apInjurer [LinearOrder Y] (c : X → ℝ) (π : X → Y → ℝ) (h θ : ℝ) (ybar : Y) (x : X) (y : Y) : ℝ :=
@@ -128,14 +128,14 @@ care falls short of the standard. -/
 def apVictim [LinearOrder Y] (d : Y → ℝ) (π : X → Y → ℝ) (h θ : ℝ) (ybar : Y) (x : X) (y : Y) : ℝ :=
   d y + if y < ybar then θ * (π x y * h) else 0
 
-/-- With the share `θ = 1` the apportioning defence is Article V14's defence of contributory negligence
+/-- With the share `θ = 1` the apportioning defence is Article V57's defence of contributory negligence
 (`Torts.cnInjurer`): the injurer's cost. -/
 theorem apInjurer_one [LinearOrder Y] (c : X → ℝ) (π : X → Y → ℝ) (h : ℝ) (ybar : Y) :
     apInjurer c π h 1 ybar = Torts.cnInjurer c π h ybar := by
   funext x y
   simp [apInjurer, Torts.cnInjurer]
 
-/-- With the share `θ = 1` the apportioning defence is Article V14's defence (`Torts.cnVictim`): the victim's cost. -/
+/-- With the share `θ = 1` the apportioning defence is Article V57's defence (`Torts.cnVictim`): the victim's cost. -/
 theorem apVictim_one [LinearOrder Y] (d : Y → ℝ) (π : X → Y → ℝ) (h : ℝ) (ybar : Y) :
     apVictim d π h 1 ybar = Torts.cnVictim d π h ybar := by
   funext x y
@@ -182,7 +182,7 @@ theorem ap_nash_mono [LinearOrder Y] {c : X → ℝ} {d : Y → ℝ} {π : X →
     have h2 := mul_le_mul_of_nonneg_right hθ (hπh xs y)
     linarith
 
-/-- **Article V14 always keeps the efficient pair** (`θ = 1`): the victim at fault bears the whole harm, which by
+/-- **Article V57 always keeps the efficient pair** (`θ = 1`): the victim at fault bears the whole harm, which by
 efficiency covers whatever it saves by taking less care. -/
 theorem ap_one_nash [LinearOrder Y] {c : X → ℝ} {d : Y → ℝ} {π : X → Y → ℝ} {h : ℝ} (hd : Monotone d)
     (hπh : ∀ x y, 0 ≤ π x y * h) {xs : X} {ys : Y} (hE : Torts.Efficient2 c d π h xs ys) :
@@ -194,7 +194,7 @@ theorem ap_one_nash [LinearOrder Y] {c : X → ℝ} {d : Y → ℝ} {π : X → 
 
 /-- **Every apportioning share below one loses the efficient pair in some world.** For each share `0 ≤ θ < 1` there
 is a bilateral-care problem (a victim who can take care at cost 1, which removes a harm of `2/(1 + θ) > 1`) in which
-taking care is efficient and Article V14 keeps the efficient pair as an equilibrium, while apportionment with share
+taking care is efficient and Article V57 keeps the efficient pair as an equilibrium, while apportionment with share
 `θ` does not: the victim's share of the harm, `2θ/(1 + θ) < 1`, is less than its saving. -/
 theorem ap_fails {θ : ℝ} (h0 : 0 ≤ θ) (h1 : θ < 1) :
     ∃ (d : Bool → ℝ) (π : Unit → Bool → ℝ) (h : ℝ), Monotone d ∧
@@ -252,7 +252,7 @@ def cnegVictim [LinearOrder X] [LinearOrder Y] (d : Y → ℝ) (π : X → Y →
 /-- **Apportionment under negligence keeps the efficient pair, whatever the shares.** With both standards at an
 efficient pair `(xs, ys)`, costly care for the injurer and expected harm never negative, `(xs, ys)` is a Nash
 equilibrium for every share `σ`: the shares apply only off the equilibrium path, where both fall short. (The German
-rule of fault-based liability with § 254 is, in this model, as good at care as Articles V13 and V14.) -/
+rule of fault-based liability with § 254 is, in this model, as good at care as Articles V55 and V57.) -/
 theorem compNeg_nash [LinearOrder X] [LinearOrder Y] {c : X → ℝ} {d : Y → ℝ} {π : X → Y → ℝ} {h σ : ℝ}
     (hc : Monotone c) (hπh : ∀ x y, 0 ≤ π x y * h) {xs : X} {ys : Y} (hE : Torts.Efficient2 c d π h xs ys) :
     Torts.Nash (cnegInjurer c π h σ xs ys) (cnegVictim d π h σ xs ys) xs ys := by
@@ -285,7 +285,7 @@ premise R (reciprocal risk: `Torts.Reciprocal`) for the rule `lA`, whose equilib
 `(x s, y s)`, and insured liability (`Torts.Insured`) at an efficient pair for the rule `lV`: if `lA`'s equilibrium is
 inefficient in some state, `lV` is superior and `lA` is not justified. Read with `ap_nash_iff` and `ap_fails`:
 apportionment whose share does not cover the victim's saving, and the traffic-victim regime where the victim's care
-responds (`inexcusable_not_nash`), are rejected in favour of Article V14 (`ap_one_nash`). -/
+responds (`inexcusable_not_nash`), are rejected in favour of Article V57 (`ap_one_nash`). -/
 theorem inefficientRule_not_justified {X Y : Type*} {c : X → ℝ} {d : Y → ℝ} {π : X → Y → ℝ} {h : ℝ}
     {G : Finset W.Being} {base : W.Being → ℝ} {lA lV : C.Law} {x : C.State → X} {y : C.State → Y}
     (hR : Torts.Reciprocal C G lA base fun s => Torts.socialCost2 c d π h (x s) (y s)) {s0 : C.State}
@@ -301,7 +301,7 @@ theorem inefficientRule_not_justified {X Y : Type*} {c : X → ℝ} {d : Y → �
   have hsup := Torts.reciprocal_superior hR hI (fun s => hE (x s) (y s)) hout hb0 hlt
   exact ⟨hsup, Contract.not_justified_of_superior hlV hsup⟩
 
-/-- **Where apportionment keeps the efficient pair, it ties with Article V14.** If the two rules give every being the
+/-- **Where apportionment keeps the efficient pair, it ties with Article V57.** If the two rules give every being the
 same welfare in every state (as they do where the share covers the victim's saving, `ap_nash_iff`, and nobody falls
 short of the standard on the equilibrium path), neither is superior to the other: both may be justified, and the
 choice between them is not the veil's. -/
@@ -323,7 +323,7 @@ theorem fullRecovery_superior {lV lF : C.Law}
 
 end ApportionVeil
 
-/-! ### Models: three individuals, one bad actor per state (G3), two laws: `true` is Article V14, `false` full
+/-! ### Models: three individuals, one bad actor per state (G3), two laws: `true` is Article V57, `false` full
 recovery (the traffic-victim regime, or apportionment's limit) -/
 
 namespace ApModels
@@ -331,7 +331,7 @@ namespace ApModels
 open Worlds Tab3
 
 /-- **Both kinds of victim (premises RV and IV together).** In state `s` the individual `s` is the victim whose care
-fell short by inadvertence; its harm is 3. Under Article V14 it bears it, and the others bear 1/2 each (their care and
+fell short by inadvertence; its harm is 3. Under Article V57 it bears it, and the others bear 1/2 each (their care and
 the accidents left); under full recovery the loss is spread through the liable being's insurance, 3/2 each, more in
 sum because the victims whose care responds take less of it. -/
 noncomputable def wS (l : Bool) (s b : Fin 3) : ℝ := if l then (if b = s then -3 else -1 / 2) else -3 / 2
@@ -341,7 +341,7 @@ theorem wS_nonpos (l : Bool) (s b : Fin 3) : wS l s b ≤ 0 := by
   unfold wS; split_ifs <;> norm_num
 
 /-- **The choosers split: both laws are justified (a DEFAULT).** In the model with both kinds of victim, the
-utilitarian strictly prefers Article V14 (total −12 against −13.5) and the cautious chooser `min (·, −3/2)` strictly
+utilitarian strictly prefers Article V57 (total −12 against −13.5) and the cautious chooser `min (·, −3/2)` strictly
 prefers full recovery: neither is superior, and each is justified. G3 holds (`badMinority_mk3`). -/
 theorem split_justified : (mk3 Bool wS wS_nonpos).Justified true ∧ (mk3 Bool wS wS_nonpos).Justified false := by
   refine ⟨justified_bool chooser_id ?_, justified_bool (chooser_min (-3 / 2)) ?_⟩
@@ -350,7 +350,7 @@ theorem split_justified : (mk3 Bool wS wS_nonpos).Justified true ∧ (mk3 Bool w
   · simp [wS, Fin.sum_univ_three]
     norm_num
 
-/-- **Victims whose care responds, none inadvertent (premise RV alone).** Under Article V14 every individual bears 1,
+/-- **Victims whose care responds, none inadvertent (premise RV alone).** Under Article V57 every individual bears 1,
 under full recovery 3/2 (the care lost). -/
 noncomputable def wR (l : Bool) (_s _b : Fin 3) : ℝ := if l then -1 else -3 / 2
 
@@ -359,7 +359,7 @@ theorem wR_nonpos (l : Bool) (s b : Fin 3) : wR l s b ≤ 0 := by
   unfold wR; split_ifs <;> norm_num
 
 /-- **Premise IV is needed for full recovery.** Where every victim's care responds and none falls short by
-inadvertence, Article V14 is superior to full recovery (better for all): full recovery is not justified, Article V14
+inadvertence, Article V57 is superior to full recovery (better for all): full recovery is not justified, Article V57
 is. G3 holds. -/
 theorem responsive_only : (mk3 Bool wR wR_nonpos).Justified true ∧ ¬ (mk3 Bool wR wR_nonpos).Justified false := by
   have hsup : (mk3 Bool wR wR_nonpos).Superior true false := by
@@ -370,15 +370,15 @@ theorem responsive_only : (mk3 Bool wR wR_nonpos).Justified true ∧ ¬ (mk3 Boo
     Contract.not_justified_of_superior (Set.mem_univ _) hsup⟩
 
 /-- **Inadvertent victims, none responsive (premise IV alone).** In state `s` the individual `s` falls short by
-inadvertence and suffers 3. Under Article V14 it bears it; under full recovery each bears 1 in every state. -/
+inadvertence and suffers 3. Under Article V57 it bears it; under full recovery each bears 1 in every state. -/
 noncomputable def wI (l : Bool) (s b : Fin 3) : ℝ := if l then (if b = s then -3 else 0) else -1
 
 /-- The table is a welfare table: no value above zero. -/
 theorem wI_nonpos (l : Bool) (s b : Fin 3) : wI l s b ≤ 0 := by
   unfold wI; split_ifs <;> norm_num
 
-/-- **Premise RV is needed for Article V14.** Where the victims who fall short cannot respond to the rule, full recovery
-gives every individual its mean for sure and is superior: Article V14 is not justified. G3 holds. -/
+/-- **Premise RV is needed for Article V57.** Where the victims who fall short cannot respond to the rule, full recovery
+gives every individual its mean for sure and is superior: Article V57 is not justified. G3 holds. -/
 theorem inadvertent_only : ¬ (mk3 Bool wI wI_nonpos).Justified true := by
   refine (fullRecovery_superior (C := mk3 Bool wI wI_nonpos) (lV := true) (lF := false) (s0 := (0 : Fin 3))
     (b0 := (0 : Fin 3)) (fun s b => ?_) ?_
@@ -394,7 +394,7 @@ theorem g3 : BadMinority (mk3 Bool wS wS_nonpos) ∧ BadMinority (mk3 Bool wR wR
 
 end ApModels
 
-/-! ## 3. Ties on an even bench (Article K8): the status-quo rule -/
+/-! ## 3. Ties on an even bench (Article K11): the status-quo rule -/
 
 section EvenBench
 
@@ -451,7 +451,7 @@ theorem even_loss_sub (q : ℝ) (m : ℕ) (a b : ℝ) :
 
 /-- **The even bench errs less exactly where the status quo deserves favour.** For `0 < q < 1`, the even bench with
 the status-quo rule has a strictly lower expected loss than the odd bench one smaller exactly when wrongly changing
-weighs more than wrongly keeping (`a < b`); where they weigh alike (`a = b`, the premise of Article K8) it errs exactly
+weighs more than wrongly keeping (`a < b`); where they weigh alike (`a = b`, the premise of Article K11) it errs exactly
 as the odd bench and only costs a judge more. -/
 theorem even_lt_iff {q : ℝ} (h0 : 0 < q) (h1 : q < 1) (m : ℕ) (a b : ℝ) :
     a * (1 - evenChange q m) + b * (1 - evenKeep q m) < (a + b) * (1 - Majority.jury q m) ↔ a < b := by
@@ -546,7 +546,7 @@ theorem evenSQ_util {lO lE : C.Law} (R : Courts.Reform C lO lE) (keep : W.Being 
 
 end EvenBench
 
-/-! ## 4. Unanimity (Articles K8 and K15): vote rules as thresholds -/
+/-! ## 4. Unanimity (Articles K11 and K36): vote rules as thresholds -/
 
 section Unanimity
 
@@ -824,7 +824,7 @@ theorem jury_example :
 
 end Unanimity
 
-/-! ## 5. Debts from negligent harm in insolvency (Articles V53, V55) -/
+/-! ## 5. Debts from negligent harm in insolvency (Articles V149, V151) -/
 
 section NegligentDebt
 
@@ -877,7 +877,7 @@ the utilitarian strictly)** (`Corporations.tortShield_not_justified`, read for d
 discharges them, the injurer chooses the care `xD` that minimizes what its reach `R < h` makes it bear
 (`discharge_underdeters`); every being of `G` bears the social cost of `xD` on average (premise R, reciprocal exposure:
 behind the veil one may be the injurer or its victim, `Corporations.Reciprocal`). Under the law `lX` that excludes them
-(with the insurance of Articles V15 to V17 as the first line), the injurer chooses efficient care (`exclusion_deters`)
+(with the insurance of Articles V58 to V60 as the first line), the injurer chooses efficient care (`exclusion_deters`)
 and every being of `G` bears its social cost for sure (`Corporations.Insured`). If `xD` is not efficient, `lX` is
 superior and `lD` is not justified. -/
 theorem negligentDebt_not_justified {c q : X → ℝ} {h : ℝ} {xD xs : X} {G : Finset W.Being} {lD lX : C.Law}
@@ -910,7 +910,7 @@ theorem negligentDebt_example :
 
 end NegligentDebt
 
-/-! ## 6. The oral hearing (Article K20a(2)): the value of being heard -/
+/-! ## 6. The oral hearing (Article K82(2)): the value of being heard -/
 
 section Hearing
 
@@ -1013,7 +1013,7 @@ theorem prefers_iff : C.Prefers l' l ↔ H.burden ≤ H.worth := by
     exact H.eventually_value_id_sub.mono fun T hT => by linarith
 
 /-- **A hearing worth more than its cost is superior** (every chooser weakly, the utilitarian strictly): Article
-K20a(2)'s test, with the worth counting the value of being heard. -/
+K82(2)'s test, with the worth counting the value of being heard. -/
 theorem superior (h : H.burden < H.worth) : C.Superior l' l :=
   Courts.superior_of_separated H.separated (H.eventually_value_id_sub.mono fun T hT => by linarith)
 

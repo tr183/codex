@@ -14,7 +14,7 @@ WHAT IS DERIVED
    two chances: weak preference each way, and superiority each way (`PairOn.exact`), and the same in copy counts
    (`PairOn.exact_copies`). It extends `Bridges.Shift.prefers_iff_pair` from a shift in every state to a shift on an
    event, which is what a fraud, a duty or a harm that happens only in some states needs.
-3. Fraud and duress on a victim of lower standing (Chapter 3, Article V8(2); section 3). In the states where the
+3. Fraud and duress on a victim of lower standing (Chapter 3, Article V40(2); section 3). In the states where the
    perpetrator `x` is bad, enforcement moves `take` to it and costs the victim `y` the amount `lose ≥ take`. Every
    chooser weakly prefers voidability exactly when `GainCovers` holds (`voidable_prefers_iff`,
    `voidable_prefers_iff_copies`). A fraud in which the victim's loss is less than the perpetrator's gain times the
@@ -28,7 +28,7 @@ WHAT IS DERIVED
    and the loss does not cover the weighted gain, the choosers split and neither law is superior (`fraud_split`): a
    tie-break may choose voidability there. Where the loss covers the weighted gain and the overshoot, voidability is
    superior (`voidable_superior`).
-4. Transfers between beings of different standing (Constitution Art. 7c(5); Chapter 3, Part X and Article V41(3);
+4. Transfers between beings of different standing (Constitution Art. 16(5); Chapter 3, Part X and Article V114(3);
    Chapter 6, Article X13; section 4). Pairs that may change from state to state, any amounts (`PairsW`): every chooser
    weakly prefers the shifted law where in each state `GainCovers` holds with the two chances (`PairsW.prefers`). For a
    transfer `t s ≥ 0` from a payer to a recipient that does not overshoot (the recipient before it no better off than
@@ -39,12 +39,12 @@ WHAT IS DERIVED
    pure transfer is weakly preferred by every chooser: the utilitarian strictly prefers none
    (`transfer_not_prefers_of_chance_lt`, `transfer_not_prefers_copies`); the exact region for fixed amounts is
    `PairOn.exact_copies`, and in `Models.support_results` the choosers split and both laws are justified.
-5. Liability of one copy answering alone (Chapter 3, Article V39(4); section 5). Under premise O
+5. Liability of one copy answering alone (Chapter 3, Article V112(4); section 5). Under premise O
    (`Torts.Compensation`), every chooser weakly prefers liability exactly when the utilitarian does
    (`payer_prefers_iff`); for a payer whose lineage has at least as many copies as each compensated being's, the
    unweighted condition of `Torts.controller_superior` suffices, a fortiori (`copy_payer_superior`).
-6. Shares when a merger is undone and the resulting beings' standings differ (Chapter 3, Article V42(3);
-   Constitution Art. 3a(3); section 6). Divisions `0 ≤ x ≤ e` of an estate `e` between `a` (at `ua + x`) and `d` (at
+6. Shares when a merger is undone and the resulting beings' standings differ (Chapter 3, Article V115(3);
+   Constitution Art. 6(3); section 6). Divisions `0 ≤ x ≤ e` of an estate `e` between `a` (at `ua + x`) and `d` (at
    `ud + e − x`), `a` of strictly greater standing: moving toward `a` while `a` stays no higher than `d` was is
    superior (`division_superior`); if `a` is already no lower than `d`, no other division is superior
    (`division_unbeaten`). So the divisions no other division beats are exactly those that leave the being of greater
@@ -242,7 +242,7 @@ theorem PairOn.exact_copies (h : PairOn C l l' E a d ba bd f c) (ha : W.kind a �
 
 end PairOn
 
-/-! ## 3. Fraud and duress on a victim of lower standing (Chapter 3, Article V8(2)) -/
+/-! ## 3. Fraud and duress on a victim of lower standing (Chapter 3, Article V40(2)) -/
 
 section Fraud
 
@@ -543,7 +543,7 @@ theorem transfer_not_prefers_copies (h : Transfer C lN lS p r t) (hp : W.kind p 
 
 end Transfers
 
-/-! ## 5. Liability of one copy answering alone (Chapter 3, Article V39(4)) -/
+/-! ## 5. Liability of one copy answering alone (Chapter 3, Article V112(4)) -/
 
 section Liability
 
@@ -592,7 +592,7 @@ theorem copy_payer_superior (hC : Torts.Compensation C l l' k R y d) (hk : W.kin
 
 end Liability
 
-/-! ## 6. Shares when a merger is undone (Chapter 3, Article V42(3); Constitution Art. 3a(3)) -/
+/-! ## 6. Shares when a merger is undone (Chapter 3, Article V115(3); Constitution Art. 6(3)) -/
 
 section Division
 

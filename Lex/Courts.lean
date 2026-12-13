@@ -2484,7 +2484,7 @@ variable {W : World} {C : Contract W}
 
 /-- **Holders bad together concur as one.** If two beings turn bad in exactly the same states (one lineage, one
 controller, an associate acting for the holder, or the holder itself), the chance that both are bad is the chance
-that one is: requiring the second's concurrence prevents nothing (Const. Art. 25(3), 30e). -/
+that one is: requiring the second's concurrence prevents nothing (Const. Art. 67(3), 79). -/
 theorem together_mass {a b : W.Being} (h : ∀ s, C.bad s a ↔ C.bad s b) (x : W.Being) :
     mass C (fun s _ => C.bad s a ∧ C.bad s b) x = mass C (fun s _ => C.bad s a) x := by
   unfold mass

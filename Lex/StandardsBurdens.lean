@@ -5,7 +5,7 @@ Every result is in the general axiom system (`Contract`, every increasing concav
 (a statement on real numbers). Models show the hypotheses are not vacuous.
 
 (1) The floor and the ceiling of the standard of proof with deterrence (Chapter 4, Article R3; Chapter 2, Article
-K15(4)). On Lex.Criminal's `DeterCase`, two rules of decision compared exactly, with no first-order approximation:
+K36(4)). On Lex.Criminal's `DeterCase`, two rules of decision compared exactly, with no first-order approximation:
 the worth of one rule over another, to every chooser, is the value of the crime it prevents (weighted by the chance
 of being the victim) less the value of the convictions it adds (weighted by the chance of being the offender)
 (`delta_eq`). Where the sanction is the more severe loss (`SanctionSevere`), a justified law adds no convictions whose
@@ -14,7 +14,7 @@ with deterrence is a floor for every justified law. Where the harm is the more s
 Article R2(2)(b)), it is a ceiling instead (`ceiling`, `ceiling_not_justified`). Neither needs the premise that the
 rule creates no crime. Model: `floor_model`.
 
-(2) The fine to the victim with a standard of proof, in one model (Articles R2, R4(6); Courts K16(3)(a)). `FineCase`:
+(2) The fine to the victim with a standard of proof, in one model (Articles R2, R4(6); Courts K44(3)(a)). `FineCase`:
 fines that all deter alike (premise I), a fixed standard of proof that convicts some innocents, the fine paid to the
 victim only for a crime and only up to half the harm. The fine of R4(6), the smaller of the offender's means and half
 the harm, is justified wherever some crime is committed and punished (`fine_justified`). Where some innocent is
@@ -23,7 +23,7 @@ R4(6) and does not require it; and where no crime is ever committed and punished
 convicted, the raised fine is not justified (`fine_not_justified_of_full_deterrence`). Model: `fine_model` (both
 fines justified, and different).
 
-(3) The burden on a justifying defence (Courts K16d(5); Chapter 4, Article R25). Where exactly one of two actors was
+(3) The burden on a justifying defence (Courts K48(5); Chapter 4, Article R25). Where exactly one of two actors was
 the aggressor, G2 makes the two accusations equally likely (`PV_eq_PN_of_one_aggressor`), so Lex.Evidence's
 `Burden` puts the burden of production on neither: neither allocation is superior (`no_burden_of_balanced`), both are
 justified (`both_justified_of_balanced`). Model: `defence_model`. The burden of persuasion then follows from the
@@ -33,17 +33,17 @@ law acquits on it where a wrongful conviction is the more severe loss and costs 
 (`balanced_acquits`), and convicts where the opposite holds (`balanced_convicts`); for the utilitarian that comparison
 is between the weighted harm and twice the weighted sanction (`cost₂_lt_cost₁_id_iff`).
 
-(4) The standard for a claim of incapacity (Courts K16a(4); clean). Excusing on evidence gains exactly when the
+(4) The standard for a claim of incapacity (Courts K45(4); clean). Excusing on evidence gains exactly when the
 posterior chance of incapacity exceeds `cE / (cE + cP)` (`incapacity_standard`), above one half exactly when excusing a
 capable being costs more than punishing an incapable one (`incapacity_standard_gt_half_iff`).
 
-(5) Who proves that a term could not be read (Chapter 3, Article V9). `BurdenK`: Lex.Evidence's `Burden` with unequal
+(5) Who proves that a term could not be read (Chapter 3, Article V43). `BurdenK`: Lex.Evidence's `Burden` with unequal
 costs of proof. The burden goes on the defendant for every chooser where its proof costs no more and the claim is no
 less likely, the utilitarian strictly preferring it (`BurdenK.superior_onDefendant`); the utilitarian's preference is
 exactly `kD · PN < kC · PV` (`BurdenK.util_delta_pos_iff`); the mirror case `BurdenK.superior_onClaimant`.
 
-(6) No incapacitating measure beyond announced criteria (Const. Art. 11; Chapter 4, Article R19(4); Courts
-K16(3)(b)). An ex post designation of whom to incapacitate is an exception held by an official who may be bad (the
+(6) No incapacitating measure beyond announced criteria (Const. Art. 32; Chapter 4, Article R19(4); Courts
+K44(3)(b)). An ex post designation of whom to incapacitate is an exception held by an official who may be bad (the
 core's `Contract.Exception`). Announced criteria are superior for every chooser where the designator's chance of being
 bad exceeds `h / (h + A)` (`announced_incapacitation_superior`), and the utilitarian prefers them exactly when the
 expected abuse exceeds the expected honest gain (`announced_incapacitation_util_iff`); under G3 the derivation reaches
@@ -124,7 +124,7 @@ theorem lossA_id : lossA D id = D.pen := by simp [lossA]
 
 theorem lossV_id : lossV D id = D.harm := by simp [lossV]
 
-/-- **The floor of the standard of proof with deterrence** (every chooser; Article R3, Courts K15(4)). Where the
+/-- **The floor of the standard of proof with deterrence** (every chooser; Article R3, Courts K36(4)). Where the
 sanction is the more severe loss, take a rule `r` and a rule `r'` that convicts less (in chance). If the utilitarian
 strictly prefers `r'` (the convictions `r` adds cost, in weighted sanctions, more than the crime they prevent, in
 weighted harm), then `r'` is superior to `r`: every chooser weakly prefers it. The utilitarian's own threshold with
@@ -573,7 +573,7 @@ end Defence
 
 /-! ## 4. The standard for a claim of incapacity (clean) -/
 
-/-- **The standard to which incapacity must be proved** (clean; Courts K16a(4)). With a positive cost `cP` of
+/-- **The standard to which incapacity must be proved** (clean; Courts K45(4)). With a positive cost `cP` of
 punishing a being that lacked capacity (a sanction that deters nothing) and a positive cost `cE` of excusing a capable
 being (the deterrence lost to feigning, Lex.Defences), excusing on evidence seen with an incapable being with chance
 `pInc` and with a capable one with chance `pCap` gains exactly when the posterior chance of incapacity exceeds
@@ -658,7 +658,7 @@ open Classical in
 /-- **The burden on the party that proves more cheaply** (every chooser weakly, the utilitarian strictly). Where the
 defendant's proof costs no more than the claimant's and the claim is no less likely valid than not, with the
 utilitarian's expected cost of proof strictly lower (`kD · PN < kC · PV`), the burden on the defendant is superior.
-For Chapter 3, Article V9: the claim that the reader could not read a term, the drafter (which chose the form and can
+For Chapter 3, Article V43: the claim that the reader could not read a term, the drafter (which chose the form and can
 keep a record that the term was put before the reader) the defendant. -/
 theorem superior_onDefendant (hk : B.kD ≤ B.kC) (hp : B.PN ≤ B.PV) (hu : B.kD * B.PN < B.kC * B.PV) :
     C.Superior B.onDefendant B.onClaimant := by
@@ -720,8 +720,8 @@ section Announced
 
 variable {W : World} {C : Contract W}
 
-/-- **Announced criteria beat ex post designation** (every chooser; Const. Art. 11 for measures that incapacitate,
-Chapter 4, Article R19(4), Courts K16(3)(b)). Let `lDes` let the official `o` designate after the act whom to
+/-- **Announced criteria beat ex post designation** (every chooser; Const. Art. 32 for measures that incapacitate,
+Chapter 4, Article R19(4), Courts K44(3)(b)). Let `lDes` let the official `o` designate after the act whom to
 incapacitate, and `lAnn` incapacitate only on criteria announced in advance; the two differ only for the beings of
 `G`. A bad official designates for malice (net loss `A > 0`); a good one designates more accurately than the criteria,
 gaining at most `h ≥ 0` in each state in which it is good (`Contract.Exception`). Where the losses are deep (the move
@@ -752,7 +752,7 @@ theorem announced_incapacitation_util_iff {lDes lAnn : C.Law} {o : W.Being} {G :
 
 /-- **Under G3 the derivation needs abuse above the honest gain** (general axiom system). Where bad actors are a
 minority and the abuse `A` is at most the honest gain per good state `h`, the bound of
-`announced_incapacitation_superior` fails for every actor: Const. Art. 11 for incapacitating measures is derived
+`announced_incapacitation_superior` fails for every actor: Const. Art. 32 for incapacitating measures is derived
 under G3 only where a bad designator's abuse exceeds what an honest one gains over the announced criteria. -/
 theorem announced_incapacitation_G3 (hG : BadMinority C) {o : W.Being} (ho : W.actor o) {h A : ℝ} (h0 : 0 ≤ h)
     (hA : 0 < A) (hle : A ≤ h) : ¬ (h / (h + A) < Contract.pBad C o / Contract.mass C) :=

@@ -68,12 +68,12 @@ result about lotteries below is a result about `Contract.Superior` and `Contract
   (`verification_every_chooser`). Otherwise the maximin chooser prefers prohibition (`prohibition_maximin`), and with
   only the two laws both are justified (`verification_prohibition_open`). The utilitarian prefers verification iff it
   detects misuse with chance at least `1 - (V - c) / (π H)` (`detects_enough_iff`).
-* The cascade settles the open case. Its freedom step (step 1, after step 0, protection from suffering) is
+* The cascade settles the open case. Its freedom step (step 2, after step 1, protection from suffering) is
   the ex ante weighing in its strict form, "in doubt, freedom" (`Contract.WeighedFreedomStrict`: a curtailment stands
   only if the protection of others strictly exceeds the freedom's value). A prohibition whose lift is verification
   fails it as soon as the utilitarian weakly prefers verification (`prohibition_fails_weighing_strict`; when it
   strictly prefers it, the prohibition fails the weak weighing too, `prohibition_fails_weighing`), and is then not in
-  the cascade's admissible set whenever some law left by step 0 passes the freedom step (`not_mem_cascade`,
+  the cascade's admissible set whenever some law left by step 1 passes the freedom step (`not_mem_cascade`,
   `not_mem_cascade_strict`, `prohibition_out_of_cascade`, and at a tie `prohibition_out_of_cascade_of_le`). An
   ordinary control fails the freedom step in the same way (`ordinary_control_fails_weighing`,
   `ordinary_control_fails_weighing_strict`).
@@ -117,7 +117,7 @@ progressive and regressive cost), V (verification against prohibition), D (kind-
    `Lex.Concentration` and `Lex.Catastrophe` for the computational domain (its cautious end under A, F, T⁺).
 
 **Suggested priority rule.** None above the veil. Below it, the existing cascade suffices; as a tie-break within it
-(step 3, equal rights), controls attach to capabilities, never to kinds of being, and among justified controls prefer
+(step 4, equal rights), controls attach to capabilities, never to kinds of being, and among justified controls prefer
 verification of use at a bottleneck, by an independently chosen holder, to prohibition or to control of users. Reason:
 each is what the derivations select wherever the veil decides (`verification_paretoBetter`, `bottleneck_superior`,
 `verifier_superior`, `capability_rule_superior`), and it never overrides the veil.
@@ -909,9 +909,9 @@ theorem prohibition_fails_weighing_strict (I : Institutions C) {lP lV : C.Law} {
   have h3 := value_le_judged I.competent lP lV b T
   linarith
 
-/-- **(c) A law that fails the freedom step is not kept by the cascade**, whenever some law left by step 0
+/-- **(c) A law that fails the freedom step is not kept by the cascade**, whenever some law left by step 1
 (protection from suffering, `Contract.cascadeSuffering`) passes it. The cascade's freedom step is the strict
-weighing (`Contract.WeighedFreedomStrict`) applied to what step 0 leaves (`Contract.cascade_freedom`). -/
+weighing (`Contract.WeighedFreedomStrict`) applied to what step 1 leaves (`Contract.cascade_freedom`). -/
 theorem not_mem_cascade_strict (I : Institutions C) (t : ℝ) {l : C.Law}
     (hfail : ¬ Contract.WeighedFreedomStrict C I.competent I.lift l)
     (hpass : ∃ l' ∈ Contract.cascadeSuffering C, Contract.WeighedFreedomStrict C I.competent I.lift l') :
@@ -919,7 +919,7 @@ theorem not_mem_cascade_strict (I : Institutions C) (t : ℝ) {l : C.Law}
   fun hl => hfail (Contract.cascade_freedom hpass hl)
 
 /-- **(c) A law that fails the ex ante weighing, even in its weak form, is not kept by the cascade**, whenever some
-law left by step 0 (`Contract.cascadeSuffering`) passes the cascade's freedom step (the strict weighing). A law that
+law left by step 1 (`Contract.cascadeSuffering`) passes the cascade's freedom step (the strict weighing). A law that
 fails the weak weighing fails the strict one too (`Contract.WeighedFreedomStrict.weighed`). -/
 theorem not_mem_cascade (I : Institutions C) (t : ℝ) {l : C.Law}
     (hfail : ¬ Contract.WeighedFreedom C I.competent I.lift l)
@@ -931,7 +931,7 @@ theorem not_mem_cascade (I : Institutions C) (t : ℝ) {l : C.Law}
 out of the cascade.** Let prohibition give every position `v - V`, and leaky verification `v - c`, or `v - H` when a
 misuse slips past it (premise X, chance `p`, progressive cost). If prohibition curtails the liberty `x` of `b`,
 lifting it gives verification, and verification's expected loss is at most the capability's value,
-`(1 - p) c + p H ≤ V`, then prohibition is not in the cascade's admissible set, whenever some law left by step 0
+`(1 - p) c + p H ≤ V`, then prohibition is not in the cascade's admissible set, whenever some law left by step 1
 passes the freedom step. At a tie the strict weighing of the freedom step goes to freedom. -/
 theorem prohibition_out_of_cascade_of_le (E : Concentration.Exposure C) (I : Institutions C) (t : ℝ)
     {lP lV : C.Law} {v V H c : ℝ} (hP : ∀ s b, C.welfare lP s b = v - V) (hV : E.Gives lV (v - c) (v - H))
@@ -949,7 +949,7 @@ theorem prohibition_out_of_cascade_of_le (E : Concentration.Exposure C) (I : Ins
 position `v - V`, and leaky verification `v - c`, or `v - H` when a misuse slips past it (premise X, chance `p`,
 progressive cost). If prohibition curtails the liberty `x` of `b`, lifting it gives verification, and verification's
 expected loss is below the capability's value, `(1 - p) c + p H < V` (detection above the threshold of
-`detects_enough_iff`), then prohibition is not in the cascade's admissible set, whenever some law left by step 0
+`detects_enough_iff`), then prohibition is not in the cascade's admissible set, whenever some law left by step 1
 (`Contract.cascadeSuffering`) passes the freedom step (the strict weighing). This holds even where the veil alone
 leaves both justified (`verification_prohibition_open`). -/
 theorem prohibition_out_of_cascade (E : Concentration.Exposure C) (I : Institutions C) (t : ℝ) {lP lV : C.Law}

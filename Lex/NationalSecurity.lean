@@ -14,7 +14,7 @@ model `Worlds.NonRivalW`) and `Lex.FederalCourts` (the court-reform lemmas are t
 `Courts.Reform.*`; it brings `Lex.ThreeActors` with the court model `Courts3` (G3) and `Lex.Courts` (`Reform`,
 `insulation_superior`)); and `Lex.Policing` (core). Cited, not imported: Lex.AIGovernance (information hazards, AG5; export controls
 binding own holders, AG6), Lex.Administration (access to records, `disclosure_superior`; reasons, `reasons_superior`;
-liability of the polity, `personal_liability_shortfall`), Lex.Accountability (Const. Art 35: `sunset_optimal`,
+liability of the polity, `personal_liability_shortfall`), Lex.Accountability (Const. Art 102: `sunset_optimal`,
 `renew_by_other_iff`), Lex.Policing (`warrant_superior`, `warrant_lapses`; imported for
 `abuse_deterred_iff`), Lex.Evidence
 (`Verdicts.privilege_superior`), Lex.Defence (civilian control), Lex.WarLaw (command responsibility), Lex.Peace
@@ -80,7 +80,7 @@ DERIVED.
      is not justified (`command_court_not_justified`).
  (b) Civil offences of soldiers at home go to the ordinary courts: with command influence `β > 0` and no extra cost of
      the ordinary court, it errs strictly less (`civil_court_at_home`). Courts-martial only where no ordinary court
-     reaches (deployment abroad), with K4–K7's independence.
+     reaches (deployment abroad), with K5–K9's independence.
  (c) Service offences only as harms to others: a disciplinary offence whose conduct harms no other being is beaten by
      the law without it (`harmless_offence_not_justified`, Pareto; Criminal R1). Desertion: a sanction set at the harm
      over the detection chance deters exactly the desertions that cost more than they are worth to the deserter
@@ -93,7 +93,7 @@ DERIVED.
      or blocks one harmless one (a foreign buyer of a non-critical asset, `screen_lt_of_blocked`). In the veil, under
      Lex.EqualRights' premise: a screen withholding the right to acquire from a being as capable as one it lets acquire
      is not justified (`nationality_screen_not_justified`, every chooser). The screen binds own holders alike (AG6).
- (b) Emergency economic powers are Art 35 emergency powers. Exercised by the executive alone, an emergency is worth
+ (b) Emergency economic powers are Art 102 emergency powers. Exercised by the executive alone, an emergency is worth
      `(1 − p) G − p H` (G the gain of a genuine emergency, H the harm of a pretext); with renewal after a fraction `θ`
      of its course only by an independently chosen legislature, `p (1 − p)(1 − θ)(H − G)` more (`renewed_sub_solo`):
      renewal by another office pays exactly where `G < H` (`renewal_pays_iff`).
@@ -459,7 +459,7 @@ theorem renewed_sub_solo (p θ G H : ℝ) : renewed p θ G H - solo p G H = p * 
   unfold renewed solo; ring
 
 /-- **Renewal by another office pays exactly where a pretext harms more than a genuine emergency gains** (clean;
-Const. Art 35(4) for emergency economic powers): with `0 < p < 1` and `θ < 1`. -/
+Const. Art 102(4) for emergency economic powers): with `0 < p < 1` and `θ < 1`. -/
 theorem renewal_pays_iff {p θ G H : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hθ : θ < 1) :
     solo p G H < renewed p θ G H ↔ G < H := by
   have hk : 0 < p * (1 - p) * (1 - θ) := mul_pos (mul_pos hp0 (by linarith)) (by linarith)

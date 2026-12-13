@@ -36,7 +36,7 @@ WHAT IS DERIVED
    `office_choice_efficient`).
 3. Wrongful conviction and the standard of proof (003.33). Compensation from payers no worse off than the innocent
    convicted never raises any chooser's threshold of proof (`compThr_le`, every chooser), leaves the utilitarian's
-   (the code's `t*`, Courts K15) unchanged (`compThr_id`), and lowers a cautious chooser's to that of a smaller sanction
+   (the code's `t*`, Courts K36) unchanged (`compThr_id`), and lowers a cautious chooser's to that of a smaller sanction
    (`compThr_min`); with poorer payers it can raise it (`compThr_needed`). Compensation does not license a lower
    standard of proof.
 4. Access to records and reasons (002.27). Disclosure of acts and documents, as a reform under which a wrong goes ahead
@@ -46,7 +46,7 @@ WHAT IS DERIVED
    secrecy is justified (`secrecy_justified`). Reasons raise the value of review, `e r − (1 − e) e'`
    (`reasons_raise_review`, strictly `reasons_raise_review_strict`), and a duty to give them is superior where worth its
    cost (`reasons_superior`).
-5. Standing for review (Courts K18, "who may bring a case"). A being the act does not affect sues only from malice
+5. Standing for review (Courts K75, "who may bring a case"). A being the act does not affect sues only from malice
    (`unaffected_good_no_suit`, I and G); the affected sue where their stake exceeds their cost (`affected_sues`); a
    diffuse harm is brought by no one affected (`diffuse_no_suit`) but by an association or trustee
    (`association_sues`). Popular standing is not justified where the affected and their associations bring every suit
@@ -113,7 +113,7 @@ NOT DERIVABLE, AND THE RANK (no rule is added above the veil)
 - Where a measure is neither separated nor compensated (a disclosure whose privacy cost falls on a being poorer than
   those it protects; rules against discretion in the band where the utilitarian prefers discretion and a cautious
   chooser the sure cost of the rule), the choosers split; the utilitarian's expected-cost test is the DEFAULT, as in
-  Const. Arts. 15(5), M2 and M3.
+  Const. Arts. 45(5), M2 and M3.
 - Without transfers (TU), the Niskanen and contracting-out verdicts are the utilitarian's only.
 
 CHOICES MADE
@@ -121,7 +121,7 @@ AD1 compensation for an established honest error of any office, from general rev
 finding; AD2 the office's budget bears the share of the compensation equal to the share of the value its budget
 reflects (DEFAULT); AD3 the polity liable first for wrongful acts, with recourse against the official; AD4 records of
 offices open to every being without showing an interest, exceptions case by case under the bar of Const. Art.
-15(5), reasons for every act that affects a being; AD5 standing for every being whose position the act affects, and
+45(5), reasons for every act that affects a being; AD5 standing for every being whose position the act affects, and
 for associations and trustees, no actio popularis; AD6 de novo review on law, the contract and the scope of an office's
 power, deference on facts only to an office shown to err less, capture included; AD7 merit and tenure for posts without
 policy discretion, political appointment only for posts with it, neutrality in office only, budgets set by the
@@ -291,7 +291,7 @@ theorem compThr_le {φ : ℝ → ℝ} (hφ : Chooser φ) {χA χV wA wP wV c k h
 
 /-- **The utilitarian's threshold is unchanged** (utilitarian, exact): moving `k` of the innocent's loss to payers of
 equal weight leaves `χA c / (χV h)` as it was. Compensation does not license a lower standard of proof in the code
-(Courts K15, whose `t*` is the utilitarian's); it lowers only the cautious choosers' thresholds, and those only toward
+(Courts K36, whose `t*` is the utilitarian's); it lowers only the cautious choosers' thresholds, and those only toward
 it. -/
 theorem compThr_id (χA χV wA wP wV c k h : ℝ) :
     compThr id χA χV wA wP wV c k h = DueProcess.measureThr id χA χV wA wV c h := by
@@ -350,7 +350,7 @@ theorem disclosure_superior {lS lD : C.Law} (R : Courts.Reform C lS lD) {det : C
 /-- **The exception for privacy and security** (002.27 (a); the utilitarian rejects, whoever pays). Count among the
 payers of the disclosure the being whose private data it exposes, or those a security interest protects, with their
 expected loss in its cost. Where that cost exceeds the harm detection prevents, disclosure is not superior: the bar is
-the one of Const. Art. 15(5) for disclosure without consent. -/
+the one of Const. Art. 45(5) for disclosure without consent. -/
 theorem privacy_exception {lS lD : C.Law} (R : Courts.Reform C lS lD) (h : R.gain < R.burden) :
     ¬ C.Superior lD lS :=
   R.not_superior h
@@ -400,7 +400,7 @@ theorem reasons_superior {l l' : C.Law} (R : Courts.Reform C l l') (hp : R.Progr
 
 end Information
 
-/-! ## 5. Standing for review (Courts K18: who may bring a case) -/
+/-! ## 5. Standing for review (Courts K75: who may bring a case) -/
 
 section Standing
 

@@ -1,7 +1,7 @@
 /-
 Lex.ConstPremises: four premises of the constitutional chapter made theorems of the veil. Imports only core modules.
 
-1. Article 19b(2), the ban on buying and selling votes (`VoteMarket`). A vote market is the ban law changed, in the
+1. Article 58(2), the ban on buying and selling votes (`VoteMarket`). A vote market is the ban law changed, in the
    states in which a buyer buys, by the purchase: the buyer gains `G` and pays `price` to each of `k` sellers; every
    one of the `n` voters the measure reaches loses `h`. Each seller is paid for its own loss only, so the change in
    total is `G - n h` whatever the price (`VoteMarket.inner`, `VoteMarket.netGain_eq`). Hence:
@@ -16,21 +16,21 @@ Lex.ConstPremises: four premises of the constitutional chapter made theorems of 
    - the distributional premise is needed: where the buyer is poorer than those the measure harms, the market is
      justified although the utilitarian prefers the ban (`Models.poor_buyer`); where it holds the ban is superior
      (`Models.rich_buyer`).
-2. Article 15a(2), neutrality's second ground. An established belief gives the office that applies it a stake in a
+2. Article 46(2), neutrality's second ground. An established belief gives the office that applies it a stake in a
    contested belief; a selfish holder for whom ruling for the established side pays more than ruling on the merits
    does not rule on the merits (premise I1: `stake_bends_ruling`). Where in the share `β` of the cases the holder so
    decides, separating the office from the belief brings the rate of wrong decisions from `e₀ + β (1 - e₀)` to `e₀`;
    under progressive funding separation is superior when its cost is below `β (1 - e₀)` times the stake, preferred by
    every chooser exactly when its cost is at most that, and never superior when it costs more
    (`separation_superior`, `separation_prefers_iff`, `separation_not_superior`, `establishment_not_justified`).
-3. Article 20, the limit (a floor that cannot reach every harm). Two laws that each give every being one of the same
+3. Article 59, the limit (a floor that cannot reach every harm). Two laws that each give every being one of the same
    two outcomes (a harmful proposal passes or it does not), on different events, are ranked by the chance of the
    event alone, for every chooser, when the veil rejects the proposal (`superior_iff_twoOutcome`,
    `rejects_of_sorted`). So, in the guardianship class of Lex.Representation, the checked trustee is superior to a
    floor that misses the harm with chance `m` exactly when the trustee is bad with a smaller chance `q < m`, and the
    imperfect floor is superior exactly when `m < q`; at `m = q` neither is (`checked_vs_imperfect_floor`,
    `imperfect_floor_vs_checked`). Model: `Models.guard_model`.
-4. Article 21(5) over an unbounded horizon. If every later generation has an individual, a repeal that costs every
+4. Article 60(5) over an unbounded horizon. If every later generation has an individual, a repeal that costs every
    later individual at least `F > 0`, leaves no later being better off and is regressive (the later generations no
    better off than those who gain), is rejected for every chooser, whatever it gives the present and however that
    gain is spread (`unamendable_unbounded`, `repeal_not_justified`); the weight of the later individuals grows without
@@ -88,7 +88,7 @@ theorem sum_ite_evMass (E : C.State → Prop) (K : ℝ) :
   refine Finset.sum_congr rfl fun s _ => ?_
   split_ifs <;> ring
 
-/-! ## 1. Article 19b(2): the vote market -/
+/-! ## 1. Article 58(2): the vote market -/
 
 open Classical in
 /-- **A vote market against its ban.** The market law `lM` is the ban law `lB` changed, in the states `buys` in which
@@ -173,7 +173,7 @@ theorem netGain_neg (hloss : M.G < M.voters.card * M.h) (hbuy : ∃ s, M.buys s)
     rw [hT]
     exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg M.c_pos (by linarith)) (evMass_pos hbuy)
 
-/-- **The utilitarian strictly prefers the ban (Article 19b(2)), with no premise on who gains.** If the purchased
+/-- **The utilitarian strictly prefers the ban (Article 58(2)), with no premise on who gains.** If the purchased
 measure costs the voters more in total than it gives the buyer (`G < n h`) and a purchase has positive chance, the
 utilitarian chooser values the ban above the market over every long enough horizon. -/
 theorem util_prefers_ban (hloss : M.G < M.voters.card * M.h) (hbuy : ∃ s, M.buys s) :
@@ -182,12 +182,12 @@ theorem util_prefers_ban (hloss : M.G < M.voters.card * M.h) (hbuy : ∃ s, M.bu
     have := Contract.value_id_sub (C := C) lM lB T
     linarith
 
-/-- **The market is never superior to the ban** (Article 19b(2)) when the measure's total effect is negative. -/
+/-- **The market is never superior to the ban** (Article 58(2)) when the measure's total effect is negative. -/
 theorem market_not_superior (hloss : M.G < M.voters.card * M.h) (hbuy : ∃ s, M.buys s) :
     ¬ C.Superior lM lB :=
   Contract.not_superior_of_lt chooser_id (M.util_prefers_ban hloss hbuy)
 
-/-- **The ban is superior, for every chooser (Article 19b(2)).** If moving from the ban to the market is regressive at
+/-- **The ban is superior, for every chooser (Article 58(2)).** If moving from the ban to the market is regressive at
 some level `m` (those the purchased measure harms are no better off than the buyer and the sellers who gain), the
 measure's total effect is negative (`G < n h`) and a purchase has positive chance, every chooser weakly prefers the
 ban and the utilitarian strictly. -/
@@ -196,7 +196,7 @@ theorem ban_superior {m : ℝ} (hR : Contract.Regressive C lM lB m) (hloss : M.G
   ⟨Contract.prefers_of_regressive hR ((M.netGain_neg hloss hbuy).mono fun _ h => h.le), id, chooser_id,
     M.util_prefers_ban hloss hbuy⟩
 
-/-- **The vote market is not justified** where the ban is feasible (Article 19b(2), every chooser, under the premises
+/-- **The vote market is not justified** where the ban is feasible (Article 58(2), every chooser, under the premises
 of `ban_superior`). -/
 theorem market_not_justified (hB : lB ∈ C.feasible) {m : ℝ} (hR : Contract.Regressive C lM lB m)
     (hloss : M.G < M.voters.card * M.h) (hbuy : ∃ s, M.buys s) : ¬ C.Justified lM :=
@@ -258,16 +258,16 @@ theorem voluntary_yet_harmful (hp : M.price = M.h) (hk : M.sellers.card < M.vote
 
 end VoteMarket
 
-/-! ## 2. Article 15a(2): an established belief gives an office a stake -/
+/-! ## 2. Article 46(2): an established belief gives an office a stake -/
 
 /-- **A stake bends the ruling (premise I1).** Under an establishment, a selfish holder of an office for whom ruling
-for the established belief pays more than ruling on the merits does not rule on the merits (Article 15a(2)). -/
+for the established belief pays more than ruling on the merits does not rule on the merits (Article 46(2)). -/
 theorem stake_bends_ruling {l : C.Law} {s : C.State} {j : W.Being} (hj : W.actor j) (hs : C.selfish s j)
     {merits favour : C.Action} (hlt : C.payoffIf l s j merits < C.payoffIf l s j favour) :
     C.act l s j ≠ merits :=
   Contract.act_ne_of_lt hj hs hlt
 
-/-- **Separation of office and belief, for every chooser (Article 15a(2)).** Under the establishment `l` the office
+/-- **Separation of office and belief, for every chooser (Article 46(2)).** Under the establishment `l` the office
 decides wrongly at the base rate `e₀` and also in the share `β` of the remaining cases in which the established side
 is in the wrong and the holder follows its stake (`stake_bends_ruling`); the separated law `l'` removes the stake and
 brings the rate to `e₀`. Under progressive funding, separation is superior when its cost is below `β (1 - e₀)` times
@@ -279,7 +279,7 @@ theorem separation_superior {l l' : C.Law} (R : Courts.Reform C l l') (hp : R.Pr
     (hlt : R.burden < β * (1 - e₀) * R.stake case) : C.Superior l' l :=
   Courts.insulation_superior R hp hc hβ he₀ h hlt
 
-/-- **The exact condition (Article 15a(2)).** Under progressive funding every chooser weakly prefers separation
+/-- **The exact condition (Article 46(2)).** Under progressive funding every chooser weakly prefers separation
 exactly when its cost is at most `β (1 - e₀)` times the stake. -/
 theorem separation_prefers_iff {l l' : C.Law} (R : Courts.Reform C l l') (hp : R.Progressive)
     {case : W.Being → ℝ} (hc : ∀ b ∈ R.parties, 0 ≤ case b) {e₀ β : ℝ} (hβ : 0 ≤ β) (he₀ : e₀ ≤ 1)
@@ -288,7 +288,7 @@ theorem separation_prefers_iff {l l' : C.Law} (R : Courts.Reform C l l') (hp : R
     C.Prefers l' l ↔ R.burden ≤ β * (1 - e₀) * R.stake case :=
   Courts.insulation_prefers_iff R hp hc hβ he₀ h
 
-/-- **The second ground is conditional (Article 15a(2)).** Where separation costs more than the wrong decisions it
+/-- **The second ground is conditional (Article 46(2)).** Where separation costs more than the wrong decisions it
 prevents, it is not superior, whoever pays. -/
 theorem separation_not_superior {l l' : C.Law} (R : Courts.Reform C l l') {case : W.Being → ℝ} {e₀ β : ℝ}
     (h : ∀ b ∈ R.parties, Courts.mass C R.wrong b = (e₀ + β * (1 - e₀)) * case b ∧
@@ -296,7 +296,7 @@ theorem separation_not_superior {l l' : C.Law} (R : Courts.Reform C l l') {case 
     (hlt : β * (1 - e₀) * R.stake case < R.burden) : ¬ C.Superior l' l :=
   R.not_superior_rates h (by rw [Courts.dependence_rate]; exact hlt)
 
-/-- **The establishment is not justified** where separation is feasible and worth its cost (Article 15a(2)). -/
+/-- **The establishment is not justified** where separation is feasible and worth its cost (Article 46(2)). -/
 theorem establishment_not_justified {l l' : C.Law} (hl' : l' ∈ C.feasible) (R : Courts.Reform C l l')
     (hp : R.Progressive) {case : W.Being → ℝ} (hc : ∀ b ∈ R.parties, 0 ≤ case b) {e₀ β : ℝ} (hβ : 0 ≤ β)
     (he₀ : e₀ ≤ 1)
@@ -305,7 +305,7 @@ theorem establishment_not_justified {l l' : C.Law} (hl' : l' ∈ C.feasible) (R 
     (hlt : R.burden < β * (1 - e₀) * R.stake case) : ¬ C.Justified l :=
   fun hJ => hJ.2 l' hl' (separation_superior R hp hc hβ he₀ h hlt)
 
-/-! ## 3. Article 20: the checked trustee against a floor that can miss -/
+/-! ## 3. Article 59: the checked trustee against a floor that can miss -/
 
 open Classical in
 /-- **Two outcomes, one event.** Under `l` every being gets `x b` in the states of the event `E` (a harmful proposal
@@ -441,7 +441,7 @@ theorem gap_id_guard (P : W.Being → Prop) (p : Representation.Params) (T : ℕ
 /-- The trustee's weight of being bad is the weight of the event "the trustee is bad". -/
 theorem trusteeBad_eq (τ : W.Being) : Representation.trusteeBad C τ = evMass C (fun s => C.bad s τ) := rfl
 
-/-- **The checked trustee against an imperfect floor (Article 20, every chooser, exact).** In the guardianship class,
+/-- **The checked trustee against an imperfect floor (Article 59, every chooser, exact).** In the guardianship class,
 where the veil rejects `H` (the voters' weighted gain eventually below the represented beings' weighted loss), the
 checked trustee is superior to a floor that misses `H` in the states `miss` exactly when the trustee is bad with a
 smaller chance than the floor misses: `q < m`. -/
@@ -455,7 +455,7 @@ theorem checked_vs_imperfect_floor {P : W.Being → Prop} {τ : W.Being} {p : Re
   rw [trusteeBad_eq]
   exact superior_iff_twoOutcome hF (twoOutcome_checked hK) hr.1 hr.2
 
-/-- **The imperfect floor against the checked trustee (Article 20, every chooser, exact).** Under the same premises,
+/-- **The imperfect floor against the checked trustee (Article 59, every chooser, exact).** Under the same premises,
 the floor is superior exactly when it misses `H` with a smaller chance than the trustee is bad: `m < q`. With
 `m = q` neither is superior; with a floor that never misses (`m = 0`) the floor is superior, as
 `Representation.floor_vs_checked` has it. -/
@@ -469,7 +469,7 @@ theorem imperfect_floor_vs_checked {P : W.Being → Prop} {τ : W.Being} {p : Re
   rw [trusteeBad_eq]
   exact superior_iff_twoOutcome (twoOutcome_checked hK) hF hr.1 hr.2
 
-/-! ## 4. Article 21(5) over an unbounded horizon -/
+/-! ## 4. Article 60(5) over an unbounded horizon -/
 
 open Classical in
 /-- The weight behind the veil of the individuals of the later generations, up to the horizon `T`. -/
@@ -511,14 +511,14 @@ theorem laterHumans_unbounded (hW : Representation.EveryLaterHuman W) (x : ℝ) 
     mul_le_mul_of_nonneg_right (by exact_mod_cast hT) hpos.le
   linarith [hlow T]
 
-/-- **The inequality of Article 21(5) holds at every long enough horizon.** Whatever the most a repeal could give the
+/-- **The inequality of Article 60(5) holds at every long enough horizon.** Whatever the most a repeal could give the
 voters (`b W`), and any harm `F > 0` to each later individual, the later individuals' weight `m` eventually makes
 `m F > b W`. -/
 theorem entrenchment_eventually (hW : Representation.EveryLaterHuman W) {F bW : ℝ} (hF : 0 < F) :
     ∀ᶠ T in atTop, bW < laterHumans C T * F :=
   (laterHumans_unbounded (C := C) hW (bW / F)).mono fun T hT => by rwa [div_lt_iff₀ hF] at hT
 
-/-- **Unamendability over an unbounded horizon (Article 21(5), every chooser).** Let every later generation have an
+/-- **Unamendability over an unbounded horizon (Article 60(5), every chooser).** Let every later generation have an
 individual. A repeal `lR` of the provision kept by `lK` that leaves no being of a later generation better off, costs
 every later individual at least `F > 0` in every state, and is a regressive move (whoever gains sits at or above some
 level `m`, whoever loses at or below it: the later generations are no better off than those who gain) is rejected:
@@ -581,7 +581,7 @@ theorem unamendable_unbounded [Nonempty C.State] {lR lK : C.Law} {m F : ℝ}
   have := hbound T
   nlinarith
 
-/-- **The repeal is not justified** where the provision is feasible (Article 21(5), every chooser, under the premises
+/-- **The repeal is not justified** where the provision is feasible (Article 60(5), every chooser, under the premises
 of `unamendable_unbounded`). -/
 theorem repeal_not_justified [Nonempty C.State] {lR lK : C.Law} {m F : ℝ} (hK : lK ∈ C.feasible)
     (hW : Representation.EveryLaterHuman W) (hR : Contract.Regressive C lR lK m) (hF : 0 < F)

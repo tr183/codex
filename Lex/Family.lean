@@ -14,13 +14,13 @@ first in the cascade, unweighted by standing).
   utilitarian indifferent to a pure transfer); `not_justified_of_pairTotal` (a larger pair total with transfers between
   the two rejects the smaller; every chooser) and `not_superior_of_pairTotal` (without transfers: UTILITARIAN ONLY);
   `noDisapproval`; `protectsExAnte_of_zero`, `not_protectsExAnte_of_spared`, `not_mem_cascadeSuffering`,
-  `not_mem_cascade` (P5 and step 0).
+  `not_mem_cascade` (P5 and step 1).
 - §1 Unions (002.30, 004.65). `Harmless.not_justified`, `Harmless.not_weighedFreedomStrict`: barring a union that harms
   no one outside it beyond disapproval is rejected by the veil and fails the cascade's freedom step, whatever the
   partners' kinds, sexes or number (an individual and an AI: `Small.access_world`; three partners:
   `Small.plural_world`). `equal_shares_superior`: the default for a plural union shares a claim equally among members of
   equal standing. `IncapableUnion.not_justified`: no union with a being that cannot consent (G supplies the bad
-  partner). Where the partner has a gain the veil counts, the veil alone is split, and step 0 of the cascade removes the
+  partner). Where the partner has a gain the veil counts, the veil alone is split, and step 1 of the cascade removes the
   union (`Small.incapable_world`).
 - §2 Divorce (004.66). `peters` (Coase: mutual consent and unilateral divorce end the same unions, the efficient ones,
   where bargaining is free); `mutual_holdout` (a bad spouse blocks efficient divorce under mutual consent);
@@ -28,7 +28,7 @@ first in the cascade, unweighted by standing).
   (with transfers, mutual consent is rejected; every chooser) and `DivorceRules.not_superior` (without: UTILITARIAN
   ONLY). `cohen` and `compensation_required` (exit without compensation expropriates a specific investment;
   compensation is required, every chooser with transfers). `lumpSum`, `maintenance_lumpSum` (maintenance as a share of
-  later income is beaten by the same sum fixed in advance). `no_barred_exit` (Art 7(5): a bar on exit is not justified,
+  later income is beaten by the same sum fixed in advance). `no_barred_exit` (Art 13(5): a bar on exit is not justified,
   breaks the rule against enforced irreversible surrender, and exit with compensation meets it; `Small.barred_world`).
 - §3 Parentage and creation (004.67). `care_choice`, `duty_tracks_dependency` (Pigou: the duty must follow the
   decision and track the dependency); `decider_duty` (the duty of support falls on the being whose choice created the
@@ -57,7 +57,7 @@ and G3):
   `Small.plural_world`, `Small.guardianship_world`); needed (`Small.harm_world`: with a real harm to a third, the bar is
   justified).
 - `IncapableUnion`: consistent (`Small.incapable_world`, `g = 0`); its `no_gain` needed (the same, `g = 10`: the veil
-  justifies both laws; step 0 decides).
+  justifies both laws; step 1 decides).
 - `DivorceRules`: consistent (`Small.divorce_world`); with the transfers premise, consistent with bite
   (`Small.divorce_transfers_world`); transfers needed for every chooser (`Small.divorce_world`: both rules justified).
 - The means condition of `transfer_superior` / `child_support`: consistent and needed (`Small.support_world`).
@@ -74,13 +74,13 @@ and G3):
    unilateral exit with compensation, the utilitarian's choice and every chooser's once terms or insurance can share
    the gain (as `Lex.Contracts` does for expectation damages).
 3. Custody where a parent's stake exceeds the child's: the choosers split (`Small.custody_world`). DEFAULT: the child's
-   interest (Art 7(3): the contract decides for the being that cannot judge its own good).
+   interest (Art 13(3): the contract decides for the being that cannot judge its own good).
 4. The capacity test in the middle band: the choosers split (`test_proxy_split`). DEFAULT: age as a proxy, rebuttable
    by a test at the being's request.
 5. Plural unions: joining requires the consent of every existing member (DEFAULT): a join that lowers an existing
    member's claims is not harmless (`Small.harm_world`), and consent keeps every join within `Harmless`. A copy of a
    lineage of `k` holds `1/k` of a member's default share (A6).
-6. Unions with beings that cannot consent where the partner's gain is counted: no new rule; step 0 of the cascade
+6. Unions with beings that cannot consent where the partner's gain is counted: no new rule; step 1 of the cascade
    (P5 first) removes them (`Small.incapable_world`).
 
 **Choices made**: plural unions follow from the rules above the veil and are
@@ -291,7 +291,7 @@ theorem maintenance_lumpSum {lS lL : C.Law} {x y : W.Being} {τ : ℝ} {wage : C
     have h3 : 0 < τ ^ 2 * wage s ^ 2 / 2 := by positivity
     linarith [hx s]
 
-/-- **(004.66(d)) Exit from a union cannot be barred** (Art 7(5)). A union that binds `y` with no exit at any price
+/-- **(004.66(d)) Exit from a union cannot be barred** (Art 13(5)). A union that binds `y` with no exit at any price
 (`lS`, an irreversible surrender of the liberty `z` to leave), against exit with compensation (`lD`), in the shape of
 `Contracts.Surrender`: the bar is not justified where a bad partner abuses the bound being (every chooser, G); it breaks
 the rule against enforced irreversible surrender; exit with compensation meets the rule; and exit curtails no liberty the
@@ -361,7 +361,7 @@ theorem guardianship_ends {compt : C.State → W.Being → Prop} {lift : C.Law �
   Freedom.not_exAnteFreedom_of_selfRegarding hb hx hf hothers hgain
 
 /-- **(004.67(c), 004.69, 004.71) While a being cannot judge its own good, the contract decides for it**
-(guardianship, Art 7(3); `Freedom.guardianship`). For a ward without capacity in any state (a child, an impaired adult,
+(guardianship, Art 13(3); `Freedom.guardianship`). For a ward without capacity in any state (a child, an impaired adult,
 an AI in training, a copy not yet able to judge), the freedom clause is the veil's own verdict on the lift, and every
 justified law meets it. Competence goes by capacity, never kind (`Freedom.ByCapacity`): nothing here mentions kind. -/
 theorem guardianship_ward {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law}
@@ -390,7 +390,7 @@ the child `c` (of equal chance: two individuals, `Contract.chance_eq_of_human`; 
 `Contract.chance_eq_of_single`) the support `t s ≥ 0`, never so much that the parent ends below where the unsupported
 child was (its means), and in some state a positive amount that leaves the parent at least at the child's new level.
 Then support is superior to none. Nothing here depends on the parents' union: support continues after it ends.
-Where the parents' means do not reach the child's needs, the safety net is the insurer of last resort (C-42). -/
+Where the parents' means do not reach the child's needs, the safety net is the insurer of last resort (C-131). -/
 theorem child_support {lN lS : C.Law} {p c : W.Being} {t : C.State → ℝ} (hpc : p ≠ c)
     (hch : C.chance p = C.chance c)
     (hp : ∀ s, C.welfare lS s p = C.welfare lN s p - t s) (hc : ∀ s, C.welfare lS s c = C.welfare lN s c + t s)
@@ -445,7 +445,7 @@ section Guardianship
 variable {W : World} {C : Contract W}
 
 /-- **(004.71, 004.02(b)) Supported decision before substituted decision.** `lB` substitutes a guardian's decision
-for the ward's, `lS` supports the ward in deciding for itself (Art 7(4)). If supported decision reaches the same
+for the ward's, `lS` supports the ward in deciding for itself (Art 13(4)). If supported decision reaches the same
 protection (nobody else is worse off) and the ward is no worse off in any state and better off in some (its own choice,
 made with help, serves it better by its own lights), then moving to supported decision is a harmless change for the
 ward alone: by `Harmless.not_justified` the substitution is not justified (every chooser), and where supported
@@ -704,13 +704,13 @@ noncomputable def icW (g : ℝ) (l : Bool) (s : S) (b : B) : ℝ :=
 /-- The incapacity world with the adult's gain `g`. -/
 noncomputable abbrev icM (g : ℝ) : Contract world := mk Bool Set.univ (icW g) fun _ _ _ => True
 
-/-- **(004.65(c)) No union with a being that cannot consent: consistent, needed, and step 0 decides.**
+/-- **(004.65(c)) No union with a being that cannot consent: consistent, needed, and step 1 decides.**
 - With no gain to the adult beyond malice (`g = 0`) the premise `IncapableUnion` holds and recognition is not
   justified.
 - With a gain (`g = 10`) the premise's `no_gain` fails, and the veil alone does not decide: both laws are justified (the
   utilitarian prefers recognition, `min (·, 0)` the bar).
-- The cascade's step 0 then decides (protection from suffering first, unweighted by standing):
-  recognition fails P5 ex ante, the bar meets it, so step 0 keeps the bar alone. -/
+- The cascade's step 1 then decides (protection from suffering first, unweighted by standing):
+  recognition fails P5 ex ante, the bar meets it, so step 1 keeps the bar alone. -/
 theorem incapable_world :
     IncapableUnion (icM 0) 0 3 true false ∧ ¬ (icM 0).Justified true ∧
       (icM 10).Justified true ∧ (icM 10).Justified false ∧

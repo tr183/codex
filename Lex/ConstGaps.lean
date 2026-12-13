@@ -2,18 +2,18 @@
 Lex.ConstGaps: results for open points of Chapter 1 (the constitution). Every result is in the general axiom system
 (`Contract`, every increasing concave chooser) or is a model; models show the hypotheses are not vacuous.
 
-1. Animal protection over the whole menu and through the cascade (Article 9g(2)). Where every eligible law that leaves
+1. Animal protection over the whole menu and through the cascade (Article 28(2)). Where every eligible law that leaves
    animals without a protection has a protective version that relieves, for every being in every state, at least the
    concern it costs, and more for some (premise AW), on a finite menu some protective law is justified, no law without
    the protection is, and every law the cascade admits protects (`protection_justified_over_menu`,
    `cascade_protects`).
-2. A panel against a single checker whose stops are not nested (Article 25(4)). Where the act either passes, giving
+2. A panel against a single checker whose stops are not nested (Article 67(4)). Where the act either passes, giving
    every being one outcome, or is stopped, giving it another, and the two checks cost the same, the panel is superior
    to the single checker exactly when the act passes with smaller chance under it, for every chooser, nested or not
    (`panel_superior_iff`); at equal chances neither is (`panel_tie`).
-3. The trustee's veto reviewed by a fallible court (Article 20(4)): a model of `Representation.ReviewedShape` whose
+3. The trustee's veto reviewed by a fallible court (Article 59(4)): a model of `Representation.ReviewedShape` whose
    court errs in some state and is right in another (`Models.reviewed_model`).
-4. The declassification office under G3 (Article 15d): Lex.Checks' two-office model lifted to its G3 form, in which
+4. The declassification office under G3 (Article 49): Lex.Checks' two-office model lifted to its G3 form, in which
    every actor is bad with chance one third; the independent declassifier is superior there and the law without it is
    not justified (`Models.declassifier_model_G3`).
 -/
@@ -26,7 +26,7 @@ open Finset Filter
 
 namespace Lex.ConstGaps
 
-/-! ## 1. Animal protection over the whole menu and through the cascade (Article 9g(2)) -/
+/-! ## 1. Animal protection over the whole menu and through the cascade (Article 28(2)) -/
 
 section Animals
 
@@ -41,7 +41,7 @@ def ProtectsEverywhere (C : Contract W) (unprot : C.Law → Prop) (lift : C.Law 
   ∀ l ∈ C.feasible, unprot l → lift l ∈ C.feasible ∧ HumansOnly.AnimalConcern C (lift l) l (cost l) (concern l) ∧
     (∀ s b, cost l s b ≤ concern l s b) ∧ ∃ s b, cost l s b < concern l s b
 
-/-- **No justified law leaves animals without the protection** (every chooser; Article 9g(2)), under premise AW at
+/-- **No justified law leaves animals without the protection** (every chooser; Article 28(2)), under premise AW at
 every unprotected law. -/
 theorem justified_protects {unprot : C.Law → Prop} {lift : C.Law → C.Law}
     {cost concern : C.Law → C.State → W.Being → ℝ} (h : ProtectsEverywhere C unprot lift cost concern)
@@ -50,7 +50,7 @@ theorem justified_protects {unprot : C.Law → Prop} {lift : C.Law → C.Law}
   obtain ⟨hlift, hAW, hle, hlt⟩ := h l hl.1 hu
   exact HumansOnly.AnimalConcern.unprotected_rejected hAW hlift hle hlt hl
 
-/-- **A protective law is justified over the whole menu** (every chooser; Article 9g(2)). On a finite nonempty menu,
+/-- **A protective law is justified over the whole menu** (every chooser; Article 28(2)). On a finite nonempty menu,
 under premise AW at every unprotected law, some law is justified, and every justified law protects. The comparison with
 the lift alone (`HumansOnly.AnimalConcern.superior`) does not give this: here every eligible law is compared. It does
 not say which protective law, nor at what level: that is the legislature's choice among the justified laws. -/
@@ -61,7 +61,7 @@ theorem protection_justified_over_menu (hfin : C.feasible.Finite) (hne : C.feasi
   obtain ⟨l, hl⟩ := Contract.exists_justified hfin hne
   exact ⟨⟨l, hl, justified_protects h hl⟩, fun _ hl' => justified_protects h hl'⟩
 
-/-- **Through the cascade** (Article 9g(2) with Article 23): on a finite nonempty menu, under premise AW at every
+/-- **Through the cascade** (Article 28(2) with Article 63): on a finite nonempty menu, under premise AW at every
 unprotected law, the cascade admits some law, and every law it admits protects. -/
 theorem cascade_protects (hfin : C.feasible.Finite) (hne : C.feasible.Nonempty) (I : Institutions C)
     (t : ℝ) {unprot : C.Law → Prop} {lift : C.Law → C.Law} {cost concern : C.Law → C.State → W.Being → ℝ}
@@ -71,13 +71,13 @@ theorem cascade_protects (hfin : C.feasible.Finite) (hne : C.feasible.Nonempty) 
 
 end Animals
 
-/-! ## 2. A panel against a single checker, stops not nested (Article 25(4)) -/
+/-! ## 2. A panel against a single checker, stops not nested (Article 67(4)) -/
 
 section Panel
 
 variable {W : World} {C : Contract W}
 
-/-- **A panel against a single checker, nested or not** (every chooser, exact; Article 25(4)). Under the single checker
+/-- **A panel against a single checker, nested or not** (every chooser, exact; Article 67(4)). Under the single checker
 `lS` the act passes in the states `ES`, under the panel `lP` in the states `EP`; neither set need contain the other.
 Where the act passes every being gets `x b`, where it is stopped (or not attempted) `y b`, the same under both laws
 (the two checks cost the same), and passing is a loss for some being and a gain for none. Then the panel is superior
@@ -94,7 +94,7 @@ theorem panel_superior_iff {lS lP : C.Law} {ES EP : C.State → Prop} {x y : W.B
     refine sum_neg' (fun b _ => mul_nonpos_of_nonneg_of_nonpos (C.chance_pos b).le (sub_nonpos.2 (hxy b)))
       ⟨b₀, W.mem_upto.2 hT, mul_neg_of_pos_of_neg (C.chance_pos b₀) (sub_neg.2 hb₀)⟩
 
-/-- **At equal chances neither is superior** (Article 25(4)). -/
+/-- **At equal chances neither is superior** (Article 67(4)). -/
 theorem panel_tie {lS lP : C.Law} {ES EP : C.State → Prop} {x y : W.Being → ℝ}
     (hS : ConstPremises.TwoOutcome C lS ES x y) (hP : ConstPremises.TwoOutcome C lP EP x y)
     (hxy : ∀ b, x b ≤ y b) (hlt : ∃ b, x b < y b) (heq : ConstPremises.evMass C EP = ConstPremises.evMass C ES) :
@@ -142,7 +142,7 @@ noncomputable abbrev specR : Spec worldA where
   persons_equal := (specA 0 le_rfl).persons_equal
   animal_lower := (specA 0 le_rfl).animal_lower
 
-/-- **The trustee's veto reviewed by a fallible court: a model** (Article 20(4)). In model A's world (two voters, a
+/-- **The trustee's veto reviewed by a fallible court: a model** (Article 59(4)). In model A's world (two voters, a
 child, a dolphin, a later individual; the trustee, being 1, bad in state 1), with model A's parameters, the law of
 model R is the checked veto reviewed by a court that errs exactly in state 1: there the bad trustee's obstruction of
 the voters' benefit stands, and the represented beings bear the harmful proposal it let through. The court is right in
@@ -178,7 +178,7 @@ noncomputable abbrev declassG3 : Contract (ThreeActorsII.ext world) :=
   ThreeActorsII.g3 (cm 4 (1 / 2) (by norm_num) (by norm_num) false)
     (cm_half 4 (1 / 2) (by norm_num) (by norm_num) false) 0 rfl (false, false)
 
-/-- **The independent declassifier under G3** (Article 15d). Lex.Checks' two-office model, in which every actor is bad
+/-- **The independent declassifier under G3** (Article 49). Lex.Checks' two-office model, in which every actor is bad
 with chance one half, lifted to its G3 form (a third of the states with a bystander bad in place of the model's actors,
 so each actor is bad with chance one third). There G3 holds, the law with the independent declassification office is
 superior to the law without it (every chooser weakly, the utilitarian strictly), and the law without it is not

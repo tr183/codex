@@ -32,7 +32,7 @@ least `F / κ` holders; `coup_chance_le`, `coup_chance_lt`: if each is bad with 
 minimal set are bad with chance `p ^ m`, below `p` for `m ≥ 2`. `internal_use_not_justified` (`Harms`): the armed forces
 used at home where the police suffice are rejected (a bad commander turns them on the beings they protect).
 
-§2 (002.58(a), C-26) **Deployment by concurrence.** Clean, extending Lex.Peace's licence: a deploying executive is
+§2 (002.58(a), C-68) **Deployment by concurrence.** Clean, extending Lex.Peace's licence: a deploying executive is
 bad with chance `p` (pretext harm `H`), and when good brings the expected net gain `aR`. Alone: `Peace.ivalue p aR H`.
 With prior concurrence of an independently chosen legislature: `prior p aR H D = Peace.concur2 p aR H - D`, `D` the
 cost of waiting. With ex post concurrence (the executive acts, the legislature ends the deployment after a fraction `θ`
@@ -95,7 +95,7 @@ paid force's feasibility and fairness (`SureLoss`'s `cost_le`, `fair`: without t
    other than defence against an attack under way (force is a cautious-cap domain: harm of misuse irreversible,
    Lex.Catastrophe).
 2. Where no paid force of the needed strength is feasible, the draft follows; which draw is a tie under the veil (every
-   permutation of who serves is worth the same to every chooser) and is settled by step 3 of the cascade (equal
+   permutation of who serves is worth the same to every chooser) and is settled by step 4 of the cascade (equal
    rights: a fair draw).
 3. Resistance where review will never come (the usurpers win for good): the clean model's `ρ` is then not small, and
    the choosers split (`Models.review_needed`). DEFAULT: the right as confined (GG 20(4)'s form).
@@ -187,7 +187,7 @@ theorem internal_use_not_justified {k t : W.Being} {lI lP : C.Law} (h : Contract
 
 end Civilian
 
-/-! ## 2. (002.58(a), C-26) Deployment by concurrence -/
+/-! ## 2. (002.58(a), C-68) Deployment by concurrence -/
 
 section Deployment
 

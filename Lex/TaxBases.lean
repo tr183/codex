@@ -13,7 +13,7 @@ WHAT IS DERIVED
    `Contract.Justified.not_past_peak`). `not_justified_of_deadweight` (every chooser, given transfers): a law whose
    group surplus a feasible law beats, differing only in how revenue is raised, is not justified. `RateLaws` and
    `Justified.not_past_peak` (every chooser; no transfers needed, the revenue is paid out): a rate beyond its base's
-   revenue peak is rejected. This is Const. Art. 42(1) as a theorem for any base.
+   revenue peak is rejected. This is Const. Art. 131(1) as a theorem for any base.
 1. The order of many bases (007.02). `exchange_improves`, `equal_marginal_burden` (Ramsey's rule for any finite number
    of bases: at the least total burden the marginal excess burdens are equal); `quad_burden_ge`, `quad_burden_prop`
    (quadratic burdens: the least burden `R²/(2K)`, raised in proportion to each base's inelasticity);
@@ -81,12 +81,12 @@ bad in each of three states): every axiom of `Lex.Axioms` and G3 hold.
 NOT DERIVABLE, AND THE SUGGESTED RANK (all below the veil; no rule is added above it)
 1. The sign of the participation tax below its peak (an in-work credit or a negative income tax): the choosers split
    (`Models.saez_split`). DEFAULT: an in-work credit beside the guaranteed minimum of Article X6.
-2. The top rate below the revenue peak: the legislature, within the bound of Const. Art. 42(1).
+2. The top rate below the revenue peak: the legislature, within the bound of Const. Art. 131(1).
 3. A robot tax while occupations are fixed: the choosers split (`grt_short_run`, `grt_long_run`). DEFAULT: none; a
    temporary one only on evidence, with a sunset.
 4. A corrective excise where some buyers are in passing incapacity: the veil can require one
    (`Models.excise_internality`); whether it does is a question of fact. DEFAULT: soft measures first (Const. Art.
-   7(7)); a corrective excise only where they fail and the gain to beings in incapacity exceeds the loss to competent
+   13(7)); a corrective excise only where they fail and the gain to beings in incapacity exceeds the loss to competent
    buyers.
 5. Over-earning at the top with more than two types is not covered here (two types: `Tax.top_undistorted`); the
    binding pattern of the n-type optimum is shown in the three-type model only.
@@ -121,7 +121,7 @@ open Contract
 
 `not_justified_of_deadweight` (a pure deadweight loss is rejected, every chooser, given transfers) moved to
 `Lex.MarketFailures` beside `not_justified_of_total_lt`, and `RateLaws` with `Justified.not_past_peak` (Const. Art.
-42(1) as a theorem for any base) to the core (`Contract.RateLaws`, `Contract.Justified.not_past_peak`);
+131(1) as a theorem for any base) to the core (`Contract.RateLaws`, `Contract.Justified.not_past_peak`);
 the old names remain as deprecated aliases at the end of this module. -/
 
 /-! ## 1. The order of many bases (007.02)
@@ -533,7 +533,7 @@ theorem diamond_saez_unit {nb zb : ℝ} (hzb : 0 < zb) (hlt : zb < nb) :
 net-of-tax rate with constant elasticity `e > 0`, `z_m(τ) = Z (1 - τ)^e`, and let it lie above the threshold `z̄`.
 The revenue per top earner `τ (z_m(τ) - z̄)` has the derivative `z_m - z̄ - τ e z_m/(1 - τ)` at `τ < 1`, and it is zero
 exactly when `τ = 1/(1 + a e)`, with `a = z_m/(z_m - z̄)` (the Pareto parameter): the top rate that maximizes revenue,
-the bound of Const. Art. 42(1). (That this stationary point is the maximum is shown for `e = 1` in `dsRev_peak`.) -/
+the bound of Const. Art. 131(1). (That this stationary point is the maximum is shown for `e = 1` in `dsRev_peak`.) -/
 theorem diamond_saez_foc {Z e zb τ : ℝ} (hZ : 0 < Z) (he : 0 < e) (hτ : τ < 1)
     (hgap : zb < Z * (1 - τ) ^ e) :
     HasDerivAt (fun τ => τ * (Z * (1 - τ) ^ e - zb))
@@ -932,7 +932,7 @@ variable {W : World} {C : Contract W}
 
 /-- **The veil judges a tax by what it does to beings, never by who remits it (every chooser).** Two laws that give
 every being the same welfare in every state are worth the same to every chooser over every horizon, whatever entity
-the law names as taxpayer: legal entities hold no position (Const. Art. 3(4)), so statements about who "pays" a tax
+the law names as taxpayer: legal entities hold no position (Const. Art. 5(3)), so statements about who "pays" a tax
 must name the beings who bear it. -/
 theorem incidence_only {l l' : C.Law} (h : ∀ s b, C.welfare l' s b = C.welfare l s b) (T : ℕ) (φ : ℝ → ℝ) :
     C.value T φ l' = C.value T φ l :=
@@ -1675,7 +1675,7 @@ theorem ds_rateLaws :
   outside _ _ _ b hb := absurd (Finset.mem_univ b) hb
   sh_nonneg _ _ := by norm_num
 
-/-- **Const. Art. 42(1) in the contract: a top rate beyond the peak is rejected (every chooser; G3).** The peak is
+/-- **Const. Art. 131(1) in the contract: a top rate beyond the peak is rejected (every chooser; G3).** The peak is
 `dsPeak 2 (1/2) = 3/8`; the rate `3/4` raises nothing from the bracket, and the law at `3/4` is not justified when
 `3/8` is feasible. -/
 theorem ds_not_justified : dsPeak 2 (1 / 2) = 3 / 8 ∧ ¬ dsC.Justified (3 / 4) ∧ BadMinority dsC := by
