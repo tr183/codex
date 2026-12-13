@@ -263,6 +263,10 @@ import Lex.StatusLifts
 import Lex.FoundationsGaps
 import Lex.ModelPriors
 import Lex.RuleResidues
+import Lex.FourLimits
+import Lex.KernelChoice
+import Lex.QuorumSize
+import Lex.VeilCheck
 
 open Lean Elab Command
 

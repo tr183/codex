@@ -40,9 +40,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 259 modules in one library, `Lex` (204,349 lines of Lean). Their source states 12,409 theorems
+The package has 263 modules in one library, `Lex` (206,001 lines of Lean). Their source states 12,531 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 35,036 declarations, 24,906 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 35,408 declarations, 25,162 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -190,6 +190,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Finance` | Financial stability (laws against market failures). |
 | `Lex.ForceDefence` | Force in defence, three questions the code left open. |
 | `Lex.FoundationsGaps` | Exit, risk-sharing between units and a costly rotation: what moves the veil between levels of government, and when equal rights by rotation are derived. |
+| `Lex.FourLimits` | One society with courts in which all four domain limits hold together with the core's premises and the ranked rules; what each limit excludes, and what the choosers would say of it. |
 | `Lex.Freedom` | P7 (freedom) restated as an ex ante weighing and derived from the veil; paternalism as the code settles it. |
 | `Lex.GlobalGoods` | Global public goods and their institutions. |
 | `Lex.Health` | Health law derived from the veil. |
@@ -215,6 +216,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.JointAllIIMore` | Further premise structures joined in the society with transfers, each with bite. |
 | `Lex.JointAllIISociety` | The joint society with laws that carry transfers. |
 | `Lex.JointSociety` | One model of a whole society in which the core, humans-only and animal-welfare premises, the domain limits and several subject premises hold together. |
+| `Lex.KernelChoice` | A wider family of choosers, which also minds unequal prospects or states bad for all, gains only at exact ties and loses rejections; the version used only at ties. |
 | `Lex.Lineages` | The life events of a lineage (forking, emancipation, merging, deletion, suspension, restoration), the identity of copies for acts, self-ownership and the controller, recusal and benches, and one estate and one grant per lineage. |
 | `Lex.Litigation` | Civil litigation, derived from the veil. |
 | `Lex.LongRun` | Verification against prohibition for a recurring irreversible hazard. |
@@ -243,6 +245,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Proportionality` | P2, the principle of proportionality, and sanctions proportional to harm. |
 | `Lex.PublicDebt` | The budget and public debt, the audit of public accounts, seigniorage, user charges, and sovereign debt. |
 | `Lex.QuickWins` | Short results for open items of the market, tax and civil chapters. |
+| `Lex.QuorumSize` | What a higher quorum protects and what it costs: which quorums the contract keeps; a bench grows at most with the logarithm of the stake. |
 | `Lex.RankedRules` | The three ranked rules (against torture, hard paternalism and irreversible surrender, and killing an innocent as a means) derived from the veil for every chooser under named premises, with the models that mark where each still binds as a priority rule. |
 | `Lex.Recount` | The cascade's suffering step does not count copies. |
 | `Lex.Rectification` | Rectification of past injustice, indigenous peoples, transitional justice. |
@@ -296,6 +299,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.UniformHorizon` | The uniform horizon order: one horizon for every chooser, against the earlier order in which the horizon could depend on the chooser. |
 | `Lex.Utilities` | The regulation of network industries (electricity, gas, water, telecommunications, rail), derived from the veil. |
 | `Lex.VeilAnimals` | The veil's own verdict on animal-use bans, the burden of proof on a balanced record, and confiscated proceeds of crime. |
+| `Lex.VeilCheck` | The veil's test as a finite check at the welfare levels that occur, for distributions and for laws; a decision procedure and the tactic `veil_decide`. |
 | `Lex.VeilChoices` | Dignity apart from welfare, and incapacitation under criteria made after the act, put to the veil's test. |
 | `Lex.VeilRanked` | How far the veil reaches into the ranked rules (certified torture, private rescue, a judgment of doom), and the exposure cap, confinement, retreat and the duty to create. |
 | `Lex.VotingMath` | Voting mathematics that the Codex cited without proof. |
@@ -828,6 +832,46 @@ across unresolved models of the world (Article 140).
 once, on one of six Macs), and differs from it in one comment only. `Lex.ModelPriors` was verified in a second run, of
 itself and the two modules it imports, and is identical to the file verified. The record is in `verification/`.
 
+## Release 15
+
+Release 15 adds four modules; the 259 modules of release 14 are unchanged, as are `lakefile.toml`, `lake-manifest.json`
+and `lean-toolchain`. None is imported by `Lex.Derived` or `Lex.Joint`.
+
+- The four domain limits together (`Lex.FourLimits`, `fourLimits_consistent`; Constitution Article 1(6)). The laws of
+  the society of `Lex.JointSociety` are paired with court laws: who has an appeal of right, which higher levels hear
+  appeals by leave, who bears the burden of persuasion on a justifying defence, who has legal standing. In one world
+  and contract the core's premises and the minority of bad actors hold, one law is justified and admitted by the order
+  of decision with the three ranked rules, and every eligible law meets all four limits. Under the appeal limit no
+  final decision is wrong in any state, every case ends, and the courts are paid for (`no_final_error`,
+  `hearings_end`, `courts_paid`). Each limit excludes a law. Without the appeal of right, or with the burden on the
+  accused, the choosers split (`split_noAppeal`, `split_accused`); closing the levels above the first appeal would there
+  be superior, so that limit overrides the contract (`closed_superior`). The model leaves out delay, the number of
+  cases and the errors of good judges; it shows consistency, not that a real state can provide the courts.
+- The veil's test as a finite check (`Lex.VeilCheck`). For two finite distributions of the same total weight, every
+  chooser weakly prefers the first exactly when its expected shortfall is no larger at each welfare level that occurs
+  under the second (`weak_iff_levels`); some chooser then strictly prefers it exactly when the shortfalls differ at a
+  level that occurs under the first (`strict_iff_levels`). The same for laws of a contract
+  (`Contract.prefers_iff_levels`, `Contract.superior_of_levels`). For lotteries in rational numbers the test is
+  decidable (`better_iff`), the tactic `veil_decide` proves either answer by computation in the kernel, and a failure
+  names a chooser who objects (`objector_spec`).
+- The quorum (`Lex.QuorumSize`; Constitution Article 76). A higher quorum stops more blocs that act while the others
+  stay away, and fails more sittings. It is superior exactly when it is at least as good on average (`higher_iff`); a
+  lower one is superior exactly when it stops the same blocs (`lower_iff`). So usually several quorums are left
+  (`undominated_iff`), and an odd one above the least never is (`odd_dominated`). With five members a bare majority is
+  left only when the bloc's weighted harm is the smaller (`five_members`). Members are assumed independent.
+- The bench (`Lex.QuorumSize`; Courts Article K11). The error of a bench of independent judges falls at least
+  exponentially in their number (`bench_err_le`), so the number of pairs of judges worth their cost grows at most with
+  the logarithm of the stake (`floorPairs_log`).
+- The choice of the axiom (`Lex.KernelChoice`). A family that contains every present chooser and adds valuations that
+  mind unequal prospects, or states bad for all, makes a law superior that was not only where every present chooser is
+  exactly indifferent (`wide_gains_only_at_ties`). At such ties it prefers a fair draw to a fixed hierarchy and
+  independent offices to one ruler (`draw_over_caste`, `dispersed_over_ruler`); any cost of the draw undoes it
+  (`costly_draw_loses`), and elsewhere it loses rejections (`wide_loses`). Used only at ties it is a strict partial
+  order that keeps every present rejection (`now_refined`, `refined_irrefl`, `refined_trans`). The axiom is unchanged.
+
+The four modules were verified in one run, with every module they import, and are identical to the files verified. The
+record is in `verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -848,7 +892,8 @@ once, on one of six Macs (see "Release 3"), and so were those added in releases 
 "Release 5" and "Release 6"), the module changed in release 7 (see "Release 7"), the modules added in release 8
 (see "Release 8"), the modules added or changed in release 9 (see "Release 9"), the modules added or changed in
 release 10 (see "Release 10"), the module added in release 11 (see "Release 11"), the modules added in release 12 (see "Release 12"), the modules added or
-changed in release 13 (see "Release 13") and the modules added in release 14 (see "Release 14").
+changed in release 13 (see "Release 13"), the modules added in
+release 14 (see "Release 14") and the modules added in release 15 (see "Release 15").
 
 ## Verify
 
