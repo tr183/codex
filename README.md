@@ -1,7 +1,7 @@
 # codex
 
-Lean 4 statements and proofs for the Codex (in full, *Codex Veli*, "the Code of the Veil"): a legal code in fourteen
-volumes derived from one axiom, a social contract made behind a veil of ignorance.
+Lean 4 statements and proofs for the Codex (in full, *Codex Veli*, "the Code of the Veil"): a legal code in volumes
+0 to 20 derived from one axiom, a social contract made behind a veil of ignorance.
 
 The volumes are to be published separately. This repository holds the Lean development on which they rest and the
 means to check it.
@@ -40,9 +40,9 @@ Each article of the code carries a status, and the docstrings use the same words
   the code states a default within it, which the legislature may change within that set.
 - NOT YET DERIVED: no theorem yet; the text so marked is a proposal.
 
-The package has 268 modules in one library, `Lex` (207,093 lines of Lean). Their source states 12,598 theorems
+The package has 269 modules in one library, `Lex` (207,595 lines of Lean). Their source states 12,630 theorems
 (`theorem` declarations) and keeps 841 deprecated aliases for names that moved between modules; compiled, the
-modules hold 35,535 declarations, 25,270 of them theorems (counts of the kernel's constants, auxiliary ones
+modules hold 35,641 declarations, 25,370 of them theorems (counts of the kernel's constants, auxiliary ones
 included, measured by the axiom audit). The core is `Lex.Basic` (the sorts), `Lex.Axioms` (the axiom system, the
 principles as theorems or priority rules, the cascade and the order of decision, and the lemmas the modules share),
 `Lex.Model` and `Lex.Worlds` (models and the shared model builders). `Lex.Derived` collects the headline results,
@@ -134,6 +134,7 @@ docstrings (for example 006.59(b), Article M34(4)(b), K36) are those of the volu
 | `Lex.Catastrophe` | Irreversible harm across generations, and where the veil then puts the cap on force and computation. |
 | `Lex.Checks` | Checks and balances, clauses (a) and (b) of P3, derived from the veil. |
 | `Lex.ChecksOrder` | Checks by bodies, the order of checks and caps, assignment by lot against an assigning official, the checks and suffering steps on benches and layers of review, and the level of review above a polity. |
+| `Lex.ChoicesSettled` | Where the choosers split: the two steps that settle it, with a world for each outcome; a sure cost against a chance of harm; several clearing houses; the exposure cap; a hearing on request; a period set in ignorance. |
 | `Lex.CivilGaps` | Open points of the civil chapter: piercing, the sorting rule, the commons, caps on hours. |
 | `Lex.CivilGapsII` | Open points of the civil chapter: easy rescue, exceptions, exclusions, priority, creditors, whistleblowers, lockouts, common control, lineage estates, forks after an act. |
 | `Lex.CommercialFinance` | Secured transactions, mortgages, receivables, payments and the bankruptcy interface. |
@@ -932,6 +933,26 @@ and `lean-toolchain`. Neither is imported by `Lex.Derived` or `Lex.Joint`.
 The two modules were verified in one run, with every module they import, and are identical to the files verified. The
 record is in `verification/`.
 
+## Release 18
+
+Release 18 adds one module, `Lex.ChoicesSettled`; the 268 modules of release 17 are unchanged, as are `lakefile.toml`,
+`lake-manifest.json` and `lean-toolchain`. It is not imported by `Lex.Derived` or `Lex.Joint`.
+
+- Splits. Where the choosers split between a law that curtails and one that frees, and the first fails the freedom step,
+  steps 1 and 2 of the cascade leave one law (`two_steps`); both outcomes occur in a world that meets every axiom
+  (`Confinement.cascade_confines`, `Confinement.cascade_fines`).
+- A gap in the suffering test. A being that suffers greatly under every law alike lets any law pass
+  `Contract.ProtectsExAnte` (`bystander_silences`). `ProtectsAffected` counts only beings the law spares and implies the
+  core's form. The core is not changed in this release.
+- A sure cost against a chance of harm: several exposed beings (`confinement_many`), and the chance at which every chooser
+  prefers the precaution (`threshold_iff`, `half_too_strict`, `bare_assertion`).
+- Trades spread over several clearing houses (`houses_prefer`); the cap on exposures that withstands a given number of joint
+  failures (`cap_iff`, `quarter`); a hearing at the cost of whoever asks (`request_prefers`); claims that are not liberties
+  (`no_lift_of_incompatible`); the period to set where the best is not known (`default_period`).
+
+The module was verified in one run with every module it imports, and is identical to the file verified. The record is in
+`verification/`.
+
 ## How it was made
 
 Every result is a theorem under named premises. Where a premise is needed, the modules usually say so with a model:
@@ -955,7 +976,8 @@ release 10 (see "Release 10"), the module added in release 11 (see "Release 11")
 changed in release 13 (see "Release 13"), the modules added in
 release 14 (see "Release 14"), the modules added in
 release 15 (see "Release 15"), the modules added in release 16
-(see "Release 16") and the modules added in release 17 (see "Release 17").
+(see "Release 16") the modules added in release 17
+(see "Release 17") and the module added in release 18 (see "Release 18").
 
 ## Verify
 

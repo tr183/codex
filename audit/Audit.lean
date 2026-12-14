@@ -272,6 +272,7 @@ import Lex.LongHorizon
 import Lex.Robustness
 import Lex.RecurringMenus
 import Lex.WrongfulConvictions
+import Lex.ChoicesSettled
 
 open Lean Elab Command
 
