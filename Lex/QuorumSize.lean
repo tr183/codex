@@ -1,30 +1,3 @@
-/-
-Lex.QuorumSize: what a higher quorum costs, and how fast a bench grows with the stake.
-
-**The quorum** (Constitution Article 76). `Lex.Organs` shows what a quorum protects against: the smallest bloc that can
-carry a measure while the others stay away has `⌊Q/2⌋ + 1` members. A higher quorum also fails more sittings. Here both
-are counted. An assembly has `n` members; each belongs to a bad bloc with chance `ρ` and attends an ordinary sitting
-with chance `a`, independently. On occasions of weight `u` the bloc tries to act alone and, if large enough, does harm
-`H`; on occasions of weight `v` an ordinary sitting is called and, if it lacks the quorum, `D < H` is lost.
-
-1. A higher quorum always fails more sittings (`fail_lt`); it stops more blocs only when it raises `⌊Q/2⌋` (`cap_eq`,
-   `cap_lt`).
-2. A higher quorum is superior to a lower one exactly when it is at least as good on average (`higher_iff`). A lower one
-   is superior to a higher one exactly when the two stop the same blocs (`lower_iff`).
-3. So the contract keeps every quorum that no higher quorum matches on average and that stops more blocs than every
-   lower one (`undominated_iff`): usually several, among which the number is a default. An odd quorum above the least is
-   never kept, since the even one below it stops the same blocs and fails fewer sittings (`odd_dominated`).
-4. With five members, `ρ = 1/10` and `a = 9/10`, a quorum of four is always kept, five never, and three exactly when
-   `u H < v D` (`five_members`). So a bare majority of the members is not the right number for every assembly.
-
-**The bench** (Courts Article K11). `Lex.CorrelatedBenches` gives the number of pairs of judges worth their cost. The
-chance that a bench of `2m + 1` independent judges, each wrong with chance `1 − q < 1/2`, decides wrongly is at most
-`2(1 − q)·(4q(1 − q))^m` (`bench_err_le`). Hence the number of pairs worth their cost is at most one more than the
-logarithm of the stake over the cost, to the base `1/(4q(1 − q))` (`floorPairs_le`, `floorPairs_log`): multiplying the
-stake by a constant factor adds at most a constant to that bound.
-
-Independence of the members and of the judges is a premise; a common cause lowers what numbers can do.
--/
 import Lex.CorrelatedBenches
 
 open Finset
@@ -32,8 +5,6 @@ open Finset
 namespace Lex.QuorumSize
 
 open Majority (tail point)
-
-/-! ## 1. Binomial tails -/
 
 theorem point_pos {p : ℝ} (h0 : 0 < p) (h1 : p < 1) {N k : ℕ} (hk : k ≤ N) : 0 < point p N k := by
   have : (0 : ℝ) < (N.choose k : ℝ) := by exact_mod_cast Nat.choose_pos hk
@@ -47,12 +18,10 @@ theorem point_nonneg {p : ℝ} (h0 : 0 < p) (h1 : p < 1) (N k : ℕ) : 0 ≤ poi
 theorem tail_anti {p : ℝ} (h0 : 0 < p) (h1 : p < 1) (N : ℕ) : Antitone (tail p N) :=
   antitone_nat_of_succ_le fun j => by linarith [Majority.tail_sub_succ p N j, point_nonneg h0 h1 N j]
 
-/-- Asking for more successes is strictly less likely to be met. -/
 theorem tail_lt {p : ℝ} (h0 : 0 < p) (h1 : p < 1) {N j j' : ℕ} (hj : j ≤ N) (h : j < j') : tail p N j' < tail p N j := by
   have h2 := tail_anti h0 h1 N (Nat.succ_le_of_lt h)
   linarith [Majority.tail_sub_succ p N j, point_pos h0 h1 hj]
 
-/-- At least `j` successes, or at least `N + 1 − j` failures. -/
 theorem tail_compl (p : ℝ) : ∀ N j k : ℕ, j + k = N + 1 → tail p N j + tail (1 - p) N k = 1
   | 0, 0, k, h => by obtain rfl : k = 1 := by omega
                      simp [tail]
@@ -68,7 +37,6 @@ theorem tail_compl (p : ℝ) : ∀ N j k : ℕ, j + k = N + 1 → tail p N j + t
     simp only [tail]
     linear_combination p * e1 + (1 - p) * e2
 
-/-- **The exponential bound**: for `t ≥ 1`, `P(X ≥ j)·t^j ≤ (1 − p + p t)^N`. -/
 theorem tail_mul_pow_le {p t : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (ht : 1 ≤ t) :
     ∀ N j : ℕ, tail p N j * t ^ j ≤ (1 - p + p * t) ^ N
   | N, 0 => by
@@ -85,9 +53,6 @@ theorem tail_mul_pow_le {p t : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (ht : 1 ≤ t)
           add_le_add (mul_le_mul_of_nonneg_left e1 h3) (mul_le_mul_of_nonneg_left e2 (by linarith))
       _ = (1 - p + p * t) ^ (N + 1) := by ring
 
-/-! ## 2. The quorum -/
-
-/-- An assembly of `n` members, and what is at stake in its quorum (module header). -/
 structure Assembly where
   n : ℕ
   ρ : ℝ
@@ -109,29 +74,24 @@ namespace Assembly
 
 variable (A : Assembly)
 
-/-- The chance that the bad bloc is large enough to act alone under the quorum `Q`. -/
 noncomputable def cap (Q : ℕ) : ℝ := tail A.ρ A.n (Q / 2 + 1)
-/-- The chance that an ordinary sitting lacks the quorum `Q`. -/
+
 noncomputable def fail (Q : ℕ) : ℝ := 1 - tail A.a A.n Q
-/-- The expected loss under the quorum `Q`. -/
+
 noncomputable def loss (Q : ℕ) : ℝ := A.u * A.H * A.cap Q + A.v * A.D * A.fail Q
-/-- The worth of the quorum `Q` to a chooser, welfare counted from the position in which nothing goes wrong. -/
+
 noncomputable def worth (φ : ℝ → ℝ) (Q : ℕ) : ℝ :=
   A.u * (A.cap Q * φ (-A.H) + (1 - A.cap Q) * φ 0) + A.v * (A.fail Q * φ (-A.D) + (1 - A.fail Q) * φ 0)
 
-/-- The quorum `Q` is superior to `Q'`: every chooser weakly prefers it, some chooser strictly. -/
 def Superior (Q Q' : ℕ) : Prop :=
   (∀ φ, Chooser φ → A.worth φ Q' ≤ A.worth φ Q) ∧ ∃ φ, Chooser φ ∧ A.worth φ Q' < A.worth φ Q
 
-/-- The quorums whose sittings must meet (`Organs.quorums_meet`) and that can be reached. -/
 def Meeting (Q : ℕ) : Prop := A.n < 2 * Q ∧ Q ≤ A.n
 
-/-- No admissible quorum is superior to `Q`. -/
 def Undominated (Q : ℕ) : Prop := ∀ Q', A.Meeting Q' → ¬ A.Superior Q' Q
 
 variable {A}
 
-/-- The smallest bloc that can act under `Q` is the one counted in `cap` (`Organs.smallest_bloc`). -/
 theorem bloc_size (Q : ℕ) : Q < 2 * (Q / 2 + 1) ∧ ¬ Q < 2 * (Q / 2) := by omega
 
 theorem fail_lt {Q Q' : ℕ} (hQ : Q ≤ A.n) (h : Q < Q') : A.fail Q < A.fail Q' := by
@@ -145,7 +105,6 @@ theorem cap_lt {Q Q' : ℕ} (hQ : Q' ≤ A.n) (h : Q / 2 < Q' / 2) : A.cap Q' < 
 
 theorem worth_id (Q : ℕ) : A.worth id Q = -A.loss Q := by unfold worth loss; simp only [id]; ring
 
-/-- The chooser `min(x, −D)`, who counts only the bloc's harm. -/
 theorem worth_min (Q : ℕ) : A.worth (fun y => min y (-A.D)) Q = -(A.u + A.v) * A.D - A.u * A.cap Q * (A.H - A.D) := by
   have h1 := A.D_lt
   have h2 := A.D_pos
@@ -153,27 +112,13 @@ theorem worth_min (Q : ℕ) : A.worth (fun y => min y (-A.D)) Q = -(A.u + A.v) *
   simp only [min_eq_left (by linarith : -A.H ≤ -A.D), min_eq_right (by linarith : -A.D ≤ 0), min_self]
   ring
 
-/-- For every chooser the bloc's harm weighs at least `H/D` times a failed sitting. -/
 theorem harm_ge {φ : ℝ → ℝ} (hφ : Chooser φ) : A.H * (φ 0 - φ (-A.D)) ≤ A.D * (φ 0 - φ (-A.H)) := by
-  have h1 := A.D_lt
-  have h2 := A.D_pos
-  have hH : 0 < A.H := by linarith
-  have h3 := hφ.2.2 (Set.mem_univ (-A.H)) (Set.mem_univ 0) (div_nonneg h2.le hH.le)
-    (by rw [sub_nonneg, div_le_one hH]; exact h1.le : 0 ≤ 1 - A.D / A.H) (by ring)
-  simp only [smul_eq_mul, mul_zero, add_zero] at h3
-  rw [show A.D / A.H * -A.H = -A.D by field_simp] at h3
-  have h4 := mul_le_mul_of_nonneg_left h3 hH.le
-  have e : A.H * (A.D / A.H * φ (-A.H) + (1 - A.D / A.H) * φ 0) = A.D * φ (-A.H) + (A.H - A.D) * φ 0 := by
-    field_simp
-  rw [e] at h4
-  linarith
+  simpa only [zero_sub] using Chooser.drop_ratio hφ 0 A.D_pos.le A.D_lt.le
 
 theorem worth_sub (φ : ℝ → ℝ) (Q Q' : ℕ) : A.worth φ Q' - A.worth φ Q =
     A.u * (A.cap Q - A.cap Q') * (φ 0 - φ (-A.H)) - A.v * (A.fail Q' - A.fail Q) * (φ 0 - φ (-A.D)) := by
   unfold worth; ring
 
-/-- **A higher quorum is superior exactly when it is at least as good on average**: what it prevents is the worst that
-can happen, so every chooser values it at least as the average does. -/
 theorem higher_iff {Q Q' : ℕ} (hQ' : Q' ≤ A.n) (h : Q < Q') : A.Superior Q' Q ↔ A.loss Q' ≤ A.loss Q := by
   have hD := A.D_pos
   have hu := A.u_pos
@@ -203,8 +148,6 @@ theorem higher_iff {Q Q' : ℕ} (hQ' : Q' ≤ A.n) (h : Q < Q') : A.Superior Q' 
     · rw [worth_min, worth_min]
       nlinarith [mul_pos (mul_pos hu (sub_pos.2 hc)) (sub_pos.2 A.D_lt)]
 
-/-- **A lower quorum is superior exactly when it stops the same blocs**: then it only fails fewer sittings; otherwise
-the chooser who counts only the worst prefers the higher. -/
 theorem lower_iff {Q Q' : ℕ} (hQ' : Q' ≤ A.n) (h : Q < Q') : A.Superior Q Q' ↔ Q / 2 = Q' / 2 := by
   have hf := fail_lt (A := A) (h.le.trans hQ') h
   constructor
@@ -228,8 +171,6 @@ theorem lower_iff {Q Q' : ℕ} (hQ' : Q' ≤ A.n) (h : Q < Q') : A.Superior Q Q'
       simp only [id] at h2 ⊢
       linarith
 
-/-- **The quorums the contract keeps**: those that no higher quorum matches on average and that stop more blocs than
-every lower one. -/
 theorem undominated_iff {Q : ℕ} (hQ : A.Meeting Q) :
     A.Undominated Q ↔ (∀ Q', A.Meeting Q' → Q < Q' → A.loss Q < A.loss Q') ∧
       ∀ Q', A.Meeting Q' → Q' < Q → Q' / 2 < Q / 2 := by
@@ -243,14 +184,11 @@ theorem undominated_iff {Q : ℕ} (hQ : A.Meeting Q) :
     · obtain ⟨φ, -, hφ⟩ := hs.2; exact lt_irrefl _ hφ
     · exact (h2 Q' hm hlt).ne ((lower_iff hQ.2 hlt).1 hs)
 
-/-- **An odd quorum above the least is beaten** by the even one below it. -/
 theorem odd_dominated {j : ℕ} (hn : 2 * j + 1 ≤ A.n) (hl : A.n < 2 * (2 * j)) : ¬ A.Undominated (2 * j + 1) :=
   fun h => h (2 * j) ⟨hl, by omega⟩ ((lower_iff hn (by omega)).2 (by omega))
 
 end Assembly
 
-/-- **Five members**, each bad with chance 1/10 and present with chance 9/10: a quorum of four is always kept, five
-never, and three, the bare majority, exactly when `u H < v D`. -/
 theorem five_members {A : Assembly} (hn : A.n = 5) (hρ : A.ρ = 1 / 10) (ha : A.a = 9 / 10) :
     A.Undominated 4 ∧ ¬ A.Undominated 5 ∧ (A.Undominated 3 ↔ A.u * A.H < A.v * A.D) := by
   have m : ∀ Q, A.Meeting Q ↔ Q = 3 ∨ Q = 4 ∨ Q = 5 := fun Q => by unfold Assembly.Meeting; rw [hn]; omega
@@ -282,12 +220,9 @@ theorem five_members {A : Assembly} (hn : A.n = 5) (hρ : A.ρ = 1 / 10) (ha : A
       · linarith
       · linarith
 
-/-! ## 3. The bench -/
-
 open CorrelatedBenches (corrErr floorPairs)
 open Adjudication (corrRight)
 
-/-- How fast a bench's chance of error falls with each further pair of judges. -/
 noncomputable def rate (q : ℝ) : ℝ := 4 * q * (1 - q)
 
 theorem rate_pos {q : ℝ} (h0 : 0 < q) (h1 : q < 1) : 0 < rate q := by
@@ -297,7 +232,6 @@ theorem rate_pos {q : ℝ} (h0 : 0 < q) (h1 : q < 1) : 0 < rate q := by
 theorem rate_lt_one {q : ℝ} (h : 1 / 2 < q) : rate q < 1 := by
   unfold rate; nlinarith [mul_pos (sub_pos.2 h) (sub_pos.2 h)]
 
-/-- **The error of a bench falls at least exponentially** in the number of pairs of independent judges. -/
 theorem bench_err_le {q : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1) (m : ℕ) :
     1 - Majority.jury q m ≤ 2 * (1 - q) * rate q ^ m := by
   have hc := tail_compl q (2 * m + 1) (m + 1) (m + 1) (by omega)
@@ -316,8 +250,6 @@ theorem bench_err_le {q : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1) (m : ℕ) :
   field_simp
   ring
 
-/-- **The stake and the size of the bench**: once the residual chance of error times the stake is below the cost of a
-pair of judges, no further pair is worth its cost. -/
 theorem floorPairs_le {V B ρ q : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1) (hV : 0 ≤ V) (hρ : ρ ≤ 1) {k : ℕ}
     (hk : V * (1 - ρ) * (2 * (1 - q)) * rate q ^ k < B) : floorPairs V B ρ q ≤ k := by
   refine Nat.sInf_le ?_
@@ -340,8 +272,6 @@ theorem floorPairs_le {V B ρ q : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1) (hV : 0 �
     _ = V * (1 - ρ) * (2 * (1 - q)) * rate q ^ k := by ring
     _ < B := hk
 
-/-- **The bench grows at most with the logarithm of the stake**: the pairs of judges worth their cost number at most one
-more than `log(V (1 − ρ) 2(1 − q) / B) / log(1 / (4q(1 − q)))`, rounded down. -/
 theorem floorPairs_log {V B ρ q : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1) (hV : 0 < V) (hB : 0 < B) (hρ : ρ < 1) :
     floorPairs V B ρ q ≤
       ⌊Real.log (V * (1 - ρ) * (2 * (1 - q)) / B) / Real.log (1 / rate q)⌋₊ + 1 := by

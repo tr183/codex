@@ -1,24 +1,3 @@
-/-
-Lex.JointAllII: one society for the core, the humans-only premises, bounded transfers for every finite group of the
-individuals transfers reach, and every subject-module premise structure `Lex.JointAll` joined.
-
-The society is `JointAllII.C₃` (`Lex.JointAllIISociety`): the joint society's laws, and each of them with transfers to
-the individuals of generation 2 on (save the never-created child of generation 9), budget-balanced and within what the
-society's laws give each of them. `jointAllII_consistent` proves, in that one society, with one set of institutions and
-one justified law:
-- everything `JointAll.jointAll_consistent` proves of `JointSociety.C₁` (the parties, CG and R, the core bundle, the
-  order of decision with its three rules, the fund, the further shapes, premises C, NC and AW, the animal-use limit,
-  and the premise structures of the exit premise, Profession, Remedies, the guardian check, premise H, abuse, an error
-  against one being, the regulation premise, a sure loss and a fair price), each with the same bite;
-- the bounded transfers premise (`Contract.BoundedTransfers`) for **every finite group** of the beings transfers reach,
-  an infinite set of individuals; with bite: a transfer of 1/2 between the individuals of generations 3 and 4 is
-  realised from the overusing law, and the global transfers premise fails for the same pair.
-
-Statements about one of the joint society's own laws carry over unchanged (the society with transfers gives those laws the same
-welfare, `welfare_inl`). What had to be proved again are the statements about every eligible law: the justified law
-(`JointAllII.justified_star`), the core's premises (`JointAllII.premisesV3T`), the order of decision, the recount, and
-premise NC.
--/
 import Lex.JointAllIICore
 
 open Finset Filter
@@ -28,19 +7,13 @@ namespace Lex.JointAllII
 open JointSociety
 open HumansOnly (AnimalConcern)
 
-/-! ## Carrying statements about the joint society's own laws -/
-
 theorem superior_inl {l l' : LawS} (h : C₁.Superior l l') : C₃.Superior (.inl l) (.inl l') := h
 
 theorem paretoBetter_inl {l l' : LawS} (h : C₁.ParetoBetter l l') : C₃.ParetoBetter (.inl l) (.inl l') := h
 
-/-- A law the joint society rejects, the society with transfers rejects too (it has every law the joint society has). -/
 theorem not_justified_inl {l : LawS} (h : ¬ C₁.Justified l) : ¬ C₃.Justified (.inl l) :=
   fun hj => h ⟨hj.1, fun l' hl' => hj.2 (.inl l') hl'⟩
 
-/-! ## Premise R: the recount, with transfers -/
-
-/-- **Premise R**: the society with transfers is a recount of the society with transfers and one copy per lineage. -/
 noncomputable def recountT : Population.Recount C₃ C₄ where
   law := Equiv.refl _
   feasible_iff _ := Iff.rfl
@@ -65,10 +38,6 @@ noncomputable def recountT : Population.Recount C₃ C₄ where
   uniform₁ _ _ _ := rfl
   uniform₂ _ _ _ := rfl
 
-/-! ## Premise NC, with transfers -/
-
-/-- **Premise NC**: under a law whose base sustains the environment and protects animals, the individual of generation
-9 is not created and counts at the level 3 (transfers do not reach it). -/
 def ncT : Population.NeverCreated C₃ 3 where
   created x b := ¬ ((baseT x).sustain = true ∧ (baseT x).animal ≠ 0 ∧ b = (9, 0))
   absent x s b h := by
@@ -79,8 +48,6 @@ def ncT : Population.NeverCreated C₃ 3 where
 theorem ncT_real : ¬ ncT.created (.inl lStar) (9, 0) ∧ ncT.created (.inl lDeplete) (9, 0) :=
   ⟨by simp [ncT, baseT, lStar], by simp [ncT, baseT, lDeplete, lStar]⟩
 
-/-! ## The checks and the environment bite -/
-
 theorem not_checkedT : ¬ C₃.CheckedC instT.holder instT.toControl (.inl lNoCheck) := by
   intro hc
   obtain ⟨o', -, h1 | h1⟩ := hc.1 0
@@ -88,8 +55,6 @@ theorem not_checkedT : ¬ C₃.CheckedC instT.holder instT.toControl (.inl lNoCh
   · exact absurd h1.2 (by decide)
 
 theorem not_forGoodT : ¬ C₃.ProtectsEnvForGood (.inl lDeplete) := not_forGood rfl
-
-/-! ## Transfers for a group of one, and for no group of two in the global form -/
 
 theorem transfersT_one : Contract.Transfers C₃ {(0, 0)} := fun l' hl' τ hτ =>
   ⟨l', hl', fun s b => by
@@ -101,13 +66,9 @@ theorem transfersT_one : Contract.Transfers C₃ {(0, 0)} := fun l' hl' τ hτ =
       rw [h0, add_zero]
     · rw [add_zero]⟩
 
-/-- **The global transfers premise holds for no group of two or more** (E4 bounds every welfare). -/
 theorem transfersT_card {G : Finset (ℕ × Fin 3)} (hT : Contract.Transfers C₃ G) : G.card ≤ 1 :=
   JointAllBound.premisesV3_transfers_card premisesV3T hT
 
-/-! ## Bounded transfers: the bite -/
-
-/-- The pair of individuals of generations 3 and 4. -/
 def G34 : Finset (ℕ × Fin 3) := {(3, 0), (4, 0)}
 
 theorem G34_D : ∀ b ∈ G34, DB b := by
@@ -121,7 +82,6 @@ theorem welS_deplete_3 (s : Fin 3) : welS lDeplete s (3, false) = 1 := by
 theorem welS_deplete_4 (s : Fin 3) : welS lDeplete s (4, false) = 1 := by
   simp [welS, sufS, restS, harmS, penS, envS, useS, lDeplete, lStar]; norm_num
 
-/-- The overusing law without animal protection. -/
 def lDeplete0 : LawS := {lDeplete with animal := 0}
 
 theorem welS_deplete0_4 (s : Fin 3) : welS lDeplete0 s (4, false) = -1 := by
@@ -132,12 +92,9 @@ theorem welS_star_3 (s : Fin 3) : welS lStar s (3, false) = 3 := by
   rw [sufS_star]
   simp [envS, useS, lStar]
 
-/-- The transfer of 1/2 from the individual of generation 4 to the individual of generation 3. -/
 noncomputable def τ34 : Fin 3 → ℕ × Fin 3 → ℝ := fun _ b =>
   if b = (3, 0) then 1 / 2 else if b = (4, 0) then -(1 / 2) else 0
 
-/-- **A transfer within reach is realised**: from the overusing law, the individual of generation 4 gives 1/2 to the
-individual of generation 3 (welfares 1, 1 become 3/2, 1/2). -/
 theorem transfer_realisedT :
     ∃ l'' ∈ C₃.feasible, Contract.WithTransfers C₃ G34 l'' (.inl lDeplete) τ34 := by
   refine boundedTransfers_D G34_D _ (show FeasT (.inl lDeplete) by simp [FeasT, lDeplete, lStar]) _
@@ -169,7 +126,6 @@ theorem not_transfers_G34 : ¬ Contract.Transfers C₃ G34 := fun hT => by
   rw [G34, Finset.card_pair (by decide)] at this
   omega
 
-/-- The beings transfers reach are infinitely many: every individual of generation 10 on. -/
 theorem DB_infinite : {b : ℕ × Fin 3 | DB b}.Infinite := by
   refine Set.infinite_of_injective_forall_mem (f := fun n : ℕ => (n + 10, (0 : Fin 3))) ?_ ?_
   · intro m n h
@@ -178,31 +134,24 @@ theorem DB_infinite : {b : ℕ × Fin 3 | DB b}.Infinite := by
     show DB (n + 10, 0)
     refine ⟨rfl, by omega, by omega⟩
 
-/-! ## The headline -/
-
-/-- **One society for the core, the humans-only premises, bounded transfers for every finite group of the beings
-transfers reach, and every subject-module premise structure `JointAll.jointAll_consistent` joined.** Everything of
-`JointAll.jointAll_consistent`, in one society whose laws carry transfers, with: the bounded transfers premise for every
-finite group of the beings of `D` (an infinite set of individuals); a realised nonzero transfer within a pair of `D`;
-and the global transfers premise for no group of two or more. -/
 def JointII (W : World) (C : Contract W) : Prop :=
     ∃ (I : Institutions C) (l : C.Law) (F : Fund C) (permits kills bansUse : C.Law → Prop)
       (h : W.Being) (hh : W.kind h = .human) (cap : W.Being → ℝ) (w : ℝ → ℝ) (l₀ l₁ : C.Law)
       (d : C.State → W.Being → ℝ) (G : Finset W.Being) (κ : C.State → ℝ) (host b : W.Being)
       (base : C.State → ℝ) (v : C.State → Fin 4 → ℝ) (go₀ : C.State → Fin 4 → Prop) (nv gv cv : W.Being → ℝ)
       (W₂ : World) (C₂ : Contract W₂) (R : Population.Recount C C₂) (D : Set W.Being),
-      -- the parties: humans only, equal standing, lineages of copies
+
       (∀ a : W.Being, W.kind a = .human ∨ W.kind a = .merged) ∧ (∀ L L' : W.Lineage, C.standing L = C.standing L') ∧
       (∃ a a' : W.Being, a ≠ a' ∧ W.lineage a = W.lineage a' ∧ W.kind a = .merged ∧ copies a = 2) ∧
-      -- premises CG and R
+
       Contract.CopiesShareGen W ∧ (∀ a : W₂.Being, W₂.kind a = .human ∨ W₂.kind a = .merged) ∧
       (∀ a : W₂.Being, copies a = 1) ∧ (∀ l' : C.Law, C₂.Justified (R.law l') ↔ C.Justified l') ∧
-      -- the core
+
       C.Justified l ∧ Derived.PremisesV3 C I l ∧ BadMinority C ∧ F.victims.Nonempty ∧
-      l ∈ C.OrderL I 2 (C.TRules I.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) permits kills) ∧
+      l ∈ C.OrderL I 2 (C.TRulesV5 I.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) permits kills) ∧
       (∃ l' ∈ C.feasible, l' ∉ C.PaternalismRules I.toLiberties (fun _ _ _ => False) (fun _ _ _ => False)) ∧
       (∃ l' ∈ C.feasible, permits l') ∧ (∃ l' ∈ C.feasible, kills l') ∧
-      (∀ l' ∈ C.OrderL I 2 (C.TRules I.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) permits kills),
+      (∀ l' ∈ C.OrderL I 2 (C.TRulesV5 I.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) permits kills),
         l' ∈ C.PaternalismRules I.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) ∧ ¬ permits l' ∧
           ¬ kills l') ∧
       (OpenVeil.ofContract C hh).Justified l ∧ ByCapacity C cap w ∧
@@ -223,20 +172,20 @@ def JointII (W : World) (C : Contract W) : Prop :=
       Contract.Saving C l₀ l b (fun _ => 1) ∧ Contract.Costlier C G l₀ l (fun _ => 1) ∧
       Contract.Burns C G l₀ l (fun _ => 1) ∧ Contract.Transfers C G ∧
       (∃ l₂ : C.Law, Contract.OperatesAs C l₀ l₂ ∧ l₀ ≠ l₂ ∧ C.Superior l l₂) ∧
-      -- premise C, between lineages and within one
+
       Corporations.ControlTogether C I.toControl ∧
       (∃ a a' : W.Being, I.toControl.Same a a' ∧ W.lineage a ≠ W.lineage a') ∧
       (∃ a a' : W.Being, I.toControl.Same a a' ∧ a ≠ a') ∧
-      -- premise NC
+
       (∃ (N : Population.NeverCreated C 3) (lD : C.Law) (c : W.Being), W.kind c = .human ∧ ¬ N.created l c ∧
         N.created lD c ∧ (∀ s, C.welfare lD s c < 3) ∧ C.Superior l lD ∧ ¬ C.Justified lD) ∧
-      -- premise AW
+
       (∃ (lN : C.Law) (cost concern : C.State → W.Being → ℝ), AnimalConcern C l lN cost concern ∧
         (∀ s a, cost s a ≤ concern s a) ∧ (∃ s a, cost s a < concern s a) ∧ (∃ s a, 0 < cost s a) ∧
         lN ∈ C.feasible ∧ C.Superior l lN ∧ ¬ C.Justified lN) ∧
-      -- the animal-use limit, a domain limit on the eligible laws
+
       (∀ l' ∈ C.feasible, ¬ bansUse l') ∧ (∃ l', bansUse l' ∧ C.ParetoBetter l l') ∧
-      -- subject modules (`JointSociety`)
+
       (∃ (lN : C.Law) (Rm : Finset W.Being) (e : ℝ) (base' loss : C.State → W.Being → ℝ),
         Contract.ExitCap C lN l Rm e base' loss ∧ 0 < e ∧ (∃ s, ∃ r ∈ Rm, e < loss s r) ∧ ¬ C.Justified lN) ∧
       (∃ (c v' : W.Being) (lA : C.Law), Profession.FutureHarm C c v' lA l ∧ ¬ C.Justified lA) ∧
@@ -244,7 +193,7 @@ def JointII (W : World) (C : Contract W) : Prop :=
       (∃ l' : C.Law, Remedies.Burdens C l l' ∧ ¬ C.Justified l') ∧
       (∃ (k t : W.Being) (lU : C.Law), Contract.GuardianCheck C k t lU l ∧ W.actor k ∧
         (∃ s, ¬ C.bad s k ∧ C.welfare lU s t = C.welfare l s t) ∧ ¬ C.Justified lU) ∧
-      -- subject modules (`JointAll`)
+
       (∃ (k t : W.Being) (lA : C.Law), Contract.Harms C k t lA l ∧ W.actor k ∧ ¬ C.Justified lA) ∧
       (∃ (x y : W.Being) (lN : C.Law), Contract.Abuse C x y 0 2 lN l ∧ x ≠ y) ∧
       (∃ (y : W.Being) (err : C.State → Prop) (_ : DecidablePred err) (lW : C.Law),
@@ -255,16 +204,15 @@ def JointII (W : World) (C : Contract W) : Prop :=
         ¬ C.Justified lD) ∧
       (∃ (G' : Finset W.Being) (lU : C.Law) (v : W.Being → ℝ), Contract.Fair C G' lU l v ∧
         ∃ s b, C.welfare lU s b < C.welfare l s b) ∧
-      -- bounded transfers, for every finite group of an infinite set of individuals
+
       D.Infinite ∧ (∀ a ∈ D, W.kind a = .human) ∧
       (∀ G' : Finset W.Being, (∀ a ∈ G', a ∈ D) → Contract.BoundedTransfers C G') ∧
       (∃ (G' : Finset W.Being) (lT : C.Law) (τ : C.State → W.Being → ℝ), (∀ a ∈ G', a ∈ D) ∧ G'.card = 2 ∧
         lT ∈ C.feasible ∧ (∃ s a, τ s a ≠ 0) ∧ (∃ l'' ∈ C.feasible, Contract.WithTransfers C G' l'' lT τ) ∧
         ¬ Contract.Transfers C G') ∧
-      -- the global transfers premise: for no group of two or more
+
       (∀ G' : Finset W.Being, Contract.Transfers C G' → G'.card ≤ 1)
 
-/-- **The society with transfers meets all of it.** -/
 theorem jointII_C₃ : JointII socWorld C₃ :=
   ⟨instT, .inl lStar, fundT, permitsT, killsT, bansUseT, (0, 0), kind_ind 0, fun _ => 1, fun x => x / 2,
     .inl lNoRight, .inl lNoCheck, fun _ c => if c = (0, 0) then 1 else 0, {(0, 0)},
@@ -324,8 +272,6 @@ theorem jointII_C₃ : JointII socWorld C₃ :=
       transfer_realisedT, not_transfers_G34⟩,
     fun _ hT => transfersT_card hT⟩
 
-/-- **One society for the core, the humans-only premises, bounded transfers for every finite group of the beings
-transfers reach, and every subject-module premise structure `JointAll.jointAll_consistent` joined** (`JointII`). -/
 theorem jointAllII_consistent : ∃ (W : World) (C : Contract W), JointII W C :=
   ⟨socWorld, C₃, jointII_C₃⟩
 

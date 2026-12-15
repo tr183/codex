@@ -1,26 +1,3 @@
-/-
-Lex.Robustness: how much error a comparison behind the veil withstands.
-
-1. **A sure baseline** (`sure_baseline`, `prefers_sure_iff`). Every chooser weakly prefers a lottery to a sure outcome `b`
-   exactly when the lottery never falls below `b`. For laws: against a law that gives everyone `b`, a law is preferred by
-   every chooser exactly when no being in any state falls below `b`. A risky law with a higher average is not rejected;
-   the choosers are split.
-2. **Clean records do not certify** (`no_certificate`). A test of `n` trials that certifies "never falls below" with a
-   chance of at most `α` whenever a fall is possible, however unlikely, certifies it with a chance of at most `α` when
-   no fall is possible. A finite clean record alone therefore cannot establish the premise.
-3. **The largest objection** (`objection_iff`). Among choosers whose valuation rises by at most one unit per unit of
-   welfare, none loses more than `δ` by a change exactly when the expected shortfall rises by at most `δ` at each level
-   that occurs under the old distribution. With `δ = 0` this is the veil's weak test.
-4. **Error** (`objection_transport`). If the welfare figures are wrong by `ρ` and `ρ'` on average, the largest objection is
-   wrong by at most `ρ + ρ'`.
-5. **The scale of welfare** (`scale_necessary`, `scale_sufficient`). The comparisons survive a change of the common scale of
-   welfare exactly when the change is a shift and a positive rescaling.
-6. **Weights** (`every_weight_iff`, `robust_weights`, `weight_region`). Required to hold under every positive weighting of
-   the positions, the test collapses into "nobody is worse off". Over the weightings spanned by finitely many, it holds
-   if it holds at each of these.
-
-A small objection is not thereby a permitted one: the contract rejects nothing by size.
--/
 import Lex.VeilCheck
 import Lex.ContinuumExistence
 
@@ -32,9 +9,6 @@ open Application VeilCheck
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-! ## 1. A sure baseline -/
-
-/-- **Against a sure outcome, every chooser agrees only if nothing falls below it.** -/
 theorem sure_baseline {p x : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (b : ℝ) :
     (∀ φ, Chooser φ → EV φ p (fun _ => b) ≤ EV φ p x) ↔ ∀ i, 0 < p i → b ≤ x i := by
   constructor
@@ -53,8 +27,6 @@ theorem sure_baseline {p x : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (b : ℝ) :
     · simp [← h0]
     · exact mul_le_mul_of_nonneg_left (hφ.1 (h i h0)) h0.le
 
-/-- **For laws.** Against a law that gives every being `b` in every state, every chooser weakly prefers `l` exactly when no
-being falls below `b` under `l` in any state. -/
 theorem prefers_sure_iff {W : World} {C : Contract W} {l l' : C.Law} {b : ℝ} (hs : ∀ s a, C.welfare l' s a = b) :
     C.Prefers l l' ↔ ∀ s a, b ≤ C.welfare l s a := by
   constructor
@@ -79,14 +51,9 @@ theorem prefers_sure_iff {W : World} {C : Contract W} {l l' : C.Law} {b : ℝ} (
     exact Finset.sum_le_sum fun s _ => Finset.sum_le_sum fun a _ =>
       mul_le_mul_of_nonneg_left (hφ.1 (h s a)) (mul_pos (C.prob_pos s) (C.chance_pos a)).le
 
-/-! ## 2. Clean records do not certify -/
-
-/-- The chance that a test certifies: in each of `n` independent trials the fall occurs with chance `ε` (the outcome
-`false`), and on the record `ω` the test certifies with chance `t ω`. -/
 def certifies {n : ℕ} (t : (Fin n → Bool) → ℝ) (ε : ℝ) : ℝ :=
   ∑ ω : Fin n → Bool, (∏ i, if ω i then 1 - ε else ε) * t ω
 
-/-- Where no fall is possible the chance is that of certifying on the clean record. -/
 theorem certifies_zero {n : ℕ} (t : (Fin n → Bool) → ℝ) : certifies t 0 = t fun _ => true := by
   unfold certifies
   rw [Finset.sum_eq_single fun _ => true]
@@ -99,8 +66,6 @@ theorem certifies_zero {n : ℕ} (t : (Fin n → Bool) → ℝ) : certifies t 0 
     rw [Finset.prod_eq_zero (mem_univ i) (by simp [hi]), zero_mul]
   · simp
 
-/-- **A finite clean record cannot certify that a fall is impossible.** A test that errs with a chance of at most `α`
-whenever a fall is possible certifies with a chance of at most `α` when it is not. -/
 theorem no_certificate {n : ℕ} (t : (Fin n → Bool) → ℝ) {α : ℝ}
     (h : ∀ ε, 0 < ε → ε < 1 → certifies t ε ≤ α) : certifies t 0 ≤ α := by
   have hc : Continuous (certifies t) := by
@@ -114,7 +79,6 @@ theorem no_certificate {n : ℕ} (t : (Fin n → Bool) → ℝ) {α : ℝ}
   refine le_of_tendsto ht ?_
   filter_upwards [Ioo_mem_nhdsGT (zero_lt_one' ℝ)] with ε hε using h ε hε.1 hε.2
 
-/-- Any chance of a fall, however small, splits the choosers against a sure baseline. -/
 theorem rare_fall {ε : ℝ} (h0 : 0 < ε) (h1 : ε < 1) :
     ¬ ∀ φ, Chooser φ → EV φ ![1 - ε, ε] (fun _ => 0) ≤ EV φ ![1 - ε, ε] ![1, -1] := by
   rw [sure_baseline (fun i => by fin_cases i <;> simp <;> linarith)]
@@ -122,9 +86,6 @@ theorem rare_fall {ε : ℝ} (h0 : 0 < ε) (h1 : ε < 1) :
   have := h 1 (by simpa using h0)
   norm_num at this
 
-/-! ## 3. The largest objection -/
-
-/-- A chooser measured in units of welfare: its valuation rises by at most one for each unit. -/
 def UnitChooser (φ : ℝ → ℝ) : Prop := Chooser φ ∧ ∀ x y, x ≤ y → φ y - φ x ≤ y - x
 
 theorem unitChooser_min (t : ℝ) : UnitChooser fun x => min x t := by
@@ -134,7 +95,6 @@ theorem unitChooser_min (t : ℝ) : UnitChooser fun x => min x t := by
   · rw [min_eq_left h1]; linarith [min_le_left y t]
   · rw [min_eq_right h1, min_eq_right (h1.trans h)]; linarith
 
-/-- If the expected shortfall rises by at most `δ` at every level of the old distribution, it does so everywhere. -/
 theorem shortfall_le_add {pa a : ι → ℝ} {pb b : κ → ℝ} (hpa : ∀ i, 0 ≤ pa i) (hpb : ∀ j, 0 ≤ pb j)
     (hW : ∑ i, pa i = ∑ j, pb j) {δ : ℝ} (hδ : 0 ≤ δ) (h : ∀ j, shortfall (b j) pa a ≤ shortfall (b j) pb b + δ)
     (t : ℝ) : shortfall t pa a ≤ shortfall t pb b + δ := by
@@ -179,7 +139,6 @@ theorem ev_min (t : ℝ) (p x : ι → ℝ) : EV (fun y => min y t) p x = t * �
   rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i _ => by simp only [min_eq_sub_max]; ring
 
-/-- A valuation written in thresholds, averaged over a distribution: its value in expected shortfalls. -/
 theorem ev_rep {φ : ℝ → ℝ} {s E : Finset ℝ} {c : ℝ} {d : ℝ → ℝ} (hrep : ∀ v ∈ s, φ v = c + ∑ z ∈ E, d z * min v z)
     {p x : ι → ℝ} (hx : ∀ i, x i ∈ s) :
     EV φ p x = c * ∑ i, p i + ∑ z ∈ E, d z * (z * ∑ i, p i - shortfall z p x) := by
@@ -192,7 +151,6 @@ theorem ev_rep {φ : ℝ → ℝ} {s E : Finset ℝ} {c : ℝ} {d : ℝ → ℝ}
   congr 1
   exact Finset.sum_congr rfl fun z _ => by ring
 
-/-- A bound on the rise of the shortfall bounds every unit chooser's loss. -/
 theorem loss_le {pa a : ι → ℝ} {pb b : κ → ℝ} (hW : ∑ i, pa i = ∑ j, pb j) {δ : ℝ} (hδ : 0 ≤ δ)
     (h : ∀ t, shortfall t pa a ≤ shortfall t pb b + δ) {φ : ℝ → ℝ} (hφ : UnitChooser φ) :
     EV φ pb b ≤ EV φ pa a + δ := by
@@ -206,7 +164,7 @@ theorem loss_le {pa a : ι → ℝ} {pb b : κ → ℝ} (hW : ∑ i, pa i = ∑ 
     simp [EV, hδ]
   obtain ⟨c, d, hd, -, hrep⟩ := ContinuumExistence.chooser_rep hφ.1 s hne
   set E := s.erase (s.min' hne) with hE
-  -- the weights add up to at most one
+
   have hsum : ∑ z ∈ E, d z ≤ 1 := by
     rcases E.eq_empty_or_nonempty with he | hEne
     · simp [he]
@@ -233,8 +191,6 @@ theorem loss_le {pa a : ι → ℝ} {pb b : κ → ℝ} (hW : ∑ i, pa i = ∑ 
   rw [Finset.sum_add_distrib, ← Finset.sum_mul] at h1
   nlinarith [mul_le_mul_of_nonneg_right hsum hδ]
 
-/-- **The largest objection is a finite maximum.** No unit chooser loses more than `δ` by the change from `b` to `a` exactly
-when `a`'s expected shortfall exceeds `b`'s by at most `δ` at each level that occurs under `b`. -/
 theorem objection_iff {pa a : ι → ℝ} {pb b : κ → ℝ} (hpa : ∀ i, 0 ≤ pa i) (hpb : ∀ j, 0 ≤ pb j)
     (hW : ∑ i, pa i = ∑ j, pb j) {δ : ℝ} (hδ : 0 ≤ δ) :
     (∀ φ, UnitChooser φ → EV φ pb b ≤ EV φ pa a + δ) ↔
@@ -246,10 +202,6 @@ theorem objection_iff {pa a : ι → ℝ} {pb b : κ → ℝ} (hpa : ∀ i, 0 �
     linarith
   · exact fun h φ hφ => loss_le hW hδ (shortfall_le_add hpa hpb hW hδ h) hφ
 
-/-! ## 4. Error -/
-
-/-- Welfare figures wrong by `ρ` on average move an expected shortfall by at most `ρ`. The positions pair the true
-figures `x` with the estimates `y`, so any coupling of the two distributions may be used. -/
 theorem shortfall_error {p x y : ι → ℝ} (hp : ∀ i, 0 ≤ p i) {ρ : ℝ} (h : ∑ i, p i * |x i - y i| ≤ ρ) (t : ℝ) :
     shortfall t p x ≤ shortfall t p y + ρ := by
   refine le_trans ?_ (add_le_add_right h _)
@@ -260,8 +212,6 @@ theorem shortfall_error {p x y : ι → ℝ} (hp : ∀ i, 0 ≤ p i) {ρ : ℝ} 
   refine mul_le_mul_of_nonneg_left (max_le ?_ (by positivity)) (hp i)
   linarith [le_max_left (t - y i) 0, neg_abs_le (x i - y i)]
 
-/-- **Error carries over one for one.** If no unit chooser would lose more than `δ` on the estimated figures, none loses
-more than `δ + ρ + ρ'` on the true ones. -/
 theorem objection_transport {pa a a' : ι → ℝ} {pb b b' : κ → ℝ} (hpa : ∀ i, 0 ≤ pa i) (hpb : ∀ j, 0 ≤ pb j)
     (hW : ∑ i, pa i = ∑ j, pb j) {δ ρ ρ' : ℝ} (hδ : 0 ≤ δ) (hρ : ∑ i, pa i * |a i - a' i| ≤ ρ)
     (hρ' : ∑ j, pb j * |b j - b' j| ≤ ρ') (h : ∀ φ, UnitChooser φ → EV φ pb b' ≤ EV φ pa a' + δ) :
@@ -275,11 +225,6 @@ theorem objection_transport {pa a a' : ι → ℝ} {pb b b' : κ → ℝ} (hpa :
   have h3 := shortfall_error (x := b') (y := b) hpb (by simpa only [abs_sub_comm] using hρ') t
   linarith [h1 t]
 
-/-! ## 5. The scale of welfare -/
-
-/-- **Only a shift and a positive rescaling leave the comparisons alone.** If a strictly increasing change of scale that
-reaches every level keeps, in both directions, every comparison of a sure outcome with a lottery of two outcomes, it has
-the form `w ↦ a w + b` with `a > 0`. -/
 theorem scale_necessary {h : ℝ → ℝ} (hm : StrictMono h) (hs : Function.Surjective h)
     (hk : ∀ x y z c : ℝ, 0 ≤ c → c ≤ 1 →
       ((∀ φ, Chooser φ → c * φ x + (1 - c) * φ y ≤ φ z) ↔
@@ -312,14 +257,9 @@ theorem scale_necessary {h : ℝ → ℝ} (hm : StrictMono h) (hs : Function.Sur
       field_simp at this
       linarith
 
-theorem chooser_affine {φ : ℝ → ℝ} (hφ : Chooser φ) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) : Chooser fun w => φ (a * w + b) := by
-  refine ⟨fun x y h => hφ.1 (by nlinarith), convex_univ, fun x _ y _ c d hc hd hcd => ?_⟩
-  have := hφ.2.2 (Set.mem_univ (a * x + b)) (Set.mem_univ (a * y + b)) hc hd hcd
-  simp only [smul_eq_mul] at this ⊢
-  refine this.trans (le_of_eq (congrArg φ ?_))
-  linear_combination b * hcd
+theorem chooser_affine {φ : ℝ → ℝ} (hφ : Chooser φ) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) : Chooser fun w => φ (a * w + b) :=
+  Chooser.comp_affine hφ ha b
 
-/-- **A shift and a positive rescaling do leave them alone**, for all finite distributions. -/
 theorem scale_sufficient {pa a : ι → ℝ} {pb b : κ → ℝ} {r : ℝ} (hr : 0 < r) (c : ℝ) :
     (∀ φ, Chooser φ → EV φ pb (fun j => r * b j + c) ≤ EV φ pa fun i => r * a i + c) ↔
       ∀ φ, Chooser φ → EV φ pb b ≤ EV φ pa a := by
@@ -331,9 +271,6 @@ theorem scale_sufficient {pa a : ι → ℝ} {pb b : κ → ℝ} {r : ℝ} (hr :
     simpa only [e] using this
   · exact fun h φ hφ => h _ (chooser_affine hφ hr.le c)
 
-/-! ## 6. Weights -/
-
-/-- **Under every positive weighting, only "nobody is worse off" passes.** -/
 theorem every_weight_iff (x y : ι → ℝ) :
     (∀ p : ι → ℝ, (∀ i, 0 < p i) → ∀ φ, Chooser φ → EV φ p x ≤ EV φ p y) ↔ ∀ i, x i ≤ y i := by
   classical
@@ -357,10 +294,8 @@ theorem every_weight_iff (x y : ι → ℝ) :
     linarith [neg_abs_le R]
   · exact fun h p hp φ hφ => Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hφ.1 (h i)) (hp i).le
 
-/-- The weightings under which every chooser weakly prefers `y` to `x`. -/
 def supports (x y : ι → ℝ) : Set (ι → ℝ) := {p | ∀ φ, Chooser φ → EV φ p x ≤ EV φ p y}
 
-/-- **Checking finitely many weightings covers all those they span.** -/
 theorem robust_weights {x y : ι → ℝ} {V : Set (ι → ℝ)} (h : V ⊆ supports x y) :
     convexHull ℝ V ⊆ supports x y := by
   refine convexHull_min h fun p hp q hq c d hc hd _ φ hφ => ?_
@@ -371,8 +306,6 @@ theorem robust_weights {x y : ι → ℝ} {V : Set (ι → ℝ)} (h : V ⊆ supp
   rw [e, e]
   exact add_le_add (mul_le_mul_of_nonneg_left (hp φ hφ) hc) (mul_le_mul_of_nonneg_left (hq φ hφ) hd)
 
-/-- **An example.** The change from `(0, 4)` to `(2, 2)` passes exactly when the first position, the poorer, has at least
-half the weight. -/
 theorem weight_region {α : ℝ} (_h1 : α ≤ 1) : ![α, 1 - α] ∈ supports ![0, 4] ![2, 2] ↔ 1 / 2 ≤ α := by
   unfold supports EV
   simp only [Set.mem_ofPred_eq, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]

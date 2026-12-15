@@ -1,22 +1,3 @@
-/-
-Lex.RecurringMenus: a justified law exists on a compact menu whose laws' futures recur alike.
-
-`LongHorizon.compact_no_justified` shows that a compact menu, with welfare bounded and continuous in the law, need not
-contain a justified law when laws can differ in every generation. There the laws postpone their benefits without bound.
-Here the missing condition is supplied: the laws' futures recur from a common generation on with a common period.
-
-1. `exists_justified_of_recurs`: on a nonempty compact menu with welfare continuous in the law, if the differences
-   between the laws' values to one strictly concave chooser recur from a common horizon with a common period, some law is
-   justified. The laws may differ in every generation, and no finiteness of the welfare levels is assumed. The proof
-   first maximises the gain of one period and then, among the maximisers, the sum over the phases; these two steps show
-   existence and choose nothing. Laws that agree beyond a generation are a case (`recurs_of_agreeBeyond`). It is not shown
-   that each law not justified is beaten by a justified one.
-2. `exists_justified_of_repeats`: the same in a world of infinitely many generations, where the condition reads: from
-   generation `N` on, each law gives generation `n + P` what it gives generation `n`.
-3. `thresholds_alternate`: two improvements that no single threshold chooser strictly prefers both of. So a search for one
-   threshold that strictly prefers a law at every horizon can miss a superior law (`LongHorizon.superior_iff_eventually`
-   needs no such threshold).
--/
 import Lex.LongHorizon
 
 open Finset Filter Topology
@@ -29,7 +10,6 @@ section Contract
 
 variable {W : World} {C : Contract W}
 
-/-- **A justified law exists on a compact menu whose futures recur alike.** -/
 theorem exists_justified_of_recurs [TopologicalSpace C.Law] {N P : ℕ} (hP : 0 < P) (hK : IsCompact C.feasible)
     (hne : C.feasible.Nonempty) (hcont : ∀ s b, Continuous fun l : C.Law => C.welfare l s b)
     (hrec : ∀ l ∈ C.feasible, ∀ l' ∈ C.feasible, Recurs (fun T => C.value T φexp l' - C.value T φexp l) N P) :
@@ -64,8 +44,6 @@ theorem exists_justified_of_recurs [TopologicalSpace C.Law] {N P : ℕ} (hP : 0 
       Finset.sum_lt_sum_of_nonempty ⟨0, by simpa using hP⟩ fun s hs' => sub_pos.1 (hs s (by simpa using hs'))
     linarith
 
-/-- The case of `ContinuumExistence.exists_justified_of_compact`: laws that agree beyond a generation differ from there on
-by a constant, so their differences recur. -/
 theorem recurs_of_agreeBeyond {T₀ : ℕ} (hag : AgreeBeyond C C.feasible T₀) (φ : ℝ → ℝ) {l l' : C.Law}
     (hl : l ∈ C.feasible) (hl' : l' ∈ C.feasible) : Recurs (fun T => C.value T φ l' - C.value T φ l) T₀ 1 := by
   intro T hT
@@ -74,8 +52,6 @@ theorem recurs_of_agreeBeyond {T₀ : ℕ} (hag : AgreeBeyond C C.feasible T₀)
 
 end Contract
 
-/-- **In a world of infinitely many generations**: if from generation `N` on every law gives generation `n + P` what it
-gives generation `n`, a nonempty compact menu with welfare continuous in the law has a justified law. -/
 theorem exists_justified_of_repeats {L : Type} [TopologicalSpace L] {F : Set L} {w : L → Fin 3 → ℕ × Fin 3 → ℝ}
     {N P : ℕ} (hP : 0 < P) (hK : IsCompact F) (hne : F.Nonempty) (hcont : ∀ s b, Continuous fun l => w l s b)
     (hrep : ∀ l ∈ F, ∀ s n i, N < n → w l s (n + P, i) = w l s (n, i)) :
@@ -105,9 +81,6 @@ theorem exists_justified_of_repeats {L : Type} [TopologicalSpace L] {F : Set L} 
   refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun i _ => ?_
   rw [show T + P + 1 = T + 1 + P by ring, hrep l hl s (T + 1) i (by omega)]
 
-/-- **No single threshold need serve.** Giving `(1, 1)` in place of `(0, 2)`, and `(4, 4)` in place of `(3, 5)`, each passes
-the veil's test; but every threshold at which the first has the smaller shortfall lies below 2, and every one at which
-the second has lies above 3. -/
 theorem thresholds_alternate :
     Better [(1, 1), (1, 1)] [(1, 0), (1, 2)] ∧ Better [(1, 4), (1, 4)] [(1, 3), (1, 5)] ∧
     ∀ t : ℚ, ¬ (short t [(1, 1), (1, 1)] < short t [(1, 0), (1, 2)] ∧

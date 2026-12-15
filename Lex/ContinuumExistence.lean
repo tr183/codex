@@ -1,63 +1,15 @@
-/-
-Lex.ContinuumExistence: justified laws on a compact menu (Volume 01, Part I.D: "no existence theorem for infinite
-menus, under compactness, continuity, or any other condition, has been derived").
-
-`Contract.exists_justified` needs a finite menu, and `Existence.infinite_no_justified` shows the finiteness cannot
-simply be dropped: infinitely many feasible laws, each beaten by the next. On a compact menu with continuous welfare the
-gap closes, by one chooser that no superior law can tie.
-
-**The method.** A law superior to another is weakly preferred by every chooser and strictly by some. A maximiser of
-one fixed chooser's value could still be beaten by a law the chooser ranks equal (the utilitarian cannot see a transfer
-from the better off to the worse off: `strict_concavity_needed`). A strictly increasing, strictly concave chooser `φ₀`
-cannot be tied so:
-
-1. **Every chooser is a sum of thresholds on finitely many outcomes** (`chooser_rep`). On a finite set `s` of
-   outcomes, a chooser is `c + ∑ d z · min x z` over the outcomes `z` above the least one, with `d z ≥ 0`; for a
-   strictly increasing, strictly concave chooser every `d z > 0`.
-2. **The threshold criterion** (`dominance_weak`): if every threshold chooser `min (·, t)` weakly prefers `y` to `x`
-   (two weighted lotteries over the same positions), every chooser does.
-3. **No tie with a strictly concave chooser** (`dominance_strict`): if moreover some chooser strictly prefers `y`, then
-   `φ₀` strictly prefers it.
-4. In the contract (`value_le_of_thresholds`, `value_lt_of_dominates`), at one horizon.
-
-**Horizons.** The veil compares laws over every long enough horizon. On a menu whose laws give the same welfare to
-every being beyond some generation `T₀` (`AgreeBeyond`; a world with finitely many generations is the case where
-nothing lies beyond), superiority is decided at `T₀` (`superior_iff_at`). The proof uses only that a preference gives
-each chooser's eventual preference and that a preference past one horizon for all choosers is a preference
-(`eventually_of_prefers`, `prefers_of_ge`), which hold of the core's uniform order (horizon before chooser) and
-held of the earlier pointwise one: the results of §5 do not depend on the order.
-
-**Results.**
-- `justified_or_beaten_of_compact`: on a compact menu of laws (any topological space of laws, a compact set of
-  parameters in `ℝⁿ` among them) with welfare continuous in the law, agreeing beyond `T₀`, every feasible law is
-  justified or beaten by a justified law (the external stability of `Contract.exists_justified_above`).
-- `exists_justified_of_compact`: a justified law exists on every such nonempty menu.
-- `maximiser_justified_at`: on such a menu, a maximiser of `φ₀`'s value at `T₀` is justified, for every strictly
-  increasing, strictly concave chooser `φ₀` (`φexp : x ↦ -exp (-x)` is one, `φexp_strict`).
-- Without agreement beyond a horizon (infinitely many generations, laws differing in all of them), the honest variant,
-  for the core's uniform order (`USuperior`, `superior_iff_uSuperior`): a feasible law that maximises `φ₀`'s value
-  over the menu at every long enough horizon is justified (`justified_of_maximiser`, `not_uSuperior_of_maximiser`).
-  Whether such a law exists on a compact menu is not derived: maximisers at different horizons may differ.
-
-Imports Lex.Axioms only.
--/
 import Lex.Axioms
+import Lex.GeneralTheorems
 
 open Finset Filter
 
 namespace Lex.ContinuumExistence
 
-/-! ## 1. Every chooser is a sum of thresholds on finitely many outcomes -/
-
-/-- The property `chooser_rep` proves of every finite set, by induction on its least element. -/
 def RepProp (φ : ℝ → ℝ) (s : Finset ℝ) : Prop :=
   ∀ hs : s.Nonempty, ∃ c : ℝ, ∃ d : ℝ → ℝ, (∀ z, 0 ≤ d z) ∧
     ((StrictMono φ ∧ StrictConcaveOn ℝ Set.univ φ) → ∀ z ∈ s.erase (s.min' hs), 0 < d z) ∧
     ∀ x ∈ s, φ x = c + ∑ z ∈ s.erase (s.min' hs), d z * min x z
 
-/-- **Every chooser is a sum of thresholds on finitely many outcomes.** For a chooser `φ` and a finite nonempty set
-`s` of outcomes, there are `c` and weights `d ≥ 0` with `φ x = c + ∑ d z · min x z` for every `x ∈ s`, the sum over the
-outcomes of `s` above the least; if `φ` is strictly increasing and strictly concave, every weight is positive. -/
 theorem chooser_rep {φ : ℝ → ℝ} (hφ : Chooser φ) (s : Finset ℝ) : RepProp φ s := by
   induction s using Finset.induction_on_min with
   | empty => intro hs; exact absurd hs (by simp)
@@ -86,12 +38,12 @@ theorem chooser_rep {φ : ℝ → ℝ} (hφ : Chooser φ) (s : Finset ℝ) : Rep
       have hgap : 0 < m - a := sub_pos.2 ham
       set S := ∑ z ∈ t.erase m, d z with hS
       have hge : ∀ z ∈ t.erase m, m ≤ z := fun z hz => t.min'_le z (Finset.mem_of_mem_erase hz)
-      -- `φ m = c + m S`
+
       have hφm : φ m = c + m * S := by
         rw [hrep m hmt, hS, Finset.mul_sum]
         congr 1
         exact Finset.sum_congr rfl fun z hz => by rw [min_eq_left (hge z hz)]; ring
-      -- the slope from `a` to `m` is at least `S` (strictly, for strict choosers)
+
       have hslope : S ≤ (φ m - φ a) / (m - a) ∧
           ((StrictMono φ ∧ StrictConcaveOn ℝ Set.univ φ) → S < (φ m - φ a) / (m - a)) := by
         rcases (t.erase m).eq_empty_or_nonempty with he | hne
@@ -128,7 +80,7 @@ theorem chooser_rep {φ : ℝ → ℝ} (hφ : Chooser φ) (s : Finset ℝ) : Rep
           Finset.sum_congr rfl fun z hz => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hz)]
         rw [hrest]
         rcases Finset.mem_insert.1 hx with rfl | hx
-        · -- at the new least outcome every threshold binds
+        ·
           have hall : ∑ z ∈ t.erase m, d z * min x z = x * S := by
             rw [hS, Finset.mul_sum]
             exact Finset.sum_congr rfl fun z hz => by
@@ -140,9 +92,6 @@ theorem chooser_rep {φ : ℝ → ℝ} (hφ : Chooser φ) (s : Finset ℝ) : Rep
         · rw [min_eq_right (t.min'_le x hx), hrep x hx]
           ring
 
-/-! ## 2. Weighted lotteries: the threshold criterion and the strict chooser -/
-
-/-- **The difference of two weighted sums through a threshold representation.** -/
 theorem sum_diff_rep {ι : Type*} (I : Finset ι) (w x y : ι → ℝ) {φ : ℝ → ℝ} {s E : Finset ℝ} {c : ℝ}
     {d : ℝ → ℝ} (hrep : ∀ v ∈ s, φ v = c + ∑ z ∈ E, d z * min v z) (hx : ∀ i ∈ I, x i ∈ s)
     (hy : ∀ i ∈ I, y i ∈ s) :
@@ -160,8 +109,6 @@ theorem sum_diff_rep {ι : Type*} (I : Finset ι) (w x y : ι → ℝ) {φ : ℝ
   refine Finset.sum_congr rfl fun z _ => ?_
   rw [← Finset.sum_sub_distrib, Finset.mul_sum]
 
-/-- **The threshold criterion.** Two weighted lotteries over the same positions `I` (weights `w`, outcomes `x` and
-`y`): if every threshold chooser `min (·, t)` weakly prefers `y`, every chooser does. -/
 theorem dominance_weak {ι : Type*} (I : Finset ι) (w x y : ι → ℝ)
     (hmin : ∀ t : ℝ, ∑ i ∈ I, w i * min (x i) t ≤ ∑ i ∈ I, w i * min (y i) t) {φ : ℝ → ℝ} (hφ : Chooser φ) :
     ∑ i ∈ I, w i * φ (x i) ≤ ∑ i ∈ I, w i * φ (y i) := by
@@ -181,9 +128,6 @@ theorem dominance_weak {ι : Type*} (I : Finset ι) (w x y : ι → ℝ)
       Finset.sum_nonneg fun z _ => mul_nonneg (hd z) (sub_nonneg.2 (hmin z))
     linarith
 
-/-- **A strictly increasing, strictly concave chooser cannot be tied by a superior lottery.** If every threshold
-chooser weakly prefers `y` to `x` (so every chooser does, `dominance_weak`) and some chooser strictly, then every
-strictly increasing, strictly concave chooser strictly prefers `y`. -/
 theorem dominance_strict {ι : Type*} (I : Finset ι) (w x y : ι → ℝ)
     (hmin : ∀ t : ℝ, ∑ i ∈ I, w i * min (x i) t ≤ ∑ i ∈ I, w i * min (y i) t) {φ₁ : ℝ → ℝ} (hφ₁ : Chooser φ₁)
     (h1 : ∑ i ∈ I, w i * φ₁ (x i) < ∑ i ∈ I, w i * φ₁ (y i)) {φ₀ : ℝ → ℝ} (hφ₀ : Chooser φ₀)
@@ -206,7 +150,7 @@ theorem dominance_strict {ι : Type*} (I : Finset ι) (w x y : ι → ℝ)
     obtain ⟨c₀, d₀, hd₀, hds₀, hrep₀⟩ := chooser_rep hφ₀ s hs
     have e₁ := sum_diff_rep I w x y hrep₁ hxs hys
     have e₀ := sum_diff_rep I w x y hrep₀ hxs hys
-    -- some threshold of `s` is strictly preferred
+
     obtain ⟨z, hz, hzpos⟩ : ∃ z ∈ s.erase (s.min' hs), 0 < D z := by
       by_contra hno
       push Not at hno
@@ -218,9 +162,6 @@ theorem dominance_strict {ι : Type*} (I : Finset ι) (w x y : ι → ℝ)
       Finset.single_le_sum (f := fun z => d₀ z * D z) (fun z _ => mul_nonneg (hd₀ z) (hD0 z)) hz
     linarith
 
-/-- **Strict concavity is needed.** Two equally weighted positions: `x = (0, 2)` and `y = (1, 1)`. Every threshold
-chooser weakly prefers `y`, the chooser `min (·, 1)` strictly, yet the utilitarian (`id`, strictly increasing but not
-strictly concave) ranks them equal: a maximiser of the utilitarian's value can be beaten. -/
 theorem strict_concavity_needed :
     (∀ t : ℝ, ∑ i : Fin 2, (1 : ℝ) * min (![0, 2] i) t ≤ ∑ i : Fin 2, (1 : ℝ) * min (![1, 1] i) t) ∧
     ∑ i : Fin 2, (1 : ℝ) * id (![(0 : ℝ), 2] i) = ∑ i : Fin 2, (1 : ℝ) * id (![(1 : ℝ), 1] i) ∧
@@ -230,7 +171,6 @@ theorem strict_concavity_needed :
   by_cases h0 : (0 : ℝ) ≤ t <;> by_cases h1 : (1 : ℝ) ≤ t <;> by_cases h2 : (2 : ℝ) ≤ t <;>
     simp only [h0, h1, h2, ↓reduceIte] <;> linarith
 
-/-- **A strictly increasing, strictly concave chooser**: `x ↦ -exp (-x)`. -/
 noncomputable def φexp (x : ℝ) : ℝ := -Real.exp (-x)
 
 theorem φexp_strictMono : StrictMono φexp := fun x y h => by
@@ -251,11 +191,8 @@ theorem φexp_chooser : Chooser φexp := ⟨φexp_strictMono.monotone, φexp_str
 
 theorem φexp_continuous : Continuous φexp := (Real.continuous_exp.comp continuous_neg).neg
 
-/-- `φexp` is a strictly increasing, strictly concave chooser. -/
 theorem φexp_strict : Chooser φexp ∧ StrictMono φexp ∧ StrictConcaveOn ℝ Set.univ φexp :=
   ⟨φexp_chooser, φexp_strictMono, φexp_strictConcave⟩
-
-/-! ## 3. In the contract, at one horizon -/
 
 variable {W : World} {C : Contract W}
 
@@ -264,16 +201,12 @@ theorem value_prod (T : ℕ) (φ : ℝ → ℝ) (l : C.Law) :
   unfold Contract.value
   rw [Finset.sum_product]
 
-/-- **The threshold criterion at a horizon**: if every threshold chooser weakly prefers `l'` to `l` at the horizon
-`T`, every chooser does. -/
 theorem value_le_of_thresholds {T : ℕ} {l l' : C.Law}
     (hmin : ∀ t, C.value T (fun x => min x t) l ≤ C.value T (fun x => min x t) l') {φ : ℝ → ℝ} (hφ : Chooser φ) :
     C.value T φ l ≤ C.value T φ l' := by
   simp only [value_prod] at hmin ⊢
   exact dominance_weak _ (fun p : C.State × W.Being => C.prob p.1 * C.chance p.2) _ _ hmin hφ
 
-/-- **No tie at a horizon.** If every threshold chooser weakly prefers `l'` to `l` at the horizon `T` and some
-chooser strictly, every strictly increasing, strictly concave chooser strictly prefers `l'` there. -/
 theorem value_lt_of_dominates {T : ℕ} {l l' : C.Law}
     (hmin : ∀ t, C.value T (fun x => min x t) l ≤ C.value T (fun x => min x t) l') {φ₁ : ℝ → ℝ} (hφ₁ : Chooser φ₁)
     (h1 : C.value T φ₁ l < C.value T φ₁ l') {φ₀ : ℝ → ℝ} (hφ₀ : Chooser φ₀) (hsm : StrictMono φ₀)
@@ -281,29 +214,20 @@ theorem value_lt_of_dominates {T : ℕ} {l l' : C.Law}
   simp only [value_prod] at hmin h1 ⊢
   exact dominance_strict _ (fun p : C.State × W.Being => C.prob p.1 * C.chance p.2) _ _ hmin hφ₁ h1 hφ₀ hsm hsc
 
-/-! ## 4. Horizons -/
-
-/-- **A preference gives each chooser's eventual preference** (`Contract.Prefers.apply`; under the core's uniform order
-it is immediate, and it holds of the earlier pointwise order by definition). -/
 theorem eventually_of_prefers {l l' : C.Law} (h : C.Prefers l l') (φ : ℝ → ℝ) (hφ : Chooser φ) :
     ∀ᶠ T in atTop, C.value T φ l' ≤ C.value T φ l :=
   h.apply φ hφ
 
-/-- **A preference for every chooser past one horizon is a preference** (`Contract.Prefers.of_ge`; it is one under
-the pointwise order too). -/
 theorem prefers_of_ge {l l' : C.Law} (N : ℕ) (h : ∀ T, N ≤ T → ∀ φ, Chooser φ → C.value T φ l' ≤ C.value T φ l) :
     C.Prefers l l' :=
   Contract.Prefers.of_ge N h
 
-/-- **A menu agreeing beyond the generation `T₀`**: every law of `F` gives every being of a later generation the same
-welfare, in every state. A world with no being beyond `T₀` meets it for every menu (`agreeBeyond_of_finite`). -/
 def AgreeBeyond (C : Contract W) (F : Set C.Law) (T₀ : ℕ) : Prop :=
   ∀ l ∈ F, ∀ l' ∈ F, ∀ s b, T₀ < W.gen b → C.welfare l s b = C.welfare l' s b
 
 theorem agreeBeyond_of_finite {T₀ : ℕ} (h : ∀ b : W.Being, W.gen b ≤ T₀) (F : Set C.Law) : AgreeBeyond C F T₀ :=
   fun _ _ _ _ _ b hb => absurd (h b) (not_le.2 hb)
 
-/-- **Beyond `T₀`, the differences of value are those at `T₀`.** -/
 theorem value_sub_eq {F : Set C.Law} {T₀ : ℕ} (hag : AgreeBeyond C F T₀) {l l' : C.Law} (hl : l ∈ F) (hl' : l' ∈ F)
     (φ : ℝ → ℝ) {T : ℕ} (hT : T₀ ≤ T) :
     C.value T φ l' - C.value T φ l = C.value T₀ φ l' - C.value T₀ φ l := by
@@ -326,29 +250,11 @@ theorem value_sub_eq {F : Set C.Law} {T₀ : ℕ} (hag : AgreeBeyond C F T₀) {
   rw [split l, split l', hrest]
   ring
 
-/-- **Superiority is decided at `T₀`** on a menu agreeing beyond `T₀` (either order of horizon and chooser): `l'` is
-superior to `l` exactly when, at the horizon `T₀`, every chooser weakly prefers `l'` and some chooser strictly. -/
 theorem superior_iff_at {F : Set C.Law} {T₀ : ℕ} (hag : AgreeBeyond C F T₀) {l l' : C.Law} (hl : l ∈ F)
     (hl' : l' ∈ F) :
     C.Superior l' l ↔ (∀ φ, Chooser φ → C.value T₀ φ l ≤ C.value T₀ φ l') ∧
-      ∃ φ, Chooser φ ∧ C.value T₀ φ l < C.value T₀ φ l' := by
-  constructor
-  · rintro ⟨hp, φ₁, hφ₁, hs⟩
-    refine ⟨fun φ hφ => ?_, φ₁, hφ₁, ?_⟩
-    · obtain ⟨T, hT, hT₀⟩ := ((eventually_of_prefers hp φ hφ).and (eventually_ge_atTop T₀)).exists
-      have := value_sub_eq hag hl hl' φ hT₀
-      linarith
-    · obtain ⟨T, hT, hT₀⟩ := (hs.and (eventually_ge_atTop T₀)).exists
-      have := value_sub_eq hag hl hl' φ₁ hT₀
-      linarith
-  · rintro ⟨hw, φ₁, hφ₁, hs⟩
-    refine ⟨prefers_of_ge T₀ fun T hT φ hφ => ?_, φ₁, hφ₁, eventually_atTop.2 ⟨T₀, fun T hT => ?_⟩⟩
-    · have := value_sub_eq hag hl hl' φ hT
-      linarith [hw φ hφ]
-    · have := value_sub_eq hag hl hl' φ₁ hT
-      linarith
-
-/-! ## 5. Existence on a compact menu -/
+      ∃ φ, Chooser φ ∧ C.value T₀ φ l < C.value T₀ φ l' :=
+  General.superior_iff_of_sub (eventually_atTop.2 ⟨T₀, fun _ hT φ _ => value_sub_eq hag hl hl' φ hT⟩)
 
 theorem value_continuous [TopologicalSpace C.Law] (T : ℕ) {φ : ℝ → ℝ} (hφ : Continuous φ)
     (hcont : ∀ s b, Continuous fun l : C.Law => C.welfare l s b) : Continuous fun l : C.Law => C.value T φ l := by
@@ -358,9 +264,6 @@ theorem value_continuous [TopologicalSpace C.Law] (T : ℕ) {φ : ℝ → ℝ} (
 
 theorem min_continuous (t : ℝ) : Continuous fun x : ℝ => min x t := continuous_id.min continuous_const
 
-/-- **A maximiser of a strictly concave chooser is justified** on a menu agreeing beyond `T₀`. If `φ₀` is a strictly
-increasing, strictly concave chooser and the feasible law `l` maximises `φ₀`'s value at `T₀` over the feasible laws,
-and the feasible laws agree beyond `T₀`, then `l` is justified. -/
 theorem maximiser_justified_at {T₀ : ℕ} (hag : AgreeBeyond C C.feasible T₀) {φ₀ : ℝ → ℝ} (hφ₀ : Chooser φ₀)
     (hsm : StrictMono φ₀) (hsc : StrictConcaveOn ℝ Set.univ φ₀) {l : C.Law} (hl : l ∈ C.feasible)
     (hmax : ∀ l' ∈ C.feasible, C.value T₀ φ₀ l' ≤ C.value T₀ φ₀ l) : C.Justified l := by
@@ -369,13 +272,6 @@ theorem maximiser_justified_at {T₀ : ℕ} (hag : AgreeBeyond C C.feasible T₀
   have := value_lt_of_dominates (fun t => hw _ (chooser_min t)) hφ₁ hs hφ₀ hsm hsc
   linarith [hmax l' hl']
 
-/-- **Every feasible law is justified or beaten by a justified law, on a compact menu.** The laws form a topological
-space (for instance a compact set of parameters in `ℝⁿ`), the feasible set is compact, every being's welfare in every
-state is continuous in the law, and the feasible laws agree beyond the generation `T₀` (`AgreeBeyond`; every menu does
-in a world with no being beyond `T₀`). Then each feasible law `l₀` is justified, or some justified law is superior to
-it: of the feasible laws every threshold chooser weakly prefers to `l₀` at `T₀` (a compact set containing `l₀`), one
-maximising `φexp`'s value is justified, and superior to `l₀` unless `l₀` is justified. Either order of horizon and
-chooser. -/
 theorem justified_or_beaten_of_compact [TopologicalSpace C.Law] {T₀ : ℕ} (hag : AgreeBeyond C C.feasible T₀)
     (hK : IsCompact C.feasible) (hcont : ∀ s b, Continuous fun l : C.Law => C.welfare l s b) {l₀ : C.Law}
     (h₀ : l₀ ∈ C.feasible) : C.Justified l₀ ∨ ∃ l, C.Justified l ∧ C.Superior l l₀ := by
@@ -391,7 +287,7 @@ theorem justified_or_beaten_of_compact [TopologicalSpace C.Law] {T₀ : ℕ} (ha
   have hlF : l ∈ C.feasible := hlS.1
   have hlmin : ∀ t, C.value T₀ (fun x => min x t) l₀ ≤ C.value T₀ (fun x => min x t) l :=
     fun t => Set.mem_iInter.1 hlS.2 t
-  -- the maximiser is justified
+
   have hj : C.Justified l := by
     refine ⟨hlF, fun l' hl' hsup => ?_⟩
     obtain ⟨hw, φ₁, hφ₁, hs⟩ := (superior_iff_at hag hlF hl').1 hsup
@@ -406,7 +302,7 @@ theorem justified_or_beaten_of_compact [TopologicalSpace C.Law] {T₀ : ℕ} (ha
   · exact Or.inl hj₀
   · right
     refine ⟨l, hj, ?_⟩
-    -- some feasible law is superior to `l₀`; it lies in `S` and `φexp` ranks it above `l₀`
+
     have : ∃ l₁ ∈ C.feasible, C.Superior l₁ l₀ := by
       by_contra hno
       push Not at hno
@@ -421,8 +317,6 @@ theorem justified_or_beaten_of_compact [TopologicalSpace C.Law] {T₀ : ℕ} (ha
     refine (superior_iff_at hag h₀ hlF).2 ⟨fun φ hφ => value_le_of_thresholds hlmin hφ, φexp, φexp_chooser, ?_⟩
     linarith
 
-/-- **A justified law exists on every nonempty compact menu** with welfare continuous in the law and laws agreeing
-beyond some generation (Part I.D's open existence result, under these conditions). -/
 theorem exists_justified_of_compact [TopologicalSpace C.Law] {T₀ : ℕ} (hag : AgreeBeyond C C.feasible T₀)
     (hK : IsCompact C.feasible) (hne : C.feasible.Nonempty)
     (hcont : ∀ s b, Continuous fun l : C.Law => C.welfare l s b) : ∃ l, C.Justified l := by
@@ -431,24 +325,14 @@ theorem exists_justified_of_compact [TopologicalSpace C.Law] {T₀ : ℕ} (hag :
   · exact ⟨l₀, h⟩
   · exact ⟨l, hl⟩
 
-/-! ## 6. Without agreement beyond a horizon -/
-
-/-- The uniform order (horizon before chooser), as the core's `Contract.Prefers` now states it: from some horizon on,
-the same for every chooser, every chooser weakly prefers `l` to `l'`. -/
 def UPrefers (C : Contract W) (l l' : C.Law) : Prop :=
   ∀ᶠ T in atTop, ∀ φ, Chooser φ → C.value T φ l' ≤ C.value T φ l
 
-/-- Superiority under the uniform order. -/
 def USuperior (C : Contract W) (l l' : C.Law) : Prop :=
   UPrefers C l l' ∧ ∃ φ, Chooser φ ∧ ∀ᶠ T in atTop, C.value T φ l' < C.value T φ l
 
-/-- **The core's superiority is the uniform one** (`Contract.Prefers` puts the horizon before the chooser). -/
 theorem superior_iff_uSuperior {l l' : C.Law} : C.Superior l l' ↔ USuperior C l l' := Iff.rfl
 
-/-- **A maximiser at every long enough horizon is not beaten.** If `φ₀` is a strictly increasing, strictly concave
-chooser and the law `l` maximises `φ₀`'s value over the feasible laws at every long enough horizon, no feasible law is
-superior to `l` under the uniform order. No agreement beyond a horizon and no compactness is assumed; the existence of
-such an `l` is the open part. -/
 theorem not_uSuperior_of_maximiser {φ₀ : ℝ → ℝ} (hφ₀ : Chooser φ₀) (hsm : StrictMono φ₀)
     (hsc : StrictConcaveOn ℝ Set.univ φ₀) {l : C.Law}
     (hmax : ∀ᶠ T in atTop, ∀ l' ∈ C.feasible, C.value T φ₀ l' ≤ C.value T φ₀ l) {l' : C.Law}
@@ -458,10 +342,6 @@ theorem not_uSuperior_of_maximiser {φ₀ : ℝ → ℝ} (hφ₀ : Chooser φ₀
   have := value_lt_of_dominates (fun t => hwT _ (chooser_min t)) hφ₁ hsT hφ₀ hsm hsc
   linarith [hmT l' hl']
 
-/-- **A feasible maximiser at every long enough horizon is justified** (the core's order). If `φ₀` is a strictly
-increasing, strictly concave chooser and the feasible law `l` maximises `φ₀`'s value over the feasible laws at every
-long enough horizon, `l` is justified. Under the earlier pointwise order (chooser before horizon) this is not derived:
-the proof needs one horizon at which every threshold chooser weakly prefers the rival law. -/
 theorem justified_of_maximiser {φ₀ : ℝ → ℝ} (hφ₀ : Chooser φ₀) (hsm : StrictMono φ₀)
     (hsc : StrictConcaveOn ℝ Set.univ φ₀) {l : C.Law} (hl : l ∈ C.feasible)
     (hmax : ∀ᶠ T in atTop, ∀ l' ∈ C.feasible, C.value T φ₀ l' ≤ C.value T φ₀ l) : C.Justified l :=

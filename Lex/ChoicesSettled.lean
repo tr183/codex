@@ -1,56 +1,48 @@
-/-
-Copyright (c) 2026 the author of the Codex Veli. Released under Apache 2.0 license as described in the file LICENSE.
--/
 import Lex.Suffering
 import Lex.VeilRanked
-
-/-!
-# Open choices put to the test
-
-The Codex lists points its derivation leaves open. This module tests fifteen of them.
-
-1. A split is not the end: where the choosers split, both laws are justified, and the order of decision (Const.
-   Art. 63) goes on. Step 1 compares the gravest suffering each law causes that the other would spare; on a tie, step 2
-   chooses the freer law wherever the utilitarian weakly prefers it (`two_steps`, `weighing_fails`). Both branches occur
-   in a world meeting every axiom (`Confinement.cascade_confines`, `Confinement.cascade_fines`).
-2. The core's step 1 is silenced by any being that suffers greatly under every law (`bystander_silences`).
-   `ProtectsAffected` counts only beings the law in question spares, as Const. Art. 21(2) says ("to spare others").
-3. Several exposed beings (`confinement_many`), the threshold of proof under doubt (`threshold_iff`), the choice among
-   several clearing houses (`houses_prefer`), the exposure cap (`cap_iff`), a hearing on request (`request_prefers`),
-   standing before there is any welfare (`standing_idle`), claims that are not liberties (`no_lift_of_incompatible`),
-   and a period set in ignorance (`default_period`).
--/
+import Lex.GeneralTheorems
+import Lex.General.Cascade
 
 namespace Lex
 namespace ChoicesSettled
 
 open Contract Filter VeilRanked
 
-/-! ## 1. Step 1, counting only those the law spares -/
-
 section Steps
 
 variable {W : World} {C : Contract W}
 
-/-- **Protection from suffering, the affected form.** As `Contract.ProtectsExAnte`, but the being whose equal suffering
-excuses the law must be one the law spares: it would suffer more under the other law. -/
-def ProtectsAffected (C : Contract W) (l : C.Law) : Prop :=
+def ProtectsAnyone (C : Contract W) (l : C.Law) : Prop :=
   ∀ s b, ∀ l' ∈ C.feasible, C.suffering l' s b < C.suffering l s b →
-    C.consents l s b ∨ C.expWelfare l' b ≤ C.expWelfare l b ∨
-      ∃ b', expSuffering C l b' < expSuffering C l' b' ∧ expSuffering C l b ≤ expSuffering C l' b'
+    C.consents l s b ∨ C.expWelfare l' b ≤ C.expWelfare l b ∨ ∃ b', expSuffering C l b ≤ expSuffering C l' b'
 
-/-- The affected form implies the core's. -/
+abbrev ProtectsAffected (C : Contract W) (l : C.Law) : Prop :=
+  ProtectsExAnte C l
+
+theorem protectsAffected_iff {l : C.Law} : ProtectsAffected C l ↔ ProtectsExAnte C l :=
+  Iff.rfl
+
 theorem ProtectsAffected.exAnte {l : C.Law} (h : ProtectsAffected C l) : ProtectsExAnte C l :=
+  h
+
+theorem ProtectsAffected.anyone {l : C.Law} (h : ProtectsAffected C l) : ProtectsAnyone C l :=
   fun s b l' hl' hlt => (h s b l' hl' hlt).imp_right fun h => h.imp_right fun ⟨b', _, hb'⟩ => ⟨b', hb'⟩
 
-/-- **A bystander silences the core's test.** If one being `z` suffers, under every feasible law, at least as much as
-anyone suffers under `l`, then `l` passes `ProtectsExAnte`, whatever it does to anyone else. -/
 theorem bystander_silences {l : C.Law} {z : W.Being}
-    (h : ∀ l' ∈ C.feasible, ∀ b, expSuffering C l b ≤ expSuffering C l' z) : ProtectsExAnte C l :=
+    (h : ∀ l' ∈ C.feasible, ∀ b, expSuffering C l b ≤ expSuffering C l' z) : ProtectsAnyone C l :=
   fun _ b l' hl' _ => Or.inr (Or.inr ⟨z, h l' hl' b⟩)
 
-/-- A law fails the affected test if it makes `x` suffer, without consent and against its good, more than the other law
-makes anyone suffer whom the first would spare. -/
+theorem bystander_does_not_silence {l l' : C.Law} (hf : l' ∈ C.feasible) {s : C.State} {x : W.Being}
+    (hs : C.suffering l' s x < C.suffering l s x) (hc : ¬ C.consents l s x)
+    (hw : C.expWelfare l x < C.expWelfare l' x)
+    (hall : ∀ y, expSuffering C l y < expSuffering C l' y → expSuffering C l' y < expSuffering C l x) :
+    ¬ ProtectsExAnte C l := by
+  intro h
+  rcases h s x l' hf hs with h | h | ⟨y, h1, h2⟩
+  · exact hc h
+  · linarith
+  · linarith [hall y h1]
+
 theorem affected_fails {l l' : C.Law} (hf : l' ∈ C.feasible) {s : C.State} {x : W.Being}
     (hs : C.suffering l' s x < C.suffering l s x) (hc : ¬ C.consents l s x)
     (hw : C.expWelfare l x < C.expWelfare l' x)
@@ -62,8 +54,6 @@ theorem affected_fails {l l' : C.Law} (hf : l' ∈ C.feasible) {s : C.State} {x 
   · linarith
   · linarith [hall y h1]
 
-/-- Between two laws, a law passes the affected test if whoever it makes suffer more is matched by a being it spares at
-least as much. -/
 theorem affected_passes {l l' : C.Law} (hf : ∀ k ∈ C.feasible, k = l ∨ k = l')
     (h : ∀ s x, C.suffering l' s x < C.suffering l s x →
       ∃ y, expSuffering C l y < expSuffering C l' y ∧ expSuffering C l x ≤ expSuffering C l' y) :
@@ -73,7 +63,6 @@ theorem affected_passes {l l' : C.Law} (hf : ∀ k ∈ C.feasible, k = l ∨ k =
   · exact absurd hlt (lt_irrefl _)
   · exact Or.inr (Or.inr (h s b hlt))
 
-/-- **A curtailment the utilitarian would lift fails the freedom step.** -/
 theorem weighing_fails {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law}
     {lK lF : C.Law} {b : W.Being} {x : W.Liberty} (hx : ¬ C.free lK b x) (hl : lift lK b x = lF)
     (hf : lF ∈ C.feasible) (hu : ∀ᶠ T in atTop, C.value T id lK ≤ C.value T id lF) :
@@ -92,9 +81,6 @@ theorem weighing_fails {compt : C.State → W.Being → Prop} {lift : C.Law → 
     · exact le_rfl
   linarith
 
-/-- **Two surviving laws, two steps.** Let only `lK` (which curtails) and `lF` (which frees) be left, and let `lK` fail
-the freedom step `Q` and `lF` pass it. If `lK` passes the suffering test `P` and `lF` fails it, the two steps leave
-exactly `lK`; in every other case they leave exactly `lF`. -/
 theorem two_steps {S : Set C.Law} {lK lF : C.Law} (hS : S = {lK, lF}) (P Q : C.Law → Prop) (hQK : ¬ Q lK)
     (hQF : Q lF) :
     (P lK ∧ ¬ P lF → filterOr C (filterOr C S P) Q = {lK}) ∧
@@ -139,34 +125,18 @@ theorem two_steps {S : Set C.Law} {lK lF : C.Law} (hS : S = {lK, lF}) (P Q : C.L
       subst hl
       exact ⟨hF, Or.inl hQF⟩
 
-/-- If steps 1 and 2 leave one law, the whole cascade leaves exactly that law. -/
-theorem cascade_of_two_steps {I : Institutions C} {t : ℝ} {l : C.Law}
-    (h : stepFreedom C I {l | C.Justified l} = {l}) : C.Cascade I t = {l} := by
-  have hs : C.Cascade I t ⊆ {l} := h ▸ stepFloor_subset_freedom I t _
-  have hj : C.Justified l := by
-    have : l ∈ stepFreedom C I {l | C.Justified l} := h ▸ rfl
-    exact filterOr_subset _ _ (filterOr_subset _ _ this)
-  obtain ⟨k, hk⟩ := stepFloor_nonempty (C := C) I t (S := {l | C.Justified l}) ⟨l, hj⟩
-  exact Set.eq_singleton_iff_unique_mem.2 ⟨(show k = l from hs hk) ▸ hk, fun k hk => hs hk⟩
+alias cascade_of_two_steps := General.cascade_of_two_steps
 
-/-- **A claim against another's liberty is not a liberty.** If no law leaves `b` free to have `x` and `c` free to have
-`y` together, while some law leaves `c` free to have `y`, then nothing can lift the curtailment of `x` with every other
-liberty kept: no lift exists. -/
 theorem no_lift_of_incompatible {b c : W.Being} {x y : W.Liberty} (hinc : ∀ l, ¬ (C.free l b x ∧ C.free l c y))
     {l : C.Law} (hy : C.free l c y) (lift : C.Law → W.Being → W.Liberty → C.Law) : ¬ IsLift C lift :=
   fun h => hinc (lift l b x) ⟨h.frees l b x, h.keeps l b x c y hy⟩
 
 end Steps
 
-/-! ## 2. Both branches occur: confinement against fines in a world meeting every axiom -/
-
 namespace Confinement
 
 open Suffering
 
-/-- Two individuals: the refuser `0` and the exposed person `1`, each with 10. Under confinement (`true`) the refuser
-loses 3 in both states, of which `a` is suffering. Under fines only (`false`) the exposed person is infected in one of
-the two states and suffers 4. Here `π H = 2 < L = 3 < H = 4`: the choosers split. -/
 noncomputable abbrev spec (a : ℝ) (h0 : 0 ≤ a) (h3 : a ≤ 3) : Spec (Fin 2) where
   kind _ := .human
   Law := Bool
@@ -182,11 +152,9 @@ noncomputable abbrev spec (a : ℝ) (h0 : 0 ≤ a) (h3 : a ≤ 3) : Spec (Fin 2)
 
 variable (a : ℝ) (h0 : 0 ≤ a) (h3 : a ≤ 3)
 
-/-- The society of `spec`, in which confinement takes the one liberty from everyone and fines leave it. -/
 noncomputable abbrev soc : Contract (world (spec a h0 h3).kind) :=
   { contract (spec a h0 h3) with free := fun l _ _ => l = false }
 
-/-- Its institutions; lifting the confinement gives the law of fines. -/
 noncomputable def inst : Institutions (soc a h0 h3) where
   lift _ _ _ := false
   isLift := ⟨fun _ _ _ => rfl, fun _ _ _ _ _ _ => rfl⟩
@@ -202,7 +170,6 @@ noncomputable def inst : Institutions (soc a h0 h3) where
   owner _ := .inl 0
   owner_member _ := trivial
 
-/-- Both laws are justified: the utilitarian prefers fines, `min (·, 7)` confinement. -/
 theorem both_justified (l : Bool) : (contract (spec a h0 h3)).Justified l := by
   refine justified_of_val (spec a h0 h3) l (fun l' h => ?_)
   cases l <;> cases l'
@@ -211,16 +178,10 @@ theorem both_justified (l : Bool) : (contract (spec a h0 h3)).Justified l := by
   · exact ⟨fun x => min x 7, chooser_min 7, by norm_num [val, Fin.sum_univ_two]⟩
   · exact absurd rfl h
 
-/-- The laws left by the contract are exactly the two. -/
-theorem justified_eq : {l | (soc a h0 h3).Justified l} = ({true, false} : Set Bool) := by
-  ext l
-  constructor
-  · intro _
-    cases l <;> simp
-  · intro _
-    exact both_justified a h0 h3 l
+theorem justified_eq : {l | (soc a h0 h3).Justified l} = ({true, false} : Set Bool) :=
+  General.Cascade.justified_eq_pair (fun k _ => General.Cascade.bool_cover true k) (both_justified a h0 h3 true)
+    (both_justified a h0 h3 false)
 
-/-- Confinement fails the freedom step: the utilitarian would lift it. -/
 theorem confinement_fails_weighing :
     ¬ WeighedFreedomStrict (soc a h0 h3) (inst a h0 h3).competent (inst a h0 h3).lift true := by
   refine weighing_fails (lF := false) (b := .inr 0) (x := ()) (by simp) rfl (Set.mem_univ _) ?_
@@ -232,12 +193,10 @@ theorem confinement_fails_weighing :
   norm_num [val, Fin.sum_univ_two]
   linarith
 
-/-- Fines curtail nothing and pass the freedom step. -/
 theorem fines_pass_weighing :
     WeighedFreedomStrict (soc a h0 h3) (inst a h0 h3).competent (inst a h0 h3).lift false :=
   weighedFreedomStrict_of_free fun _ _ => rfl
 
-/-- Where the refuser's suffering from confinement, `2a`, is below the other's from infection, 4, fines fail step 1. -/
 theorem fines_fail (ha : a < 2) : ¬ ProtectsExAnte (contract (spec a h0 h3)) false := by
   refine not_protectsExAnte (spec a h0 h3) (l := false) (l' := true) (s := 0) (x := 1) ?_ ?_ ?_
   · norm_num
@@ -245,19 +204,19 @@ theorem fines_fail (ha : a < 2) : ¬ ProtectsExAnte (contract (spec a h0 h3)) fa
   · intro y
     fin_cases y <;> norm_num [Fin.sum_univ_two]; linarith
 
-/-- Where it is not above the other's, confinement passes step 1. -/
 theorem confinement_passes (ha : a ≤ 2) : ProtectsExAnte (contract (spec a h0 h3)) true := by
   intro s b l' _ hlt
-  refine Or.inr (Or.inr ⟨.inr 1, ?_⟩)
   cases l'
-  · rcases b with i | y
+  · refine Or.inr (Or.inr ⟨.inr 1, ?_, ?_⟩)
+    · rw [expSuffering_inr, expSuffering_inr]
+      norm_num [Fin.sum_univ_two]
+    rcases b with i | y
     · rw [expSuffering_inl]
       exact Finset.sum_nonneg fun s _ => mul_nonneg ((contract _).prob_pos s).le ((contract _).suffering_nonneg _ _ _)
     · rw [expSuffering_inr, expSuffering_inr]
       fin_cases y <;> norm_num [Fin.sum_univ_two]; linarith
   · exact absurd hlt (lt_irrefl _)
 
-/-- Where the confinement causes the graver suffering, it fails step 1. -/
 theorem confinement_fails (ha : 2 < a) : ¬ ProtectsExAnte (contract (spec a h0 h3)) true := by
   refine not_protectsExAnte (spec a h0 h3) (l := true) (l' := false) (s := 0) (x := 0) ?_ ?_ ?_
   · norm_num
@@ -266,33 +225,140 @@ theorem confinement_fails (ha : 2 < a) : ¬ ProtectsExAnte (contract (spec a h0 
   · intro y
     fin_cases y <;> norm_num [Fin.sum_univ_two] <;> linarith
 
-/-- **The split settled for confinement.** Where the infection would cause graver suffering than the confinement, the
-cascade leaves confinement alone. -/
+theorem sval_true (φ : ℝ → ℝ) : sval (spec a h0 h3) φ true = 2 * φ (-a) + 2 * φ 0 := by
+  simp [sval, Fin.sum_univ_two] <;> ring
+
+theorem sval_false (φ : ℝ → ℝ) : sval (spec a h0 h3) φ false = φ (-4) + 3 * φ 0 := by
+  simp [sval, Fin.sum_univ_two] <;> ring
+
+theorem confinement_vSuperior (ha : a < 2) : VSuperior (contract (spec a h0 h3)) true false := by
+  refine vSuperior_of_sval (spec a h0 h3) (fun φ hφ => ?_) chooser_id ?_
+  · rw [sval_true, sval_false]
+    have h := two_point_mix hφ (x := 4) (y := a) (α := 1) (β := 2) (c := 0) h0 (by linarith) (by norm_num)
+      (by norm_num) (by linarith)
+    simp only [zero_sub, one_mul] at h
+    linarith
+  · rw [sval_true, sval_false]
+    simp only [id]
+    linarith
+
+theorem confinement_passes_veiled (ha : a < 2) : VeiledProtects (contract (spec a h0 h3)) true :=
+  General.Cascade.veiledProtects_of_vSuperior_pair (fun k _ => General.Cascade.bool_cover true k)
+    (confinement_vSuperior a h0 h3 ha)
+
+theorem fines_fail_veiled (ha : a < 2) : ¬ VeiledProtects (contract (spec a h0 h3)) false :=
+  fun h => (Contract.veiledProtects_iff_of_noConsent (fun _ _ h => h)).1 h true (Set.mem_univ _) (confinement_vSuperior a h0 h3 ha)
+
+theorem fines_pass_veiled (ha : 2 < a) : VeiledProtects (contract (spec a h0 h3)) false := by
+  refine Contract.veiledProtects_of_not fun l' _ hs => ?_
+  cases l'
+  · exact vSuperior_irrefl _ hs
+  · refine not_vSuperior_of_sval (spec a h0 h3) chooser_id ?_ hs
+    rw [sval_true, sval_false]
+    simp only [id]
+    linarith
+
 theorem cascade_confines (ha : a < 2) (t : ℝ) : (soc a h0 h3).Cascade (inst a h0 h3) t = {true} :=
   cascade_of_two_steps ((two_steps (justified_eq a h0 h3) _ _ (confinement_fails_weighing a h0 h3)
-    (fines_pass_weighing a h0 h3)).1 ⟨confinement_passes a h0 h3 ha.le, fines_fail a h0 h3 ha⟩)
+    (fines_pass_weighing a h0 h3)).1 ⟨confinement_passes_veiled a h0 h3 ha, fines_fail_veiled a h0 h3 ha⟩)
 
-/-- **The split settled for fines.** Where the confinement would cause the graver suffering, the cascade leaves fines
-alone. -/
 theorem cascade_fines (ha : 2 < a) (t : ℝ) : (soc a h0 h3).Cascade (inst a h0 h3) t = {false} :=
   cascade_of_two_steps ((two_steps (justified_eq a h0 h3) _ _ (confinement_fails_weighing a h0 h3)
-    (fines_pass_weighing a h0 h3)).2 fun h => confinement_fails a h0 h3 ha h.1)
+    (fines_pass_weighing a h0 h3)).2 fun h => h.2 (fines_pass_veiled a h0 h3 ha))
 
 end Confinement
 
-/-! ## 3. A sure cost against a chance of harm -/
+namespace Bystander
 
-/-- A concave increasing valuation loses on a sure loss `L` at most the share `L / H` of what it loses on `H ≥ L`. -/
+open Suffering
+
+noncomputable abbrev spec : Spec (Fin 2) where
+  kind _ := .human
+  Law := Bool
+  goods _ _ _ := 10
+  suffering l _ x := if x = 0 then (if l = true then 2 else 0) else 5
+  animalChance := 1 / 2
+  cap := 20
+  goods_nonneg _ _ _ := by norm_num
+  suffering_nonneg _ _ _ := by split_ifs <;> norm_num
+  animalChance_pos := by norm_num
+  animalChance_lt := by norm_num
+  budget _ _ := by norm_num [Fin.sum_univ_two]
+
+theorem bystander_example :
+    ProtectsAnyone (contract spec) true ∧ ¬ ProtectsExAnte (contract spec) true := by
+  refine ⟨bystander_silences (z := .inr 1) fun l' _ b => ?_, ?_⟩
+  · cases b with
+    | inl i => rw [expSuffering_inl, expSuffering_inr]; norm_num [Fin.sum_univ_two]
+    | inr y => rw [expSuffering_inr, expSuffering_inr]; fin_cases y <;> cases l' <;> norm_num [Fin.sum_univ_two]
+  · refine bystander_does_not_silence (l' := false) (Set.mem_univ _) (s := 0) (x := .inr 0) ?_ (fun h => h) ?_ ?_
+    · show (spec.suffering false 0 0) < spec.suffering true 0 0
+      norm_num
+    · rw [expWelfare_inr, expWelfare_inr]
+      norm_num [Fin.sum_univ_two]
+    · intro y hy
+      exfalso
+      cases y with
+      | inl i => rw [expSuffering_inl, expSuffering_inl] at hy; exact lt_irrefl _ hy
+      | inr y =>
+        rw [expSuffering_inr, expSuffering_inr] at hy
+        fin_cases y <;> norm_num [Fin.sum_univ_two] at hy
+
+noncomputable abbrev specNo : Spec (Fin 2) where
+  kind _ := .human
+  Law := Bool
+  goods l _ x := if (l = true ∧ x = 1) ∨ (l = false ∧ x = 0) then 1 else 0
+  suffering l s x := if (l = true ∧ s = x) ∨ (l = false ∧ s ≠ x) then 1 else 0
+  animalChance := 1 / 2
+  cap := 1
+  goods_nonneg _ _ _ := by split_ifs <;> norm_num
+  suffering_nonneg _ _ _ := by split_ifs <;> norm_num
+  animalChance_pos := by norm_num
+  animalChance_lt := by norm_num
+  budget l _ := by cases l <;> norm_num [Fin.sum_univ_two]
+
+theorem specNo_exp (l : Bool) (y : Fin 2) : expSuffering (contract specNo) l (Sum.inr y) = 1 := by
+  rw [expSuffering_inr]
+  fin_cases y <;> cases l <;> norm_num [Fin.sum_univ_two]
+
+theorem no_law_protects (l : Bool) :
+    ProtectsAnyone (contract specNo) l ∧ ¬ ProtectsExAnte (contract specNo) l ∧ ¬ NoEvenSparing (contract specNo) := by
+  have hall : ∀ (l l' : Bool) (y : Fin 2 ⊕ Fin 2),
+      ¬ expSuffering (contract specNo) l y < expSuffering (contract specNo) l' y := by
+    intro l l' y
+    cases y with
+    | inl i => rw [expSuffering_inl, expSuffering_inl]; exact lt_irrefl _
+    | inr y => rw [specNo_exp, specNo_exp]; exact lt_irrefl _
+  refine ⟨bystander_silences (z := .inr 0) fun l' _ b => ?_, ?_, fun h => ?_⟩
+  · rw [specNo_exp]
+    cases b with
+    | inl i => rw [expSuffering_inl]; norm_num
+    | inr y => rw [specNo_exp]
+  · cases l
+    · refine bystander_does_not_silence (l' := true) (Set.mem_univ _) (s := 0) (x := .inr 1) ?_ (fun h => h) ?_
+        fun y hy => absurd hy (hall _ _ y)
+      · show specNo.suffering true 0 1 < specNo.suffering false 0 1
+        norm_num
+      · rw [expWelfare_inr, expWelfare_inr]
+        norm_num [Fin.sum_univ_two]
+    · refine bystander_does_not_silence (l' := false) (Set.mem_univ _) (s := 0) (x := .inr 0) ?_ (fun h => h) ?_
+        fun y hy => absurd hy (hall _ _ y)
+      · show specNo.suffering false 0 0 < specNo.suffering true 0 0
+        norm_num
+      · rw [expWelfare_inr, expWelfare_inr]
+        norm_num [Fin.sum_univ_two]
+  · refine h true (Set.mem_univ _) false (Set.mem_univ _) 0 (.inr 0) ?_ (by rw [specNo_exp, specNo_exp])
+    show specNo.suffering false 0 0 < specNo.suffering true 0 0
+    norm_num
+
+end Bystander
+
 theorem chord {φ : ℝ → ℝ} (hφ : Chooser φ) {w L H : ℝ} (hL : 0 ≤ L) (hH : 0 < H) (hLH : L ≤ H) :
     φ w - φ (w - L) ≤ L / H * (φ w - φ (w - H)) := by
-  have h := (confinement_iff (w := w) (H := H) (L := L) (div_nonneg hL hH.le) ((div_le_one hH).2 hLH)).2
-    (by rw [div_mul_cancel₀ _ hH.ne']) φ hφ
-  simp only [valFines, valConf] at h
+  have := Chooser.drop_ratio hφ w hL hLH
+  rw [div_mul_eq_mul_div, le_div_iff₀ hH]
   linarith
 
-/-- **Several exposed beings.** The exposed `i` would be infected with chance `π i` and lose `H i`, each at least the
-refuser's loss `L`. Every chooser weakly prefers confinement exactly when `L` is at most the sum of the expected
-harms. -/
 theorem confinement_many {ι : Type*} (s : Finset ι) {w L : ℝ} (π H : ι → ℝ) (hπ : ∀ i ∈ s, 0 ≤ π i)
     (hL : 0 ≤ L) (hH : ∀ i ∈ s, L ≤ H i) (hpos : ∀ i ∈ s, 0 < H i) :
     (∀ φ : ℝ → ℝ, Chooser φ → φ w + ∑ i ∈ s, (π i * φ (w - H i) + (1 - π i) * φ w) ≤
@@ -327,22 +393,14 @@ theorem confinement_many {ι : Type*} (s : Finset ι) {w L : ℝ} (π H : ι →
       have h6 : 1 ≤ (∑ i ∈ s, π i * H i) / L := (one_le_div hL').2 h
       nlinarith
 
-/-- **The threshold of proof.** A precaution costs `c` for sure; without it a harm `H` follows with chance `q`, as the
-evidence stands. Every chooser weakly prefers the precaution exactly when `q` reaches `c / H`: what must be shown is
-that chance, not that the harm is more likely than not. -/
 theorem threshold_iff {w q H c : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hH : 0 < H) :
     (∀ φ : ℝ → ℝ, Chooser φ → valFines φ w q H ≤ valConf φ w c) ↔ c / H ≤ q := by
   rw [confinement_iff hq0 hq1, div_le_iff₀ hH]
 
-/-- **No precaution without evidence.** Where nothing shows a chance of harm (`q = 0`), every chooser weakly prefers to
-do without a costly precaution. -/
 theorem bare_assertion {w H c : ℝ} (hc : 0 ≤ c) (φ : ℝ → ℝ) (hφ : Chooser φ) :
     valConf φ w c ≤ valFines φ w 0 H :=
   (fines_iff le_rfl zero_le_one hc).2 (Or.inl rfl) φ hφ
 
-/-- **"More likely than not" is the wrong test for a grave harm.** Where the harm is more than twice the cost, there is
-a chance of harm below one half at which every chooser already weakly prefers the precaution, the utilitarian
-strictly. -/
 theorem half_too_strict {w H c : ℝ} (hc : 0 < c) (hH : 2 * c < H) :
     ∃ q, 0 < q ∧ q < 1 / 2 ∧ (∀ φ : ℝ → ℝ, Chooser φ → valFines φ w q H ≤ valConf φ w c) ∧
       valFines id w q H < valConf id w c := by
@@ -355,12 +413,6 @@ theorem half_too_strict {w H c : ℝ} (hc : 0 < c) (hH : 2 * c < H) :
   simp only [valFines, valConf, id]
   nlinarith
 
-/-! ## 4. One clearing house or several -/
-
-/-- **Spreading over several houses.** In each state `ω` the house `i` loses the share `X ω i` of what it clears; every
-house is as likely as `j` to lose each share (dependence among them is unrestricted). A member's loss is `L` times the
-share lost. Every chooser weakly prefers spreading the trades evenly over the houses to clearing all of them at `j`, if
-spreading costs no netting. -/
 theorem houses_prefer {Ω ι : Type*} [Fintype Ω] [Fintype ι] [Nonempty ι] (p : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω)
     (X : Ω → ι → ℝ) (j : ι) (hsame : ∀ i, ∀ g : ℝ → ℝ, ∑ ω, p ω * g (X ω i) = ∑ ω, p ω * g (X ω j)) (w L : ℝ)
     {φ : ℝ → ℝ} (hφ : Chooser φ) :
@@ -391,8 +443,6 @@ theorem houses_prefer {Ω ι : Type*} [Fintype Ω] [Fintype ι] [Nonempty ι] (p
   rw [h1]
   exact Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (hJ ω) (hp ω)
 
-/-- **Two independent houses, strictly.** Each fails with chance `p` strictly between 0 and 1; the cautious chooser
-`min (·, w − L/2)` strictly prefers two houses to one. -/
 theorem two_houses_strict {p w L : ℝ} (h0 : 0 < p) (h1 : p < 1) (hL : 0 < L) :
     p * min (w - L) (w - L / 2) + (1 - p) * min w (w - L / 2) <
       p ^ 2 * min (w - L) (w - L / 2) + 2 * p * (1 - p) * min (w - L / 2) (w - L / 2) +
@@ -400,17 +450,10 @@ theorem two_houses_strict {p w L : ℝ} (h0 : 0 < p) (h1 : p < 1) (hL : 0 < L) :
   rw [min_eq_left (by linarith : w - L ≤ w - L / 2), min_eq_right (by linarith : w - L / 2 ≤ w), min_self]
   nlinarith [mul_pos (mul_pos h0 (sub_pos.2 h1)) hL]
 
-/-- **Where splitting costs netting, the unanimity ends**: at equal expected losses `m` any cost `k > 0` of the split
-makes the utilitarian strictly prefer the single house. -/
 theorem netting_cost {w m k : ℝ} (hk : 0 < k) : id (w - m - k) < id (w - m) := by
   simp only [id]
   linarith
 
-/-! ## 5. The cap on large exposures -/
-
-/-- **The level of the cap.** A bank has capital `K`; `N` counterparties may fail together, each with the share `lam` of
-the exposure lost. A cap at the share `ℓ` of capital keeps every such loss within the capital exactly when
-`ℓ ≤ 1 / (N lam)`. -/
 theorem cap_iff {N : ℕ} (hN : 0 < N) {K lam ℓ : ℝ} (hK : 0 < K) (hlam : 0 < lam) (hℓ : 0 ≤ ℓ) :
     (∀ E : Fin N → ℝ, (∀ i, 0 ≤ E i) → (∀ i, E i ≤ ℓ * K) → ∑ i, lam * E i ≤ K) ↔ ℓ ≤ 1 / (N * lam) := by
   have hN' : (0 : ℝ) < N := Nat.cast_pos.2 hN
@@ -431,24 +474,16 @@ theorem cap_iff {N : ℕ} (hN : 0 < N) {K lam ℓ : ℝ} (hK : 0 < K) (hlam : 0 
       _ ≤ 1 * K := mul_le_mul_of_nonneg_right h hK.le
       _ = K := one_mul K
 
-/-- A quarter of capital withstands exactly four joint failures with everything lost, and not five. -/
 theorem quarter {K : ℝ} (hK : 0 < K) :
     (∀ E : Fin 4 → ℝ, (∀ i, 0 ≤ E i) → (∀ i, E i ≤ 1 / 4 * K) → ∑ i, 1 * E i ≤ K) ∧
       ¬ ∀ E : Fin 5 → ℝ, (∀ i, 0 ≤ E i) → (∀ i, E i ≤ 1 / 4 * K) → ∑ i, 1 * E i ≤ K := by
   rw [cap_iff (by norm_num) hK one_pos (by norm_num), cap_iff (by norm_num) hK one_pos (by norm_num)]
   norm_num
 
-/-- **The loosest cap that contains the loss is every chooser's choice** among those that do: a tighter one costs at
-least as much scale and spares no loss. -/
 theorem loosest_cap {cost : ℝ → ℝ} (hcost : Antitone cost) {w ℓ ℓ' : ℝ} (h : ℓ ≤ ℓ') {φ : ℝ → ℝ} (hφ : Chooser φ) :
     φ (w - cost ℓ) ≤ φ (w - cost ℓ') :=
   hφ.1 (by linarith [hcost h])
 
-/-! ## 6. A hearing on request -/
-
-/-- **A hearing on request, at the cost of whoever asks.** To the party `i` an oral hearing is worth `h i` by its own
-values and costs `k i`, the others' added costs included, which it pays. It asks where `h i > k i`. Every chooser weakly
-prefers this law to one without hearings and to one that holds a hearing in every case. -/
 theorem request_prefers {ι : Type*} (s : Finset ι) (a w h k : ι → ℝ) (ha : ∀ i ∈ s, 0 ≤ a i) {φ : ℝ → ℝ}
     (hφ : Chooser φ) :
     (∑ i ∈ s, a i * φ (w i) ≤ ∑ i ∈ s, a i * φ (w i + max (h i - k i) 0)) ∧
@@ -458,7 +493,6 @@ theorem request_prefers {ι : Type*} (s : Finset ι) (a w h k : ι → ℝ) (ha 
     Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left
       (hφ.1 (by linarith [le_max_left (h i - k i) 0])) (ha i hi)⟩
 
-/-- ... strictly for the utilitarian where some party with positive weight values the hearing above its cost. -/
 theorem request_strict {ι : Type*} (s : Finset ι) (a w h k : ι → ℝ) (ha : ∀ i ∈ s, 0 ≤ a i) {i : ι} (hi : i ∈ s)
     (hai : 0 < a i) (hh : k i < h i) :
     ∑ i ∈ s, a i * id (w i) < ∑ i ∈ s, a i * id (w i + max (h i - k i) 0) := by
@@ -468,35 +502,19 @@ theorem request_strict {ι : Type*} (s : Finset ι) (a w h k : ι → ℝ) (ha :
   rw [max_eq_left (by linarith)]
   linarith
 
-/-! ## 7. Standing before there is any welfare -/
-
-/-- **A position whose welfare no law changes settles nothing.** Adding a position with weight `a` and the same welfare
-`u` under both laws leaves every chooser's comparison as it was. -/
 theorem standing_idle (V V' a u : ℝ) (φ : ℝ → ℝ) : V + a * φ u ≤ V' + a * φ u ↔ V ≤ V' :=
   add_le_add_iff_right _
 
-/-! ## 8. A period set in ignorance -/
-
-/-- What powers held for the period `D` are worth: the benefit `A` decays at the rate `K` (Const. Art. 102(2)); the best
-period is `A / K`. -/
 noncomputable def held (A K D : ℝ) : ℝ := A * D - K * D ^ 2 / 2
 
-/-- **The default where the best period is not known.** All that is known is that the best period `A / K` is at least
-`d`. Then `d` beats every shorter period whatever the truth, and every longer one loses to `d` for some truth
-admitted. -/
 theorem default_period (d : ℝ) :
     (∀ A K D, 0 < K → d ≤ A / K → D ≤ d → held A K D ≤ held A K d) ∧
       ∀ D, d < D → ∃ A K, 0 < K ∧ d ≤ A / K ∧ held A K D < held A K d := by
-  constructor
-  · intro A K D hK hA hD
-    rw [le_div_iff₀ hK] at hA
-    unfold held
-    nlinarith [mul_nonneg (sub_nonneg.2 hD) (sub_nonneg.2 hA), mul_nonneg hK.le (sq_nonneg (d - D))]
-  · intro D hD
-    refine ⟨d, 1, one_pos, by simp, ?_⟩
-    unfold held
-    nlinarith [sq_pos_of_pos (sub_pos.2 hD)]
+  refine ⟨fun A K D hK hA hD => (General.default_level d).1 _ _ D (General.singlePeaked_quadratic hK) hA hD,
+    fun D hD => ?_⟩
+  refine ⟨d, 1, one_pos, by simp, ?_⟩
+  unfold held
+  nlinarith [sq_pos_of_pos (sub_pos.2 hD)]
 
 end ChoicesSettled
 end Lex
-

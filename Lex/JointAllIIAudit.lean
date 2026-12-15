@@ -1,6 +1,3 @@
-/-
-Lex.JointAllIIAudit: the axioms of the joint society with transfers.
--/
 import Lex.JointAllIIMore
 
 #print axioms Lex.JointAllII.jointAllII_consistent

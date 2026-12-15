@@ -1,14 +1,3 @@
-/-
-Lex.JointAllIICore: the core's premises in the society with transfers.
-
-The society of `Lex.JointAllIISociety` (`JointAllII.C₃`) has every law of `JointSociety.C₁` and, besides, each of them
-with transfers to the individuals of generation 2 on. Every premise of the core that speaks of all eligible laws is
-proved here again over the laws with transfers: P1 (the right is non-rival), P2 (the measure matters), P3 (an unchecked office is
-remedied by a check worth its cost, with progressive cost), P4 (reassignment, devolution, inability), P5 (local
-triage), P7 (sovereignty) and E4. Transfers change none of these provisions' effects: each provision touches only the
-individual of generation 0 or generation 1, whom transfers do not reach (`JointAllII.welfare_mapT`). Then the order of
-decision with the three ranked rules, a victims' fund and the further rules, as in `JointSociety`.
--/
 import Lex.JointAllIISociety
 
 open Finset Filter
@@ -17,10 +6,6 @@ namespace Lex.JointAllII
 
 open JointSociety
 
-/-! ## The institutions -/
-
-/-- **The society's institutions, with transfers.** As `JointSociety.instS`; a law's provisions change and its
-transfers stay. -/
 noncomputable def instT : Institutions C₃ where
   lift x _ _ := mapT (fun l => {l with liberty := true}) x
   isLift := ⟨fun x _ _ => Or.inl (by simp), fun x _ _ _ _ _ => Or.inl (by simp)⟩
@@ -49,8 +34,6 @@ theorem not_sameT_10 : ¬ instT.toControl.Same (instT.holder 1) (instT.holder 0)
   · simp [linS] at h
   · simp [instT, ownerS] at h
 
-/-! ## P1, P2 -/
-
 theorem welfareT_right {x : LawT} (hr : (baseT x).right = false) (s : Fin 3) (c : ℕ × Fin 3) :
     C₃.welfare (mapT (fun l => {l with right := true}) x) s c = C₃.welfare x s c + if c = (0, 0) then 1 else 0 := by
   rw [welfare_mapT (keepsD_right true)]
@@ -59,7 +42,6 @@ theorem welfareT_right {x : LawT} (hr : (baseT x).right = false) (s : Fin 3) (c 
   rw [h]
   ring
 
-/-- **P1's premise: the right is non-rival and worth having**, under every eligible law with transfers too. -/
 theorem nonRivalT (r : Unit) : EqualRights.NonRival C₃ r := ⟨fun x hf b _ hn => by
   have hn' : ¬ ((baseT x).right = true ∨ linS b ≠ (0, false)) := hn
   have hr : (baseT x).right = false := by
@@ -76,7 +58,6 @@ theorem nonRivalT (r : Unit) : EqualRights.NonRival C₃ r := ⟨fun x hf b _ hn
 theorem premiseAmongT (alike : ℕ × Fin 3 → ℕ × Fin 3 → Prop) : EqualRights.PremiseAmong C₃ alike :=
   ⟨fun r => Or.inl (nonRivalT r)⟩
 
-/-- **P2's premise M**: removing the measure always costs the individual of generation 0. -/
 theorem measuresMatterT : Proportionality.MeasuresMatter C₃ :=
   ⟨fun x m hm hidle => by
     have h := hidle 0 (0, 0)
@@ -88,8 +69,6 @@ theorem measuresMatterT : Proportionality.MeasuresMatter C₃ :=
     have h1 : (if True then (1 : ℝ) else 0) = 1 := if_pos trivial
     rw [e, h1] at h
     linarith⟩
-
-/-! ## P3: the check, for every law with transfers -/
 
 theorem remedy_eq (l : LawS) (hl : l.check = false) (s : Fin 3) (b : ℕ × Fin 3) :
     C₁.welfare {l with check := true} s b - C₁.welfare l s b =
@@ -104,7 +83,6 @@ theorem stopsT_iff (s : Fin 3) :
     (C₃.bad s (instT.holder 0) ∧ ¬ C₃.bad s (instT.holder 1)) ↔ s = 0 := by
   fin_cases s <;> simp [linS]
 
-/-- **The check under a law with transfers** (`Checks.Remedy`): as `JointSociety.remedyS`. -/
 noncomputable def remedyT (x : LawT) (hl : (baseT x).check = false) :
     Checks.Remedy C₃ instT.holder x (mapT (fun l => {l with check := true}) x) where
   acting := 0
@@ -151,8 +129,6 @@ theorem worthT (x : LawT) (hl : (baseT x).check = false) : (remedyT x hl).Worth 
   simp [remedyT, chS, Fin.sum_univ_three]
   norm_num
 
-/-- **The check's cost is progressive** under every law with transfers: all it touches are of generation 1, whom
-transfers do not reach. -/
 theorem progressiveT (x : LawT) (hl : (baseT x).check = false) : (remedyT x hl).Progressive := by
   intro s b s' b' hp hc
   have hb' : b'.1 = 1 := by
@@ -180,7 +156,6 @@ theorem progressiveT (x : LawT) (hl : (baseT x).check = false) : (remedyT x hl).
   rw [e1, e2, e3, p1, p2]
   exact hP
 
-/-- **P3's premise with common control**, over every eligible law with transfers. -/
 theorem checkPremiseT : Checks.CheckPremiseC C₃ instT.holder instT.toControl where
   holder_actor _ := rfl
   office x hf o hn := by
@@ -200,9 +175,6 @@ theorem checkPremiseT : Checks.CheckPremiseC C₃ instT.holder instT.toControl w
     exact ⟨mapT _ x, FeasT.mapT (keepsD_check true) hf, remedyT x hl, by simp [remedyT], by simp [remedyT],
       worthT x hl, progressiveT x hl⟩
 
-/-! ## P4, P5, P7, E4 -/
-
-/-- **P4's premise R.** -/
 theorem reassignT : Subsidiarity.Reassign C₃ instT.move instT.can where
   feasible _ hf _ j _ := FeasT.mapT (keepsD_level j) hf
   assigned x _ j := by simp [instT]
@@ -234,32 +206,21 @@ theorem capableT_all (j : Fin 2) (t : Unit) : Contract.Capable C₃ instT.move i
   obtain ⟨rfl, rfl⟩ := Joint.smaller_eq (show j < k from hjk)
   exact Contract.prefers_of_le (level_paretoBetterT x t).1
 
-/-- **P4's premise H.** -/
 theorem devolutionT : Subsidiarity.DevolutionC C₃ instT.move instT.can :=
   ⟨fun x _ t j k hjk _ _ => by
     obtain ⟨rfl, rfl⟩ := Joint.smaller_eq (show j < k from hjk)
     exact (Contract.superior_of_paretoBetter (level_paretoBetterT x t)).2⟩
 
-/-- **P4's premise U.** -/
 theorem unableT : Subsidiarity.UnableC C₃ instT.move instT.can :=
   ⟨fun _ _ t hn => absurd (capableT_all _ t) hn⟩
 
 theorem sufferingT_star (s : Fin 3) (b : ℕ × Fin 3) : C₃.suffering (.inl lStar) s b = 0 := sufS_star s _
 
-theorem not_sparesT (x : LawT) : ¬ Suffering.Spares C₃ x (.inl lStar) := by
-  rintro ⟨-, s, b, h⟩
-  rw [sufferingT_star] at h
-  exact absurd h (not_lt.2 (C₃.suffering_nonneg x s b))
+theorem not_sparesT (x : LawT) : ¬ Suffering.Spares C₃ x (.inl lStar) :=
+  Joint.not_spares_of_no_suffering (C := C₃) sufferingT_star x
 
-/-- **P5's premise, local to the justified law.** -/
-theorem triageAtT : Suffering.TriageAt C₃ (.inl lStar) where
-  goods_fixed l' h := absurd h (not_sparesT l')
-  stateless s s' b := by rw [sufferingT_star, sufferingT_star]
-  stateless_sparing l' h := absurd h (not_sparesT l')
-  one_victim s b _ h := by rw [sufferingT_star] at h; exact absurd h (lt_irrefl 0)
-  one_victim_sparing l' h := absurd h (not_sparesT l')
-  victims_equal l' h := absurd h (not_sparesT l')
-  suffering_first l' h := absurd h (not_sparesT l')
+theorem triageAtT : Suffering.TriageAt C₃ (.inl lStar) :=
+  Joint.triageAt_of_no_suffering (C := C₃) sufferingT_star
 
 theorem le_libertyT (x : LawT) (s : Fin 3) (c : ℕ × Fin 3) :
     C₃.welfare x s c ≤ C₃.welfare (mapT (fun l => {l with liberty := true}) x) s c := by
@@ -268,37 +229,18 @@ theorem le_libertyT (x : LawT) (s : Fin 3) (c : ℕ × Fin 3) :
   simp only at h ⊢
   linarith
 
-/-- **P7's premise, sovereignty.** -/
 theorem sovereignT : Freedom.Sovereign C₃ instT.competent instT.lift :=
   ⟨fun x b _ s _ _ _ _ => le_libertyT x s b⟩
 
-/-- **E4's premise, one Earth read per generation.** -/
-theorem oneEarthGenT : Environment.OneEarthGen C₃ where
-  on_earth _ := rfl
-  gen_surjective n := ⟨(n, 0), rfl⟩
-  weight_eq n := by
-    rw [atGenS n, atGenS 0]
-    simp [chS]
-  nonempty := ⟨0⟩
+theorem oneEarthGenT : Environment.OneEarthGen C₃ := oneEarthGen_of_chS C₃ (fun _ => rfl) ⟨0⟩
 
 theorem presentEnvT : PresentEnv C₃ 2 := ⟨fun x _ => by rcases x with l | q <;> rfl⟩
 
-/-- **E4's premise, the environment matters enough.** -/
-theorem mattersEnoughT : Environment.MattersEnough C₃ 2 2 0 1 0 where
-  tangents :=
-    { a_nonneg := le_rfl
-      good_le := fun _ x e _ _ => by
-        show e ≤ 2 + 0 * (x - (3 - 2)) + 1 * (e - 2)
-        linarith
-      regen_le := fun e _ => by
-        show (3 : ℝ) ≤ 3 + 0 * (e - 2)
-        linarith }
-  margin := by norm_num
+theorem mattersEnoughT : Environment.MattersEnough C₃ 2 2 0 1 0 :=
+  Joint.mattersEnough_of_amenity (fun _ _ e _ _ => show e ≤ 2 + (e - 2) by linarith) (fun _ _ => le_rfl)
 
-/-- **Bad actors are a minority** (G3). -/
 theorem badMinorityT : BadMinority C₃ := ⟨badMinority.1⟩
 
-/-- **Every premise of the core bundle** (`Derived.PremisesV3`) in the society with transfers, at the justified law. -/
 theorem premisesV3T : Derived.PremisesV3 C₃ instT (.inl lStar) where
   equal_rights := premiseAmongT _
   measures_matter := measuresMatterT
@@ -311,25 +253,20 @@ theorem premisesV3T : Derived.PremisesV3 C₃ instT (.inl lStar) where
   one_earth := oneEarthGenT
   environment := ⟨2, 2, 0, 1, 0, presentEnvT, mattersEnoughT, .inl lStar, star_feasibleT, floor_starT⟩
 
-/-! ## The order of decision with the three rules, and the further rules -/
-
-/-- A law **permits torture** when it leaves office 0 unchecked. -/
 def permitsT (x : LawT) : Prop := (baseT x).check = false
 
-/-- A law **lets an innocent be sacrificed** when the measure protecting the individual of generation 0 is off. -/
 def killsT (x : LawT) : Prop := (baseT x).measure = false
 
-/-- A law **bans the use of animals as such**. -/
 def bansUseT (x : LawT) : Prop := (baseT x).animal = 2
 
 noncomputable abbrev rulesT : List (Set LawT) :=
-  C₃.TRules instT.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) permitsT killsT
+  C₃.TRulesV5 instT.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) permitsT killsT
 
 theorem star_freeT : ∀ b y, C₃.free (.inl lStar) b y := fun _ _ => Or.inl rfl
 
 theorem star_meets_rulesT : ∀ R ∈ rulesT, (.inl lStar : LawT) ∈ R := by
   intro R hR
-  simp only [rulesT, Contract.TRules, List.mem_cons, List.not_mem_nil, or_false] at hR
+  simp only [rulesT, Contract.TRulesV5, List.mem_cons, List.not_mem_nil, or_false] at hR
   rcases hR with rfl | rfl | rfl
   · exact Contract.mem_paternalismRules_of_free instT.toLiberties star_freeT
   · show ¬ permitsT (.inl lStar)
@@ -337,24 +274,22 @@ theorem star_meets_rulesT : ∀ R ∈ rulesT, (.inl lStar : LawT) ∈ R := by
   · show ¬ killsT (.inl lStar)
     simp [killsT, baseT, lStar]
 
-/-- **The order of decision with the three rules admits the justified law.** -/
 theorem star_mem_orderLT : (.inl lStar : LawT) ∈ C₃.OrderL instT 2 rulesT := by
   have hP := Derived.justified_principlesV3 instT justified_star premisesV3T
   exact Contract.mem_stepFloor (Contract.justifiedRules_of_justified justified_star star_meets_rulesT)
-    hP.protection_from_suffering (Contract.weighedFreedomStrict_of_free star_freeT)
+    (Derived.justified_veiledV3 instT justified_star premisesV3T) (Contract.weighedFreedomStrict_of_free star_freeT)
     hP.checks_and_balances hP.equal_rights floor_starT
 
 theorem orderL_meetsT {x : LawT} (hl : x ∈ C₃.OrderL instT 2 rulesT) : ∀ R ∈ rulesT, x ∈ R :=
   Contract.orderL_mem_rules hl ⟨.inl lStar, star_feasibleT, star_meets_rulesT⟩
 
-/-- **The three rules bind.** -/
 theorem orderLT_binds {x : LawT} (hl : x ∈ C₃.OrderL instT 2 rulesT) :
     x ∈ C₃.PaternalismRules instT.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) ∧ ¬ permitsT x ∧
       ¬ killsT x :=
   ⟨orderL_meetsT hl (C₃.PaternalismRules instT.toLiberties (fun _ _ _ => False) (fun _ _ _ => False))
-      (by simp [rulesT, Contract.TRules]),
-    orderL_meetsT hl (Contract.TortureRule C₃ permitsT) (by simp [rulesT, Contract.TRules]),
-    orderL_meetsT hl (Contract.SacrificeRule C₃ killsT) (by simp [rulesT, Contract.TRules])⟩
+      (by simp [rulesT, Contract.TRulesV5]),
+    orderL_meetsT hl (Contract.TortureRule C₃ permitsT) (by simp [rulesT, Contract.TRulesV5]),
+    orderL_meetsT hl (Contract.SacrificeRule C₃ killsT) (by simp [rulesT, Contract.TRulesV5])⟩
 
 noncomputable def furtherT : Set LawT := C₃.TortureRule permitsT ∩ C₃.SacrificeRule killsT
 
@@ -370,14 +305,13 @@ theorem star_mem_orderRT :
   exact Contract.mem_stepFloor
     ⟨fun _ => Contract.justifiedWithin_of_justified justified_star star_mem_furtherT,
       fun h => absurd ⟨.inl lStar, star_mem_furtherT, star_feasibleT⟩ h⟩
-    hP.protection_from_suffering (Contract.weighedFreedomStrict_of_free star_freeT)
+    (Derived.justified_veiledV3 instT justified_star premisesV3T) (Contract.weighedFreedomStrict_of_free star_freeT)
     hP.checks_and_balances hP.equal_rights floor_starT
 
 theorem orderR_meetsT {x : LawT}
     (hl : x ∈ C₃.OrderR instT 2 (fun _ _ _ => False) (fun _ _ _ => False) furtherT) : x ∈ furtherT :=
   Contract.orderR_no_derogation hl ⟨.inl lStar, star_mem_furtherT, star_feasibleT⟩
 
-/-- The paternalism rules bite. -/
 theorem paternalism_bitesT :
     (.inl lBad : LawT) ∉ C₃.PaternalismRules instT.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) := by
   refine fun h => h.1 (0, 0) () (by simp [baseT, lBad, lStar, linS]) (by simp [instT, mapT, FeasT, lBad, lStar]) ?_
@@ -392,9 +326,6 @@ theorem paternalism_bitesT :
   exact (Contract.superior_of_paretoBetter (C := C₁) ⟨le_liberty lBad, 0, (0, 0), by
     rw [welfare_liberty rfl, if_pos rfl]; linarith⟩).1
 
-/-! ## A victims' fund -/
-
-/-- **The victims' fund**, as `JointSociety.fundS`, over the laws with transfers. -/
 noncomputable def fundT : Fund C₃ where
   victims := {(1, 0)}
   payers := {(2, 0)}

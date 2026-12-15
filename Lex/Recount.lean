@@ -1,27 +1,3 @@
-/-
-Lex.Recount: the cascade's suffering step does not count copies (an outside review of the
-foundations, 13 December 2026).
-
-`Contract.ProtectsExAnte` (step 1 of the cascade below the veil) compares beings one at a time: a law fails it only if
-some non-consenting being, worse off ex ante, could be spared by a feasible law giving every being less expected
-suffering than that being has. Nothing in it is added across beings, so the number of copies faring alike cannot
-change its verdict. `Population.Recount` (premise R) proved this for every verdict of the veil itself (Stage 1:
-`Recount.justified_iff`); it said nothing of the suffering step. Here premise R is extended by
-`Population.Recount.Uniform`: under corresponding laws, in corresponding states, every copy of corresponding lineages
-also suffers alike and consents alike, and every lineage has a copy in both societies. Then:
-
-1. `Recount.protectsExAnte_iff`: a law protects ex ante in one society exactly when the corresponding law does in the
-   other, whatever the copy counts. Both sides are shown equivalent to one statement about lineages
-   (`Recount.ProtectsL`): `Recount.protectsL_iff₁`, `Recount.protectsL_iff₂`.
-2. `Recount.cascadeSuffering_iff`: step 1 of the cascade keeps a law in one society exactly when it keeps the
-   corresponding law in the other (with `Recount.justified_iff` for the justified laws it filters).
-3. Consistent: `RecountModel.uniform` (the two-copy AI against its single-copy counterpart of `Lex.Population`, where
-   nobody suffers and nobody consents).
-
-No statement here mentions `Contract.Prefers`: the results hold whichever order of horizons and choosers the core
-uses (the step-1 result through `Recount.justified_iff`, whose proof unfolds `Prefers` and rewrites the values only).
-Imports Lex.Population.
--/
 import Lex.Population
 
 open Finset
@@ -30,9 +6,6 @@ namespace Lex.Population
 
 variable {W₁ W₂ : World} {C₁ : Contract W₁} {C₂ : Contract W₂}
 
-/-- **Premise R for suffering and consent.** Beside a recount `R`: under corresponding laws, in corresponding states,
-every copy of corresponding lineages suffers the same `v` and consents alike (`c`), and every lineage has at least one
-copy in each society. -/
 structure Recount.Uniform (R : Recount C₁ C₂) where
   v : C₁.Law → C₁.State → W₁.Lineage → ℝ
   suffering₁ : ∀ l s b, C₁.suffering l s b = v l s (W₁.lineage b)
@@ -47,16 +20,13 @@ namespace Recount
 
 variable (R : Recount C₁ C₂) (U : R.Uniform)
 
-/-- A lineage's expected welfare under a law (every copy's, under premise R). -/
 noncomputable def eW (l : C₁.Law) (L : W₁.Lineage) : ℝ := ∑ s ∈ C₁.states, C₁.prob s * R.u l s L
 
-/-- A lineage's expected suffering under a law (every copy's, under `Recount.Uniform`). -/
 noncomputable def eS (l : C₁.Law) (L : W₁.Lineage) : ℝ := ∑ s ∈ C₁.states, C₁.prob s * U.v l s L
 
-/-- **The suffering step for lineages.** `ProtectsExAnte` with lineages in place of beings. -/
 def ProtectsL (l : C₁.Law) : Prop :=
   ∀ s L, ∀ l' ∈ C₁.feasible, U.v l' s L < U.v l s L →
-    U.c l s L ∨ R.eW l' L ≤ R.eW l L ∨ ∃ L', eS R U l L ≤ eS R U l' L'
+    U.c l s L ∨ R.eW l' L ≤ R.eW l L ∨ ∃ L', eS R U l L' < eS R U l' L' ∧ eS R U l L ≤ eS R U l' L'
 
 variable {R}
 
@@ -82,25 +52,24 @@ theorem expSuffering₂ (l : C₁.Law) (b : W₂.Being) :
   refine Finset.sum_equiv R.state (fun s => by simp [C₁.mem_states, C₂.mem_states]) fun s _ => ?_
   rw [R.prob_eq, U.suffering₂, Equiv.symm_apply_apply]
 
-/-- **The first society's suffering step is the lineage statement.** -/
 theorem protectsL_iff₁ (l : C₁.Law) : C₁.ProtectsExAnte l ↔ ProtectsL R U l := by
   constructor
   · intro h s L l' hl' hlt
     obtain ⟨b, rfl⟩ := U.inhabited₁ L
     rw [← U.suffering₁, ← U.suffering₁] at hlt
-    rcases h s b l' hl' hlt with hc | hw | ⟨b', hb'⟩
+    rcases h s b l' hl' hlt with hc | hw | ⟨b', hsp, hb'⟩
     · exact Or.inl ((U.consents₁ l s b).1 hc)
     · exact Or.inr (Or.inl (by rwa [expWelfare₁, expWelfare₁] at hw))
-    · exact Or.inr (Or.inr ⟨W₁.lineage b', by rwa [expSuffering₁ U, expSuffering₁ U] at hb'⟩)
+    · exact Or.inr (Or.inr ⟨W₁.lineage b', by rwa [expSuffering₁ U, expSuffering₁ U] at hsp,
+        by rwa [expSuffering₁ U, expSuffering₁ U] at hb'⟩)
   · intro h s b l' hl' hlt
     rw [U.suffering₁, U.suffering₁] at hlt
-    rcases h s (W₁.lineage b) l' hl' hlt with hc | hw | ⟨L', hL'⟩
+    rcases h s (W₁.lineage b) l' hl' hlt with hc | hw | ⟨L', hsp, hL'⟩
     · exact Or.inl ((U.consents₁ l s b).2 hc)
     · exact Or.inr (Or.inl (by rwa [expWelfare₁, expWelfare₁]))
     · obtain ⟨b', rfl⟩ := U.inhabited₁ L'
-      exact Or.inr (Or.inr ⟨b', by rwa [expSuffering₁ U, expSuffering₁ U]⟩)
+      exact Or.inr (Or.inr ⟨b', by rwa [expSuffering₁ U, expSuffering₁ U], by rwa [expSuffering₁ U, expSuffering₁ U]⟩)
 
-/-- **The second society's suffering step is the same lineage statement**, whatever its copy counts. -/
 theorem protectsL_iff₂ (l : C₁.Law) : C₂.ProtectsExAnte (R.law l) ↔ ProtectsL R U l := by
   constructor
   · intro h s L l' hl' hlt
@@ -108,66 +77,143 @@ theorem protectsL_iff₂ (l : C₁.Law) : C₂.ProtectsExAnte (R.law l) ↔ Prot
     have hL : R.lin.symm (W₂.lineage b) = L := by rw [hb, Equiv.symm_apply_apply]
     have hlt' : C₂.suffering (R.law l') (R.state s) b < C₂.suffering (R.law l) (R.state s) b := by
       rw [U.suffering₂, U.suffering₂, Equiv.symm_apply_apply, hL]; exact hlt
-    rcases h (R.state s) b (R.law l') ((R.feasible_iff l').2 hl') hlt' with hc | hw | ⟨b', hb'⟩
+    rcases h (R.state s) b (R.law l') ((R.feasible_iff l').2 hl') hlt' with hc | hw | ⟨b', hsp, hb'⟩
     · rw [U.consents₂, Equiv.symm_apply_apply, hL] at hc
       exact Or.inl hc
     · rw [expWelfare₂, expWelfare₂, hL] at hw
       exact Or.inr (Or.inl hw)
     · rw [expSuffering₂ U, expSuffering₂ U, hL] at hb'
-      exact Or.inr (Or.inr ⟨_, hb'⟩)
+      rw [expSuffering₂ U, expSuffering₂ U] at hsp
+      exact Or.inr (Or.inr ⟨_, hsp, hb'⟩)
   · intro h s b l₂ hl₂ hlt
     obtain ⟨l', rfl⟩ := R.law.surjective l₂
     have hl' : l' ∈ C₁.feasible := (R.feasible_iff l').1 hl₂
     rw [U.suffering₂, U.suffering₂] at hlt
-    rcases h (R.state.symm s) (R.lin.symm (W₂.lineage b)) l' hl' hlt with hc | hw | ⟨L', hL'⟩
+    rcases h (R.state.symm s) (R.lin.symm (W₂.lineage b)) l' hl' hlt with hc | hw | ⟨L', hsp, hL'⟩
     · exact Or.inl ((U.consents₂ l s b).2 hc)
     · exact Or.inr (Or.inl (by rwa [expWelfare₂, expWelfare₂]))
     · obtain ⟨b', hb'⟩ := U.inhabited₂ (R.lin L')
-      refine Or.inr (Or.inr ⟨b', ?_⟩)
-      rw [expSuffering₂ U, expSuffering₂ U, hb', Equiv.symm_apply_apply]
-      exact hL'
+      refine Or.inr (Or.inr ⟨b', ?_, ?_⟩)
+      · rw [expSuffering₂ U, expSuffering₂ U, hb', Equiv.symm_apply_apply]
+        exact hsp
+      · rw [expSuffering₂ U, expSuffering₂ U, hb', Equiv.symm_apply_apply]
+        exact hL'
 
 include U in
-/-- **Copying changes nothing in the suffering step** (finding (1a)). Under a recount whose copies also suffer and
-consent alike, a law protects ex ante (`Contract.ProtectsExAnte`, step 1 of the cascade) in one society exactly when the
-corresponding law does in the other, whatever the number of copies in any lineage: the step compares beings one at a
-time and adds nothing across them. -/
+
 theorem protectsExAnte_iff (l : C₁.Law) : C₂.ProtectsExAnte (R.law l) ↔ C₁.ProtectsExAnte l :=
   (protectsL_iff₂ U l).trans (protectsL_iff₁ U l).symm
 
+theorem valueP_uniform {W : World} (C : Contract W) [DecidableEq W.Lineage] (hG : Contract.CopiesShareGen W) (T : ℕ)
+    (φ : ℝ → ℝ) (w : C.State → W.Being → ℝ) (u : C.State → W.Lineage → ℝ) (hu : ∀ s b, w s b = u s (W.lineage b)) :
+    Contract.valueP C T φ w = ∑ s ∈ C.states, C.prob s *
+      ∑ L ∈ (W.upto T).image W.lineage, C.standing L * φ (u s L) := by
+  unfold Contract.valueP
+  refine Finset.sum_congr rfl fun s _ => ?_
+  have e1 : ∑ b ∈ W.upto T, C.prob s * C.chance b * φ (w s b) =
+      C.prob s * ∑ b ∈ W.upto T, C.chance b * φ (w s b) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun b _ => by ring
+  rw [e1, Contract.sum_chance_lineage C _ (Contract.upto_closed hG T)]
+  congr 1
+  refine Finset.sum_congr rfl fun L hL => ?_
+  obtain ⟨b₀, -, rfl⟩ := Finset.mem_image.1 hL
+  rw [Contract.lmean_of_const (Contract.copiesOf_nonempty b₀) fun b hb => by rw [hu, hb]]
+
 include U in
-/-- **Step 1 of the cascade is invariant to copy counts.** Under a recount whose copies also suffer and consent alike,
-step 1 (`Contract.cascadeSuffering`: of the justified laws, those that protect ex ante, or all of them if none does)
-keeps a law in one society exactly when it keeps the corresponding law in the other. -/
+
+theorem valueP_negS_eq (T : ℕ) (φ : ℝ → ℝ) (l : C₁.Law) :
+    Contract.valueP C₂ T φ (Contract.negS C₂ (R.law l)) = Contract.valueP C₁ T φ (Contract.negS C₁ l) := by
+  classical
+  rw [valueP_uniform C₂ R.gen₂ T φ _ (fun s L => - U.v l (R.state.symm s) (R.lin.symm L))
+      (fun s b => by simp only [Contract.negS, U.suffering₂]),
+    valueP_uniform C₁ R.gen₁ T φ _ (fun s L => - U.v l s L) (fun s b => by simp only [Contract.negS, U.suffering₁])]
+  have himg : (W₂.upto T).image W₂.lineage = ((W₁.upto T).image W₁.lineage).map R.lin.toEmbedding := by
+    ext L₂
+    rw [Finset.mem_map_equiv, Finset.mem_image, Finset.mem_image]
+    have h := R.horizon T (R.lin.symm L₂)
+    rw [Equiv.apply_symm_apply] at h
+    simp only [World.mem_upto]
+    exact h.symm
+  rw [himg]
+  symm
+  refine Finset.sum_equiv R.state (fun s => by simp [C₁.mem_states, C₂.mem_states]) fun s _ => ?_
+  rw [R.prob_eq, Finset.sum_map]
+  congr 1
+  refine Finset.sum_congr rfl fun L _ => ?_
+  simp [R.standing_eq]
+
+include U in
+
+theorem vSuperior_iff (l' l : C₁.Law) :
+    Contract.VSuperior C₂ (R.law l') (R.law l) ↔ Contract.VSuperior C₁ l' l := by
+  unfold Contract.VSuperior Contract.SuperiorP Contract.PrefersP
+  simp only [valueP_negS_eq U]
+
+include U in
+
+theorem consentExcused_iff (l l' : C₁.Law) :
+    Contract.ConsentExcused C₂ (R.law l) (R.law l') ↔ Contract.ConsentExcused C₁ l l' := by
+  have h1 : Contract.ConsentExcused C₁ l l' ↔ ∀ s L, U.v l' s L < U.v l s L → U.c l s L := by
+    constructor
+    · intro h s L hlt
+      obtain ⟨b, rfl⟩ := U.inhabited₁ L
+      rw [← U.suffering₁, ← U.suffering₁] at hlt
+      exact (U.consents₁ l s b).1 (h s b hlt)
+    · intro h s b hlt
+      rw [U.suffering₁, U.suffering₁] at hlt
+      exact (U.consents₁ l s b).2 (h s _ hlt)
+  rw [h1]
+  constructor
+  · intro h s L hlt
+    obtain ⟨b, hb⟩ := U.inhabited₂ (R.lin L)
+    have hL : R.lin.symm (W₂.lineage b) = L := by rw [hb, Equiv.symm_apply_apply]
+    have hlt' : C₂.suffering (R.law l') (R.state s) b < C₂.suffering (R.law l) (R.state s) b := by
+      rw [U.suffering₂, U.suffering₂, Equiv.symm_apply_apply, hL]; exact hlt
+    have hc := h (R.state s) b hlt'
+    rw [U.consents₂, Equiv.symm_apply_apply, hL] at hc
+    exact hc
+  · intro h s b hlt
+    rw [U.suffering₂, U.suffering₂] at hlt
+    exact (U.consents₂ l s b).2 (h _ _ hlt)
+
+include U in
+
+theorem veiledProtects_iff (l : C₁.Law) :
+    Contract.VeiledProtects C₂ (R.law l) ↔ Contract.VeiledProtects C₁ l := by
+  constructor
+  · intro h l' hl' hs
+    exact (consentExcused_iff U l l').1 (h (R.law l') ((R.feasible_iff l').2 hl') ((vSuperior_iff U l' l).2 hs))
+  · intro h l₂ hl₂ hs
+    obtain ⟨l', rfl⟩ := R.law.surjective l₂
+    exact (consentExcused_iff U l l').2 (h l' ((R.feasible_iff l').1 hl₂) ((vSuperior_iff U l' l).1 hs))
+
+include U in
+
 theorem cascadeSuffering_iff (l : C₁.Law) :
     R.law l ∈ Contract.cascadeSuffering C₂ ↔ l ∈ Contract.cascadeSuffering C₁ := by
   unfold Contract.cascadeSuffering Contract.stepSuffering Contract.filterOr
   simp only [Set.mem_ofPred_eq]
-  rw [R.justified_iff, protectsExAnte_iff U]
+  rw [R.justified_iff, veiledProtects_iff U]
   constructor
   · rintro ⟨hj, hp | hall⟩
     · exact ⟨hj, Or.inl hp⟩
     · refine ⟨hj, Or.inr fun l' hl' hp => hall (R.law l') ((R.justified_iff l').2 hl') ?_⟩
-      exact (protectsExAnte_iff U l').2 hp
+      exact (veiledProtects_iff U l').2 hp
   · rintro ⟨hj, hp | hall⟩
     · exact ⟨hj, Or.inl hp⟩
     · refine ⟨hj, Or.inr fun l₂ hl₂ hp => ?_⟩
       obtain ⟨l', rfl⟩ := R.law.surjective l₂
-      exact hall l' ((R.justified_iff l').1 hl₂) ((protectsExAnte_iff U l').1 hp)
+      exact hall l' ((R.justified_iff l').1 hl₂) ((veiledProtects_iff U l').1 hp)
 
 end Recount
 
 end Lex.Population
 
-/-! ### Consistency: the two-copy AI of `Lex.Population`'s recount model -/
-
 namespace Lex.Population.RecountModel
 
 open Lineages.M
 
-/-- **Premise R for suffering is consistent, with different copy counts.** In `Population.RecountModel.recount` (the
-AI with two copies against its single-copy counterpart) the copies suffer alike, nobody consents, and every lineage has
-a copy in both societies. -/
 noncomputable def uniform : recount.Uniform where
   v l _ L := if l = true ∧ L = 3 then 1 else 0
   suffering₁ _ _ _ := rfl
@@ -180,8 +226,6 @@ noncomputable def uniform : recount.Uniform where
     exacts [⟨0, rfl⟩, ⟨1, rfl⟩, ⟨2, rfl⟩, ⟨3, rfl⟩]
   inhabited₂ L := ⟨L, rfl⟩
 
-/-- **The suffering step at work across the recount**: each law protects ex ante in the society with two copies of the
-AI exactly when it does in the society with one. -/
 theorem recount_protects (l : Bool) : C₂.ProtectsExAnte l ↔ C₁.ProtectsExAnte l :=
   recount.protectsExAnte_iff uniform l
 

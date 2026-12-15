@@ -1,25 +1,3 @@
-/-
-Lex.JointAllIIBound: where bounded transfers cannot reach, and why.
-
-`Lex.JointAllII` joins the bounded transfers premise for every finite group of the individuals of generation 2 on
-(save generation 9). Two general theorems say why no construction of this kind can go further in the joint society.
-
-1. **Premise R keeps copies together** (`copies_not_boundedTransfers`). Under a recount (`Population.Recount`) the
-   copies of one lineage fare alike under every law. Bounded transfers within a group holding one copy and another
-   member realise a law that moves that copy alone, wherever the copy has room to rise and the other member room to
-   fall. So no group that holds a copy of a merged lineage, beside a member with room to give, meets bounded transfers
-   in a society that meets premise R. In the society: `copies_blocked`.
-
-2. **A justified law leaves no transfer within reach that every chooser wants** (`not_justified_of_spread`). Where two
-   members of a group of equal chance stand, under a justified law, one above the other in every state, and in some
-   state the better-off could give within reach and the worse-off could receive within reach, a small transfer between
-   them is realised and every chooser weakly prefers it, a cautious one strictly (Pigou–Dalton). So bounded transfers
-   for such a pair rule the law out. In the society the individual of generation 1 has 2 under the justified law and
-   could have 3 (a law without the check gives it 3 in states 1 and 2), while the individual of generation 3 has 3 and
-   could have 1 (the overusing law): bounded transfers for that pair would reject the justified law
-   (`generation1_blocked`). Every other individual outside generation 1 already has, under the justified law, the most
-   any law gives it, which is why the group of `JointAllII` can hold them all.
--/
 import Lex.JointAllII
 
 open Finset Filter
@@ -33,10 +11,7 @@ section General
 variable {W : World} {C : Contract W}
 
 open Classical in
-/-- **Premise R keeps copies together, so bounded transfers cannot separate them.** Under a recount, if the group `G`
-holds a copy `b` of a lineage with another copy `c`, and a further member `d`, and under some eligible law `l₀`, in
-some state, `b` could rise (some eligible law gives it more) and `d` could fall (some eligible law gives it less), then
-`G` does not meet the bounded transfers premise. -/
+
 theorem copies_not_boundedTransfers {W₂ : World} {C₂ : Contract W₂} (R : Population.Recount C C₂)
     {G : Finset W.Being} (hT : Contract.BoundedTransfers C G) {b c d : W.Being} (hb : b ∈ G) (hd : d ∈ G)
     (hbd : b ≠ d) (hbc : b ≠ c) (hL : W.lineage b = W.lineage c) {l₀ l₁ l₂ : C.Law} (h₀ : l₀ ∈ C.feasible)
@@ -87,11 +62,7 @@ theorem copies_not_boundedTransfers {W₂ : World} {C₂ : Contract W₂} (R : P
   linarith
 
 open Classical in
-/-- **A justified law leaves no transfer within reach that every chooser wants** (Pigou–Dalton). Two members `x`
-and `y` of `G`, of equal chance; under the eligible law `l`, `x` is at least as well off as `y` in every state and
-strictly better off in the state `s`, where some eligible law gives `x` less and some gives `y` more. With bounded
-transfers for `G`, `l` is not justified: a small transfer from `x` to `y` in the state `s` is realised and is superior
-to `l`. -/
+
 theorem not_justified_of_spread {G : Finset W.Being} (hT : Contract.BoundedTransfers C G) {x y : W.Being}
     (hx : x ∈ G) (hy : y ∈ G) (hxy : x ≠ y) (hch : C.chance x = C.chance y) {l l₁ l₂ : C.Law}
     (hl : l ∈ C.feasible) (h₁ : l₁ ∈ C.feasible) (h₂ : l₂ ∈ C.feasible) (s : C.State)
@@ -150,11 +121,6 @@ theorem not_justified_of_spread {G : Finset W.Being} (hT : Contract.BoundedTrans
 
 end General
 
-/-! ## In the society -/
-
-/-- **In the society, no group that holds a copy of the merged being of generation 8 and the individual of generation 3
-meets bounded transfers** (premise R keeps the two copies together; the copy could rise from 1 to 3 in state 2, the
-individual could fall from 3 to 1). -/
 theorem copies_blocked {G : Finset (ℕ × Fin 3)} (h81 : (8, 1) ∈ G) (h30 : (3, 0) ∈ G) :
     ¬ Contract.BoundedTransfers C₃ G := fun hT =>
   copies_not_boundedTransfers recountT hT h81 h30 (by decide) (c := (8, 2)) (by decide) (by simp [linS])
@@ -177,10 +143,6 @@ theorem welS_star_1 (s : Fin 3) : welS lStar s (1, false) = 2 := by
 theorem welS_noCheck_1 : welS lNoCheck 1 (1, false) = 3 := by
   norm_num [welS, sufS, restS, harmS, penS, envS, useS, lNoCheck, lStar]
 
-/-- **In the society, no group that holds the individuals of generations 1 and 3 meets bounded transfers**: a transfer
-of welfare from the individual of generation 3 (at 3, which the overusing law takes down to 1) to the individual of
-generation 1 (at 2, which a law without the check raises to 3 in state 1) would be realised and would beat the
-justified law for every chooser. -/
 theorem generation1_blocked {G : Finset (ℕ × Fin 3)} (h10 : (1, 0) ∈ G) (h30 : (3, 0) ∈ G) :
     ¬ Contract.BoundedTransfers C₃ G := fun hT => by
   have h1 : linS ((1, 0) : ℕ × Fin 3) = (1, false) := by simp [linS]

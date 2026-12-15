@@ -1,18 +1,3 @@
-/-
-Lex.KernelChoice: should the veil pool the risk of states and the lottery of identities (Constitution Article 1(2))?
-
-The contract values a law at `∑ s, ∑ b, p s * c b * φ (w s b)` (`pooled`): one lottery. The alternative adds choosers
-who also care how the two are nested: `VSP` applies a second concave function to each being's prospects, `VPS` to each
-state's average. For finitely many states and beings:
-
-1. The wider family contains the present one, so a law superior under it is superior now, or every present chooser is
-   exactly indifferent (`wide_gains_only_at_ties`). It derives nothing new except at exact ties.
-2. It loses results: a law superior now need not be superior under it (`wide_loses`).
-3. At exact ties it does prefer a fair draw to a fixed hierarchy (`draw_over_caste`) and independent offices to one
-   ruler (`dispersed_over_ruler`); any cost of the draw, however small, undoes it (`costly_draw_loses`).
-4. Used only at ties (`Refined`), it keeps every present rejection and has every gain of the wider family
-   (`now_refined`, `wide_refined`), and it is a strict order (`refined_irrefl`, `refined_trans`).
--/
 import Lex.Basic
 
 open Finset
@@ -36,21 +21,17 @@ theorem VSP_id (p : S → ℝ) (c : B → ℝ) (φ : ℝ → ℝ) (w : S → B �
 
 variable (p : S → ℝ) (c : B → ℝ)
 
-/-- Superior now: one lottery over states and beings. -/
 def Now (a b : S → B → ℝ) : Prop :=
   (∀ φ, Chooser φ → pooled p c φ b ≤ pooled p c φ a) ∧ ∃ φ, Chooser φ ∧ pooled p c φ b < pooled p c φ a
 
-/-- Every present chooser is indifferent. -/
 def Tie (a b : S → B → ℝ) : Prop := ∀ φ, Chooser φ → pooled p c φ a = pooled p c φ b
 
-/-- Superior under the wider family: both nestings, weakly for every pair of choosers, strictly for some. -/
 def Wide (a b : S → B → ℝ) : Prop :=
   (∀ ψ φ, Chooser ψ → Chooser φ → VSP p c ψ φ b ≤ VSP p c ψ φ a ∧ VPS p c ψ φ b ≤ VPS p c ψ φ a) ∧
     ∃ ψ φ, Chooser ψ ∧ Chooser φ ∧ (VSP p c ψ φ b < VSP p c ψ φ a ∨ VPS p c ψ φ b < VPS p c ψ φ a)
 
 variable {p c}
 
-/-- **The wider family derives nothing new except where every present chooser is exactly indifferent.** -/
 theorem wide_gains_only_at_ties {a b : S → B → ℝ} (h : Wide p c a b) : Now p c a b ∨ Tie p c a b := by
   have hw : ∀ φ, Chooser φ → pooled p c φ b ≤ pooled p c φ a := fun φ hφ => by
     simpa only [VSP_id] using (h.1 id φ chooser_id hφ).1
@@ -59,7 +40,6 @@ theorem wide_gains_only_at_ties {a b : S → B → ℝ} (h : Wide p c a b) : Now
   · push Not at hs
     exact Or.inr fun φ hφ => le_antisymm (hs φ hφ) (hw φ hφ)
 
-/-- The wider family used only where every present chooser is indifferent. -/
 def Refined (p : S → ℝ) (c : B → ℝ) (a b : S → B → ℝ) : Prop := Now p c a b ∨ (Tie p c a b ∧ Wide p c a b)
 
 theorem now_refined {a b : S → B → ℝ} (h : Now p c a b) : Refined p c a b := Or.inl h
@@ -83,14 +63,10 @@ theorem refined_trans {a b d : S → B → ℝ} (h : Refined p c a b) (k : Refin
   · exact Or.inl ⟨fun ξ hξ => (k1 ξ hξ).trans (t ξ hξ).symm.le, χ, hχ, ks.trans_le (t χ hχ).symm.le⟩
   · exact Or.inr ⟨fun ξ hξ => (t ξ hξ).trans (u ξ hξ), wide_trans h k⟩
 
-/-! ## Examples -/
-
-/-- Even chances over two states, or over two beings. -/
 noncomputable def h2 : Fin 2 → ℝ := fun _ => 1 / 2
 
 noncomputable def q4 : Fin 4 → ℝ := fun _ => 1 / 4
 
-/-- A fixed hierarchy; a fair draw; a fair draw that costs the winner `e`. -/
 def caste : Fin 2 → Fin 2 → ℝ := ![![10, 0], ![10, 0]]
 def draw (e : ℝ) : Fin 2 → Fin 2 → ℝ := ![![10 - e, 0], ![0, 10 - e]]
 
@@ -115,7 +91,6 @@ theorem vps_draw (ψ φ : ℝ → ℝ) : VPS h2 h2 ψ φ (draw 0) = VPS h2 h2 ψ
   have e1 : 1 / 2 * φ 0 + 1 / 2 * φ 10 = 1 / 2 * φ 10 + 1 / 2 * φ 0 := add_comm _ _
   simp only [VPS, Fin.sum_univ_two, draw, caste, h2, Matrix.cons_val, e0, e1]
 
-/-- **A free fair draw is preferred to a fixed hierarchy**, at a tie of every present chooser. -/
 theorem draw_over_caste : Tie h2 h2 (draw 0) caste ∧ Wide h2 h2 (draw 0) caste := by
   refine ⟨fun φ _ => ?_, fun ψ φ hψ _ => ⟨?_, (vps_draw ψ φ).symm.le⟩, fun x => min x 5, id, chooser_min 5,
     chooser_id, Or.inl ?_⟩
@@ -127,8 +102,6 @@ theorem draw_over_caste : Tie h2 h2 (draw 0) caste ∧ Wide h2 h2 (draw 0) caste
       min_eq_left (by norm_num : 1 / 2 * (10 : ℝ) + 1 / 2 * 0 ≤ 5)]
     norm_num
 
-/-- **But a draw with any cost is not**: the hierarchy is then superior now, and the draw is not superior to it under
-the wider family either. -/
 theorem costly_draw_loses {e : ℝ} (he : 0 < e) : Now h2 h2 caste (draw e) ∧ ¬ Wide h2 h2 (draw e) caste := by
   have hN : Now h2 h2 caste (draw e) := by
     refine ⟨fun φ hφ => ?_, id, chooser_id, ?_⟩
@@ -141,7 +114,6 @@ theorem costly_draw_loses {e : ℝ} (he : 0 < e) : Now h2 h2 caste (draw e) ∧ 
   · exact absurd (h.1 φ hφ) (not_le.2 hlt)
   · exact absurd (h φ hφ) hlt.ne
 
-/-- One ruler, bad with chance one half, over both beings; two offices, each bad with chance one half independently. -/
 def ruler (s : Fin 4) (_ : Fin 2) : ℝ := if s = 0 ∨ s = 1 then 0 else 10
 def offices (s : Fin 4) (b : Fin 2) : ℝ := if b = 0 then (if s = 0 ∨ s = 1 then 0 else 10) else if s = 0 ∨ s = 2 then 0 else 10
 
@@ -175,7 +147,6 @@ theorem vps_offices (η φ : ℝ → ℝ) :
   simp only [VPS, Fin.sum_univ_two, Fin.sum_univ_four, q4, h2, a, b, c, d, e, f, g, h, e1, e2, e3]
   ring
 
-/-- **Independent offices are preferred to one ruler**, at a tie of every present chooser. -/
 theorem dispersed_over_ruler : Tie q4 h2 offices ruler ∧ Wide q4 h2 offices ruler := by
   refine ⟨fun φ _ => ?_, fun ψ φ hψ _ => ⟨(vsp_offices ψ φ).symm.le, ?_⟩, fun x => min x 5, id, chooser_min 5,
     chooser_id, Or.inr ?_⟩
@@ -188,11 +159,9 @@ theorem dispersed_over_ruler : Tie q4 h2 offices ruler ∧ Wide q4 h2 offices ru
       min_eq_left (by norm_num : 1 / 2 * (0 : ℝ) + 1 / 2 * 10 ≤ 5)]
     norm_num
 
-/-- The law that the wider family no longer ranks first, and the one it beats now. -/
 def A : Fin 2 → Fin 2 → ℝ := ![![0, 0], ![11, 10]]
 def D : Fin 2 → Fin 2 → ℝ := ![![10, 0], ![0, 10]]
 
-/-- **The wider family loses results**: `A` is superior to `D` now and not under it. -/
 theorem wide_loses : Now h2 h2 A D ∧ ¬ Wide h2 h2 A D := by
   refine ⟨⟨fun φ hφ => ?_, id, chooser_id, ?_⟩, fun h => ?_⟩
   · have : φ 10 ≤ φ 11 := hφ.1 (by norm_num)

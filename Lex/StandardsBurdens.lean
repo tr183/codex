@@ -1,54 +1,3 @@
-/-
-Lex.StandardsBurdens: proof standards and burdens that earlier modules left open.
-
-Every result is in the general axiom system (`Contract`, every increasing concave chooser) unless it says "clean"
-(a statement on real numbers). Models show the hypotheses are not vacuous.
-
-(1) The floor and the ceiling of the standard of proof with deterrence (Chapter 4, Article R3; Chapter 2, Article
-K36(4)). On Lex.Criminal's `DeterCase`, two rules of decision compared exactly, with no first-order approximation:
-the worth of one rule over another, to every chooser, is the value of the crime it prevents (weighted by the chance
-of being the victim) less the value of the convictions it adds (weighted by the chance of being the offender)
-(`delta_eq`). Where the sanction is the more severe loss (`SanctionSevere`), a justified law adds no convictions whose
-deterrence the utilitarian finds not worth their cost (`floor`, `floor_not_justified`): the utilitarian's threshold
-with deterrence is a floor for every justified law. Where the harm is the more severe loss (`DeterCase.HarmSevere`,
-Article R2(2)(b)), it is a ceiling instead (`ceiling`, `ceiling_not_justified`). Neither needs the premise that the
-rule creates no crime. Model: `floor_model`.
-
-(2) The fine to the victim with a standard of proof, in one model (Articles R2, R4(6); Courts K44(3)(a)). `FineCase`:
-fines that all deter alike (premise I), a fixed standard of proof that convicts some innocents, the fine paid to the
-victim only for a crime and only up to half the harm. The fine of R4(6), the smaller of the offender's means and half
-the harm, is justified wherever some crime is committed and punished (`fine_justified`). Where some innocent is
-convicted, the least fine that deters is justified too (`least_justified`), so the contract admits the raise of
-R4(6) and does not require it; and where no crime is ever committed and punished (full deterrence) but innocents are
-convicted, the raised fine is not justified (`fine_not_justified_of_full_deterrence`). Model: `fine_model` (both
-fines justified, and different).
-
-(3) The burden on a justifying defence (Courts K48(5); Chapter 4, Article R25). Where exactly one of two actors was
-the aggressor, G2 makes the two accusations equally likely (`PV_eq_PN_of_one_aggressor`), so Lex.Evidence's
-`Burden` puts the burden of production on neither: neither allocation is superior (`no_burden_of_balanced`), both are
-justified (`both_justified_of_balanced`). Model: `defence_model`. The burden of persuasion then follows from the
-error costs alone: on evidence that does not tell which side was the aggressor, a chooser's best rule convicts exactly
-when its cost of a wrongful acquittal exceeds its cost of a wrongful conviction (`balanced_mem_thr_iff`); a justified
-law acquits on it where a wrongful conviction is the more severe loss and costs the utilitarian more
-(`balanced_acquits`), and convicts where the opposite holds (`balanced_convicts`); for the utilitarian that comparison
-is between the weighted harm and twice the weighted sanction (`cost₂_lt_cost₁_id_iff`).
-
-(4) The standard for a claim of incapacity (Courts K45(4); clean). Excusing on evidence gains exactly when the
-posterior chance of incapacity exceeds `cE / (cE + cP)` (`incapacity_standard`), above one half exactly when excusing a
-capable being costs more than punishing an incapable one (`incapacity_standard_gt_half_iff`).
-
-(5) Who proves that a term could not be read (Chapter 3, Article V43). `BurdenK`: Lex.Evidence's `Burden` with unequal
-costs of proof. The burden goes on the defendant for every chooser where its proof costs no more and the claim is no
-less likely, the utilitarian strictly preferring it (`BurdenK.superior_onDefendant`); the utilitarian's preference is
-exactly `kD · PN < kC · PV` (`BurdenK.util_delta_pos_iff`); the mirror case `BurdenK.superior_onClaimant`.
-
-(6) No incapacitating measure beyond announced criteria (Const. Art. 32; Chapter 4, Article R19(4); Courts
-K44(3)(b)). An ex post designation of whom to incapacitate is an exception held by an official who may be bad (the
-core's `Contract.Exception`). Announced criteria are superior for every chooser where the designator's chance of being
-bad exceeds `h / (h + A)` (`announced_incapacitation_superior`), and the utilitarian prefers them exactly when the
-expected abuse exceeds the expected honest gain (`announced_incapacitation_util_iff`); under G3 the derivation reaches
-some actor only where the abuse exceeds the honest gain per good state (`announced_incapacitation_G3`).
--/
 import Lex.Criminal
 import Lex.Evidence
 
@@ -58,24 +7,20 @@ namespace Lex.StandardsBurdens
 
 open Contract (superior_irrefl superior_asymm)
 
-/-! ## 1. The standard of proof with deterrence: floor and ceiling, exactly -/
-
 section Deterrence
 
 variable {W : World} {C : Contract W} {R : Type} (D : Criminal.DeterCase C R)
 
 open Classical in
-/-- The chance that the crime is committed under the rule `r`. -/
+
 noncomputable def pCommit (r : R) : ℝ := ∑ s ∈ C.states, if D.commits r s then C.prob s else 0
 
-/-- For the chooser `φ`, the offender's loss of value from the sanction. -/
 noncomputable def lossA (φ : ℝ → ℝ) : ℝ := φ D.wA - φ (D.wA - D.pen)
 
-/-- For the chooser `φ`, the victim's loss of value from the crime. -/
 noncomputable def lossV (φ : ℝ → ℝ) : ℝ := φ D.wV - φ (D.wV - D.harm)
 
 open Classical in
-/-- Two rules of a deterrence case differ only for the offender and the victim. -/
+
 theorem outside (r r' : R) : ∀ s b, b ∉ ({D.offender, D.victim} : Finset W.Being) →
     C.welfare (D.law r) s b = C.welfare (D.law r') s b := by
   intro s b hb
@@ -83,10 +28,7 @@ theorem outside (r r' : R) : ∀ s b, b ∉ ({D.offender, D.victim} : Finset W.B
   rw [D.welfare_other r s b hb.1 hb.2, D.welfare_other r' s b hb.1 hb.2]
 
 open Classical in
-/-- **What one rule is worth over another, exactly** (every chooser). The change of value from the rule `r'` to the
-rule `r` is the value of the crime `r` prevents beyond `r'`, weighted by the chance of being the victim, less the
-value of the convictions `r` adds, weighted by the chance of being the offender. No first-order approximation: the
-commission of the crime under each rule is whatever self-interested actors do under it. -/
+
 theorem delta_eq (φ : ℝ → ℝ) (r r' : R) :
     Contract.delta C {D.offender, D.victim} φ (D.law r) (D.law r') =
       C.chance D.victim * lossV D φ * (pCommit D r' - pCommit D r) -
@@ -107,9 +49,6 @@ theorem delta_eq (φ : ℝ → ℝ) (r r' : R) :
   by_cases h1 : D.convicted r s <;> by_cases h2 : D.convicted r' s <;> by_cases h3 : D.commits r s <;>
     by_cases h4 : D.commits r' s <;> simp [h1, h2, h3, h4] <;> ring
 
-/-- **Premise: the sanction is the more severe loss** (Lex.DueProcess's `Trial.Severe`, for a deterrence case): the
-offender starts no better off than the victim, and the sanction leaves it no better off than the crime leaves the
-victim. It is the opposite of `DeterCase.HarmSevere`. -/
 structure SanctionSevere : Prop where
   start : D.wA ≤ D.wV
   finish : D.wA - D.pen ≤ D.wV - D.harm
@@ -124,12 +63,6 @@ theorem lossA_id : lossA D id = D.pen := by simp [lossA]
 
 theorem lossV_id : lossV D id = D.harm := by simp [lossV]
 
-/-- **The floor of the standard of proof with deterrence** (every chooser; Article R3, Courts K36(4)). Where the
-sanction is the more severe loss, take a rule `r` and a rule `r'` that convicts less (in chance). If the utilitarian
-strictly prefers `r'` (the convictions `r` adds cost, in weighted sanctions, more than the crime they prevent, in
-weighted harm), then `r'` is superior to `r`: every chooser weakly prefers it. The utilitarian's own threshold with
-deterrence is thus a floor for every justified law. For evidence sets, `r' = r.erase e` drops the conviction on the
-evidence `e`. -/
 theorem floor (hS : SanctionSevere D) {r r' : R} (hc : D.pConv r' ≤ D.pConv r)
     (hu : C.chance D.victim * D.harm * (pCommit D r' - pCommit D r) <
       C.chance D.offender * D.pen * (D.pConv r - D.pConv r')) :
@@ -159,19 +92,12 @@ theorem floor (hS : SanctionSevere D) {r r' : R} (hc : D.pConv r' ≤ D.pConv r)
   · rw [delta_eq, lossA_id, lossV_id]
     nlinarith
 
-/-- **A justified law respects the floor** (every chooser): under the hypotheses of `floor`, the rule that adds the
-convictions is not justified. -/
 theorem floor_not_justified (hS : SanctionSevere D) {r r' : R} (hc : D.pConv r' ≤ D.pConv r)
     (hu : C.chance D.victim * D.harm * (pCommit D r' - pCommit D r) <
       C.chance D.offender * D.pen * (D.pConv r - D.pConv r')) :
     ¬ C.Justified (D.law r) :=
   fun hj => hj.2 _ (D.law_feasible r') (floor D hS hc hu)
 
-/-- **The ceiling of the standard of proof with deterrence** (every chooser; Article R2(2)(b) with R3). Where the
-harm is the more severe loss, if a rule `r` convicts more than `r'` and the utilitarian strictly prefers it (the crime
-it prevents outweighs, in weighted harm, the convictions it adds, in weighted sanctions), then `r` is superior to
-`r'`. Under R2's premise (b) the utilitarian's threshold with deterrence is a ceiling, not a floor. No premise that
-the rule creates no crime is needed: the comparison counts crimes created as well as prevented. -/
 theorem ceiling (hS : D.HarmSevere) {r r' : R} (hc : D.pConv r' ≤ D.pConv r)
     (hu : C.chance D.offender * D.pen * (D.pConv r - D.pConv r') <
       C.chance D.victim * D.harm * (pCommit D r' - pCommit D r)) :
@@ -199,8 +125,6 @@ theorem ceiling (hS : D.HarmSevere) {r r' : R} (hc : D.pConv r' ≤ D.pConv r)
   · rw [delta_eq, lossA_id, lossV_id]
     linarith
 
-/-- **Below the ceiling a law is not justified** (every chooser): under the hypotheses of `ceiling`, the rule that
-convicts less is not justified. -/
 theorem ceiling_not_justified (hS : D.HarmSevere) {r r' : R} (hc : D.pConv r' ≤ D.pConv r)
     (hu : C.chance D.offender * D.pen * (D.pConv r - D.pConv r') <
       C.chance D.victim * D.harm * (pCommit D r' - pCommit D r)) :
@@ -209,10 +133,6 @@ theorem ceiling_not_justified (hS : D.HarmSevere) {r r' : R} (hc : D.pConv r' �
 
 end Deterrence
 
-/-- **The floor bites** (model; Lex.Criminal's deterrence models, persons of every kind). Where the sanction deters
-the self-interested but exceeds the harm, and the sanctions on impulsive offenders outweigh the harm the rule
-prevents (`harm · σ < pen · ρ`), never convicting is superior to convicting on the evidence of the crime, for every
-chooser: the floor of `floor` lies above every piece of evidence. -/
 theorem floor_model (P : Criminal.DM) (kd : Fin 2 → Kind) (hna : ∀ b, kd b ≠ .animal) (hgp : P.gain ≤ P.pen)
     (hhp : P.harm ≤ P.pen) (hnp : P.harm * P.σ < P.pen * P.ρ) :
     (P.contract kd hna).Superior (∅ : Finset Bool) ({true} : Finset Bool) := by
@@ -235,22 +155,12 @@ theorem floor_model (P : Criminal.DM) (kd : Fin 2 → Kind) (hna : ∀ b, kd b �
       linarith)
   exact h
 
-/-! ## 2. The fine to the victim with a standard of proof, in one model -/
-
 section Fine
 
 variable {W : World}
 
 open Classical in
-/-- **A fine paid to the victim, with deterrence and a standard of proof** (premise; Articles R2, R4(6)). The laws
-compared differ only in the assessed fine `F`, between the least that deters (`least`) and what the offender can pay
-(`wealth`). Every such fine deters alike (premise I: a self-interested offender deterred by the least that deters is
-deterred by more), so whether the crime is committed (`commits`) does not depend on `F`; neither does whether the
-court convicts (`convicted`: the standard of proof is fixed, and may convict an innocent). A conviction costs the
-convicted the fine. The victim bears the harm when the crime is committed, and receives the fine only where there was
-a crime and a conviction, and only up to half the harm (the ledger of Article R16(2)); the rest goes to the victims'
-fund, whose spending is held fixed. Offender and victim start equally well off and have equal chances. Nobody else is
-affected by the fine. -/
+
 structure FineCase (C : Contract W) where
   offender : W.Being
   victim : W.Being
@@ -275,11 +185,10 @@ namespace FineCase
 
 variable {C : Contract W} (P : FineCase C)
 
-/-- The fine of Article R4(6): raised toward half the harm, as far as the offender can pay. -/
 noncomputable def raised : ℝ := min P.wealth (P.harm / 2)
 
 open Classical in
-/-- Two fines differ only for the offender and the victim. -/
+
 theorem outside (F F' : ℝ) : ∀ s b, b ∉ ({P.offender, P.victim} : Finset W.Being) →
     C.welfare (P.law F) s b = C.welfare (P.law F') s b := by
   intro s b hb
@@ -287,8 +196,7 @@ theorem outside (F F' : ℝ) : ∀ s b, b ∉ ({P.offender, P.victim} : Finset W
   exact P.welfare_other F F' s b hb.1 hb.2
 
 open Classical in
-/-- A sum over states of nonnegative terms, one of them positive, is positive: the form of every strict comparison
-below. -/
+
 theorem delta_pos {φ : ℝ → ℝ} {F F' : ℝ}
     (hO : ∀ s, φ (C.welfare (P.law F') s P.offender) ≤ φ (C.welfare (P.law F) s P.offender))
     (hV : ∀ s, φ (C.welfare (P.law F') s P.victim) ≤ φ (C.welfare (P.law F) s P.victim))
@@ -314,11 +222,6 @@ theorem delta_pos {φ : ℝ → ℝ} {F F' : ℝ}
   · have := mul_pos (Contract.weight_pos s₀ P.victim) (sub_pos.2 h)
     linarith
 
-/-- **The fine of Article R4(6) is justified** (every chooser; Articles R2 and R4(6) in one model). Where every
-feasible law is one of the fines that deter, the raised fine itself deters (`least ≤ raised`), and some crime is
-committed and punished in some state, no fine is superior to the raised fine. A lower fine leaves the punished
-crime's victim worse off, which the chooser that values welfare only up to the raised fine's level strictly
-counts; a higher fine leaves the offender below that level. -/
 theorem fine_justified (hall : ∀ l ∈ C.feasible, ∃ F, P.least ≤ F ∧ F ≤ P.wealth ∧ l = P.law F)
     (hlo : P.least ≤ P.raised) (hcc : ∃ s, P.commits s ∧ P.convicted s) :
     C.Justified (P.law P.raised) := by
@@ -332,7 +235,7 @@ theorem fine_justified (hall : ∀ l ∈ C.feasible, ∃ F, P.least ≤ F ∧ F 
   have vR := P.welfare_victim _ hlo hrw
   have vF := P.welfare_victim _ hF'l hF'w
   rcases lt_trichotomy F' P.raised with hlt | heq | hgt
-  · -- a lower fine: the chooser that values welfare up to the raised fine's level
+  ·
     refine Contract.not_superior_of_delta _ (P.outside _ _) (chooser_min (P.w - P.raised)) ?_ hsup
     refine P.delta_pos ?_ ?_ ?_
     · intro s
@@ -354,7 +257,7 @@ theorem fine_justified (hall : ∀ l ∈ C.feasible, ∃ F, P.least ≤ F ∧ F 
       rw [min_eq_left hrh, min_eq_left hvc]
       exact (min_le_left _ _).trans_lt (by linarith [min_le_left F' (P.harm / 2)])
   · exact superior_irrefl _ (heq ▸ hsup)
-  · -- a higher fine: then the raised fine is half the harm
+  ·
     have hr : P.raised = P.harm / 2 := by
       rcases min_choice P.wealth (P.harm / 2) with h | h
       · exfalso
@@ -381,12 +284,6 @@ theorem fine_justified (hall : ∀ l ∈ C.feasible, ∃ F, P.least ≤ F ∧ F 
       rw [min_self]
       exact (min_le_left _ _).trans_lt (by linarith)
 
-/-- **With wrongful convictions, the least fine that deters is justified too** (every chooser). Where some innocent
-is convicted in some state, the utilitarian strictly prefers the least fine to every higher one: the fine paid by the
-innocent is lost to it, and the fine paid by the guilty only moves to the victim. So the contract admits the least
-fine as well as the raised one; Article R4(6)'s raise is admitted, not required, by the veil. (Without wrongful
-convictions the least fine is not justified where the offender can pay more: Lex.Criminal's
-`ThreeActors.Crim3.Becker3.least_fine_not_justified`.) -/
 theorem least_justified (hall : ∀ l ∈ C.feasible, ∃ F, P.least ≤ F ∧ F ≤ P.wealth ∧ l = P.law F)
     (hlw : P.least ≤ P.wealth) (hwc : ∃ s, P.convicted s ∧ ¬ P.commits s) :
     C.Justified (P.law P.least) := by
@@ -428,10 +325,6 @@ theorem least_justified (hall : ∀ l ∈ C.feasible, ∃ F, P.least ≤ F ∧ F
   have hw' := Contract.weight_pos s₀ P.victim
   nlinarith
 
-/-- **Under full deterrence the raised fine is not justified** (every chooser). Where no crime is ever committed and
-punished but some innocent is convicted, and the least fine that deters is below the raised fine, the least fine is
-superior: the higher fine falls only on innocents. So `fine_justified`'s premise that some crime is committed and
-punished is needed. -/
 theorem fine_not_justified_of_full_deterrence (hnone : ∀ s, ¬ (P.commits s ∧ P.convicted s))
     (hwc : ∃ s, P.convicted s ∧ ¬ P.commits s) (hlo : P.least < P.raised) :
     ¬ C.Justified (P.law P.raised) := by
@@ -465,18 +358,13 @@ end FineCase
 
 end Fine
 
-/-! ## 3. The burden on a justifying defence -/
-
 section Defence
 
 variable {W : World} {C : Contract W}
 
 open Classical in
-/-- **With one aggressor, the two accusations are equally likely** (G2). Where in every state exactly one of two
-actors is the aggressor (the bad actor), and the claim is that the defendant was, the claim is valid exactly as often
-as it is not: each side accuses the other, and G2 gives each the same chance of being bad. This is the situation of a
-justifying defence (self-defence, defence of others). -/
-theorem PV_eq_PN_of_one_aggressor (B : Evidence.Burden C) (hc : ∀ s, B.claim s ↔ C.bad s B.defendant)
+
+theorem PV_eq_PN_of_one_aggressor (hE : C.EqualBadChance) (B : Evidence.Burden C) (hc : ∀ s, B.claim s ↔ C.bad s B.defendant)
     (hx : ∀ s, C.bad s B.claimant ↔ ¬ C.bad s B.defendant) (ha : W.actor B.claimant)
     (hd : W.actor B.defendant) : B.PV = B.PN := by
   rw [B.PV_eq_pBad hc]
@@ -489,11 +377,9 @@ theorem PV_eq_PN_of_one_aggressor (B : Evidence.Burden C) (hc : ∀ s, B.claim s
         simp [hc s, h, this]
       · have : C.bad s B.claimant := (hx s).2 h
         simp [hc s, h, this]
-  rw [h1, C.bad_chance_eq B.claimant B.defendant ha hd]
+  rw [h1, hE B.claimant B.defendant ha hd]
   rfl
 
-/-- Where the claim is as likely as not, the two allocations of the burden are worth the same to every chooser, over
-every long enough horizon. -/
 theorem value_eq_of_balanced (B : Evidence.Burden C) (h : B.PV = B.PN) (φ : ℝ → ℝ) :
     ∀ᶠ T in Filter.atTop, C.value T φ B.onClaimant = C.value T φ B.onDefendant := by
   classical
@@ -501,9 +387,6 @@ theorem value_eq_of_balanced (B : Evidence.Burden C) (h : B.PV = B.PN) (φ : ℝ
     rw [B.delta_eq, h, sub_self, mul_zero] at hT
     linarith
 
-/-- **The burden of production fixes nothing on a justifying defence** (every chooser). Where the claim is as likely
-as not, neither allocation of the burden is superior to the other: Lex.Evidence's rule (the burden on the less
-likely claim) points both ways. -/
 theorem no_burden_of_balanced (B : Evidence.Burden C) (h : B.PV = B.PN) :
     ¬ C.Superior B.onClaimant B.onDefendant ∧ ¬ C.Superior B.onDefendant B.onClaimant := by
   refine ⟨fun ⟨_, φ, _, hlt⟩ => ?_, fun ⟨_, φ, _, hlt⟩ => ?_⟩
@@ -512,8 +395,6 @@ theorem no_burden_of_balanced (B : Evidence.Burden C) (h : B.PV = B.PN) :
   · obtain ⟨T, h1, h2⟩ := ((value_eq_of_balanced B h φ).and hlt).exists
     linarith
 
-/-- **Both allocations are justified** where the contract chooses between them and the claim is as likely as not:
-the veil leaves the burden of a justifying defence to a rule below it. -/
 theorem both_justified_of_balanced (B : Evidence.Burden C)
     (hfeas : ∀ l ∈ C.feasible, l = B.onClaimant ∨ l = B.onDefendant) (h : B.PV = B.PN) :
     C.Justified B.onClaimant ∧ C.Justified B.onDefendant := by
@@ -526,15 +407,8 @@ theorem both_justified_of_balanced (B : Evidence.Burden C)
     · exact hn.1 hs
     · exact superior_irrefl _ hs
 
-/-! The burden of persuasion follows from the error costs alone (Lex.DueProcess's `Trial`: the accused is guilty
-when it was the aggressor). -/
-
 variable {E : Type} [DecidableEq E] (T : DueProcess.Trial C E)
 
-/-- **On evidence that does not tell which side was the aggressor** (as likely under guilt as under innocence), a
-chooser's best rule convicts exactly when its cost of a wrongful acquittal exceeds its cost of a wrongful conviction
-(every chooser, by its own costs). Which side bears the burden of persuasion is fixed by the error costs and by
-nothing else. -/
 theorem balanced_mem_thr_iff [Fintype E] (φ : ℝ → ℝ) {e : E} (hbal : T.pG e = T.pI e) (hpos : 0 < T.pG e) :
     e ∈ T.thr φ ↔ T.cost₁ φ < T.cost₂ φ := by
   unfold DueProcess.Trial.thr
@@ -544,9 +418,6 @@ theorem balanced_mem_thr_iff [Fintype E] (φ : ℝ → ℝ) {e : E} (hbal : T.pG
   rw [← hbal]
   constructor <;> intro h <;> nlinarith
 
-/-- **The prosecution bears the burden of persuasion** (every chooser) where a wrongful conviction is the more severe
-loss and costs the utilitarian more than a wrongful acquittal: a justified law acquits on evidence that does not tell
-which side was the aggressor. -/
 theorem balanced_acquits (hS : T.Severe) (hc : T.cost₂ id < T.cost₁ id) {r : Finset E}
     (hj : C.Justified (T.law r)) {e : E} (hbal : T.pG e = T.pI e) (hpos : 0 < T.pG e) : e ∉ r := by
   intro he
@@ -555,15 +426,10 @@ theorem balanced_acquits (hS : T.Severe) (hc : T.cost₂ id < T.cost₁ id) {r :
   rw [← hbal] at h
   nlinarith
 
-/-- **The accused bears it** (every chooser) where the unpunished offence is the more severe loss and a wrongful
-acquittal costs the utilitarian more: a justified law then convicts on such evidence. -/
 theorem balanced_convicts (hS : T.VictimSevere) (hc : T.cost₁ id < T.cost₂ id) {r : Finset E}
     (hj : C.Justified (T.law r)) {e : E} (hbal : T.pG e = T.pI e) (hpos : 0 < T.pG e) : e ∈ r :=
   T.ceiling hS hj (by unfold DueProcess.Trial.net; rw [← hbal]; nlinarith)
 
-/-- **For the utilitarian the comparison is the harm against twice the sanction**: a wrongful acquittal costs it less
-than a wrongful conviction exactly when the weighted harm is below twice the weighted sanction. With equal chances:
-exactly when the sanction exceeds half the harm. -/
 theorem cost₂_lt_cost₁_id_iff :
     T.cost₂ id < T.cost₁ id ↔ C.chance T.victim * T.harm < 2 * (C.chance T.accused * T.pen) := by
   rw [T.cost₁_id, T.cost₂_id]
@@ -571,35 +437,21 @@ theorem cost₂_lt_cost₁_id_iff :
 
 end Defence
 
-/-! ## 4. The standard for a claim of incapacity (clean) -/
-
-/-- **The standard to which incapacity must be proved** (clean; Courts K45(4)). With a positive cost `cP` of
-punishing a being that lacked capacity (a sanction that deters nothing) and a positive cost `cE` of excusing a capable
-being (the deterrence lost to feigning, Lex.Defences), excusing on evidence seen with an incapable being with chance
-`pInc` and with a capable one with chance `pCap` gains exactly when the posterior chance of incapacity exceeds
-`cE / (cE + cP)`. -/
 theorem incapacity_standard {cP cE pInc pCap : ℝ} (hP : 0 < cP) (hE : 0 < cE) (hp : 0 < pInc + pCap) :
-    0 < cP * pInc - cE * pCap ↔ cE / (cE + cP) < pInc / (pInc + pCap) :=
-  DueProcess.post_iff hE hP hp
-
-/-- **The standard is above one half exactly when feigning costs more** (clean): the claimant must prove incapacity
-more likely than not exactly when excusing a capable being costs more than punishing an incapable one. -/
-theorem incapacity_standard_gt_half_iff {cP cE : ℝ} (hP : 0 < cP) (hE : 0 < cE) :
-    1 / 2 < cE / (cE + cP) ↔ cP < cE := by
-  rw [lt_div_iff₀ (by linarith)]
+    0 < cP * pInc - cE * pCap ↔ cE / (cE + cP) < pInc / (pInc + pCap) := by
+  rw [← Chooser.posterior_lt_iff (by linarith) hp]
   constructor <;> intro h <;> linarith
 
-/-! ## 5. Who proves that a term could not be read: the burden with unequal costs of proof -/
+theorem incapacity_standard_gt_half_iff {cP cE : ℝ} (hP : 0 < cP) (hE : 0 < cE) :
+    1 / 2 < cE / (cE + cP) ↔ cP < cE :=
+  Chooser.half_lt_ratio_iff (by linarith)
 
 section BurdenK
 
 variable {W : World}
 
 open Classical in
-/-- **The burden of proof with unequal costs** (Lex.Evidence's `Burden`, with the two parties' costs of
-proof `kC` and `kD` allowed to differ). Evidence that settles the dispute exists for the party in the right; under
-`onClaimant` the claimant pays `kC` when its claim is valid, under `onDefendant` the defendant pays `kD` when it is
-not. The parties have the same chance and the same position `w`; nobody else is affected. -/
+
 structure BurdenK (C : Contract W) where
   claim : C.State → Prop
   claimant : W.Being
@@ -626,11 +478,11 @@ namespace BurdenK
 variable {C : Contract W} (B : BurdenK C)
 
 open Classical in
-/-- The prior chance that the claim is valid. -/
+
 noncomputable def PV : ℝ := ∑ s ∈ C.states, if B.claim s then C.prob s else 0
 
 open Classical in
-/-- The prior chance that the claim is invalid. -/
+
 noncomputable def PN : ℝ := ∑ s ∈ C.states, if B.claim s then 0 else C.prob s
 
 theorem PV_nonneg : 0 ≤ B.PV := sum_nonneg fun s _ => by split_ifs; exacts [(C.prob_pos s).le, le_rfl]
@@ -644,8 +496,7 @@ theorem outside {s : C.State} {b : W.Being} (hb : b ∉ ({B.claimant, B.defendan
   exact (B.other s b hb.1 hb.2).symm
 
 open Classical in
-/-- **What moving the burden to the defendant is worth** (every chooser): the claimant's saved cost of proof on valid
-claims less the defendant's cost of proof on invalid ones, each valued at the parties' position. -/
+
 theorem delta_eq (φ : ℝ → ℝ) : Contract.delta C {B.claimant, B.defendant} φ B.onDefendant B.onClaimant =
     C.chance B.claimant * ((φ B.w - φ (B.w - B.kC)) * B.PV - (φ B.w - φ (B.w - B.kD)) * B.PN) := by
   unfold Contract.delta PN PV
@@ -655,11 +506,7 @@ theorem delta_eq (φ : ℝ → ℝ) : Contract.delta C {B.claimant, B.defendant}
   by_cases h : B.claim s <;> simp [h] <;> ring
 
 open Classical in
-/-- **The burden on the party that proves more cheaply** (every chooser weakly, the utilitarian strictly). Where the
-defendant's proof costs no more than the claimant's and the claim is no less likely valid than not, with the
-utilitarian's expected cost of proof strictly lower (`kD · PN < kC · PV`), the burden on the defendant is superior.
-For Chapter 3, Article V43: the claim that the reader could not read a term, the drafter (which chose the form and can
-keep a record that the term was put before the reader) the defendant. -/
+
 theorem superior_onDefendant (hk : B.kD ≤ B.kC) (hp : B.PN ≤ B.PV) (hu : B.kD * B.PN < B.kC * B.PV) :
     C.Superior B.onDefendant B.onClaimant := by
   refine Contract.superior_of_delta _ (fun s b hb => B.outside hb) (fun φ hφ => ?_) ?_
@@ -676,8 +523,7 @@ theorem superior_onDefendant (hk : B.kD ≤ B.kC) (hp : B.PN ≤ B.PV) (hu : B.k
     exact mul_pos (C.chance_pos _) (by linarith)
 
 open Classical in
-/-- **The utilitarian's rule** (the burden of proof with unequal costs): it gains from putting the burden on the defendant
-exactly when the defendant's expected cost of proof is below the claimant's. -/
+
 theorem util_delta_pos_iff :
     0 < Contract.delta C {B.claimant, B.defendant} id B.onDefendant B.onClaimant ↔ B.kD * B.PN < B.kC * B.PV := by
   rw [B.delta_eq]
@@ -690,8 +536,7 @@ theorem util_delta_pos_iff :
     exact mul_pos (C.chance_pos _) (by linarith)
 
 open Classical in
-/-- **The mirror case** (every chooser weakly, the utilitarian strictly): where the claimant proves no more expensively
-and the claim is no more likely valid than not, with `kC · PV < kD · PN`, the burden on the claimant is superior. -/
+
 theorem superior_onClaimant (hk : B.kC ≤ B.kD) (hp : B.PV ≤ B.PN) (hu : B.kC * B.PV < B.kD * B.PN) :
     C.Superior B.onClaimant B.onDefendant := by
   refine Contract.superior_of_delta _ (fun s b hb => (B.outside hb).symm) (fun φ hφ => ?_) ?_
@@ -714,19 +559,10 @@ end BurdenK
 
 end BurdenK
 
-/-! ## 6. No incapacitating measure beyond announced criteria -/
-
 section Announced
 
 variable {W : World} {C : Contract W}
 
-/-- **Announced criteria beat ex post designation** (every chooser; Const. Art. 32 for measures that incapacitate,
-Chapter 4, Article R19(4), Courts K44(3)(b)). Let `lDes` let the official `o` designate after the act whom to
-incapacitate, and `lAnn` incapacitate only on criteria announced in advance; the two differ only for the beings of
-`G`. A bad official designates for malice (net loss `A > 0`); a good one designates more accurately than the criteria,
-gaining at most `h ≥ 0` in each state in which it is good (`Contract.Exception`). Where the losses are deep (the move
-is banded) and the official's chance of being bad, as a share of the total weight, exceeds `h / (h + A)`, the law
-with announced criteria is superior. Premise `DueProcess.CostOnly` is not used: incapacitation may protect. -/
 theorem announced_incapacitation_superior {lDes lAnn : C.Law} {o : W.Being} {G : Finset W.Being} {A : ℝ}
     {hon : C.State → ℝ} (hE : Contract.Exception C lDes lAnn o G A hon) {lo hi : ℝ}
     (hB : Contract.Banded C lDes lAnn lo hi) (hlh : lo < hi) {h : ℝ} (hh : ∀ s, ¬ C.bad s o → hon s ≤ h)
@@ -734,7 +570,6 @@ theorem announced_incapacitation_superior {lDes lAnn : C.Law} {o : W.Being} {G :
     C.Superior lAnn lDes :=
   hE.rule_superior_above_bound hB hlh hh h0 hA hp
 
-/-- **Ex post designation is then not justified** (every chooser). -/
 theorem designation_not_justified {lDes lAnn : C.Law} {o : W.Being} {G : Finset W.Being} {A : ℝ}
     {hon : C.State → ℝ} (hE : Contract.Exception C lDes lAnn o G A hon) (hR : lAnn ∈ C.feasible) {lo hi : ℝ}
     (hB : Contract.Banded C lDes lAnn lo hi) (hlh : lo < hi) {h : ℝ} (hh : ∀ s, ¬ C.bad s o → hon s ≤ h)
@@ -742,44 +577,32 @@ theorem designation_not_justified {lDes lAnn : C.Law} {o : W.Being} {G : Finset 
     ¬ C.Justified lDes :=
   fun hj => hj.2 lAnn hR (announced_incapacitation_superior hE hB hlh hh h0 hA hp)
 
-/-- **The utilitarian's test** (accuracy against abuse): it prefers announced criteria exactly when the expected
-abuse, the designator's chance of being bad times `A`, exceeds the expected gain from honest designation. -/
 theorem announced_incapacitation_util_iff {lDes lAnn : C.Law} {o : W.Being} {G : Finset W.Being} {A : ℝ}
     {hon : C.State → ℝ} (hE : Contract.Exception C lDes lAnn o G A hon) :
     (∀ᶠ T in Filter.atTop, C.value T id lDes < C.value T id lAnn) ↔
       Contract.honestTotal C o hon < Contract.pBad C o * A :=
   hE.util_iff
 
-/-- **Under G3 the derivation needs abuse above the honest gain** (general axiom system). Where bad actors are a
-minority and the abuse `A` is at most the honest gain per good state `h`, the bound of
-`announced_incapacitation_superior` fails for every actor: Const. Art. 32 for incapacitating measures is derived
-under G3 only where a bad designator's abuse exceeds what an honest one gains over the announced criteria. -/
 theorem announced_incapacitation_G3 (hG : BadMinority C) {o : W.Being} (ho : W.actor o) {h A : ℝ} (h0 : 0 ≤ h)
     (hA : 0 < A) (hle : A ≤ h) : ¬ (h / (h + A) < Contract.pBad C o / Contract.mass C) :=
   Contract.ban_not_derived_G3 hG ho h0 hA hle
 
 end Announced
 
-/-! ## 7. Models: the hypotheses are not vacuous -/
-
 section Models
 
 variable (kd : Fin 2 → Kind) (hna : ∀ b, kd b ≠ .animal)
 
 open Classical in
-/-- Welfare in the defence model: under the burden on the claimant (`true`), person `0` pays 1 to prove that person
-`1` was the aggressor, when it was; under the burden on the defendant (`false`), person `1` pays 1 to prove that it
-was not, when it was not. -/
+
 noncomputable def defW (l : Bool) (s : Fin 2 × Unit) (b : Fin 2) : ℝ :=
   if l then 0 - (if b = 0 ∧ s.1 = 1 then 1 else 0) else 0 - (if b = 1 ∧ s.1 = 0 then 1 else 0)
 
-/-- The defence model: two persons of any kinds, exactly one of them the aggressor in each state (Lex.Criminal's
-two-person models; G1, G2 hold, each person bad with chance one half). -/
 noncomputable abbrev defC : Contract (Worlds.pers 2 kd hna) :=
   Criminal.mk2T Bool Unit (fun _ => 1) (fun _ => one_pos) defW (fun _ _ => True)
 
 open Classical in
-/-- The burden of proving who was the aggressor, in the defence model. -/
+
 noncomputable def defB : Evidence.Burden (defC kd hna) where
   claim s := s.1 = 1
   claimant := 0
@@ -810,8 +633,6 @@ noncomputable def defB : Evidence.Burden (defC kd hna) where
     exfalso
     fin_cases b <;> simp_all
 
-/-- **The defence model** (persons of every kind): each accuses the other, exactly one was the aggressor, and
-neither allocation of the burden of proof is superior to the other. -/
 theorem defence_model : ∃ (C : Contract (Worlds.pers 2 kd hna)) (B : Evidence.Burden C),
     (∀ s, B.claim s ↔ C.bad s B.defendant) ∧ (∀ s, C.bad s B.claimant ↔ ¬ C.bad s B.defendant) ∧
       ¬ C.Superior B.onClaimant B.onDefendant ∧ ¬ C.Superior B.onDefendant B.onClaimant := by
@@ -825,12 +646,11 @@ theorem defence_model : ∃ (C : Contract (Worlds.pers 2 kd hna)) (B : Evidence.
     rcases s with ⟨j, u⟩
     fin_cases j <;> simp
   exact ⟨defC kd hna, defB kd hna, hc, hx, no_burden_of_balanced _
-    (PV_eq_PN_of_one_aggressor _ hc hx trivial trivial)⟩
+    (PV_eq_PN_of_one_aggressor (fun b b' _ _ => by convert Criminal.mk2_chance_eq (fun _ : Unit => (1 : ℝ)) b b') _ hc hx
+      trivial trivial)⟩
 
-/-- The fines of the fine model: those between one half and one. -/
 abbrev Fines : Type := {F : ℝ // 1 / 2 ≤ F ∧ F ≤ 1}
 
-/-- A fine of the model, cut back into its range. -/
 noncomputable def fineOf (F : ℝ) : Fines :=
   ⟨max (1 / 2) (min F 1), le_max_left _ _, max_le (by norm_num) (min_le_right _ _)⟩
 
@@ -839,21 +659,17 @@ theorem fineOf_val {F : ℝ} (h1 : 1 / 2 ≤ F) (h2 : F ≤ 1) : (fineOf F).1 = 
   rw [min_eq_left h2, max_eq_right h1]
 
 open Classical in
-/-- Welfare in the fine model: person `0` may offend against person `1`. In the state `(j, x)` person `j` is the bad
-actor; the court convicts person `0` when `x` is true, so in `(1, true)` it convicts an innocent. The crime is
-committed (by an offender no fine in the range deters, acting on impulse) in `(0, true)`; its harm is 2. -/
+
 noncomputable def fineW (l : Fines) (s : Fin 2 × Bool) (b : Fin 2) : ℝ :=
   if b = 0 then 0 - (if s.2 = true then l.1 else 0)
   else 0 - (if s.1 = 0 ∧ s.2 = true then 2 else 0) +
     if (s.1 = 0 ∧ s.2 = true) ∧ s.2 = true then min l.1 (2 / 2) else 0
 
-/-- The fine model's contract: two persons of any kinds. -/
 noncomputable abbrev fineC : Contract (Worlds.pers 2 kd hna) :=
   Criminal.mk2T Fines Bool (fun _ => 1) (fun _ => one_pos) fineW (fun _ _ => True)
 
 open Classical in
-/-- The fine model as a `FineCase`: fines from one half (the least that deters) to one (the offender's means), a harm
-of 2. -/
+
 noncomputable def fineP : FineCase (fineC kd hna) where
   offender := 0
   victim := 1
@@ -878,9 +694,6 @@ noncomputable def fineP : FineCase (fineC kd hna) where
     exfalso
     fin_cases b <;> simp_all
 
-/-- **The fine model** (persons of every kind): with a crime committed and punished in one state and an innocent
-convicted in another, both the raised fine of Article R4(6) and the least fine that deters are justified, and they
-differ. -/
 theorem fine_model : (fineC kd hna).Justified ((fineP kd hna).law (fineP kd hna).raised) ∧
     (fineC kd hna).Justified ((fineP kd hna).law (fineP kd hna).least) ∧
       (fineP kd hna).least < (fineP kd hna).raised := by
@@ -900,6 +713,5 @@ theorem fine_model : (fineC kd hna).Justified ((fineP kd hna).law (fineP kd hna)
   · rw [hr]; show (1 / 2 : ℝ) < 1; norm_num
 
 end Models
-
 
 end Lex.StandardsBurdens

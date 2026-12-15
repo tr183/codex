@@ -1,43 +1,3 @@
-/-
-Lex.MarketGaps: open items of the chapter on market failures, closed or corrected. Imports only verified modules.
-
-Every chooser means every increasing concave `φ` (`Chooser`); a result for fewer says so.
-
-**1. The freedom step where the curtailed being is also protected (Articles M3(3), M24(2)).** Under the regulation
-premise (`Contract.Regulation`), let the regulation curtail a liberty of a being `b` that is itself among the beings
-it protects, let lifting the curtailment give the market law's welfare, and let `b` be able to judge its own good. With
-`D` the regulation's expected gain per protected being and `L` the expected excess of the market over the regulation
-where the market does better (the most the freedom can be worth to `b`), the regulation passes the cascade's strict
-freedom step (`Contract.WeighedFreedomStrict`) **if and only if** `b`'s chance times `L + D` is below `D` times the
-chance of all the protected beings (`Regulation.weighedFreedomStrict_iff_protected`). In particular it fails where
-`b` is the only protected being (`Regulation.fails_weighing_of_sole`). The condition is the one `Lex.CoreInstances`
-proves sufficient; here it is shown necessary as well.
-
-**2. One model meets every premise of the freedom step together, earlier steps of the cascade included.** In a
-three-person model with three equally likely states, one bad actor in each (G3), a market law (`0` for everyone) and a
-regulation (`2` for the two protected persons where the regulated party is good, `-1` where it is bad and captures the
-regulation): both laws are justified, both protect ex ante (so both survive step 1 of the cascade, `cascadeSuffering`),
-and the freedom step keeps both, whether the curtailed being is the regulated party (`Models.regulation_freedom_step`,
-for `RegulationMenu.Regulation.weighedFreedomStrict`) or a protected bank under supervision
-(`Models.supervision_freedom_step`, premise SV, for `CoreInstances.Supervision.weighedFreedomStrict`).
-
-**3. Where the lift gives the holder at least as much, the freedom step is the utilitarian's comparison of the law
-with its lift** (`judged_eq_of_holder_gains`, `weighedFreedomStrict_iff_of_holder_gains`), and the author's rule
-against hard paternalism holds wherever the utilitarian strictly prefers the law to its lift
-(`exAnteFreedomStrict_of_utilitarian`). Applications:
-- **Home instruction (Article M117(3)).** A ban on home instruction passes the freedom step if and only if the
-  utilitarian strictly prefers the ban to examined home instruction: the children's expected protection strictly
-  exceeds the families' loss (`ban_weighing_iff`). In the school model where the examination misses some neglect
-  (Lex.Education's model S2), the veil admits both, both survive step 1, and the freedom step keeps examined
-  instruction and drops the ban (`Models.home_instruction_kept`).
-- **A minimum wage in the monopsony band (Article M65).** Where lifting the floor for an employer restores the
-  monopsony and the employer gains from it, the floor meets the author's rule against hard paternalism whenever it
-  raises the market's total surplus, as a floor strictly inside the band does (`minimumWage_meets_rule`).
-- **Mergers without transfers (Article M8(6)).** Blocking a merger curtails the owners' liberty to merge. Where the
-  owners gain from merging and nobody outside the market is affected, blocking passes the freedom step if and only if
-  the merger lowers the market's total surplus (`block_weighing_iff_surplus`): the total-surplus standard, a tie going
-  to the merger. The cap remains the backstop (`Antitrust.cap_backstop`).
--/
 import Lex.RegulationMenu
 import Lex.CoreInstances
 import Lex.Education
@@ -51,8 +11,6 @@ open Contract
 
 variable {W : World} {C : Contract W}
 
-/-! ## 1. The freedom step where the curtailed being is also protected -/
-
 section Protected
 
 open Classical
@@ -60,19 +18,12 @@ open Classical
 variable {G : Finset W.Being} {lf lr l' : C.Law} {base : W.Being → ℝ} {m : ℝ} {y : C.State → ℝ}
   {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law}
 
-/-- The regulation's expected gain per protected being: `Σ prob · y - P m`. -/
 noncomputable def gainD (C : Contract W) (m : ℝ) (y : C.State → ℝ) : ℝ :=
   ∑ s ∈ C.states, C.prob s * y s - (∑ s ∈ C.states, C.prob s) * m
 
-/-- The most the freedom can be worth to a protected holder: the expected excess of the market over the regulation,
-counted where the market does better, `Σ prob · max (m - y) 0`. -/
 noncomputable def lossL (C : Contract W) (m : ℝ) (y : C.State → ℝ) : ℝ :=
   ∑ s ∈ C.states, C.prob s * max (m - y s) 0
 
-/-- **The weighing, computed.** Under the regulation premise, if the curtailed being `b` is protected (`b ∈ G`) and
-can judge its own good in every state, and the lift gives the market law's welfare, then over every long enough
-horizon what the lift, as judged, gains over the regulation for the utilitarian is exactly
-`chance b · (L + D) - D · (chance of G)`. -/
 theorem Regulation.weighing_eq (hR : C.Regulation G lf lr base m y) {b : W.Being} (hb : b ∈ G)
     (hcompt : ∀ s, compt s b) (hl : ∀ s c, C.welfare l' s c = C.welfare lf s c) :
     ∀ᶠ T in atTop, C.valueP T id (C.judged compt lr l' b) - C.value T id lr =
@@ -118,12 +69,6 @@ theorem Regulation.weighing_eq (hR : C.Regulation G lf lr base m y) {b : W.Being
   rw [h1, h2, h3, hδb, h4, ← Finset.sum_mul]
   ring
 
-/-- **M3(3), M24(2): the freedom step where the curtailed being is protected, exactly (every contract).** Under the
-regulation premise, suppose that lifting any curtailment the regulation makes (where the lift is feasible) gives the
-market law's welfare, and that each being whose liberty it curtails is one it protects and can judge its own good.
-Then the regulation passes the strict ex ante weighing if and only if, for each such curtailment, the holder's chance
-times `L + D` is below `D` times the chance of all the protected beings (`D = gainD`, `L = lossL`). No assumption on
-the sign of `D` is needed: where `D ≤ 0` both sides fail. -/
 theorem Regulation.weighedFreedomStrict_iff_protected (hR : C.Regulation G lf lr base m y)
     (hlift : ∀ b x, ¬ C.free lr b x → lift lr b x ∈ C.feasible →
       ∀ s c, C.welfare (lift lr b x) s c = C.welfare lf s c)
@@ -141,10 +86,6 @@ theorem Regulation.weighedFreedomStrict_iff_protected (hR : C.Regulation G lf lr
     filter_upwards [he] with T hT
     linarith
 
-/-- **A regulation that protects only the being it curtails fails the freedom step.** Under the hypotheses of
-`Regulation.weighedFreedomStrict_iff_protected`, with the curtailed being `b` the only protected being, the
-regulation does not pass the strict weighing, whatever its expected gain: the freedom's worth to `b` is never below
-its own protection. -/
 theorem Regulation.fails_weighing_of_sole {b : W.Being} {x : W.Liberty}
     (hR : C.Regulation {b} lf lr base m y)
     (hlift : ∀ b x, ¬ C.free lr b x → lift lr b x ∈ C.feasible →
@@ -162,34 +103,22 @@ theorem Regulation.fails_weighing_of_sole {b : W.Being} {x : W.Liberty}
 
 end Protected
 
-/-! ## 2. One model meeting every premise of the freedom step, earlier steps of the cascade included -/
-
 namespace Models
 
 open Classical Worlds
 
 variable {kd : Fin 3 → Kind} {hna : ∀ b, kd b ≠ .animal}
 
-/-- What the regulation gives a protected person: `-1` in the states where person `0` (the regulated party, or the
-supervisor) is bad and captures it, `2` elsewhere. -/
 noncomputable def yB (s : Fin 3 × Unit) : ℝ := if s.1 = 0 then -1 else 2
 
-/-- Welfare in the band models: the market law (`true`) gives everyone `0`; the regulation (`false`) gives each
-protected person (in `P`) the outcome `yB`, everyone else `0`. -/
 noncomputable def wB (P : Finset (Fin 3)) (l : Bool) (s : Fin 3 × Unit) (b : Fin 3) : ℝ :=
   if l then 0 else if b ∈ P then yB s else 0
 
-/-- Liberties in the band models: the market law curtails nothing; the regulation curtails the liberty of person
-`k`. -/
 def frB (k : Fin 3) (l : Bool) (b : Fin 3) : Prop := l = true ∨ b ≠ k
 
-/-- **The band models**: three persons of any kinds, three equally likely states, person `j` bad in state `j` (G3),
-the market law and a regulation protecting the persons in `P` and curtailing person `k`. -/
 noncomputable abbrev cB (P : Finset (Fin 3)) (k : Fin 3) : Contract (pers 3 kd hna) :=
   mk3 (kd := kd) (hna := hna) Unit Bool Unit (wB P) (fun _ _ _ => ()) (frB k)
 
-/-- The institutions of the band models: lifting any curtailment gives the market law; every person can judge its
-own good. -/
 noncomputable abbrev instB (P : Finset (Fin 3)) (k : Fin 3) : Institutions (cB (kd := kd) (hna := hna) P k) :=
   mk3Inst (mk3LibT (fr := frB k) (fun _ => Or.inl rfl) (fun _ _ => True))
 
@@ -197,7 +126,6 @@ theorem sum_yB : ∑ s : Fin 3 × Unit, yB s = 3 := by
   simp [Fintype.sum_prod_type, Fin.sum_univ_three, yB]
   norm_num
 
-/-- The regulation premise holds in every band model. -/
 theorem regB (P : Finset (Fin 3)) (k : Fin 3) :
     Contract.Regulation (cB (kd := kd) (hna := hna) P k) P true false (fun _ => 0) 0 yB where
   market s b _ := by
@@ -210,7 +138,6 @@ theorem regB (P : Finset (Fin 3)) (k : Fin 3) :
     show wB P false s b = wB P true s b
     simp [wB, hb]
 
-/-- The regulation wins in expectation (`3 > 0`). -/
 theorem gtB (P : Finset (Fin 3)) (k : Fin 3) :
     (∑ s ∈ (cB (kd := kd) (hna := hna) P k).states, (cB (kd := kd) (hna := hna) P k).prob s) * 0 <
       ∑ s ∈ (cB (kd := kd) (hna := hna) P k).states, (cB (kd := kd) (hna := hna) P k).prob s * yB s := by
@@ -218,14 +145,11 @@ theorem gtB (P : Finset (Fin 3)) (k : Fin 3) :
   simp only [one_mul, mul_zero, sum_yB]
   norm_num
 
-/-- In every band model with someone protected, both laws are justified. -/
 theorem justifiedB {P : Finset (Fin 3)} (hP : P.Nonempty) (k : Fin 3) :
     (cB (kd := kd) (hna := hna) P k).Justified true ∧ (cB (kd := kd) (hna := hna) P k).Justified false :=
   RegulationMenu.Regulation.both_justified_of_pair (regB P k) hP (gtB P k) (s1 := ((0 : Fin 3), ()))
     (by norm_num [yB]) (by ext l; cases l <;> simp)
 
-/-- In every band model both laws protect ex ante (step 1 of the cascade): the market law causes no suffering, and
-against the regulation the market law leaves every being's expected welfare no higher. -/
 theorem protectsB (P : Finset (Fin 3)) (k : Fin 3) :
     ProtectsExAnte (cB (kd := kd) (hna := hna) P k) true ∧ ProtectsExAnte (cB (kd := kd) (hna := hna) P k) false := by
   constructor
@@ -246,38 +170,49 @@ theorem protectsB (P : Finset (Fin 3)) (k : Fin 3) :
         norm_num
       · simp [wB, hb]
 
-/-- In every band model with someone protected, both laws survive step 1 of the cascade. -/
+theorem veiledB {P : Finset (Fin 3)} (hP : P.Nonempty) (k : Fin 3) :
+    VeiledProtects (cB (kd := kd) (hna := hna) P k) true ∧ ¬ VeiledProtects (cB (kd := kd) (hna := hna) P k) false := by
+  obtain ⟨p, hp⟩ := hP
+  have h0 : ∀ s b, (cB (kd := kd) (hna := hna) P k).suffering true s b = 0 := fun s b => by
+    show max (-(wB P true s b)) 0 = 0
+    simp [wB]
+  refine ⟨veiledProtects_of_zero h0, not_veiledProtects_of_lt (l' := true) (Set.mem_univ _)
+    (fun s b => by rw [h0]; exact (cB (kd := kd) (hna := hna) P k).suffering_nonneg _ _ _)
+    (s₀ := ((0 : Fin 3), ())) (x := p) ?_ (fun h => h)⟩
+  rw [h0]
+  show (0 : ℝ) < max (-(wB P false ((0 : Fin 3), ()) p)) 0
+  simp [wB, hp, yB]
+
 theorem cascadeSufferingB {P : Finset (Fin 3)} (hP : P.Nonempty) (k : Fin 3) :
-    true ∈ cascadeSuffering (cB (kd := kd) (hna := hna) P k) ∧
-      false ∈ cascadeSuffering (cB (kd := kd) (hna := hna) P k) :=
+    cascadeSuffering (cB (kd := kd) (hna := hna) P k) = {true} := by
+  ext l
+  cases l
+  · simp only [Set.mem_singleton_iff, Bool.false_eq_true, iff_false]
+    exact not_mem_cascadeSuffering (justifiedB hP k).1 (veiledB hP k).1 (veiledB hP k).2
+  · simp only [Set.mem_singleton_iff, iff_true]
+    exact mem_filterOr (justifiedB hP k).1 (veiledB hP k).1
+
+theorem stepP5B {P : Finset (Fin 3)} (hP : P.Nonempty) (k : Fin 3) :
+    true ∈ filterOr (cB (kd := kd) (hna := hna) P k) {l | (cB (kd := kd) (hna := hna) P k).Justified l}
+        (ProtectsExAnte (cB (kd := kd) (hna := hna) P k)) ∧
+      false ∈ filterOr (cB (kd := kd) (hna := hna) P k) {l | (cB (kd := kd) (hna := hna) P k).Justified l}
+        (ProtectsExAnte (cB (kd := kd) (hna := hna) P k)) :=
   ⟨mem_filterOr (justifiedB hP k).1 (protectsB P k).1, mem_filterOr (justifiedB hP k).2 (protectsB P k).2⟩
 
-/-- The band model of Article M3(3): the regulation protects persons `1` and `2` and curtails the regulated party
-`0`. -/
 noncomputable abbrev cR : Contract (pers 3 kd hna) := cB (kd := kd) (hna := hna) {1, 2} 0
 
-/-- The band model of Article M24(2): supervision protects the positions `1` and `2` and curtails the bank `1`, one
-of the protected positions. -/
 noncomputable abbrev cS : Contract (pers 3 kd hna) := cB (kd := kd) (hna := hna) {1, 2} 1
 
-/-- The band model in which the regulation protects only the being it curtails. -/
 noncomputable abbrev cO : Contract (pers 3 kd hna) := cB (kd := kd) (hna := hna) {1} 1
 
-/-- **M3(3): one model meets every premise of the freedom step, with the earlier step of the cascade.** The
-regulation protects persons `1` and `2` and curtails the liberty of the regulated party `0`. The regulation premise
-holds, the regulation wins in expectation (`3 > 0`) and does worse than the market in the capture state; both laws
-are justified and protect ex ante, so both survive step 1 (`cascadeSuffering`); lifting the curtailment gives the
-market law, the curtailed being is not protected, and the freedom step keeps both
-(`RegulationMenu.Regulation.freedom_step_keeps_both`). G3 holds. -/
 theorem regulation_freedom_step :
     (cR (kd := kd) (hna := hna)).Regulation {1, 2} true false (fun _ => 0) 0 yB ∧ yB ((0 : Fin 3), ()) < 0 ∧
       BadMinority (cR (kd := kd) (hna := hna)) ∧ ¬ (cR (kd := kd) (hna := hna)).free false 0 () ∧
       (cR (kd := kd) (hna := hna)).Justified true ∧ (cR (kd := kd) (hna := hna)).Justified false ∧
-      true ∈ cascadeSuffering (cR (kd := kd) (hna := hna)) ∧ false ∈ cascadeSuffering (cR (kd := kd) (hna := hna)) ∧
-      true ∈ cascadeFreedom (cR (kd := kd) (hna := hna)) (instB {1, 2} 0) ∧
-      false ∈ cascadeFreedom (cR (kd := kd) (hna := hna)) (instB {1, 2} 0) := by
+      cascadeSuffering (cR (kd := kd) (hna := hna)) = {true} ∧
+      WeighedFreedomStrict (cR (kd := kd) (hna := hna)) (instB {1, 2} 0).competent (instB {1, 2} 0).lift true ∧
+      WeighedFreedomStrict (cR (kd := kd) (hna := hna)) (instB {1, 2} 0).competent (instB {1, 2} 0).lift false := by
   have hP : ({1, 2} : Finset (Fin 3)).Nonempty := ⟨1, by simp⟩
-  obtain ⟨hsf, hsr⟩ := cascadeSufferingB (kd := kd) (hna := hna) hP 0
   have hlift : ∀ b x, ¬ (cR (kd := kd) (hna := hna)).free false b x →
       (instB (kd := kd) (hna := hna) {1, 2} 0).lift false b x ∈ (cR (kd := kd) (hna := hna)).feasible →
       b ∉ ({1, 2} : Finset (Fin 3)) ∧ ∀ s c, (cR (kd := kd) (hna := hna)).welfare
@@ -289,13 +224,11 @@ theorem regulation_freedom_step :
       exact hx (Or.inr hb)
     subst hb
     exact ⟨by simp, fun s c => le_rfl⟩
-  obtain ⟨hf, hr⟩ := RegulationMenu.Regulation.freedom_step_keeps_both (regB {1, 2} 0) hP (gtB {1, 2} 0)
-    (I := instB {1, 2} 0) hsf hsr (fun _ _ => Or.inl rfl) hlift
   exact ⟨regB _ _, by norm_num [yB], mk3_badMinority _ _ _, fun h => h.elim (by simp) (by simp),
-    (justifiedB hP 0).1, (justifiedB hP 0).2, hsf, hsr, hf, hr⟩
+    (justifiedB hP 0).1, (justifiedB hP 0).2, cascadeSufferingB hP 0,
+    weighedFreedomStrict_of_free fun _ _ => Or.inl rfl,
+    RegulationMenu.Regulation.weighedFreedomStrict (regB {1, 2} 0) hP (gtB {1, 2} 0) hlift⟩
 
-/-- The supervision premise SV in the band model whose regulation curtails the protected person `1`: supervision
-costs each supervised position `1` and saves it `3` where the supervisor (person `0`) is good. -/
 theorem supB : Finance.Supervision (cS (kd := kd) (hna := hna)) {1, 2} true false 0 1 3 (fun s => s.1 ≠ 0) where
   supervised s b hb := by
     have e1 : (cS (kd := kd) (hna := hna)).welfare false s b = yB s := by
@@ -311,7 +244,6 @@ theorem supB : Finance.Supervision (cS (kd := kd) (hna := hna)) {1, 2} true fals
     simp [wB, hb]
   capture s hs h := hs (show (0 : Fin 3) = s.1 from h).symm
 
-/-- The supervisor is good in two of the three states. -/
 theorem caught_sum {_ : DecidablePred fun s : (cS (kd := kd) (hna := hna)).State => s.1 ≠ 0} :
     ∑ s ∈ (cS (kd := kd) (hna := hna)).states with s.1 ≠ 0, (cS (kd := kd) (hna := hna)).prob s = 2 := by
   show ∑ s ∈ (univ : Finset (Fin 3 × Unit)) with s.1 ≠ 0, (1 : ℝ) = 2
@@ -319,30 +251,21 @@ theorem caught_sum {_ : DecidablePred fun s : (cS (kd := kd) (hna := hna)).State
   simp [Fintype.sum_prod_type, Fin.sum_univ_three]
   norm_num
 
-/-- The most the freedom from supervision is worth to a supervised position: `1`, in the state where the
-supervisor is bad. -/
 theorem loss_sum {dec : ∀ s : (cS (kd := kd) (hna := hna)).State, Decidable (s.1 ≠ 0)} :
     ∑ s ∈ (cS (kd := kd) (hna := hna)).states,
       (cS (kd := kd) (hna := hna)).prob s * max (1 - if s.1 ≠ 0 then (3 : ℝ) else 0) 0 = 1 := by
   show ∑ s : Fin 3 × Unit, (1 : ℝ) * max (1 - if s.1 ≠ 0 then (3 : ℝ) else 0) 0 = 1
   simp [Fintype.sum_prod_type, Fin.sum_univ_three]
 
-/-- **M24(2): one model meets every premise of the freedom step for supervision, with the earlier step of the
-cascade, the curtailed bank being one of the supervised (protected) positions.** Premise SV holds (cost `1`, loss
-stopped `3` where the supervisor is good); supervision passes the capture test (`3 < 6`); each supervised position's
-chance times the freedom's worth plus the gain (`1 · (1 + 3)`) is below the gain times the chance of all the
-supervised (`3 · 2`); both laws are justified and survive step 1; the freedom step keeps both
-(`CoreInstances.Supervision.weighedFreedomStrict`). G3 holds. -/
 theorem supervision_freedom_step :
     Finance.Supervision (cS (kd := kd) (hna := hna)) {1, 2} true false 0 1 3 (fun s => s.1 ≠ 0) ∧
       BadMinority (cS (kd := kd) (hna := hna)) ∧ ¬ (cS (kd := kd) (hna := hna)).free false 1 () ∧
       (1 : Fin 3) ∈ ({1, 2} : Finset (Fin 3)) ∧
       (cS (kd := kd) (hna := hna)).Justified true ∧ (cS (kd := kd) (hna := hna)).Justified false ∧
-      true ∈ cascadeSuffering (cS (kd := kd) (hna := hna)) ∧ false ∈ cascadeSuffering (cS (kd := kd) (hna := hna)) ∧
-      true ∈ cascadeFreedom (cS (kd := kd) (hna := hna)) (instB {1, 2} 1) ∧
-      false ∈ cascadeFreedom (cS (kd := kd) (hna := hna)) (instB {1, 2} 1) := by
+      cascadeSuffering (cS (kd := kd) (hna := hna)) = {true} ∧
+      WeighedFreedomStrict (cS (kd := kd) (hna := hna)) (instB {1, 2} 1).competent (instB {1, 2} 1).lift true ∧
+      WeighedFreedomStrict (cS (kd := kd) (hna := hna)) (instB {1, 2} 1).competent (instB {1, 2} 1).lift false := by
   have hP : ({1, 2} : Finset (Fin 3)).Nonempty := ⟨1, by simp⟩
-  obtain ⟨hsf, hsr⟩ := cascadeSufferingB (kd := kd) (hna := hna) hP 1
   have hmass : Contract.mass (cS (kd := kd) (hna := hna)) = 3 := by
     show ∑ s : Fin 3 × Unit, (1 : ℝ) = 3
     norm_num [Fintype.sum_prod_type]
@@ -359,36 +282,24 @@ theorem supervision_freedom_step :
       rw [caught_sum, hmass, hch, h1]
       linarith
   exact ⟨supB, mk3_badMinority _ _ _, fun h => h.elim (by simp) (by simp), by simp,
-    (justifiedB hP 1).1, (justifiedB hP 1).2, hsf, hsr,
-    mem_filterOr hsf (weighedFreedomStrict_of_free fun _ _ => Or.inl rfl), mem_filterOr hsr hW⟩
+    (justifiedB hP 1).1, (justifiedB hP 1).2, cascadeSufferingB hP 1,
+    weighedFreedomStrict_of_free fun _ _ => Or.inl rfl, hW⟩
 
-/-- **The premise of M3(3) on the curtailed party is needed.** In the band model whose regulation protects only
-person `1` and curtails person `1`'s liberty, both laws are justified and survive step 1, but the regulation fails
-the strict freedom step (`Regulation.fails_weighing_of_sole`): the freedom step keeps the market law alone. G3
-holds. -/
 theorem sole_protected_dropped :
     BadMinority (cO (kd := kd) (hna := hna)) ∧ (cO (kd := kd) (hna := hna)).Justified true ∧
-      (cO (kd := kd) (hna := hna)).Justified false ∧ true ∈ cascadeSuffering (cO (kd := kd) (hna := hna)) ∧
-      false ∈ cascadeSuffering (cO (kd := kd) (hna := hna)) ∧
-      true ∈ cascadeFreedom (cO (kd := kd) (hna := hna)) (instB {1} 1) ∧
-      false ∉ cascadeFreedom (cO (kd := kd) (hna := hna)) (instB {1} 1) := by
+      (cO (kd := kd) (hna := hna)).Justified false ∧ cascadeSuffering (cO (kd := kd) (hna := hna)) = {true} ∧
+      WeighedFreedomStrict (cO (kd := kd) (hna := hna)) (instB {1} 1).competent (instB {1} 1).lift true ∧
+      ¬ WeighedFreedomStrict (cO (kd := kd) (hna := hna)) (instB {1} 1).competent (instB {1} 1).lift false := by
   have hP : ({1} : Finset (Fin 3)).Nonempty := ⟨1, by simp⟩
-  obtain ⟨hsf, hsr⟩ := cascadeSufferingB (kd := kd) (hna := hna) hP 1
   have hfree : WeighedFreedomStrict (cO (kd := kd) (hna := hna)) (instB {1} 1).competent (instB {1} 1).lift true :=
     weighedFreedomStrict_of_free fun _ _ => Or.inl rfl
   have hfail : ¬ WeighedFreedomStrict (cO (kd := kd) (hna := hna)) (instB {1} 1).competent
       (instB {1} 1).lift false :=
     Regulation.fails_weighing_of_sole (x := ()) (regB {1} 1) (fun _ _ _ _ _ _ => rfl) (fun _ => trivial)
       (fun h => h.elim (by simp) (by simp)) (Set.mem_univ _)
-  refine ⟨mk3_badMinority _ _ _, (justifiedB hP 1).1, (justifiedB hP 1).2, hsf, hsr, mem_filterOr hsf hfree,
-    fun h => ?_⟩
-  rcases h.2 with h' | h'
-  · exact hfail h'
-  · exact h' true hsf hfree
+  exact ⟨mk3_badMinority _ _ _, (justifiedB hP 1).1, (justifiedB hP 1).2, cascadeSufferingB hP 1, hfree, hfail⟩
 
 end Models
-
-/-! ## 3. Where the lift gives the holder at least as much -/
 
 section HolderGains
 
@@ -396,8 +307,6 @@ open Classical
 
 variable {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law}
 
-/-- **Where the holder gains from the lift in every state, the lift as judged is the lift.** The floor on the
-holder's own welfare (no hard paternalism) is then idle. -/
 theorem judged_eq_of_holder_gains {l l' : C.Law} {b : W.Being} (hb : ∀ s, C.welfare l s b ≤ C.welfare l' s b) :
     C.judged compt l l' b = C.welfare l' := by
   funext s c
@@ -407,10 +316,6 @@ theorem judged_eq_of_holder_gains {l l' : C.Law} {b : W.Being} (hb : ∀ s, C.we
     exact max_eq_left (hb s)
   · rfl
 
-/-- **The freedom step, where every holder gains from its lift (every contract).** If, for every curtailment of `l`
-whose lift is feasible, the holder is in every state at least as well off under the lift, then `l` passes the strict
-ex ante weighing if and only if the utilitarian strictly prefers `l` to each such lift over every long enough
-horizon. -/
 theorem weighedFreedomStrict_iff_of_holder_gains {l : C.Law}
     (hg : ∀ b x, ¬ C.free l b x → lift l b x ∈ C.feasible → ∀ s, C.welfare l s b ≤ C.welfare (lift l b x) s b) :
     WeighedFreedomStrict C compt lift l ↔ ∀ b x, ¬ C.free l b x → lift l b x ∈ C.feasible →
@@ -419,10 +324,6 @@ theorem weighedFreedomStrict_iff_of_holder_gains {l : C.Law}
   rw [judged_eq_of_holder_gains (hg b x hx hf)]
   rfl
 
-/-- **A law with one lift (every contract).** If every curtailment of `lB` lifts to the same feasible law `lE`, under
-which each curtailed holder is in every state at least as well off, and `lB` curtails something, then `lB` passes
-the strict ex ante weighing if and only if the utilitarian strictly prefers `lB` to `lE` over every long enough
-horizon. -/
 theorem weighedFreedomStrict_iff_of_one_lift {lB lE : C.Law} (hlift : ∀ b x, ¬ C.free lB b x → lift lB b x = lE)
     (hfe : lE ∈ C.feasible) (hg : ∀ b x, ¬ C.free lB b x → ∀ s, C.welfare lB s b ≤ C.welfare lE s b)
     (hcur : ∃ b x, ¬ C.free lB b x) :
@@ -436,13 +337,6 @@ theorem weighedFreedomStrict_iff_of_one_lift {lB lE : C.Law} (hlift : ∀ b x, �
   · intro h b x hx _
     rwa [hlift b x hx]
 
-/-- **M117(3): a ban on home instruction passes the freedom step exactly when the children's expected protection
-strictly exceeds the families' loss (every contract).** Let the ban `lB` curtail only guardians' liberty to instruct
-at home, lifting it give examined home instruction `lE` (feasible), and each curtailed guardian be at least as well
-off under `lE` in every state. Then the ban passes the strict ex ante weighing if and only if the utilitarian strictly
-prefers the ban to examined instruction over every long enough horizon: the expected harm the examination misses,
-which the ban prevents, strictly exceeds the expected loss to the families for whom home instruction is better
-(`Education.ban_iff` is the same comparison for one ward). A tie goes to home instruction. -/
 theorem ban_weighing_iff {lB lE : C.Law} (hlift : ∀ b x, ¬ C.free lB b x → lift lB b x = lE)
     (hfe : lE ∈ C.feasible) (hg : ∀ b x, ¬ C.free lB b x → ∀ s, C.welfare lB s b ≤ C.welfare lE s b)
     (hcur : ∃ b x, ¬ C.free lB b x) :
@@ -451,15 +345,10 @@ theorem ban_weighing_iff {lB lE : C.Law} (hlift : ∀ b x, ¬ C.free lB b x → 
 
 end HolderGains
 
-/-! ### The utilitarian comparison of two laws with a market's surplus -/
-
 section SurplusValue
 
 variable {G : Finset W.Being} {k0 : C.State → ℝ} {l l' : C.Law} {x x' χ : ℝ}
 
-/-- **The utilitarian value of a market's surplus.** If the beings of `G` share the chance `χ`, the laws `l` and `l'`
-give them the totals `k0 s + x` and `k0 s + x'` (`Contract.Surplus`) and every other being the same, then over every
-horizon that includes `G` the utilitarian values `l` above `l'` by `χ` times the states' weight times `x - x'`. -/
 theorem value_sub_of_surplus (hχ : ∀ b ∈ G, C.chance b = χ) (hl : Contract.Surplus C G k0 l x)
     (hl' : Contract.Surplus C G k0 l' x') (hout : ∀ s b, b ∉ G → C.welfare l s b = C.welfare l' s b) :
     ∀ᶠ T in atTop, C.value T id l - C.value T id l' = χ * Contract.mass C * (x - x') := by
@@ -483,9 +372,6 @@ theorem value_sub_of_surplus (hχ : ∀ b ∈ G, C.chance b = χ) (hl : Contract
   rw [Finset.sum_congr rfl e, ← Finset.mul_sum, Contract.mass, ← Finset.sum_mul]
   ring
 
-/-- **The utilitarian strictly prefers the larger surplus.** Under the hypotheses of `value_sub_of_surplus`, with
-`G` nonempty-chanced (`χ > 0`) and some state, `l` is strictly better for the utilitarian over every long horizon if
-and only if `x' < x`. -/
 theorem util_lt_iff_of_surplus [Nonempty C.State] (hχ0 : 0 < χ) (hχ : ∀ b ∈ G, C.chance b = χ)
     (hl : Contract.Surplus C G k0 l x) (hl' : Contract.Surplus C G k0 l' x')
     (hout : ∀ s b, b ∉ G → C.welfare l s b = C.welfare l' s b) :
@@ -508,8 +394,6 @@ theorem util_lt_iff_of_surplus [Nonempty C.State] (hχ0 : 0 < χ) (hχ : ∀ b �
 
 end SurplusValue
 
-/-! ### Mergers without transfers (Article M8(6)) and the minimum wage (Article M65) -/
-
 section MergerWage
 
 open Classical
@@ -517,12 +401,6 @@ open Classical
 variable {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law}
   {G : Finset W.Being} {k0 : C.State → ℝ} {χ : ℝ}
 
-/-- **M8(6): without transfers, the freedom step applies the total-surplus standard (every contract).** Blocking a
-merger (`lB`) curtails the owners' liberty to merge; lifting any of its curtailments gives the merger (`lM`, feasible),
-from which each curtailed owner gains in every state. The beings of the markets affected (`G`, of one chance `χ > 0`)
-get the totals `k0 s + xB` under blocking and `k0 s + xM` under the merger; nobody else is affected. Then blocking
-passes the strict freedom step if and only if the merger lowers the total surplus, `xM < xB`, counting the cost savings
-and the buyers' losses alike. A tie goes to the merger. -/
 theorem block_weighing_iff_surplus [Nonempty C.State] {lB lM : C.Law} {xB xM : ℝ}
     (hlift : ∀ b x, ¬ C.free lB b x → lift lB b x = lM) (hfe : lM ∈ C.feasible)
     (hg : ∀ b x, ¬ C.free lB b x → ∀ s, C.welfare lB s b ≤ C.welfare lM s b) (hcur : ∃ b x, ¬ C.free lB b x)
@@ -532,9 +410,6 @@ theorem block_weighing_iff_surplus [Nonempty C.State] {lB lM : C.Law} {xB xM : �
   rw [weighedFreedomStrict_iff_of_one_lift hlift hfe hg hcur]
   exact util_lt_iff_of_surplus hχ0 hχ hB hM hout
 
-/-- **M8(6): where the merger keeps or raises the total surplus, the freedom step drops the block.** Under the
-hypotheses of `block_weighing_iff_surplus`, with `xB ≤ xM`, if the merger law curtails nothing and survives step 1 of
-the cascade, blocking is not kept by the freedom step, whatever the earlier steps did with it. -/
 theorem block_dropped [Nonempty C.State] {I : Institutions C} {lB lM : C.Law} {xB xM : ℝ}
     (hlift : ∀ b x, ¬ C.free lB b x → I.lift lB b x = lM) (hfe : lM ∈ C.feasible)
     (hg : ∀ b x, ¬ C.free lB b x → ∀ s, C.welfare lB s b ≤ C.welfare lM s b) (hcur : ∃ b x, ¬ C.free lB b x)
@@ -549,13 +424,6 @@ theorem block_dropped [Nonempty C.State] {I : Institutions C} {lB lM : C.Law} {x
   · exact hfail h'
   · exact h' lM hMs (weighedFreedomStrict_of_free hMfree)
 
-/-- **M65: a minimum wage that raises the market's total surplus meets the author's rule against hard paternalism,
-and the freedom step (every contract).** A minimum wage (`lW`) curtails employers' liberty to pay below the floor;
-lifting any of its curtailments gives the monopsony (`lM`), from which each curtailed employer gains in
-every state. The beings of the labour market (`G`, of one chance `χ > 0`) get the totals `k0 s + xW` under the floor
-and `k0 s + xM` under the monopsony; nobody else is affected. If the floor raises the total surplus (`xM < xW`, as a
-floor strictly inside the monopsony band does: `Employment.minimum_wage_surplus`), the floor passes the strict ex ante
-weighing and is among the author's paternalism rules (no curtailment is an enforced surrender). -/
 theorem minimumWage_meets_rule [Nonempty C.State] (L : Liberties C) {lW lM : C.Law} {xW xM : ℝ}
     (hlift : ∀ b x, ¬ C.free lW b x → L.lift lW b x = lM)
     (hg : ∀ b x, ¬ C.free lW b x → ∀ s, C.welfare lW s b ≤ C.welfare lM s b)
@@ -571,9 +439,6 @@ theorem minimumWage_meets_rule [Nonempty C.State] (L : Liberties C) {lW lM : C.L
     exact (util_lt_iff_of_surplus hχ0 hχ hW hM hout).2 hlt
   exact ⟨hw, exAnteFreedomStrict_of_weighed hw, noSurrenderEnforced_of_none fun _ _ _ h => h⟩
 
-/-- **M65, the monopsony band.** With the linear monopsony of `Employment.monopsony` (marginal revenue product `p`,
-supply `a + b L`), a floor `m` strictly inside the band (`a + p < 2 m`, `m ≤ p`) and the surpluses of
-`Employment.minimum_wage_surplus` as the totals, the floor meets the author's rule against hard paternalism. -/
 theorem minimumWage_band_meets_rule [Nonempty C.State] (L : Liberties C) {lW lM : C.Law} {a b p m Lm LM : ℝ}
     (hlift : ∀ c x, ¬ C.free lW c x → L.lift lW c x = lM)
     (hg : ∀ c x, ¬ C.free lW c x → ∀ s, C.welfare lW s c ≤ C.welfare lM s c)
@@ -588,28 +453,18 @@ theorem minimumWage_band_meets_rule [Nonempty C.State] (L : Liberties C) {lW lM 
 
 end MergerWage
 
-/-! ### Models: home instruction, a merger, a minimum wage -/
-
 namespace Models
 
 open Classical Worlds
-
-/-! #### Home instruction (Article M117(3)): Lex.Education's model S2 with the ban's curtailment -/
 
 section School
 
 open Education.SchoolModels
 
-/-- Liberties in the school model: the ban on home instruction curtails the parent `0`'s liberty to instruct at home;
-the other laws curtail nothing (examined instruction leaves the choice to the parent and checks the outcome). -/
 def frE (l : LS) (b : Worlds.Small.B) (_ : Unit) : Prop := l ≠ .school ∨ b ≠ 0
 
-/-- **The school model with liberties**: Lex.Education's model S2 (the examination misses a neglecting parent in
-some states), the ban curtailing the parent's liberty. -/
 noncomputable abbrev cE : Contract Worlds.Small.world := Worlds.Small.mk LS Set.univ wS2 frE
 
-/-- The institutions of the school model: lifting the ban gives examined home instruction; every adult can judge its
-own good. -/
 noncomputable def instE : Institutions cE where
   lift l _ _ := if l = .school then .exam else l
   isLift := by
@@ -639,7 +494,6 @@ noncomputable def instE : Institutions cE where
 theorem wS2_pos (l : LS) (s : Worlds.Small.S) (b : Worlds.Small.B) : 0 < wS2 l s b := by
   cases l <;> simp only [wS2, childS2] <;> split_ifs <;> norm_num
 
-/-- In the school model no law causes suffering, so every law protects ex ante. -/
 theorem protectsE (l : LS) : ProtectsExAnte cE l := by
   intro s b l' _ hlt
   exfalso
@@ -650,8 +504,12 @@ theorem protectsE (l : LS) : ProtectsExAnte cE l := by
   have := cE.suffering_nonneg l' s b
   linarith
 
-/-- The veil's verdicts in the school model, as in model S2: examined instruction and the ban are justified, the
-parent's absolute right is not. -/
+theorem veiledE (l : LS) : VeiledProtects cE l :=
+  veiledProtects_of_zero fun s b => by
+    show max (-(wS2 l s b)) 0 = 0
+    have := wS2_pos l s b
+    exact max_eq_right (by linarith)
+
 theorem justifiedE : cE.Justified .exam ∧ cE.Justified .school ∧ ¬ cE.Justified .free := by
   have hfree : ∀ s b, cE.welfare .free s b ≤ cE.welfare .exam s b := fun s b => by
     show wS2 .free s b ≤ wS2 .exam s b
@@ -681,13 +539,6 @@ theorem justifiedE : cE.Justified .exam ∧ cE.Justified .school ∧ ¬ cE.Justi
       norm_num
     | school => exact Contract.superior_irrefl _
 
-/-- **M117(3): the freedom step keeps examined home instruction and drops the ban (model S2 with liberties).**
-Where the examination misses some neglect, the veil admits both examined home instruction and the ban (the
-utilitarian prefers the first, the cautious `min (·, 7)` the second) and rejects the parent's absolute right; both
-admitted laws protect ex ante, so both survive step 0. The ban curtails the parent's liberty to instruct at home;
-lifting it gives examined instruction, which leaves the parent as well off; the children's expected protection from
-the ban (`6`, the neglect the examination misses) is below the families' loss (`8`), so the ban fails the strict
-freedom step (`ban_weighing_iff`), and examined instruction, which curtails nothing, passes it. G3 holds. -/
 theorem home_instruction_kept :
     cE.Justified .exam ∧ cE.Justified .school ∧ ¬ cE.Justified .free ∧ BadMinority cE ∧ ¬ cE.free .school 0 () ∧
       LS.exam ∈ cascadeSuffering cE ∧ LS.school ∈ cascadeSuffering cE ∧
@@ -696,8 +547,8 @@ theorem home_instruction_kept :
   have hcur : ¬ cE.free .school 0 () := by
     show ¬ (LS.school ≠ .school ∨ (0 : Fin 5) ≠ 0)
     simp
-  have hse : LS.exam ∈ cascadeSuffering cE := mem_filterOr hje (protectsE _)
-  have hss : LS.school ∈ cascadeSuffering cE := mem_filterOr hjs (protectsE _)
+  have hse : LS.exam ∈ cascadeSuffering cE := mem_filterOr hje (veiledE _)
+  have hss : LS.school ∈ cascadeSuffering cE := mem_filterOr hjs (veiledE _)
   have hwe : WeighedFreedomStrict cE instE.competent instE.lift .exam :=
     weighedFreedomStrict_of_free fun b x => Or.inl (by simp)
   have hfail : ¬ WeighedFreedomStrict cE instE.competent instE.lift .school := by
@@ -725,22 +576,15 @@ end School
 
 variable {kd : Fin 3 → Kind} {hna : ∀ b, kd b ≠ .animal}
 
-/-! #### A merger without transfers (Article M8(6)) -/
-
 section Merger
 
-/-- Welfare in the merger model (the numbers of `Antitrust.Models.standard_needs_transfers`): the merger (`true`)
-gives the buyer `0`, the owner `5`; blocking (`false`) gives the buyer `1`, the owner `3`; the third person `0`. -/
 noncomputable def wMg (l : Bool) (_ : Fin 3 × Unit) (b : Fin 3) : ℝ :=
   if l then (if b = 1 then 5 else 0) else (if b = 0 then 1 else if b = 1 then 3 else 0)
 
-/-- Blocking curtails the owner `1`'s liberty to merge. -/
 def frMg (l : Bool) (b : Fin 3) : Prop := l = true ∨ b ≠ 1
 
-/-- **The merger model with liberties.** -/
 noncomputable abbrev cM : Contract (pers 3 kd hna) := mk3 (kd := kd) (hna := hna) Unit Bool Unit wMg (fun _ _ _ => ()) frMg
 
-/-- Its institutions: lifting the block gives the merger. -/
 noncomputable abbrev instM : Institutions (cM (kd := kd) (hna := hna)) :=
   mk3Inst (mk3LibT (fr := frMg) (fun _ => Or.inl rfl) (fun _ _ => True))
 
@@ -750,11 +594,6 @@ theorem surplusM (l : Bool) :
   show ∑ b ∈ univ, wMg l s b = 0 + if l then 5 else 4
   cases l <;> norm_num [wMg, Fin.sum_univ_three]
 
-/-- **M8(6): without transfers, the freedom step keeps the merger and drops the block (model).** The merger raises
-the total surplus (`5` against `4`) and the buyer loses; both laws are justified (the utilitarian prefers the merger,
-the cautious `min (·, 1)` the block), and both survive step 0. Blocking curtails the owner's liberty to merge; the
-owner gains from merging; so the block fails the strict freedom step and the merger, which curtails nothing, passes
-it (`block_dropped`). G3 holds. -/
 theorem merger_kept :
     (cM (kd := kd) (hna := hna)).Justified true ∧ (cM (kd := kd) (hna := hna)).Justified false ∧
       BadMinority (cM (kd := kd) (hna := hna)) ∧ ¬ (cM (kd := kd) (hna := hna)).free false 1 () ∧
@@ -773,16 +612,13 @@ theorem merger_kept :
     refine Filter.Eventually.of_forall fun T => ?_
     rw [mk3_value, mk3_value]
     simp [wMg]
-  have hprot : ∀ l, ProtectsExAnte (cM (kd := kd) (hna := hna)) l := by
-    intro l s b l' _ hlt
-    exfalso
-    have h0 : (cM (kd := kd) (hna := hna)).suffering l s b = 0 := by
-      show max (-(wMg l s b)) 0 = 0
-      refine max_eq_right ?_
-      unfold wMg
-      split_ifs <;> norm_num
-    have := (cM (kd := kd) (hna := hna)).suffering_nonneg l' s b
-    linarith
+  have hprot : ∀ l, VeiledProtects (cM (kd := kd) (hna := hna)) l := by
+    intro l
+    refine veiledProtects_of_zero fun s b => ?_
+    show max (-(wMg l s b)) 0 = 0
+    refine max_eq_right ?_
+    unfold wMg
+    split_ifs <;> norm_num
   have hcur : ¬ (cM (kd := kd) (hna := hna)).free false 1 () := fun h => h.elim (by simp) (by simp)
   have hst : true ∈ cascadeSuffering (cM (kd := kd) (hna := hna)) := mem_filterOr hjt (hprot true)
   have hsf : false ∈ cascadeSuffering (cM (kd := kd) (hna := hna)) := mem_filterOr hjf (hprot false)
@@ -801,23 +637,15 @@ theorem merger_kept :
 
 end Merger
 
-/-! #### A minimum wage in the monopsony band (Article M65) -/
-
 section Wage
 
-/-- Welfare in the monopsony model (the numbers of `Employment.monopsony_example`: marginal revenue product `4`,
-supply `L`): under the monopsony (`true`) the employer (person `0`) earns `4` and each of the two workers `1`
-(surplus `6`); under a floor of `3` (`false`) the employer earns `3` and each worker `9/4` (surplus `15/2`). -/
 noncomputable def wW (l : Bool) (_ : Fin 3 × Unit) (b : Fin 3) : ℝ :=
   if l then (if b = 0 then 4 else 1) else (if b = 0 then 3 else 9 / 4)
 
-/-- The floor curtails the employer `0`'s liberty to pay below it. -/
 def frW (l : Bool) (b : Fin 3) : Prop := l = true ∨ b ≠ 0
 
-/-- **The monopsony model with liberties.** -/
 noncomputable abbrev cW : Contract (pers 3 kd hna) := mk3 (kd := kd) (hna := hna) Unit Bool Unit wW (fun _ _ _ => ()) frW
 
-/-- Its institutions: lifting the floor gives the monopsony. -/
 noncomputable abbrev instW : Institutions (cW (kd := kd) (hna := hna)) :=
   mk3Inst (mk3LibT (fr := frW) (fun _ => Or.inl rfl) (fun _ _ => True))
 
@@ -827,10 +655,6 @@ theorem surplusW (l : Bool) :
   show ∑ b ∈ univ, wW l s b = 0 + if l then 6 else 15 / 2
   cases l <;> norm_num [wW, Fin.sum_univ_three]
 
-/-- **M65: a floor in the monopsony band meets the author's rule and the freedom step (model).** The floor of `3`
-raises employment and the total surplus (`15/2` against `6`); it curtails the employer's liberty to pay less, and
-lifting it restores the monopsony, which the employer prefers. The floor is justified, survives step 1, passes the
-strict freedom step and is among the author's paternalism rules: it is not hard paternalism. G3 holds. -/
 theorem wage_floor_meets_rule :
     (cW (kd := kd) (hna := hna)).Justified false ∧ BadMinority (cW (kd := kd) (hna := hna)) ∧
       ¬ (cW (kd := kd) (hna := hna)).free false 0 () ∧
@@ -844,16 +668,12 @@ theorem wage_floor_meets_rule :
     rw [mk3_value, mk3_value]
     simp [wW]
     norm_num
-  have hprot : ProtectsExAnte (cW (kd := kd) (hna := hna)) false := by
-    intro s b l' _ hlt
-    exfalso
-    have h0 : (cW (kd := kd) (hna := hna)).suffering false s b = 0 := by
-      show max (-(wW false s b)) 0 = 0
-      refine max_eq_right ?_
-      unfold wW
-      split_ifs <;> norm_num
-    have := (cW (kd := kd) (hna := hna)).suffering_nonneg l' s b
-    linarith
+  have hprot : VeiledProtects (cW (kd := kd) (hna := hna)) false := by
+    refine veiledProtects_of_zero fun s b => ?_
+    show max (-(wW false s b)) 0 = 0
+    refine max_eq_right ?_
+    unfold wW
+    split_ifs <;> norm_num
   have hcur : ¬ (cW (kd := kd) (hna := hna)).free false 0 () := fun h => h.elim (by simp) (by simp)
   have hg : ∀ b x, ¬ (cW (kd := kd) (hna := hna)).free false b x → ∀ s,
       (cW (kd := kd) (hna := hna)).welfare false s b ≤ (cW (kd := kd) (hna := hna)).welfare true s b := by

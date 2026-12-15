@@ -1,47 +1,3 @@
-/-
-Lex.CoreInstances: the core's general lemmas instantiated where the Codex read them without a theorem of their own.
-Imports only core-v8 modules: `Lex.Bottlenecks` (with `Lex.Concentration`), `Lex.Finance`, `Lex.MarketFailures`.
-
-Every chooser means every increasing concave `φ`; a result for fewer says so.
-
-**1. Regulation in the band (Const. Art. 132(4); Chapter 5, Articles M3(1), M3(3), M3(6)).** Under the core's
-regulation premise (`Contract.Regulation`: the market law gives every affected being its base plus `m` in every state,
-the regulation its base plus `y s`), a regulation that leaves the affected worse off than the market in some state (the
-capture state that premise G makes possible) is never superior to the market law, whatever its expected outcome
-(`Regulation.not_superior_of_capture`): an exponential chooser `x ↦ -exp (a (m - x))`, with `a` large enough, strictly
-prefers the market (`chooser_exp`). The base of each being factors out of that chooser's values, so the result holds for
-beings of every base. With `Contract.Regulation.utilitarian` this makes the band general: where the regulation's
-expected outcome beats the market's but capture leaves the affected worse off, neither law is superior to the other
-(`Regulation.incomparable`), and with only those two laws feasible both are justified (`Regulation.both_justified`).
-The Model C instance shows the hypotheses are met (`bandC3_not_superior`).
-
-**2. The freedom step in the band.** If lifting a curtailment of a law `l` gives the welfare of another law `lf`, and
-`l` gives each being of a finite group `G` the same expected gain `D` over `lf` and nobody outside `G` anything, then
-`l` passes the strict ex ante weighing (`Contract.WeighedFreedomStrict`) whenever, for each holder `b` in `G`, its
-chance times (the most the freedom can be worth to it, `Lb`, plus `D`) is below `D` times the chance of the whole
-group (`weighedFreedomStrict_of_gain`); and it fails the weighing as soon as `D ≤ 0` and it curtails some liberty whose
-lift is feasible (`not_weighedFreedomStrict_of_gain`). For regulation: `Regulation.weighedFreedomStrict` (a band
-regulation passes the freedom step when the protection of the others outweighs the holder's value), and
-`Regulation.tie_fails_weighing` (at an exact tie, or below it, the regulation fails it, so the market law alone is
-kept). For bank supervision (Article M24(2)): `Supervision.weighedFreedomStrict`, `Supervision.tie_fails_weighing`.
-
-**3. A sure law at the tie (Articles M30(3), M34(3)).** If a law gives every being `g`, or `w < g` where it is
-exposed (premise X: each being exposed with the chance `p`, `0 < p < 1`), a law that gives every being its expected
-welfare `(1 - p) g + p w` for sure is full insurance of it and superior (`Exposure.sure_superior`, through the core's
-`Contract.superior_of_fullInsurance`; `Exposure.mean_eq`). Control of a dangerous capability at `c = p H`
-(`control_superior_at_tie`) and prohibition at `(1 - s) c + s H = V` with `H > V` (`prohibition_superior_at_tie`) are
-such laws: each is superior, and the risky law is not justified where the sure one is feasible. Bottlenecks' Model A
-meets the hypotheses at the tie (`modelA_tie`).
-
-**4. Contained contagion in the contract (Articles M25, M26(1)).** A law under which the first loss passed along a
-chain of banks is within the creditor's capital (a large-exposure limit; or bail-in, under which the loss passed on is
-borne by the bank's own owners and creditors) fails one bank where the unlimited law fails all `n + 1`
-(`Finance.failures_count`). Premise CH (`Chain`) states what each position gets: a share of the systemic loss of each
-failed bank in the states in which the first bank fails. Then the contained law is superior (every chooser weakly, the
-utilitarian strictly) when its cost in scale is at most the loss of the `n` failures it prevents and its expected cost
-is below their expected loss (`Chain.superior`; the every-chooser step is a chord argument, `expect_le_of_between`).
-It yields the premise SR of `Lex.Finance` (`Chain.systemic`).
--/
 import Lex.Bottlenecks
 import Lex.Finance
 import Lex.MarketFailures
@@ -52,10 +8,6 @@ namespace Lex.CoreInstances
 
 open Contract
 
-/-! ## 1. Regulation in the band: neither law superior -/
-
-/-- **An exponential chooser.** For `a ≥ 0` and any reference point `m`, `x ↦ -exp (a (m - x))` is increasing and
-concave: a chooser (constant absolute risk aversion `a`). -/
 theorem chooser_exp {a : ℝ} (ha : 0 ≤ a) (m : ℝ) : Chooser fun x => -Real.exp (a * (m - x)) := by
   refine ⟨fun x y hxy => ?_, ?_⟩
   · exact neg_le_neg (Real.exp_le_exp.2 (by nlinarith))
@@ -75,11 +27,6 @@ section Band
 
 variable {G : Finset W.Being} {lf lr : C.Law} {base : W.Being → ℝ} {m : ℝ} {y : C.State → ℝ}
 
-/-- **A regulation that capture can make worse than the market is never superior to the market law** (Chapter 5,
-Article M3(1); Const. Art. 132(4)). Under the regulation premise, if in some state `s0` (the regulator captured) the
-regulation gives the affected less than the market (`y s0 < m`), an exponential chooser with enough risk aversion
-strictly prefers the market law over every long enough horizon, whatever the regulation's expected outcome: the
-regulation is not superior. The affected beings may have different bases. -/
 theorem Regulation.not_superior_of_capture (hR : Contract.Regulation C G lf lr base m y) (hG : G.Nonempty)
     {s0 : C.State} (hs0 : y s0 < m) : ¬ C.Superior lr lf := by
   have hd : 0 < m - y s0 := sub_pos.2 hs0
@@ -89,7 +36,7 @@ theorem Regulation.not_superior_of_capture (hR : Contract.Regulation C G lf lr b
   have ha : 0 < a := div_pos hM (mul_pos hp0 hd)
   set φ : ℝ → ℝ := fun x => -Real.exp (a * (m - x)) with hφ_def
   have hφ : Chooser φ := chooser_exp ha.le m
-  -- the key inequality: the regulation's exponential moment exceeds the market's
+
   have hkey : mass C < ∑ s ∈ C.states, C.prob s * Real.exp (a * (m - y s)) := by
     have h1 : C.prob s0 * Real.exp (a * (m - y s0)) ≤ ∑ s ∈ C.states, C.prob s * Real.exp (a * (m - y s)) :=
       Finset.single_le_sum (f := fun s => C.prob s * Real.exp (a * (m - y s)))
@@ -137,10 +84,6 @@ theorem Regulation.not_superior_of_capture (hR : Contract.Regulation C G lf lr b
       ⟨b0, W.mem_upto.2 hT0, mul_lt_mul_of_pos_left (hin b0 hb0) (C.chance_pos b0)⟩
   exact absurd hT (not_le.2 key)
 
-/-- **The band, in general: neither law is superior** (Chapter 5, Article M3(1); Const. Art. 132(4)). Where the
-regulation's expected outcome beats the market's (the utilitarian strictly prefers it,
-`Contract.Regulation.utilitarian`) but capture leaves the affected worse off than the market in some state, the market
-law is not superior to the regulation and the regulation is not superior to the market law. -/
 theorem Regulation.incomparable (hR : Contract.Regulation C G lf lr base m y) (hG : G.Nonempty)
     (hgt : (∑ s ∈ C.states, C.prob s) * m < ∑ s ∈ C.states, C.prob s * y s) {s0 : C.State} (hs0 : y s0 < m) :
     ¬ C.Superior lf lr ∧ ¬ C.Superior lr lf := by
@@ -148,9 +91,6 @@ theorem Regulation.incomparable (hR : Contract.Regulation C G lf lr base m y) (h
   obtain ⟨T, h1, h2⟩ := ((hp.apply id chooser_id).and (hR.utilitarian hG hgt)).exists
   exact absurd h1 (not_le.2 h2)
 
-/-- **Both are justified where they are the only feasible laws** (Chapter 5, Article M3(1), (2)). The general form
-of `MarketFailures.Models.band3_both_justified`: in the band, with the market law and the regulation the only feasible
-laws, both are justified. -/
 theorem Regulation.both_justified (hR : Contract.Regulation C G lf lr base m y) (hG : G.Nonempty)
     (hgt : (∑ s ∈ C.states, C.prob s) * m < ∑ s ∈ C.states, C.prob s * y s) {s0 : C.State} (hs0 : y s0 < m)
     (hlf : lf ∈ C.feasible) (hlr : lr ∈ C.feasible) (only : ∀ l ∈ C.feasible, l = lf ∨ l = lr) :
@@ -164,15 +104,11 @@ theorem Regulation.both_justified (hR : Contract.Regulation C G lf lr base m y) 
     · exact h1 hs
     · exact superior_irrefl _ hs
 
-/-- **The hypotheses are met (Model C with three actors, G3).** In `MarketFailures.Models.bandC3` the regulation,
-captured in state 2, is not superior to the market law, by the general theorem. -/
 theorem bandC3_not_superior : ¬ MarketFailures.Models.bandC3.Superior true false :=
   Regulation.not_superior_of_capture MarketFailures.Models.bandC3_regulation ⟨1, Finset.mem_singleton_self 1⟩
     (s0 := 2) (by norm_num [MarketFailures.Models.gC3])
 
 end Band
-
-/-! ## 2. The freedom step for a law with a uniform expected gain -/
 
 section Weighing
 
@@ -181,7 +117,6 @@ open Classical
 variable {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {G : Finset W.Being}
   {lf l : C.Law} {D Lb : ℝ}
 
-/-- The cascade's weighing as a sum over beings (utilitarian): what the lift, as judged, gains over `l`. -/
 theorem judged_diff (b : W.Being) (l' : C.Law) (T : ℕ) :
     C.valueP T id (C.judged compt l l' b) - C.value T id l =
       ∑ c ∈ W.upto T, C.chance c * ∑ s ∈ C.states, C.prob s * (C.judged compt l l' b s c - C.welfare l s c) := by
@@ -192,13 +127,11 @@ theorem judged_diff (b : W.Being) (l' : C.Law) (T : ℕ) :
   congr 1
   exact Finset.sum_congr rfl fun s _ => by ring
 
-/-- Away from the holder, the judged lift is the lift. -/
 theorem judged_ne {l' : C.Law} {b c : W.Being} (hcb : c ≠ b) (s : C.State) :
     C.judged compt l l' b s c = C.welfare l' s c := by
   unfold Contract.judged
   rw [ite_eq_right fun h => hcb h.1]
 
-/-- At the holder, the judged lift lies between the lift and the larger of the lift and `l`. -/
 theorem judged_self_bounds (l' : C.Law) (b : W.Being) (s : C.State) :
     C.welfare l' s b ≤ C.judged compt l l' b s b ∧
       C.judged compt l l' b s b - C.welfare l s b ≤ max (C.welfare l' s b - C.welfare l s b) 0 := by
@@ -212,12 +145,6 @@ theorem judged_self_bounds (l' : C.Law) (b : W.Being) (s : C.State) :
   · rw [ite_eq_right fun h => hc h.2]
     exact ⟨le_rfl, le_max_left _ _⟩
 
-/-- **A law with a uniform expected gain passes the strict freedom step when the protection outweighs the holder's
-value** (the cascade's step 2, `Contract.WeighedFreedomStrict`). Suppose lifting any curtailment of `l` (where the lift
-is feasible) gives the welfare of the law `lf`; that `l` gives each being of the finite group `G` the expected gain `D > 0`
-over `lf` and every other being the same welfare; and that the most the freedom is worth to any holder in `G` is `Lb`
-(the expected excess of `lf` over `l`, counted only where positive). If, for each holder `b` in `G`, its chance times
-`Lb + D` is less than `D` times the chance of the whole group, `l` passes the strict weighing. -/
 theorem weighedFreedomStrict_of_gain
     (hlift : ∀ b x, ¬ C.free l b x → lift l b x ∈ C.feasible → ∀ s c, C.welfare (lift l b x) s c = C.welfare lf s c)
     (hout : ∀ s c, c ∉ G → C.welfare l s c = C.welfare lf s c)
@@ -273,9 +200,6 @@ theorem weighedFreedomStrict_of_gain
   · rw [ite_eq_right hb] at hcb
     nlinarith
 
-/-- **The same law fails the strict freedom step when it gains nothing in expectation** (`D ≤ 0`): if it curtails
-some liberty whose lift is feasible, the lift, as judged, does at least as well for the utilitarian over every horizon,
-so `l` does not pass the strict weighing (a tie goes to freedom). -/
 theorem not_weighedFreedomStrict_of_gain
     (hlift : ∀ b x, ¬ C.free l b x → lift l b x ∈ C.feasible → ∀ s c, C.welfare (lift l b x) s c = C.welfare lf s c)
     (hout : ∀ s c, c ∉ G → C.welfare l s c = C.welfare lf s c)
@@ -305,13 +229,6 @@ theorem not_weighedFreedomStrict_of_gain
 
 variable {base : W.Being → ℝ} {m : ℝ} {y : C.State → ℝ} {lr : C.Law}
 
-/-- **A regulation in the band passes the strict freedom step** (Const. Art. 132(4); Chapter 5, Article M3(3)). Under
-the regulation premise, suppose lifting any curtailment the regulation makes gives the market law's welfare. Let
-`D = Σ prob · y - P m > 0` be the regulation's expected gain per affected being (`P` the total weight of the states), and
-`Lb = Σ prob · max (m - y) 0` the most the freedom can be worth to a holder (its expected gain from the market where the
-market does better, capture included). If each affected holder's chance times `Lb + D` is below `D` times the chance of
-all the affected, the regulation passes `Contract.WeighedFreedomStrict`: the expected protection of the others
-outweighs the freedom it curtails. -/
 theorem Regulation.weighedFreedomStrict (hR : Contract.Regulation C G lf lr base m y) (hG : G.Nonempty)
     (hlift : ∀ b x, ¬ C.free lr b x → lift lr b x ∈ C.feasible →
       ∀ s c, C.welfare (lift lr b x) s c = C.welfare lf s c)
@@ -330,11 +247,6 @@ theorem Regulation.weighedFreedomStrict (hR : Contract.Regulation C G lf lr base
     congr 2
     ring
 
-/-- **At a tie, or below it, the regulation fails the strict freedom step** (Const. Art. 132(4); Chapter 5, Article
-M3(6)). Under the regulation premise, if the regulation's expected outcome is no better than the market's and it
-curtails a liberty of some being whose lift is feasible and gives the market law's welfare, it does not pass
-`Contract.WeighedFreedomStrict`; the market law, which curtails nothing, passes it
-(`Contract.weighedFreedomStrict_of_free`). The freedom step keeps the market law alone. -/
 theorem Regulation.tie_fails_weighing (hR : Contract.Regulation C G lf lr base m y)
     (hlift : ∀ b x, ¬ C.free lr b x → lift lr b x ∈ C.feasible →
       ∀ s c, C.welfare (lift lr b x) s c = C.welfare lf s c)
@@ -350,7 +262,6 @@ theorem Regulation.tie_fails_weighing (hR : Contract.Regulation C G lf lr base m
 
 variable {lK lS : C.Law} {supervisor : W.Being} {κ Δ : ℝ} {caught : C.State → Prop}
 
-/-- What supervision gains a supervised position in expectation, per the premise SV. -/
 theorem Supervision.gain (h : Finance.Supervision C G lK lS supervisor κ Δ caught) {c : W.Being} (hc : c ∈ G) :
     ∑ s ∈ C.states, C.prob s * (C.welfare lS s c - C.welfare lK s c) =
       (∑ s ∈ C.states with caught s, C.prob s) * Δ - κ * mass C := by
@@ -361,10 +272,6 @@ theorem Supervision.gain (h : Finance.Supervision C G lK lS supervisor κ Δ cau
   unfold mass
   ring
 
-/-- **Supervision that passes the capture test passes the strict freedom step** (Chapter 5, Article M24(2)). Under
-premise SV, if lifting any curtailment supervision makes gives the welfare of the unsupervised law, its expected gain
-`D = P(caught) Δ - κ P` is positive, and each supervised holder's chance times (`Lb`, the most the freedom is worth to
-it, plus `D`) is below `D` times the chance of all the supervised, supervision passes `Contract.WeighedFreedomStrict`. -/
 theorem Supervision.weighedFreedomStrict (h : Finance.Supervision C G lK lS supervisor κ Δ caught) (hG : G.Nonempty)
     (hlift : ∀ b x, ¬ C.free lS b x → lift lS b x ∈ C.feasible →
       ∀ s c, C.welfare (lift lS b x) s c = C.welfare lK s c)
@@ -380,9 +287,6 @@ theorem Supervision.weighedFreedomStrict (h : Finance.Supervision C G lK lS supe
   congr 2
   ring
 
-/-- **Supervision whose expected gain is not positive fails the strict freedom step** (Chapter 5, Article M24(2), at
-the tie): under premise SV, where `P(caught) Δ ≤ κ P`, supervision that curtails a liberty whose lift is feasible and
-gives the unsupervised law's welfare does not pass `Contract.WeighedFreedomStrict`. -/
 theorem Supervision.tie_fails_weighing (h : Finance.Supervision C G lK lS supervisor κ Δ caught)
     (hlift : ∀ b x, ¬ C.free lS b x → lift lS b x ∈ C.feasible →
       ∀ s c, C.welfare (lift lS b x) s c = C.welfare lK s c)
@@ -394,13 +298,10 @@ theorem Supervision.tie_fails_weighing (h : Finance.Supervision C G lK lS superv
 
 end Weighing
 
-/-! ## 3. A sure law at the tie: full insurance of a two-outcome law -/
-
 section Sure
 
 open Classical
 
-/-- **What a being can expect under a law with two outcomes** (premise X): `(1 - p) g + p w`, per unit of weight. -/
 theorem Exposure.mean_eq (E : Concentration.Exposure C) {l : C.Law} {g w : ℝ} (hl : E.Gives l g w) (b : W.Being) :
     (∑ t ∈ C.states, C.prob t * C.welfare l t b) / mass C = (1 - E.p) * g + E.p * w := by
   have hM := E.mass_pos
@@ -424,16 +325,12 @@ theorem Exposure.mean_eq (E : Concentration.Exposure C) {l : C.Law} {g w : ℝ} 
   rw [div_eq_iff hM.ne', ← hsplit, h1, h2, hu, hnot]
   ring
 
-/-- **The certainty equivalent of a two-outcome law is superior to it** (the core's
-`Contract.superior_of_fullInsurance`, instantiated for premise X). If `l` gives every being `g`, or `w < g` where it
-is exposed, with the chance of exposure `0 < p < 1`, and `l'` gives every being `(1 - p) g + p w` in every state, then
-`l'` is superior to `l`: every chooser weakly prefers it, the cautious chooser strictly. -/
 theorem Exposure.sure_superior (E : Concentration.Exposure C) {l l' : C.Law} {g w : ℝ} (hl : E.Gives l g w)
     (hl' : ∀ s b, C.welfare l' s b = (1 - E.p) * g + E.p * w) (hp0 : 0 < E.p) (hp1 : E.p < 1) (hwg : w < g) :
     C.Superior l' l := by
   obtain ⟨s0⟩ := E.inhabited
   obtain ⟨b0, -⟩ := C.some_bad s0
-  -- some state in which `b0` is exposed
+
   have hex : ∃ s, E.exposed s b0 := by
     by_contra hno
     push Not at hno
@@ -449,11 +346,6 @@ theorem Exposure.sure_superior (E : Concentration.Exposure C) {l l' : C.Law} {g 
   rw [hl s1 b0, ite_eq_left hs1, hl' s1 b0]
   nlinarith
 
-/-- **Control at the tie `c = p H` is superior to liability** (Chapter 5, Article M30(3)). Liability that cannot
-deter gives every position `v`, or `v - H` where an undeterred misuse strikes it (premise X, chance `0 < p < 1`); a
-control that stops every misuse at the cost `c = p H` gives `v - c` for sure. The control is the certainty equivalent
-of liability: every chooser weakly prefers it, the cautious chooser strictly; liability is not justified where the
-control is feasible. -/
 theorem control_superior_at_tie (E : Concentration.Exposure C) {lL lX : C.Law} {v H c : ℝ}
     (hL : E.Gives lL v (v - H)) (hX : ∀ s b, C.welfare lX s b = v - c) (htie : c = E.p * H) (hH : 0 < H)
     (hp0 : 0 < E.p) (hp1 : E.p < 1) (hXf : lX ∈ C.feasible) :
@@ -462,11 +354,6 @@ theorem control_superior_at_tie (E : Concentration.Exposure C) {lL lX : C.Law} {
     Exposure.sure_superior E hL (fun s b => by rw [hX s b, htie]; ring) hp0 hp1 (by linarith)
   exact ⟨hs, fun hj => hj.2 lX hXf hs⟩
 
-/-- **Prohibition at the tie is superior to leaky verification** (Chapter 5, Article M34(3)). Prohibition gives every
-position `v - V` for sure; verification gives `v - c`, or `v - H` where a slipped misuse strikes (premise X, chance
-`s > 0`). If a slipped misuse is worse than losing the capability (`H > V`) and `(1 - s) c + s H = V` exactly,
-prohibition is the certainty equivalent of verification: every chooser weakly prefers it, the cautious chooser
-strictly; verification is not justified where prohibition is feasible. (The hypotheses force `s < 1` and `c < H`.) -/
 theorem prohibition_superior_at_tie (E : Concentration.Exposure C) {lP lV : C.Law} {v V H c : ℝ}
     (hP : ∀ s b, C.welfare lP s b = v - V) (hV : E.Gives lV (v - c) (v - H)) (hVH : V < H)
     (htie : (1 - E.p) * c + E.p * H = V) (hp0 : 0 < E.p) (hPf : lP ∈ C.feasible) :
@@ -484,8 +371,6 @@ theorem prohibition_superior_at_tie (E : Concentration.Exposure C) {lP lV : C.La
     Exposure.sure_superior E hV (fun s b => by rw [hP s b]; linear_combination htie) hp0 hp1 (by linarith)
   exact ⟨hs, fun hj => hj.2 lP hPf hs⟩
 
-/-- **The hypotheses are met (Bottlenecks' Model A at the tie).** A misuse that liability cannot deter strikes with
-chance one half and costs 1; perfect control costs exactly `p H = 1/2`. Control is superior, liability not justified. -/
 theorem modelA_tie :
     (Bottlenecks.Models.CA (1 / 2) (by norm_num)).Superior false true ∧
       ¬ (Bottlenecks.Models.CA (1 / 2) (by norm_num)).Justified true :=
@@ -495,15 +380,10 @@ theorem modelA_tie :
 
 end Sure
 
-/-! ## 4. Contained contagion in the contract -/
-
 section Chain
 
 open Classical
 
-/-- **Between the extremes, with no lower mean: every chooser** (a chord argument). If `l` gives the being `b` either
-`u` or `v` (`u ≤ v`) in every state, `l'` gives it something between them, and `b`'s expected welfare under `l'` is no
-lower, every chooser finds `b` no worse off under `l'`. -/
 theorem expect_le_of_between {l l' : C.Law} {b : W.Being} {u v : ℝ} (huv : u ≤ v)
     (hl : ∀ s, C.welfare l s b = u ∨ C.welfare l s b = v) (hl' : ∀ s, u ≤ C.welfare l' s b ∧ C.welfare l' s b ≤ v)
     (hmean : ∑ s ∈ C.states, C.prob s * C.welfare l s b ≤ ∑ s ∈ C.states, C.prob s * C.welfare l' s b)
@@ -517,7 +397,7 @@ theorem expect_le_of_between {l l' : C.Law} {b : W.Being} {u v : ℝ} (huv : u �
     exact le_rfl
   · have hd : 0 < v - u := sub_pos.2 hlt
     have hk : 0 ≤ φ v - φ u := sub_nonneg.2 (hφ.1 huv)
-    -- the chord through `(u, φ u)` and `(v, φ v)`
+
     set L : ℝ → ℝ := fun t => (v - u) * φ u + (t - u) * (φ v - φ u) with hL
     have hbelow : ∀ s, L (C.welfare l' s b) ≤ (v - u) * φ (C.welfare l' s b) := by
       intro s
@@ -550,15 +430,8 @@ theorem expect_le_of_between {l l' : C.Law} {b : W.Being} {u v : ℝ} (huv : u �
               linarith
     exact le_of_mul_le_mul_left key hd
 
-/-- The number of the first `n + 1` banks of a chain that fail. -/
 noncomputable def failed (K x : ℕ → ℝ) (n : ℕ) : ℝ := (((Finset.range (n + 1)).filter (Finance.Fails K x)).card : ℝ)
 
-/-- **Premise CH (a chain of banks in the contract).** In the states `fail` the first bank of a chain of `n + 1`
-fails; each bank that then fails costs every position in `G` the loss `λ`. Under `lU` (no limit) the exposures are
-`xU`; under `lE` they are `xE`. Without the shock a position gets `g` under `lU` and `gE` under `lE` (the limit may cost
-scale). Nothing else differs. `spreads`: without the limit each exposure exceeds its creditor's capital; `within`:
-under the limit (a cap on exposures, or bail-in, which leaves the loss with the failing bank's own owners and
-creditors) the first loss passed on is within the creditor's capital. -/
 structure Chain (C : Contract W) (G : Finset W.Being) (lU lE : C.Law) (fail : C.State → Prop) (g gE lam : ℝ)
     (K xU xE : ℕ → ℝ) (n : ℕ) : Prop where
   unlimited : ∀ s b, b ∈ G → C.welfare lU s b = g - (if fail s then lam * failed K xU n else 0)
@@ -569,21 +442,17 @@ structure Chain (C : Contract W) (G : Finset W.Being) (lU lE : C.Law) (fail : C.
 
 variable {G : Finset W.Being} {lU lE : C.Law} {fail : C.State → Prop} {g gE lam : ℝ} {K xU xE : ℕ → ℝ} {n : ℕ}
 
-/-- Without the limit all `n + 1` banks fail. -/
 theorem Chain.failed_unlimited (h : Chain C G lU lE fail g gE lam K xU xE n) : failed K xU n = n + 1 := by
   unfold failed
   rw [(Finance.failures_count n).1 h.spreads]
   push_cast
   ring
 
-/-- With the limit one bank fails (`Finance.fails_contained`). -/
 theorem Chain.failed_limited (h : Chain C G lU lE fail g gE lam K xU xE n) : failed K xE n = 1 := by
   unfold failed
   rw [(Finance.failures_count n).2 h.within]
   norm_num
 
-/-- **The chain gives premise SR of `Lex.Finance`**: under `lU` the systemic loss of the shock is `λ (n + 1)`; under
-`lE` every position gets at least `gE - λ`. -/
 theorem Chain.systemic (h : Chain C G lU lE fail g gE lam K xU xE n) (hlam : 0 ≤ lam) :
     Finance.Systemic C G lU lE fail g 0 (lam * (n + 1)) (gE - lam) where
   big := fun s b hb => by rw [h.unlimited s b hb, h.failed_unlimited]; ring
@@ -592,10 +461,6 @@ theorem Chain.systemic (h : Chain C G lU lE fail g gE lam K xU xE n) (hlam : 0 �
     split_ifs <;> linarith
   outside := h.outside
 
-/-- **A limit that contains the contagion is superior** (Chapter 5, Articles M25 and M26(1); premise CH). If the
-limit's cost in scale is at most the loss of the `n` failures it prevents (`0 ≤ g - gE ≤ λ n`) and its expected cost
-is below their expected loss (`P (g - gE) < P(fail) λ n`, `P` the total weight of the states), every chooser weakly
-prefers the limit and the utilitarian strictly; the unlimited law is not justified where the limit is feasible. -/
 theorem Chain.superior (h : Chain C G lU lE fail g gE lam K xU xE n) (hlam : 0 ≤ lam) (hgE : gE ≤ g)
     (hcost : g - gE ≤ lam * n)
     (hmean : mass C * (g - gE) < (∑ s ∈ C.states with fail s, C.prob s) * (lam * n)) (hG : G.Nonempty)

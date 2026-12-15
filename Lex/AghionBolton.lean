@@ -1,91 +1,16 @@
-/-
-Lex.AghionBolton: the optimal majority rule of Aghion and Bolton, "Incomplete Social Contracts", Journal of the
-European Economic Association 1 (2003) 38–67, Sections 2.4–3.2 (Lemma 1, equations (1)–(5), Proposition 1 and the
-comparative statics after it), and the same thresholds judged by every chooser under the veil. Imports only Mathlib
-and `Lex.Basic` (for `Chooser`).
-
-**The model (Section 3.2, `m_i ≡ m̂`).** A polity of citizens, many enough that fractions are exact chances. A
-fraction `m̂` (`m`) is fortunate (benefit `B > 0` from the public good), the rest harmed (`-b < 0`). Each citizen has
-wealth `w`; the good costs `c` per capita; raising one unit of public funds by taxation costs `λ` (`lam`), with
-`0 < λ < 1`. The status quo is no good and no taxes. A rule `m_l` (`l`, in `(0, 1]`) requires a fraction `l` to pass a
-plan. The coalition is the fortunate first, then harmed citizens drawn at random up to `l` (if `m̂ ≥ l`, `l` of the
-fortunate drawn at random). The coalition fully expropriates the minority `1 - l` (each loses `w`; the coalition gets
-`(1 - λ) w` of it) and, if it produces the good, its fortunate members pay `c` per capita and compensate its harmed
-members by `b` each, which keeps them exactly indifferent (an indifferent voter votes for the change). Four positions
-(`Pos`): fortunate in the coalition, harmed in the coalition, fortunate in the minority, harmed in the minority, with
-chances `min m̂ l`, `(l - m̂)⁺`, `(m̂ - l)⁺`, `1 - max m̂ l` (`chance`) and payoffs `pay1` (the good produced: `π¹`, `w`,
-`B`, `-b`) or `pay0` (no good: `w + (1 - l) w (1 - λ) / min m̂ l`, `w`, `0`, `0`). The good is produced when the
-coalition's budget condition (BC) holds (the paper's `Π`, `P`); `Ptrue` and the veil's `W` also require (IC), the
-coalition's own preference for producing (`pi0_le_pi1_iff`).
-
-**Part A: the paper, risk-neutral.** Lemma 1, equation (1), derived from the positions and their chances
-(`value1_id`), and (2) likewise (`value0_id`); the paper's `P` is the veil's utilitarian value (`P_eq_veil`). Formula
-(3) (`mstar`) is `1 - (c + b(1 - m̂) - w m̂)⁺ / (w (1 - λ) + b)` (`mstar_eq`); `m* ≥ m̂` needs only A1's budget half
-(`m_le_mstar`); (BC) holds at `m*` and binds when `m* < 1` (`BC_mstar`, `BC_binds`); (IC) holds on all of `[m̂, 1]`
-(`IC_of_ge`) but can fail below `m̂` (`IC_fails_below`). Proposition 1 as an argmax over `(0, 1]`, exactly
-(`opt_iff`), in the paper's form (`prop1_interior`, `prop1_unanimity`, `prop1_unanimity_unique_iff`), unaffected by
-(IC) (`optT_iff_opt`). Comparative statics (`mstar_anti_lam`, `mstar_strictAnti_lam`, `mstar_anti_c`,
-`mstar_mono_w`, `mstar_anti_b`); condition (5) is harder to meet as `λ` grows (`cond5_of_lam_le`); the optimal rule is
-nonmonotonic in `λ` (`nonmonotone_in_lam`), but the jump to unanimity need not happen for any `λ < 1`
-(`no_jump_example`).
-
-WHAT THE PAPER GETS WRONG OR LEAVES UNSTATED (each with the hypothesis added or the counterexample proved here).
-(1) Condition (5) and the displayed `Π¹(m*)` have a sign error: the bracket printed as `b(1 - m̂) + w m̂ - c` must be
-    `b(1 - m̂) + c - w m̂`, which is `(1 - m*)(w (1 - λ) + b)` (`P1_mstar`, `cond5` here is the corrected condition). With
-    the printed condition, Proposition 1 picks unanimity where `m*` is strictly better (`printed_prop1_fails`), and the
-    printed `Π¹(m*)` is not the payoff at `m*` (`printed_P1_mstar_wrong`).
-(2) "(4) implies `m* < 1`" holds only with strict inequality in (4); at equality `m* = 1` (`mstar_lt_one_iff`,
-    `mstar_eq_one_of_cond4_eq`). Proposition 1's conclusion survives: at equality `m*` is unanimity, with the good.
-(3) Ties: when (4) is strict and (5) holds with equality, `m*` and unanimity are both optimal (`opt_iff`); the paper's
-    "otherwise unanimity" is right but not unique there. Everywhere else the optimum is unique.
-(4) The paper's `P` counts the good as produced wherever (BC) holds, though below `m̂` the coalition may not want it
-    ((IC) fails, `IC_fails_below`); the argmax is the same with (IC) (`optT_iff_opt`). "(IC) is never binding" is true on
-    `[m̂, 1]`, which contains every optimum.
-(5) Proposition 1 needs A1's budget half: without it, (4) and (5) can hold while `m*` is strictly worse than unanimity
-    (`prop1_needs_budget`).
-(6) Lemma 1's proof, case (2), first line: `-(1 - m_l) b` is a misprint for `-(1 - m_i) b` (the next lines use the
-    latter); the case `m_l = m_i` is omitted (both formulas agree there). The rule ranges over `(0, 1]`: at `m_l = 0` the
-    per-capita payoff `π¹` divides by `min(m_i, m_l) = 0`.
-(7) The comparative statics hold weakly (the formula is clipped at 1), strictly only when (4) is strict. "Decreasing in
-    `b`" needs A1's budget half (footnote 11 attributes it to (BC)); "increasing in `w`" needs `λ < 1`.
-(8) Condition (4) only keeps the rule displayed in Proposition 1 (unclipped) at most 1 (`r_eq_mstar`,
-    `prop1_interior`); with formula (3), clipped, (5) alone decides (`opt_iff_mstar`).
-
-**Part B: the Codex's choosers.** The value of a rule to a chooser `φ` (`Chooser φ`: increasing and concave) is the
-chance-weighted sum of `φ` over the four positions (`W`). `Superior l' l`: every chooser weakly prefers `l'`, some
-strictly; `Justified l`: `l ∈ (0, 1]` and no rule in `(0, 1]` is superior to it.
-(i) `m*` is not superior to unanimity for every chooser: unanimity is never rejected (`unanimity_justified`,
-    `mstar_not_superior`); the utilitarian prefers `m*` strictly exactly when (5) holds
-    (`utilitarian_prefers_mstar_iff`), while every cautious chooser `min · k` with `-b < k ≤ w` strictly prefers
-    unanimity whenever `m* < 1` (`cautious_prefers_unanimity`): the expropriated harmed minority, at `-b`, is the
-    worst position. Every chooser weakly prefers unanimity to `m*`
-    exactly when (5) fails (`all_weakly_prefer_unanimity_iff`).
-(ii) Exactly (`justified_iff`, under A1): a rule is justified iff it is unanimity, or it is `m*` with (4) strict and
-    (5) holding. Every rule that produces the good other than `m*` is rejected by `m*`, for every chooser (Rawls and
-    Harsanyi at once; `good_rejected`); every rule short of unanimity that does not produce it is rejected by unanimity,
-    for every chooser (`nogood_rejected`); `m*` itself is rejected by unanimity, for every chooser, when (5) fails
-    (`mstar_rejected`).
-(iii) Footnote 4 (an insurance fund set up at the constitutional stage) is not modelled: see `W`.
-
-NEGATIVE CONTROLS. `not_all_prefer_mstar` (`m*` is not weakly better than unanimity for every chooser),
-`printed_prop1_fails`, `prop1_needs_budget`, `IC_fails_below`, `no_jump_example`.
--/
 import Mathlib
 import Lex.Basic
 
 namespace Lex.AghionBolton
 
-/-! ## 1. Positions behind the veil -/
-
-/-- The four positions a citizen can find itself in once the state is known. -/
 inductive Pos
-  /-- Fortunate, in the coalition. -/
+
   | fortIn
-  /-- Harmed, in the coalition. -/
+
   | harmIn
-  /-- Fortunate, in the minority. -/
+
   | fortOut
-  /-- Harmed, in the minority. -/
+
   | harmOut
   deriving DecidableEq
 
@@ -98,7 +23,6 @@ theorem sum_pos (f : Pos → ℝ) : ∑ p, f p = f .fortIn + f .harmIn + f .fort
     Finset.sum_singleton]
   ring
 
-/-- The economy of Section 3.2: `m` is `m̂`, the fraction of fortunate citizens; `lam` is `λ`. -/
 structure Econ where
   m : ℝ
   B : ℝ
@@ -111,8 +35,6 @@ namespace Econ
 
 variable (E : Econ)
 
-/-- The paper's standing assumptions: `m̂` a fraction, `B, b, w, c > 0`, `0 < λ`; and `λ < 1` (taxation destroys
-less than it raises), which the paper uses without stating it (the coalition's net receipts `(1 - λ) w`). -/
 structure Hyp : Prop where
   m_nonneg : 0 ≤ E.m
   m_le_one : E.m ≤ 1
@@ -123,117 +45,86 @@ structure Hyp : Prop where
   lam_pos : 0 < E.lam
   lam_lt_one : E.lam < 1
 
-/-- Assumption A1, first half: producing the good is efficient. -/
 def A1benefit : Prop := E.c ≤ E.B * E.m - E.b * (1 - E.m)
 
-/-- Assumption A1, second half: producing the good is feasible when the fortunate form the coalition. -/
 def A1budget : Prop := E.c ≤ E.w * E.m + E.w * (1 - E.m) * (1 - E.lam)
 
-/-- Assumption A1. -/
 def A1 : Prop := E.A1benefit ∧ E.A1budget
 
-/-- (IC): the coalition prefers to produce the good. -/
 def IC (l : ℝ) : Prop := E.c ≤ E.B * min E.m l - E.b * max (l - E.m) 0
 
-/-- (BC): the coalition can fund the good and the compensation. -/
 def BC (l : ℝ) : Prop := E.c + E.b * max (l - E.m) 0 ≤ E.w * min E.m l + (1 - l) * E.w * (1 - E.lam)
 
-/-- `π¹`: a fortunate member of the coalition when the good is produced (Section 3.1). -/
 noncomputable def pi1 (l : ℝ) : ℝ :=
   E.w + E.B - (max (l - E.m) 0 * E.b + E.c) / min E.m l + (1 - l) * E.w * (1 - E.lam) / min E.m l
 
-/-- A fortunate member of the coalition when the good is not produced (Section 3.1). -/
 noncomputable def pi0 (l : ℝ) : ℝ := E.w + (1 - l) * E.w * (1 - E.lam) / min E.m l
 
-/-- The chance of each position under the rule `l` (the coalition rule of Section 2.4, step 3). -/
 noncomputable def chance (l : ℝ) : Pos → ℝ
   | .fortIn => min E.m l
   | .harmIn => max (l - E.m) 0
   | .fortOut => max (E.m - l) 0
   | .harmOut => 1 - max E.m l
 
-/-- Payoffs when the good is produced. Harmed members of the coalition get `w - b + b`: compensated exactly. The
-minority is expropriated of `w`; the fortunate among them still enjoy `B`, the harmed suffer `-b`. -/
 noncomputable def pay1 (l : ℝ) : Pos → ℝ
   | .fortIn => E.pi1 l
   | .harmIn => E.w
   | .fortOut => E.B
   | .harmOut => -E.b
 
-/-- Payoffs when the good is not produced: the minority is expropriated, the coalition's fortunate share the net
-receipts. -/
 noncomputable def pay0 (l : ℝ) : Pos → ℝ
   | .fortIn => E.pi0 l
   | .harmIn => E.w
   | .fortOut => 0
   | .harmOut => 0
 
-/-- The value to a chooser `φ` of a lottery over the positions with the chances of rule `l`. -/
 noncomputable def val (φ : ℝ → ℝ) (l : ℝ) (f : Pos → ℝ) : ℝ := ∑ p, E.chance l p * φ (f p)
 
-/-- The value of rule `l` when the good is produced. -/
 noncomputable def value1 (φ : ℝ → ℝ) (l : ℝ) : ℝ := E.val φ l (E.pay1 l)
 
-/-- The value of rule `l` when the good is not produced. -/
 noncomputable def value0 (φ : ℝ → ℝ) (l : ℝ) : ℝ := E.val φ l (E.pay0 l)
 
-/-- Equation (1), `Π¹`. -/
 def P1 (l : ℝ) : ℝ := E.w + E.m * E.B - (1 - E.m) * E.b - E.c - E.lam * (1 - l) * E.w
 
-/-- Equation (2), `Π⁰`. -/
 def P0 (l : ℝ) : ℝ := E.w - E.lam * (1 - l) * E.w
 
 open Classical in
-/-- The paper's ex-ante payoff `Π(m_l)` (Section 3.1, with the indicator of (BC)). -/
+
 noncomputable def P (l : ℝ) : ℝ := if E.BC l then E.P1 l else E.P0 l
 
 open Classical in
-/-- The ex-ante payoff when the coalition produces the good only if it can (BC) and wants to (IC). -/
+
 noncomputable def Ptrue (l : ℝ) : ℝ := if E.BC l ∧ E.IC l then E.P1 l else E.P0 l
 
-/-- `c + b (1 - m̂) - w m̂`: positive exactly when (4) holds strictly. -/
 def K : ℝ := E.c + E.b * (1 - E.m) - E.w * E.m
 
-/-- The denominator of (3). -/
 def D : ℝ := E.w * (1 - E.lam) + E.b
 
-/-- The unclipped root of (BC) above `m̂`. -/
 noncomputable def r : ℝ := ((E.w + E.b) * E.m + E.w * (1 - E.lam) - E.c) / E.D
 
-/-- Formula (3): `m*_l`. -/
 noncomputable def mstar : ℝ := min E.r 1
 
-/-- The net benefit of the good, left side of (5). -/
 def S : ℝ := E.m * E.B - (1 - E.m) * E.b - E.c
 
-/-- The right side of (5), corrected. -/
 noncomputable def T : ℝ := E.lam * E.w * E.K / E.D
 
-/-- The right side of (5) as printed. -/
 noncomputable def Tprinted : ℝ := E.lam * E.w * (E.b * (1 - E.m) + E.w * E.m - E.c) / E.D
 
-/-- Condition (4), as printed (weak). -/
 def cond4 : Prop := E.w * E.m ≤ E.c + E.b * (1 - E.m)
 
-/-- Condition (5), corrected. -/
 def cond5 : Prop := E.T < E.S
 
-/-- Condition (5), as printed. -/
 def cond5printed : Prop := E.Tprinted < E.S
 
-/-- An optimal rule: it maximizes the paper's `Π` over `(0, 1]`. -/
 def Opt (l : ℝ) : Prop := l ∈ Set.Ioc (0 : ℝ) 1 ∧ ∀ l' ∈ Set.Ioc (0 : ℝ) 1, E.P l' ≤ E.P l
 
-/-- An optimal rule when (IC) is also respected. -/
 def OptT (l : ℝ) : Prop := l ∈ Set.Ioc (0 : ℝ) 1 ∧ ∀ l' ∈ Set.Ioc (0 : ℝ) 1, E.Ptrue l' ≤ E.Ptrue l
 
 open Classical in
-/-- The rule Proposition 1 prescribes (with the corrected (5)). -/
+
 noncomputable def optRule : ℝ := if 0 < E.K ∧ E.T < E.S then E.mstar else 1
 
 variable {E}
-
-/-! ## 2. Elementary facts -/
 
 theorem D_pos (h : E.Hyp) : 0 < E.D := by
   unfold D; have := mul_pos h.w_pos (sub_pos.2 h.lam_lt_one); linarith [h.b_pos]
@@ -261,8 +152,6 @@ theorem chance_nonneg (h : E.Hyp) {l : ℝ} (hl0 : 0 ≤ l) (hl1 : l ≤ 1) (p :
   · exact le_max_right _ _
   · exact sub_nonneg.2 (max_le h.m_le_one hl1)
 
-/-- **Lemma 1**, equation (1), derived from the positions: the chance-weighted sum of the payoffs when the good is
-produced. Both of the paper's cases, `m_l ≥ m̂` and `m_l ≤ m̂`. -/
 theorem value1_id (hm : 0 < E.m) {l : ℝ} (hl : 0 < l) : E.value1 id l = E.P1 l := by
   unfold value1 val P1
   rw [sum_pos]
@@ -277,7 +166,6 @@ theorem value1_id (hm : 0 < E.m) {l : ℝ} (hl : 0 < l) : E.value1 id l = E.P1 l
     field_simp
     ring
 
-/-- Equation (2), derived from the positions: no good, the minority expropriated. -/
 theorem value0_id (hm : 0 < E.m) {l : ℝ} (hl : 0 < l) : E.value0 id l = E.P0 l := by
   unfold value0 val P0
   rw [sum_pos]
@@ -291,15 +179,13 @@ theorem value0_id (hm : 0 < E.m) {l : ℝ} (hl : 0 < l) : E.value0 id l = E.P0 l
     ring
 
 open Classical in
-/-- The paper's `Π` is the veil's utilitarian value of the rule, the good produced iff (BC) holds. -/
+
 theorem P_eq_veil (hm : 0 < E.m) {l : ℝ} (hl : 0 < l) :
     E.P l = if E.BC l then E.value1 id l else E.value0 id l := by
   unfold P; split_ifs <;> simp [value1_id hm hl, value0_id hm hl]
 
-/-- The harmed members of the coalition are exactly indifferent. -/
 theorem harmIn_indifferent (l : ℝ) : E.pay1 l .harmIn = E.pay0 l .harmIn := rfl
 
-/-- (IC) is exactly the coalition's fortunate members preferring to produce the good. -/
 theorem pi0_le_pi1_iff {l : ℝ} (hpos : 0 < min E.m l) : E.pi0 l ≤ E.pi1 l ↔ E.IC l := by
   have e : E.pi1 l = E.pi0 l + (E.B - (max (l - E.m) 0 * E.b + E.c) / min E.m l) := by
     unfold pi1 pi0; ring
@@ -312,7 +198,6 @@ theorem r_eq (h : E.Hyp) : E.r = 1 - E.K / E.D := by
   rw [← add_div, div_eq_one_iff_eq hD.ne']
   unfold K D; ring
 
-/-- Formula (3) in closed form: `m* = 1 - (c + b(1 - m̂) - w m̂)⁺ / (w (1 - λ) + b)`. -/
 theorem mstar_eq (h : E.Hyp) : E.mstar = 1 - max E.K 0 / E.D := by
   have hD := D_pos h
   unfold mstar; rw [r_eq h]
@@ -337,13 +222,11 @@ theorem mstar_eq_one (h : E.Hyp) (hK : E.K ≤ 0) : E.mstar = 1 := by
 
 theorem mstar_le_one : E.mstar ≤ 1 := min_le_right _ _
 
-/-- "(4) implies `m* < 1`" holds exactly with (4) strict. -/
 theorem mstar_lt_one_iff (h : E.Hyp) : E.mstar < 1 ↔ 0 < E.K := by
   constructor
   · intro h1; by_contra hK; push Not at hK; rw [mstar_eq_one h hK] at h1; exact lt_irrefl _ h1
   · intro hK; rw [mstar_eq_r h hK]; exact r_lt_one h hK
 
-/-- At equality in (4), `m* = 1`: the paper's "(4) implies `m* < 1`" fails there. -/
 theorem mstar_eq_one_of_cond4_eq (h : E.Hyp) (heq : E.w * E.m = E.c + E.b * (1 - E.m)) : E.mstar = 1 :=
   mstar_eq_one h (by unfold K; linarith)
 
@@ -353,7 +236,6 @@ theorem BC_iff_of_ge (h : E.Hyp) {l : ℝ} (hl : E.m ≤ l) : E.BC l ↔ l ≤ E
   unfold D
   constructor <;> intro hh <;> linarith
 
-/-- `m* ≥ m̂` ("easy to see"): only A1's budget half is needed. -/
 theorem m_le_r (h : E.Hyp) (hB : E.A1budget) : E.m ≤ E.r := by
   unfold Econ.r; rw [le_div_iff₀ (D_pos h)]; unfold D; unfold A1budget at hB; linarith
 
@@ -371,7 +253,6 @@ theorem BC_le_r (h : E.Hyp) (hB : E.A1budget) {l : ℝ} (hl : E.BC l) : l ≤ E.
 theorem BC_mstar (h : E.Hyp) (hB : E.A1budget) : E.BC E.mstar :=
   (BC_iff_of_ge h (m_le_mstar h hB)).2 (min_le_left _ _)
 
-/-- (BC) binds at an interior optimum. -/
 theorem BC_binds (h : E.Hyp) (hK : 0 < E.K) :
     E.c + E.b * (E.mstar - E.m) = E.w * E.m + (1 - E.mstar) * E.w * (1 - E.lam) := by
   rw [mstar_eq_r h hK]
@@ -385,7 +266,6 @@ theorem BC_one_iff (h : E.Hyp) : E.BC 1 ↔ E.K ≤ 0 := by
   rw [min_eq_left h.m_le_one, max_eq_left (by linarith [h.m_le_one])]
   constructor <;> intro hh <;> linarith
 
-/-- "(IC) is never binding": it holds for every rule from `m̂` to unanimity, under A1's first half. -/
 theorem IC_of_ge (h : E.Hyp) (hA : E.A1benefit) {l : ℝ} (hl : E.m ≤ l) (hl1 : l ≤ 1) : E.IC l := by
   unfold IC; rw [min_eq_left hl, max_eq_left (sub_nonneg.2 hl)]
   unfold A1benefit at hA
@@ -423,8 +303,6 @@ theorem P_le_P1 (hA : E.A1benefit) (l : ℝ) : E.P l ≤ E.P1 l := by
   · exact le_rfl
   · exact P0_le_P1 hA l
 
-/-- The payoff at `m*`, the paper's display before (5) with the sign corrected:
-`Π¹(m*) = w + m̂B - (1 - m̂) b - c - λ w (c + b(1 - m̂) - w m̂)⁺ / (w (1 - λ) + b)`. -/
 theorem P1_mstar (h : E.Hyp) : E.P1 E.mstar = E.w + E.S - E.lam * E.w * max E.K 0 / E.D := by
   rw [P1, mstar_eq h]; unfold S; ring
 
@@ -436,10 +314,6 @@ theorem P_mstar (h : E.Hyp) (hA : E.A1) : E.P E.mstar = E.P1 E.mstar := ite_eq_l
 theorem P_one_of_pos (h : E.Hyp) (hK : 0 < E.K) : E.P 1 = E.w := by
   unfold P; rw [ite_eq_right (fun h1 => (not_le.2 hK) ((BC_one_iff h).1 h1)), P0_one]
 
-/-! ## 3. Proposition 1 -/
-
-/-- **Proposition 1, exactly.** Under A1, the optimal rules over `(0, 1]` are: `m*` when (4) is strict and `T ≤ S`
-(the corrected (5) or its equality), and unanimity when (4) fails or is an equality, or `S ≤ T`. -/
 theorem opt_iff (h : E.Hyp) (hA : E.A1) {l : ℝ} :
     E.Opt l ↔ (0 < E.K ∧ E.T ≤ E.S ∧ l = E.mstar) ∨ ((E.K ≤ 0 ∨ E.S ≤ E.T) ∧ l = 1) := by
   have one_mem : (1 : ℝ) ∈ Set.Ioc (0 : ℝ) 1 := ⟨one_pos, le_rfl⟩
@@ -520,8 +394,6 @@ theorem opt_iff (h : E.Hyp) (hA : E.A1) {l : ℝ} :
         · have := hb1' l' hBC; rw [hPr] at this; linarith
         · exact hb0' l' hl' hBC
 
-/-- With (5) (corrected), formula (3), clipped at 1, is the only optimal rule; (4) is not needed for the clipped
-formula (without (4), `m* = 1`). -/
 theorem opt_iff_mstar (h : E.Hyp) (hA : E.A1) (h5 : E.cond5) (l : ℝ) : E.Opt l ↔ l = E.mstar := by
   rw [opt_iff h hA]
   unfold cond5 at h5
@@ -540,22 +412,16 @@ theorem opt_iff_mstar (h : E.Hyp) (hA : E.A1) (h5 : E.cond5) (l : ℝ) : E.Opt l
       · exact hl
     · intro hl; exact Or.inr ⟨Or.inl hK, hl⟩
 
-/-- Under (4) (weak, as printed) and A1's budget half the unclipped formula of Proposition 1 is formula (3). -/
 theorem r_eq_mstar (h : E.Hyp) (h4 : E.cond4) : E.r = E.mstar := by
   rcases lt_or_eq_of_le (show 0 ≤ E.K by unfold cond4 at h4; unfold K; linarith) with hK | hK
   · exact (mstar_eq_r h hK).symm
   · rw [mstar_eq_one h hK.ge, r_eq h, ← hK, zero_div, sub_zero]
 
-/-- **Proposition 1, first half** (with (4) weak as printed and (5) corrected): the rule
-`((w + b) m̂ + w (1 - λ) - c) / (w (1 - λ) + b)`, unclipped as the proposition displays it, is the optimal rule, the
-only one, and the good is produced at it. Here (4) is what keeps the displayed rule at most 1. -/
 theorem prop1_interior (h : E.Hyp) (hA : E.A1) (h4 : E.cond4) (h5 : E.cond5) :
     (∀ l, E.Opt l ↔ l = E.r) ∧ E.BC E.r := by
   rw [r_eq_mstar h h4]
   exact ⟨opt_iff_mstar h hA h5, BC_mstar h hA.2⟩
 
-/-- **Proposition 1, second half**: otherwise unanimity is optimal, and the good is produced iff
-`w m̂ ≥ c + b (1 - m̂)`. -/
 theorem prop1_unanimity (h : E.Hyp) (hA : E.A1) (hn : ¬ (E.cond4 ∧ E.cond5)) :
     E.Opt 1 ∧ (E.BC 1 ↔ E.c + E.b * (1 - E.m) ≤ E.w * E.m) := by
   refine ⟨(opt_iff h hA).2 (Or.inr ⟨?_, rfl⟩), ?_⟩
@@ -564,7 +430,6 @@ theorem prop1_unanimity (h : E.Hyp) (hA : E.A1) (hn : ¬ (E.cond4 ∧ E.cond5)) 
     · left; unfold cond4 at h4; unfold K; linarith
   · rw [BC_one_iff h]; unfold K; constructor <;> intro hh <;> linarith
 
-/-- Uniqueness in the second half: unanimity is the only optimal rule unless (4) is strict and (5) is an equality. -/
 theorem prop1_unanimity_unique_iff (h : E.Hyp) (hA : E.A1) (hn : ¬ (E.cond4 ∧ E.cond5)) :
     (∀ l, E.Opt l → l = 1) ↔ ¬ (0 < E.K ∧ E.S = E.T) := by
   constructor
@@ -607,7 +472,6 @@ theorem optRule_unique (h : E.Hyp) (hA : E.A1) (hnt : ¬ (0 < E.K ∧ E.S = E.T)
       · exact h'
   · rintro rfl; exact optRule_opt h hA
 
-/-- The coalition produces only if it wants to: the argmax is the same with (IC). -/
 theorem Ptrue_le_P (hA : E.A1benefit) (l : ℝ) : E.Ptrue l ≤ E.P l := by
   unfold Ptrue P
   by_cases hBC : E.BC l
@@ -643,9 +507,6 @@ theorem optT_iff_opt (h : E.Hyp) (hA : E.A1) {l : ℝ} : E.OptT l ↔ E.Opt l :=
     refine ⟨hl.1, fun l' hl' => ?_⟩
     rw [e]; exact (Ptrue_le_P hA.1 l').trans (hl.2 l' hl')
 
-/-! ## 4. Comparative statics -/
-
-/-- `m*` is decreasing in `λ`. -/
 theorem mstar_anti_lam (E : Econ) (h : E.Hyp) {l₁ l₂ : ℝ} (h0 : 0 < l₁) (h12 : l₁ ≤ l₂) (h2 : l₂ < 1) :
     ({E with lam := l₂} : Econ).mstar ≤ ({E with lam := l₁} : Econ).mstar := by
   have h₁ : ({E with lam := l₁} : Econ).Hyp := { h with lam_pos := h0, lam_lt_one := h12.trans_lt h2 }
@@ -657,7 +518,6 @@ theorem mstar_anti_lam (E : Econ) (h : E.Hyp) {l₁ l₂ : ℝ} (h0 : 0 < l₁) 
   have := div_le_div_of_nonneg_left (le_max_right (E.c + E.b * (1 - E.m) - E.w * E.m) 0) hD2 this
   linarith
 
-/-- Strictly, when (4) is strict. -/
 theorem mstar_strictAnti_lam (E : Econ) (h : E.Hyp) (hK : 0 < E.K) {l₁ l₂ : ℝ} (h0 : 0 < l₁) (h12 : l₁ < l₂)
     (h2 : l₂ < 1) : ({E with lam := l₂} : Econ).mstar < ({E with lam := l₁} : Econ).mstar := by
   have h₁ : ({E with lam := l₁} : Econ).Hyp := { h with lam_pos := h0, lam_lt_one := h12.trans h2 }
@@ -670,7 +530,6 @@ theorem mstar_strictAnti_lam (E : Econ) (h : E.Hyp) (hK : 0 < E.K) {l₁ l₂ : 
   have := div_lt_div_of_pos_left hK hD2 this
   linarith
 
-/-- `m*` is decreasing in `c`. -/
 theorem mstar_anti_c (E : Econ) (h : E.Hyp) {c₁ c₂ : ℝ} (h0 : 0 < c₁) (h12 : c₁ ≤ c₂) :
     ({E with c := c₂} : Econ).mstar ≤ ({E with c := c₁} : Econ).mstar := by
   have h₁ : ({E with c := c₁} : Econ).Hyp := { h with c_pos := h0 }
@@ -683,7 +542,6 @@ theorem mstar_anti_c (E : Econ) (h : E.Hyp) {c₁ c₂ : ℝ} (h0 : 0 < c₁) (h
   have := div_le_div_of_nonneg_right hmax hD.le
   linarith
 
-/-- `m*` is increasing in `w` (footnote 10; this needs `λ < 1`). -/
 theorem mstar_mono_w (E : Econ) (h : E.Hyp) {w₁ w₂ : ℝ} (h0 : 0 < w₁) (h12 : w₁ ≤ w₂) :
     ({E with w := w₁} : Econ).mstar ≤ ({E with w := w₂} : Econ).mstar := by
   have h₁ : ({E with w := w₁} : Econ).Hyp := { h with w_pos := h0 }
@@ -698,8 +556,6 @@ theorem mstar_mono_w (E : Econ) (h : E.Hyp) {w₁ w₂ : ℝ} (h0 : 0 < w₁) (h
   have e2 := div_le_div_of_nonneg_left (le_max_right (E.c + E.b * (1 - E.m) - w₁ * E.m) 0) hD1 hD
   linarith
 
-/-- `m*` is decreasing in `b` (footnote 11). The paper derives the sign "as a result of (BC)"; what is needed is A1's
-budget half, which does not involve `b`. -/
 theorem mstar_anti_b (E : Econ) (h : E.Hyp) (hB : E.A1budget) {b₁ b₂ : ℝ} (h0 : 0 < b₁) (h12 : b₁ ≤ b₂) :
     ({E with b := b₂} : Econ).mstar ≤ ({E with b := b₁} : Econ).mstar := by
   have h₁ : ({E with b := b₁} : Econ).Hyp := { h with b_pos := h0 }
@@ -723,7 +579,6 @@ theorem mstar_anti_b (E : Econ) (h : E.Hyp) (hB : E.A1budget) {b₁ b₂ : ℝ} 
       nlinarith
     linarith
 
-/-- "When `λ` increases, condition (5) is harder to satisfy" (with (4) weak). -/
 theorem cond5_of_lam_le (E : Econ) (h : E.Hyp) (hK : 0 ≤ E.K) {l₁ l₂ : ℝ} (h0 : 0 < l₁) (h12 : l₁ ≤ l₂)
     (h2 : l₂ < 1) (h5 : ({E with lam := l₂} : Econ).cond5) : ({E with lam := l₁} : Econ).cond5 := by
   have h₁ : ({E with lam := l₁} : Econ).Hyp := { h with lam_pos := h0, lam_lt_one := h12.trans_lt h2 }
@@ -741,9 +596,6 @@ theorem cond5_of_lam_le (E : Econ) (h : E.Hyp) (hK : 0 ≤ E.K) {l₁ l₂ : ℝ
   have e2 := div_le_div_of_nonneg_left hnn hD2 hD
   linarith
 
-/-! ## 5. The examples -/
-
-/-- The family `m̂ = 1/2`, `B = 5/2`, `b = w = 1`, `c = 1/2`, with `λ` free. -/
 noncomputable def exLam (lam : ℝ) : Econ := ⟨1 / 2, 5 / 2, 1, 1, 1 / 2, lam⟩
 
 theorem exLam_hyp {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) : (exLam lam).Hyp :=
@@ -754,8 +606,6 @@ theorem exLam_A1 {lam : ℝ} (h1 : lam < 1) : (exLam lam).A1 := by
   refine ⟨by norm_num [A1benefit, exLam], ?_⟩
   unfold A1budget exLam; dsimp only; nlinarith
 
-/-- **The optimal rule is nonmonotonic in `λ`** (Section 3.2): with `λ = 1/10, 1/2, 9/10` the unique optimal rules
-are `14/19 > 2/3 < 1`. -/
 theorem nonmonotone_in_lam :
     (∀ l, (exLam (1 / 10)).Opt l ↔ l = 14 / 19) ∧ (∀ l, (exLam (1 / 2)).Opt l ↔ l = 2 / 3) ∧
       (∀ l, (exLam (9 / 10)).Opt l ↔ l = 1) := by
@@ -776,8 +626,6 @@ theorem nonmonotone_in_lam :
       norm_num [optRule, K, S, T, D, exLam]
     rw [this]
 
-/-- **The jump need not come.** With `B = 3` (other values as in `exLam`), (4) is strict and (5) holds for every
-`λ ∈ (0, 1)`: the optimal rule is `m*(λ)`, strictly decreasing, at every `λ`. -/
 theorem no_jump_example {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
     let E : Econ := ⟨1 / 2, 3, 1, 1, 1 / 2, lam⟩
     E.Hyp ∧ E.A1 ∧ 0 < E.K ∧ E.cond5 ∧ ∀ l, E.Opt l ↔ l = E.mstar := by
@@ -792,9 +640,6 @@ theorem no_jump_example {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
     nlinarith
   exact ⟨hE, hA, hK, h5, opt_iff_mstar hE hA h5⟩
 
-/-- **(5) as printed is wrong.** `m̂ = 1/2`, `B = 11/6`, `b = w = 1`, `c = 1/4`, `λ = 1/2`: A1 and (4) hold, (5) as
-printed fails, so the printed Proposition 1 prescribes unanimity; but `m* = 5/6` is the unique optimum, strictly better
-(`Π(m*) = 13/12 > 1 = Π(1)`). -/
 theorem printed_prop1_fails :
     let E : Econ := ⟨1 / 2, 11 / 6, 1, 1, 1 / 4, 1 / 2⟩
     E.Hyp ∧ E.A1 ∧ E.cond4 ∧ ¬ E.cond5printed ∧ E.mstar = 5 / 6 ∧ E.P 1 < E.P E.mstar ∧
@@ -811,7 +656,6 @@ theorem printed_prop1_fails :
   · rw [P_one_of_pos hE hK, P_mstar hE hA, P1_mstar_of_pos hE hK]
     unfold cond5 at h5; linarith
 
-/-- The printed display of `Π¹(m*)` is not the payoff at `m*` (same economy). -/
 theorem printed_P1_mstar_wrong :
     let E : Econ := ⟨1 / 2, 11 / 6, 1, 1, 1 / 4, 1 / 2⟩
     E.P1 E.mstar ≠ E.w + E.S - E.lam * E.w * max (E.b * (1 - E.m) + E.w * E.m - E.c) 0 / E.D := by
@@ -819,8 +663,6 @@ theorem printed_P1_mstar_wrong :
   have hm : E.mstar = 5 / 6 := by norm_num [mstar, Econ.r, D, E, min_def]
   rw [hm]; norm_num [P1, S, D, E, max_def]
 
-/-- **Proposition 1 needs A1's budget half.** `m̂ = 1/2`, `B = 10`, `b = w = 1`, `c = 1`, `λ = 1/2`: A1's first half,
-(4) and (5) hold, `m* = 1/3`, but the good cannot be funded at any rule and `Π(m*) = 2/3 < 1 = Π(1)`. -/
 theorem prop1_needs_budget :
     let E : Econ := ⟨1 / 2, 10, 1, 1, 1, 1 / 2⟩
     E.Hyp ∧ E.A1benefit ∧ ¬ E.A1budget ∧ E.cond4 ∧ E.cond5 ∧ E.mstar = 1 / 3 ∧ E.P E.mstar < E.P 1 := by
@@ -834,8 +676,6 @@ theorem prop1_needs_budget :
   have h2 : ¬ E.BC 1 := by norm_num [BC, E, min_def, max_def]
   unfold P; rw [ite_eq_right h1, ite_eq_right h2]; norm_num [P0, E]
 
-/-- **(IC) can fail below `m̂`** under A1: `m̂ = 1/2`, `B = 3`, `b = w = 1`, `c = 1/2`, `λ = 1/2`, `m_l = 1/10`:
-(BC) holds, (IC) does not. -/
 theorem IC_fails_below :
     let E : Econ := ⟨1 / 2, 3, 1, 1, 1 / 2, 1 / 2⟩
     E.Hyp ∧ E.A1 ∧ E.BC (1 / 10) ∧ ¬ E.IC (1 / 10) := by
@@ -844,20 +684,13 @@ theorem IC_fails_below :
     by norm_num [E], by norm_num [E]⟩, ⟨by norm_num [A1benefit, E], by norm_num [A1budget, E]⟩,
     by norm_num [BC, E, min_def, max_def], by norm_num [IC, E, min_def, max_def]⟩
 
-/-! ## 6. The Codex's choosers -/
-
 open Classical in
-/-- The value of rule `l` to the chooser `φ`: the chance-weighted sum of `φ` over the four positions, the good
-produced iff the coalition can and wants to. Footnote 4 of the paper (an insurance fund, set up at the constitutional
-stage, to which every citizen contributes and which would make the solution the same for risk-averse citizens) is not
-modelled: the status quo has no taxes and no transfers, and the positions are those the coalition leaves. -/
+
 noncomputable def W (E : Econ) (φ : ℝ → ℝ) (l : ℝ) : ℝ := if E.BC l ∧ E.IC l then E.value1 φ l else E.value0 φ l
 
-/-- `l'` is superior to `l`: every chooser weakly prefers `l'`, some chooser strictly. -/
 def Superior (E : Econ) (l' l : ℝ) : Prop :=
   (∀ φ, Chooser φ → E.W φ l ≤ E.W φ l') ∧ ∃ φ, Chooser φ ∧ E.W φ l < E.W φ l'
 
-/-- A justified threshold: admissible and no admissible threshold is superior to it. -/
 def Justified (E : Econ) (l : ℝ) : Prop := l ∈ Set.Ioc (0 : ℝ) 1 ∧ ∀ l' ∈ Set.Ioc (0 : ℝ) 1, ¬ E.Superior l' l
 
 theorem W_id (hm : 0 < E.m) {l : ℝ} (hl : 0 < l) : E.W id l = E.Ptrue l := by
@@ -865,7 +698,6 @@ theorem W_id (hm : 0 < E.m) {l : ℝ} (hl : 0 < l) : E.W id l = E.Ptrue l := by
   · exact value1_id hm hl
   · exact value0_id hm hl
 
-/-- Jensen: a chooser values a lottery at most at the value of its mean. -/
 theorem val_le (h : E.Hyp) {φ : ℝ → ℝ} (hφ : Chooser φ) {l : ℝ} (hl0 : 0 ≤ l) (hl1 : l ≤ 1) (f : Pos → ℝ) :
     E.val φ l f ≤ φ (E.val id l f) := by
   unfold val
@@ -914,7 +746,6 @@ theorem pi1_diff (hm : 0 < E.m) {l l' : ℝ} (hl : E.m ≤ l) (hl' : E.m ≤ l')
     E.m * (E.pi1 l - E.pi1 l') = (l' - l) * (E.b + E.w * (1 - E.lam)) := by
   rw [pi1_of_ge hl, pi1_of_ge hl']; field_simp; ring
 
-/-- Chords of a concave function: for `x₁ < x₂ ≤ x₃ < x₄`, the slope on `[x₃, x₄]` is at most that on `[x₁, x₂]`. -/
 theorem chord {φ : ℝ → ℝ} (hφ : ConcaveOn ℝ Set.univ φ) {x₁ x₂ x₃ x₄ : ℝ} (h12 : x₁ < x₂) (h23 : x₂ ≤ x₃)
     (h34 : x₃ < x₄) : (φ x₄ - φ x₃) * (x₂ - x₁) ≤ (φ x₂ - φ x₁) * (x₄ - x₃) := by
   have key : (φ x₄ - φ x₃) / (x₄ - x₃) ≤ (φ x₂ - φ x₁) / (x₂ - x₁) := by
@@ -924,9 +755,6 @@ theorem chord {φ : ℝ → ℝ} (hφ : ConcaveOn ℝ Set.univ φ) {x₁ x₂ x�
     · exact hφ.slope_anti_adjacent (Set.mem_univ _) (Set.mem_univ _) h12 h34
   rwa [div_le_div_iff₀ (sub_pos.2 h34) (sub_pos.2 h12)] at key
 
-/-- Raising the threshold from `l` to `l'` within `[m̂, 1]`, the good produced at both, is weakly better for every
-chooser: the expropriated harmed minority (`-b`) shrinks into compensated coalition members (`w`), paid for by the
-fortunate, whose payoff falls by less than the harmed gain. -/
 theorem value1_mono (h : E.Hyp) (hA : E.A1) {φ : ℝ → ℝ} (hφ : Chooser φ) {l l' : ℝ} (hl : E.m ≤ l)
     (hll' : l ≤ l') (hl'1 : l' ≤ 1) : E.value1 φ l ≤ E.value1 φ l' := by
   have hm := m_pos h hA.1
@@ -965,8 +793,6 @@ theorem value1_mono (h : E.Hyp) (hA : E.A1) {φ : ℝ → ℝ} (hφ : Chooser φ
   have h3 := le_of_mul_le_mul_right e4 hwb
   linarith
 
-/-- Below `m̂`, the good produced: moving the threshold up to `m̂` is weakly better for every chooser (the fortunate
-in the minority, at `B`, and those in the coalition are pooled at a higher mean). -/
 theorem value1_le_m (h : E.Hyp) (hA : E.A1) {φ : ℝ → ℝ} (hφ : Chooser φ) {l : ℝ} (hl0 : 0 < l) (hlm : l ≤ E.m) :
     E.value1 φ l ≤ E.value1 φ E.m := by
   have hm := m_pos h hA.1
@@ -990,8 +816,6 @@ theorem value1_le_m (h : E.Hyp) (hA : E.A1) {φ : ℝ → ℝ} (hφ : Chooser φ
   rw [e] at this
   linarith
 
-/-- Every rule that produces the good, other than `m*`, is rejected by `m*`: for every chooser (Rawls and Harsanyi at
-once) weakly, the utilitarian strictly. -/
 theorem good_rejected (h : E.Hyp) (hA : E.A1) {l : ℝ} (hl : l ∈ Set.Ioc (0 : ℝ) 1) (hg : E.BC l ∧ E.IC l)
     (hne : l ≠ E.mstar) : E.Superior E.mstar l := by
   have hm := m_pos h hA.1
@@ -1017,8 +841,6 @@ theorem w_le_W_one (h : E.Hyp) (hA : E.A1) {φ : ℝ → ℝ} (hφ : Chooser φ)
     linarith
   · rw [value0_one h]
 
-/-- Every rule short of unanimity that does not produce the good is rejected by unanimity: for every chooser (Rawls
-and Harsanyi at once) weakly, the utilitarian strictly. -/
 theorem nogood_rejected (h : E.Hyp) (hA : E.A1) {l : ℝ} (hl : l ∈ Set.Ioc (0 : ℝ) 1) (hg : ¬ (E.BC l ∧ E.IC l))
     (hl1 : l < 1) : E.Superior 1 l := by
   have hm := m_pos h hA.1
@@ -1031,8 +853,6 @@ theorem nogood_rejected (h : E.Hyp) (hA : E.A1) {l : ℝ} (hl : l ∈ Set.Ioc (0
   · rw [hW, value0_id hm hl.1]
     exact (P0_lt_w h hl1).trans_le (w_le_W_one h hA chooser_id)
 
-/-- The cautious chooser `min · k` strictly dislikes a lottery with positive chance of the harmed minority's position
-when that position is below `k`. -/
 theorem cautious_lt (h : E.Hyp) {l : ℝ} (hl0 : 0 ≤ l) (hl1 : l ≤ 1) (hmax : max E.m l < 1) {k : ℝ} (f : Pos → ℝ)
     (hf : f .harmOut < k) : E.val (fun x => min x k) l f < k := by
   unfold val; rw [sum_pos]
@@ -1073,8 +893,6 @@ theorem W_one_of_pos (h : E.Hyp) (hK : 0 < E.K) (φ : ℝ → ℝ) : E.W φ 1 = 
 theorem W_mstar (h : E.Hyp) (hA : E.A1) (φ : ℝ → ℝ) : E.W φ E.mstar = E.value1 φ E.mstar :=
   ite_eq_left ⟨BC_mstar h hA.2, IC_mstar h hA⟩
 
-/-- **Unanimity is always justified** under A1: if (4) fails or is an equality it is the utilitarian's unique optimum;
-if (4) is strict it is the unique optimum of the cautious chooser `min · w`. -/
 theorem unanimity_justified (h : E.Hyp) (hA : E.A1) : E.Justified 1 := by
   rcases le_or_gt E.K 0 with hK | hK
   · apply justified_of_unique_opt h hA
@@ -1093,7 +911,6 @@ theorem unanimity_justified (h : E.Hyp) (hA : E.A1) : E.Justified 1 := by
     · exact cautious_lt h hl'.1.le hl'.2 hmax _ (by simp only [pay1]; linarith [h.b_pos, h.w_pos])
     · exact cautious_lt h hl'.1.le hl'.2 hmax _ (by simp only [pay0]; exact h.w_pos)
 
-/-- When (5) fails, unanimity is weakly better than `m*` for every chooser (Rawls and Harsanyi at once). -/
 theorem all_weakly_prefer_unanimity (h : E.Hyp) (hA : E.A1) (hK : 0 < E.K) (h5 : E.S ≤ E.T) {φ : ℝ → ℝ}
     (hφ : Chooser φ) : E.W φ E.mstar ≤ E.W φ 1 := by
   have hm := m_pos h hA.1
@@ -1101,8 +918,6 @@ theorem all_weakly_prefer_unanimity (h : E.Hyp) (hA : E.A1) (hK : 0 < E.K) (h5 :
   calc E.value1 φ E.mstar ≤ φ (E.value1 id E.mstar) := val_le h hφ (mstar_pos h hA).le mstar_le_one _
     _ ≤ φ E.w := hφ.1 (by rw [value1_id hm (mstar_pos h hA), P1_mstar_of_pos h hK]; linarith)
 
-/-- **(i), the cautious choosers.** When (4) is strict, every cautious chooser `min · k` with `-b < k ≤ w` strictly
-prefers unanimity to `m*`. -/
 theorem cautious_prefers_unanimity (h : E.Hyp) (hA : E.A1) (hK : 0 < E.K) {k : ℝ} (hk1 : -E.b < k)
     (hk2 : k ≤ E.w) : E.W (fun x => min x k) E.mstar < E.W (fun x => min x k) 1 := by
   rw [W_one_of_pos h hK, min_eq_right hk2, W_mstar h hA]
@@ -1110,15 +925,12 @@ theorem cautious_prefers_unanimity (h : E.Hyp) (hA : E.A1) (hK : 0 < E.K) {k : �
     rw [max_eq_right (m_le_mstar h hA.2)]; exact (mstar_lt_one_iff h).2 hK
   exact cautious_lt h (mstar_pos h hA).le mstar_le_one hmax _ (by simp only [pay1]; exact hk1)
 
-/-- **(i), the utilitarian.** When (4) is strict, the utilitarian strictly prefers `m*` to unanimity exactly when (5)
-holds. -/
 theorem utilitarian_prefers_mstar_iff (h : E.Hyp) (hA : E.A1) (hK : 0 < E.K) :
     E.W id 1 < E.W id E.mstar ↔ E.cond5 := by
   have hm := m_pos h hA.1
   rw [W_one_of_pos h hK, W_mstar h hA, value1_id hm (mstar_pos h hA), P1_mstar_of_pos h hK]
   unfold cond5; simp only [id]; constructor <;> intro hh <;> linarith
 
-/-- Every chooser weakly prefers unanimity to `m*` exactly when (5) fails (with (4) strict). -/
 theorem all_weakly_prefer_unanimity_iff (h : E.Hyp) (hA : E.A1) (hK : 0 < E.K) :
     (∀ φ, Chooser φ → E.W φ E.mstar ≤ E.W φ 1) ↔ ¬ E.cond5 := by
   constructor
@@ -1127,29 +939,22 @@ theorem all_weakly_prefer_unanimity_iff (h : E.Hyp) (hA : E.A1) (hK : 0 < E.K) :
   · intro h5 φ hφ
     exact all_weakly_prefer_unanimity h hA hK (not_lt.1 h5) hφ
 
-/-- **Negative control.** With (4) strict, `m*` is not weakly better than unanimity for every chooser, even when (5)
-holds and `m*` is the utilitarian's unique optimum. -/
 theorem not_all_prefer_mstar (h : E.Hyp) (hA : E.A1) (hK : 0 < E.K) :
     ¬ ∀ φ, Chooser φ → E.W φ 1 ≤ E.W φ E.mstar := fun hall =>
   absurd (hall _ (chooser_min E.w))
     (not_le.2 (cautious_prefers_unanimity h hA hK (by linarith [h.b_pos, h.w_pos]) le_rfl))
 
-/-- `m*` is never superior to unanimity. -/
 theorem mstar_not_superior (h : E.Hyp) (hA : E.A1) : ¬ E.Superior E.mstar 1 :=
   (unanimity_justified h hA).2 _ (mstar_mem h hA)
 
-/-- With (4) strict and (5) failing, unanimity is superior to `m*`. -/
 theorem mstar_rejected (h : E.Hyp) (hA : E.A1) (hK : 0 < E.K) (h5 : E.S ≤ E.T) : E.Superior 1 E.mstar :=
   ⟨fun _ hφ => all_weakly_prefer_unanimity h hA hK h5 hφ, _, chooser_min E.w,
     cautious_prefers_unanimity h hA hK (by linarith [h.b_pos, h.w_pos]) le_rfl⟩
 
-/-- With (5) holding, `m*` is justified: the utilitarian's unique optimum (if (4) fails, `m* = 1`). -/
 theorem mstar_justified (h : E.Hyp) (hA : E.A1) (h5 : E.cond5) : E.Justified E.mstar := by
   apply justified_of_unique_opt h hA
   exact opt_iff_mstar h hA h5
 
-/-- **(ii), exactly.** Under A1, a threshold in `(0, 1]` is justified iff it is unanimity, or it is `m*` with (4)
-strict and (5) holding. -/
 theorem justified_iff (h : E.Hyp) (hA : E.A1) {l : ℝ} :
     E.Justified l ↔ l = 1 ∨ (0 < E.K ∧ E.cond5 ∧ l = E.mstar) := by
   constructor

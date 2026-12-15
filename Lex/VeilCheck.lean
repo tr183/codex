@@ -1,25 +1,3 @@
-/-
-Lex.VeilCheck: the veil's test as a finite check, and a tactic that carries it out.
-
-The test asks for unanimity among infinitely many choosers: every nondecreasing concave valuation must weakly prefer the
-change and one must strictly. `Lex.Application` reduces this to the expected shortfall below every real threshold
-(`threshold_criterion`). Here the thresholds are reduced to finitely many.
-
-1. **The weak half** (`weak_iff_levels`). For two finite distributions with nonnegative weights and the same total
-   weight, every chooser weakly prefers `a` to `b` exactly when `a`'s expected shortfall is no larger than `b`'s at
-   each welfare level that occurs under `b`. Nothing else needs checking, not even the averages.
-2. **The strict half** (`strict_iff_levels`). Given the weak half, some chooser strictly prefers `a` exactly when the
-   shortfalls differ at some welfare level that occurs under `a`.
-3. **The contract** (`Contract.prefers_iff_levels`, `Contract.superior_of_levels`). The same for laws: at each horizon
-   the comparison of two laws is settled by the welfare levels the beaten law gives the beings up to that horizon.
-4. **The procedure** (`better_iff`, `veil_decide`). For lotteries written as lists of rational weights and levels the
-   test is decidable, and `veil_decide` proves either answer by computation in Lean's kernel. Where the answer is no
-   because of the weak half, `objector` returns a threshold `t` whose chooser `min(x, t)` strictly prefers the other
-   lottery (`objector_spec`).
-
-The check decides a comparison of given numbers. Where the numbers come from, and whether the two lists describe the
-same people, is outside it.
--/
 import Lex.Application
 import Lex.Axioms
 
@@ -29,8 +7,6 @@ namespace Lex.VeilCheck
 
 open Application
 
-/-! ## 1. Finitely many thresholds suffice -/
-
 section Levels
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
@@ -38,12 +14,10 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 theorem shortfall_nonneg {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (t : ℝ) (x : ι → ℝ) : 0 ≤ shortfall t p x :=
   Finset.sum_nonneg fun i _ => mul_nonneg (hp i) (le_max_right _ _)
 
-/-- The expected shortfall rises with the threshold. -/
 theorem shortfall_mono {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (x : ι → ℝ) {t t' : ℝ} (h : t ≤ t') :
     shortfall t p x ≤ shortfall t' p x :=
   Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (max_le_max (by linarith) le_rfl) (hp i)
 
-/-- Beyond a threshold the expected shortfall rises by at most the total weight times the increase. -/
 theorem shortfall_add_le {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (x : ι → ℝ) {t t' : ℝ} (h : t ≤ t') :
     shortfall t' p x ≤ shortfall t p x + (t' - t) * ∑ i, p i := by
   unfold shortfall
@@ -53,7 +27,6 @@ theorem shortfall_add_le {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (x : ι → �
     max_le (by linarith [le_max_left (t - x i) 0]) (by linarith [le_max_right (t - x i) 0])
   nlinarith [mul_le_mul_of_nonneg_left h1 (hp i)]
 
-/-- The expected shortfall is convex in the threshold. -/
 theorem shortfall_convex {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (x : ι → ℝ) {lo hi c d : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d)
     (h1 : c + d = 1) : shortfall (c * lo + d * hi) p x ≤ c * shortfall lo p x + d * shortfall hi p x := by
   unfold shortfall
@@ -66,7 +39,6 @@ theorem shortfall_convex {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (x : ι → �
     exact add_le_add (mul_le_mul_of_nonneg_left (le_max_left _ _) hc) (mul_le_mul_of_nonneg_left (le_max_left _ _) hd)
   nlinarith [mul_le_mul_of_nonneg_left h2 (hp i)]
 
-/-- Between two thresholds with no welfare level strictly between them the expected shortfall is linear. -/
 theorem shortfall_linear (p x : ι → ℝ) {lo hi c d : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d) (h1 : c + d = 1) (hlh : lo ≤ hi)
     (hx : ∀ i, x i ≤ lo ∨ hi ≤ x i) :
     shortfall (c * lo + d * hi) p x = c * shortfall lo p x + d * shortfall hi p x := by
@@ -84,7 +56,6 @@ theorem shortfall_linear (p x : ι → ℝ) {lo hi c d : ℝ} (hc : 0 ≤ c) (hd
       have := mul_nonneg hd (by linarith : 0 ≤ x i - hi)
       linarith
 
-/-- At and beyond the highest welfare level the expected shortfall grows by exactly the total weight. -/
 theorem shortfall_top (p x : ι → ℝ) {t t' : ℝ} (h : t ≤ t') (hx : ∀ i, x i ≤ t) :
     shortfall t' p x = shortfall t p x + (t' - t) * ∑ i, p i := by
   unfold shortfall
@@ -93,8 +64,6 @@ theorem shortfall_top (p x : ι → ℝ) {t t' : ℝ} (h : t ≤ t') (hx : ∀ i
   rw [max_eq_left (by linarith [hx i] : 0 ≤ t' - x i), max_eq_left (by linarith [hx i] : 0 ≤ t - x i)]
   ring
 
-/-- **The beaten distribution's levels suffice.** If `a`'s expected shortfall is no larger than `b`'s at every level that
-occurs under `b`, it is no larger at any threshold. -/
 theorem shortfall_le_of_levels {pa a : ι → ℝ} {pb b : κ → ℝ} (hpa : ∀ i, 0 ≤ pa i) (hpb : ∀ j, 0 ≤ pb j)
     (hW : ∑ i, pa i = ∑ j, pb j) (h : ∀ j, shortfall (b j) pa a ≤ shortfall (b j) pb b) (t : ℝ) :
     shortfall t pa a ≤ shortfall t pb b := by
@@ -133,16 +102,12 @@ theorem shortfall_le_of_levels {pa a : ι → ℝ} {pb b : κ → ℝ} (hpa : �
       rw [max_eq_right (by linarith [hmin j (mem_univ j)]), mul_zero]
     linarith [shortfall_mono hpa a h0, h j0, shortfall_nonneg hpb t b]
 
-/-- **The weak half of the veil's test is a finite check**: every chooser weakly prefers `a` to `b` exactly when `a`'s
-expected shortfall is no larger than `b`'s at each welfare level that occurs under `b`. -/
 theorem weak_iff_levels {pa a : ι → ℝ} {pb b : κ → ℝ} (hpa : ∀ i, 0 ≤ pa i) (hpb : ∀ j, 0 ≤ pb j)
     (hW : ∑ i, pa i = ∑ j, pb j) :
     (∀ φ : ℝ → ℝ, Chooser φ → EV φ pb b ≤ EV φ pa a) ↔ ∀ j, shortfall (b j) pa a ≤ shortfall (b j) pb b :=
   ⟨fun h j => (threshold_criterion pa a pb b hW).1 h (b j),
     fun h => (threshold_criterion pa a pb b hW).2 (shortfall_le_of_levels hpa hpb hW h)⟩
 
-/-- **The strict half is a finite check too**: some chooser strictly prefers `a`, given that every chooser weakly does,
-exactly when the shortfalls differ at some welfare level that occurs under `a`. -/
 theorem strict_iff_levels {pa a : ι → ℝ} {pb b : κ → ℝ} (hpa : ∀ i, 0 ≤ pa i) (hpb : ∀ j, 0 ≤ pb j)
     (hW : ∑ i, pa i = ∑ j, pb j) :
     (∃ φ : ℝ → ℝ, Chooser φ ∧ EV φ pb b < EV φ pa a) ↔ ∃ i, shortfall (a i) pa a < shortfall (a i) pb b := by
@@ -156,9 +121,6 @@ theorem strict_iff_levels {pa a : ι → ℝ} {pb b : κ → ℝ} (hpa : ∀ i, 
 
 end Levels
 
-/-! ## 2. Laws of a contract -/
-
-/-- The expected shortfall below `t` of a law, over the beings up to the horizon `T`. -/
 noncomputable def lawShortfall {W : World} (C : Contract W) (T : ℕ) (t : ℝ) (l : C.Law) : ℝ :=
   ∑ s ∈ C.states, ∑ b ∈ W.upto T, C.prob s * C.chance b * max (t - C.welfare l s b) 0
 
@@ -170,8 +132,6 @@ theorem sum_positions (T : ℕ) (f : C.State → W.Being → ℝ) :
     ∑ s ∈ C.states, ∑ b ∈ W.upto T, f s b = ∑ q : {q // q ∈ C.states ×ˢ W.upto T}, f q.1.1 q.1.2 := by
   rw [← Finset.sum_product', ← Finset.sum_coe_sort]
 
-/-- **Comparing two laws at a horizon is a finite check**: every chooser weakly prefers `l` over the horizon `T` exactly
-when its expected shortfall is no larger at each welfare level `l'` gives a being up to `T`. -/
 theorem value_le_iff_levels (T : ℕ) (l l' : C.Law) :
     (∀ φ, Chooser φ → C.value T φ l' ≤ C.value T φ l) ↔
       ∀ s ∈ C.states, ∀ b ∈ W.upto T,
@@ -192,8 +152,6 @@ theorem value_le_iff_levels (T : ℕ) (l l' : C.Law) :
   · exact fun h s hs b hb => h ⟨(s, b), Finset.mem_product.2 ⟨hs, hb⟩⟩
   · exact fun h q => h _ (Finset.mem_product.1 q.2).1 _ (Finset.mem_product.1 q.2).2
 
-/-- **The contract's preference between two laws**: over every long enough horizon, the check at the levels of the law
-not preferred. -/
 theorem _root_.Lex.Contract.prefers_iff_levels (l l' : C.Law) :
     C.Prefers l l' ↔ ∀ᶠ T in atTop, ∀ s ∈ C.states, ∀ b ∈ W.upto T,
       lawShortfall C T (C.welfare l' s b) l ≤ lawShortfall C T (C.welfare l' s b) l' :=
@@ -207,8 +165,6 @@ theorem value_min (T : ℕ) (t : ℝ) (l : C.Law) :
   rw [← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun b _ => by simp only [min_eq_sub_max]; ring
 
-/-- **Superiority from finite checks**: the weak check over every long enough horizon, and one threshold at which the
-shortfall stays strictly smaller. -/
 theorem _root_.Lex.Contract.superior_of_levels {l l' : C.Law}
     (h : ∀ᶠ T in atTop, ∀ s ∈ C.states, ∀ b ∈ W.upto T,
       lawShortfall C T (C.welfare l' s b) l ≤ lawShortfall C T (C.welfare l' s b) l')
@@ -218,25 +174,17 @@ theorem _root_.Lex.Contract.superior_of_levels {l l' : C.Law}
 
 end Law
 
-/-! ## 3. The decision procedure -/
-
-/-- A lottery in numbers: a list of pairs (weight, welfare). -/
 abbrev Lottery := List (ℚ × ℚ)
 
-/-- The value of a lottery to a chooser. -/
 noncomputable def worth (φ : ℝ → ℝ) (A : Lottery) : ℝ := (A.map fun q => (q.1 : ℝ) * φ q.2).sum
 
-/-- The total weight, and the expected shortfall below `t`, computed. -/
 def weight (A : Lottery) : ℚ := (A.map fun q => q.1).sum
 def short (t : ℚ) (A : Lottery) : ℚ := (A.map fun q => q.1 * max (t - q.2) 0).sum
 
-/-- Two lotteries are comparable: weights nonnegative, totals equal. -/
 def Comparable (A B : Lottery) : Prop := (∀ q ∈ A, 0 ≤ q.1) ∧ (∀ q ∈ B, 0 ≤ q.1) ∧ weight A = weight B
 
 instance (A B : Lottery) : Decidable (Comparable A B) := by unfold Comparable; infer_instance
 
-/-- **The veil's test between two lotteries**: they are comparable, every chooser weakly prefers `A`, and some chooser
-strictly. -/
 def Better (A B : Lottery) : Prop :=
   Comparable A B ∧ (∀ φ, Chooser φ → worth φ B ≤ worth φ A) ∧ ∃ φ, Chooser φ ∧ worth φ B < worth φ A
 
@@ -297,7 +245,6 @@ theorem strict_iff {A B : Lottery} (h : Comparable A B) :
     rw [← short_eq, ← short_eq]
     exact_mod_cast hlt
 
-/-- **The veil's test in finitely many comparisons of rationals.** -/
 theorem better_iff (A B : Lottery) :
     Better A B ↔ Comparable A B ∧ (∀ q ∈ B, short q.2 A ≤ short q.2 B) ∧ ∃ q ∈ A, short q.2 A < short q.2 B := by
   unfold Better
@@ -307,10 +254,8 @@ theorem better_iff (A B : Lottery) :
 
 instance (A B : Lottery) : Decidable (Better A B) := decidable_of_iff _ (better_iff A B).symm
 
-/-- A threshold at which `A` has the larger expected shortfall, if there is one: `min(x, t)` objects to `A`. -/
 def objector (A B : Lottery) : Option ℚ := (B.map fun q => q.2).find? fun t => decide (short t B < short t A)
 
-/-- **A failure names its objector**: the chooser `min(x, t)` strictly prefers `B`. -/
 theorem objector_spec {A B : Lottery} (h : weight A = weight B) {t : ℚ} (ht : objector A B = some t) :
     Chooser (fun y => min y (t : ℝ)) ∧ worth (fun y => min y (t : ℝ)) A < worth (fun y => min y (t : ℝ)) B := by
   have h1 : short t B < short t A := by simpa using List.find?_some ht
@@ -320,23 +265,15 @@ theorem objector_spec {A B : Lottery} (h : weight A = weight B) {t : ℚ} (ht : 
   rw [← short_eq, ← short_eq]
   exact_mod_cast h1
 
-/-- **`veil_decide`** proves that a lottery passes the veil's test against another (`Better A B`), or that it does not
-(`¬ Better A B`), for lotteries given in rational numbers, by computing the finite check in Lean's kernel. -/
 macro "veil_decide" : tactic => `(tactic| decide +kernel)
 
-/-! ## 4. Examples -/
-
-/-- Sure 2 passes the test against an even lottery of 0 and 4, and against an even lottery of 0 and 3. -/
 example : Better [(1, 2)] [(1/2, 0), (1/2, 4)] := by veil_decide
 example : Better [(1, 2)] [(1/2, 0), (1/2, 3)] := by veil_decide
 
-/-- Sure 2 and an even lottery of 0 and 5 split the choosers; the objector to the lottery is `min(x, 2)`. -/
 theorem split_example : ¬ Better [(1, 2)] [(1/2, 0), (1/2, 5)] ∧ ¬ Better [(1/2, 0), (1/2, 5)] [(1, 2)] ∧
     objector [(1/2, 0), (1/2, 5)] [(1, 2)] = some 2 := by
   refine ⟨?_, ?_, ?_⟩ <;> veil_decide
 
-/-- **Insurance**: everyone has 10 and loses 8 of it with chance 1/5. Full cover passes the test at a premium of 13/10
-and fails it at a premium of 2, above the expected loss of 8/5. -/
 theorem insurance_example : Better [(1, 10 - 13/10)] [(1/5, 10 - 8), (4/5, 10)] ∧
     ¬ Better [(1, 10 - 2)] [(1/5, 10 - 8), (4/5, 10)] := by
   constructor <;> veil_decide

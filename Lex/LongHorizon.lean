@@ -1,18 +1,3 @@
-/-
-Lex.LongHorizon: comparing laws over infinitely many generations, and a compact menu without a justified law.
-
-1. **Superiority is eventual strictness** (`superior_iff_eventually`, `superior_iff_levels`). A law is superior exactly
-   when, at every long enough horizon, every chooser weakly prefers it and some chooser strictly. The chooser who
-   strictly prefers it may differ from horizon to horizon: one strictly concave chooser then serves at all of them.
-2. **Recurring futures are decided by finitely many numbers** (`superior_iff_recurs`). If finitely many welfare levels
-   occur, and from some generation on the generations' contributions to the comparison repeat with a period, then
-   superiority over the infinite future is equivalent to finitely many inequalities: for each level, the gain of one
-   period is positive, or is zero and no phase is negative; and the same, with strict signs, for the sum over the levels.
-3. **Compactness is not enough** (`compact_no_justified`). A contract meeting every axiom, with a compact menu, welfare
-   between 0 and 1 and continuous in the law, and no justified law: good outcomes move ever further into the future,
-   and the limit law delivers none of them. `Lex.ContinuumExistence` proves existence where the laws agree beyond some
-   generation; without that condition, compactness and continuity do not give it.
--/
 import Lex.VeilCheck
 import Lex.ContinuumExistence
 import Lex.Worlds
@@ -23,14 +8,10 @@ namespace Lex.LongHorizon
 
 open ContinuumExistence VeilCheck
 
-/-! ## 1. Superiority is eventual strictness -/
-
 section Contract
 
 variable {W : World} {C : Contract W}
 
-/-- **Superiority is eventual strictness**: at every long enough horizon every chooser weakly prefers `l` and some
-chooser, who may depend on the horizon, strictly. -/
 theorem superior_iff_eventually {l l' : C.Law} :
     C.Superior l l' ↔ ∀ᶠ T in atTop, (∀ φ, Chooser φ → C.value T φ l' ≤ C.value T φ l) ∧
       ∃ φ, Chooser φ ∧ C.value T φ l' < C.value T φ l := by
@@ -42,8 +23,6 @@ theorem superior_iff_eventually {l l' : C.Law} :
     rintro T ⟨h1, φ, hφ, h2⟩
     exact value_lt_of_dominates (fun t => h1 _ (chooser_min t)) hφ h2 φexp_chooser φexp_strictMono φexp_strictConcave
 
-/-- Some chooser strictly prefers `l` at the horizon `T`, given that every chooser weakly does or not, exactly when
-its expected shortfall is smaller at some welfare level `l` gives a being up to `T`. -/
 theorem value_lt_iff_levels (T : ℕ) (l l' : C.Law) :
     (∃ φ, Chooser φ ∧ C.value T φ l' < C.value T φ l) ↔
       ∃ s ∈ C.states, ∃ b ∈ W.upto T,
@@ -52,7 +31,6 @@ theorem value_lt_iff_levels (T : ℕ) (l l' : C.Law) :
   push Not at key
   exact key
 
-/-- **Superiority, in the levels that occur.** -/
 theorem superior_iff_levels {l l' : C.Law} :
     C.Superior l l' ↔ ∀ᶠ T in atTop,
       (∀ s ∈ C.states, ∀ b ∈ W.upto T,
@@ -65,12 +43,8 @@ theorem superior_iff_levels {l l' : C.Law} :
 
 end Contract
 
-/-! ## 2. Recurring futures -/
-
-/-- From the horizon `N` on, the steps of `D` repeat with period `P`. -/
 def Recurs (D : ℕ → ℝ) (N P : ℕ) : Prop := ∀ T, N ≤ T → D (T + P + 1) - D (T + P) = D (T + 1) - D T
 
-/-- The gain of one period. -/
 def gain (D : ℕ → ℝ) (N P : ℕ) : ℝ := D (N + P) - D N
 
 theorem Recurs.shift {D : ℕ → ℝ} {N P : ℕ} (h : Recurs D N P) {T : ℕ} (hT : N ≤ T) :
@@ -95,11 +69,9 @@ theorem Recurs.sum {ι : Type*} {s : Finset ι} {D : ι → ℕ → ℝ} {N P : 
   simp only [← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i hi => h i hi T hT
 
-/-- The finite test for "never negative in the long run". -/
 def TailNonneg (D : ℕ → ℝ) (N P : ℕ) : Prop :=
   0 < gain D N P ∨ gain D N P = 0 ∧ ∀ s < P, 0 ≤ D (N + s)
 
-/-- The finite test for "positive in the long run". -/
 def TailPos (D : ℕ → ℝ) (N P : ℕ) : Prop :=
   0 < gain D N P ∨ gain D N P = 0 ∧ ∀ s < P, 0 < D (N + s)
 
@@ -107,7 +79,6 @@ theorem split {N P T : ℕ} (hT : N ≤ T) : T = N + (T - N) % P + (T - N) / P *
   have := Nat.mod_add_div' (T - N) P
   omega
 
-/-- A positive gain per period overcomes any start. -/
 theorem Recurs.eventually_pos {D : ℕ → ℝ} {N P : ℕ} (h : Recurs D N P) (hP : 0 < P) (hg : 0 < gain D N P) :
     ∀ᶠ T in atTop, 0 < D T := by
   obtain ⟨s₀, -, hmin⟩ := (range P).exists_min_image (fun s => D (N + s)) ⟨0, by simpa using hP⟩
@@ -122,7 +93,6 @@ theorem Recurs.eventually_pos {D : ℕ → ℝ} {N P : ℕ} (h : Recurs D N P) (
     mul_le_mul_of_nonneg_right (by exact_mod_cast hr) hg.le
   linarith
 
-/-- A negative gain per period ends below zero, again and again. -/
 theorem Recurs.not_eventually {D : ℕ → ℝ} {N P : ℕ} (h : Recurs D N P) (hP : 0 < P) (hg : gain D N P < 0) :
     ¬ ∀ᶠ T in atTop, 0 ≤ D T := by
   intro hev
@@ -139,7 +109,6 @@ theorem Recurs.const {D : ℕ → ℝ} {N P : ℕ} (h : Recurs D N P) (hg : gain
   conv_lhs => rw [split (P := P) hT]
   rw [h.shift_mul (by omega), hg, mul_zero, add_zero]
 
-/-- **Never negative in the long run is a finite test.** -/
 theorem Recurs.nonneg_iff {D : ℕ → ℝ} {N P : ℕ} (h : Recurs D N P) (hP : 0 < P) :
     (∀ᶠ T in atTop, 0 ≤ D T) ↔ TailNonneg D N P := by
   constructor
@@ -155,7 +124,6 @@ theorem Recurs.nonneg_iff {D : ℕ → ℝ} {N P : ℕ} (h : Recurs D N P) (hP :
     · exact (h.eventually_pos hP hg).mono fun _ h => h.le
     · exact eventually_atTop.2 ⟨N, fun T hT => by rw [h.const hg hT]; exact hs _ (Nat.mod_lt _ hP)⟩
 
-/-- **Positive in the long run is a finite test.** -/
 theorem Recurs.pos_iff {D : ℕ → ℝ} {N P : ℕ} (h : Recurs D N P) (hP : 0 < P) :
     (∀ᶠ T in atTop, 0 < D T) ↔ TailPos D N P := by
   constructor
@@ -175,14 +143,9 @@ section Contract
 
 variable {W : World} {C : Contract W}
 
-/-- What `l` saves of `l'`'s expected shortfall below `z`, over the beings up to the horizon `T`. -/
 noncomputable def saved (C : Contract W) (l l' : C.Law) (z : ℝ) (T : ℕ) : ℝ :=
   lawShortfall C T z l' - lawShortfall C T z l
 
-/-- **An infinite future decided by finitely many numbers.** Let the welfare levels the two laws give, in every state
-and generation, lie in a finite set `Z`, and let the savings at each level recur from `N` on with period `P`. Then `l`
-is superior to `l'` exactly when at each level the savings pass the finite test `TailNonneg`, and their sum over the
-levels passes `TailPos`. -/
 theorem superior_iff_recurs {l l' : C.Law} {Z : Finset ℝ} (hl : ∀ s b, C.welfare l s b ∈ Z)
     (hl' : ∀ s b, C.welfare l' s b ∈ Z) {N P : ℕ} (hP : 0 < P) (hrec : ∀ z ∈ Z, Recurs (saved C l l' z) N P) :
     C.Superior l l' ↔ (∀ z ∈ Z, TailNonneg (saved C l l' z) N P) ∧
@@ -215,20 +178,14 @@ theorem superior_iff_recurs {l l' : C.Law} {Z : Finset ℝ} (hl : ∀ s b, C.wel
 
 end Contract
 
-/-! ## 3. A compact menu without a justified law -/
-
-/-- Whether the law `n` serves the generation `g`: nobody up to generation `n`, and then everybody but every
-`(n + 2)`-th generation. -/
 def serves (n g : ℕ) : Prop := n < g ∧ ¬ (n + 2) ∣ g
 
 instance (n g : ℕ) : Decidable (serves n g) := by unfold serves; infer_instance
 
-/-- The welfare of generation `g`: 1 if the law serves it, else 0; the limit law serves nobody. -/
 noncomputable def wel : OnePoint ℕ → ℕ → ℝ
   | none, _ => 0
   | some n, g => if serves n g then 1 else 0
 
-/-- The contract: the menu is the one-point compactification of `0, 1, 2, …`, every law feasible. -/
 noncomputable abbrev menu : Contract Worlds.Gens.worldG := Worlds.Gens.mkG (OnePoint ℕ) Set.univ fun l _ b => wel l b.1
 
 theorem wel_mem (l : OnePoint ℕ) (g : ℕ) : wel l g = 0 ∨ wel l g = 1 := by
@@ -236,14 +193,12 @@ theorem wel_mem (l : OnePoint ℕ) (g : ℕ) : wel l g = 0 ∨ wel l g = 1 := by
   | infty => exact Or.inl rfl
   | coe n => show (if serves n g then (1 : ℝ) else 0) = 0 ∨ (if serves n g then (1 : ℝ) else 0) = 1; split_ifs <;> simp
 
-/-- At every generation welfare is continuous in the law. -/
 theorem wel_continuous (g : ℕ) : Continuous fun l => wel l g := by
   rw [OnePoint.continuous_iff_from_nat]
   refine tendsto_const_nhds.congr' (eventually_atTop.2 ⟨g, fun n hn => ?_⟩)
   show (0 : ℝ) = if serves n g then 1 else 0
   rw [ite_eq_right fun h => absurd h.1 (by omega)]
 
-/-- The number of generations up to `T` that the law `n` serves. -/
 theorem served (n : ℕ) {T : ℕ} (hT : n ≤ T) :
     ∑ g ∈ range (T + 1), (if serves n g then 1 else 0) + T / (n + 2) + n = T := by
   induction T, hT using Nat.le_induction with
@@ -257,7 +212,6 @@ theorem served (n : ℕ) {T : ℕ} (hT : n ≤ T) :
     · rw [ite_eq_right fun h => h.2 hd, ite_eq_left hd]; omega
     · rw [ite_eq_left ⟨by omega, hd⟩, ite_eq_right hd]; omega
 
-/-- In the long run each law serves more generations than the one before. -/
 theorem served_lt (n : ℕ) {T : ℕ} (hT : 2 * (n + 2) * (n + 3) ≤ T) :
     ∑ g ∈ range (T + 1), (if serves n g then 1 else 0) < ∑ g ∈ range (T + 1), if serves (n + 1) g then 1 else 0 := by
   have h1 := served n (T := T) (by nlinarith)
@@ -273,7 +227,6 @@ theorem upto_eq (T : ℕ) : Worlds.Gens.worldG.upto T = range (T + 1) ×ˢ (univ
   rw [World.mem_upto]
   simp
 
-/-- A chooser's value of a law depends only on how many generations it serves. -/
 theorem value_menu (T : ℕ) (φ : ℝ → ℝ) (l : OnePoint ℕ) :
     menu.value T φ l = 9 * ((T + 1) * φ 0 + (φ 1 - φ 0) * ∑ g ∈ range (T + 1), wel l g) := by
   have hb : ∀ g, φ (wel l g) = φ 0 + (φ 1 - φ 0) * wel l g := fun g => by
@@ -285,7 +238,6 @@ theorem value_menu (T : ℕ) (φ : ℝ → ℝ) (l : OnePoint ℕ) :
   push_cast
   ring
 
-/-- A law that in the long run serves more generations is superior. -/
 theorem superior_menu {l l' : OnePoint ℕ}
     (h : ∀ᶠ T in atTop, ∑ g ∈ range (T + 1), wel l' g < ∑ g ∈ range (T + 1), wel l g) : menu.Superior l l' := by
   refine ⟨h.mono fun T hT φ hφ => ?_, id, chooser_id, h.mono fun T hT => ?_⟩
@@ -308,8 +260,6 @@ theorem limit_beaten : menu.Superior (some 0 : OnePoint ℕ) (none : OnePoint �
   refine Finset.sum_pos' (fun g _ => by split_ifs <;> norm_num) ⟨1, by simp; omega, ?_⟩
   rw [ite_eq_left ⟨by omega, by omega⟩]; norm_num
 
-/-- **Compactness is not enough.** In a contract meeting every axiom, the menu is compact, every being's welfare lies
-between 0 and 1 and is continuous in the law, and every law is beaten by another: no law is justified. -/
 theorem compact_no_justified :
     IsCompact (menu.feasible : Set (OnePoint ℕ)) ∧ menu.feasible.Nonempty ∧
     (∀ s b, Continuous fun l : OnePoint ℕ => menu.welfare l s b) ∧
