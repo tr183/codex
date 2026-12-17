@@ -2,7 +2,7 @@ import Lex.DueProcess
 
 open Finset
 
-namespace Lex.Review4.Threshold
+namespace Lex.ThresholdTies
 
 open DueProcess
 open Worlds (humans upto_humans)
@@ -126,4 +126,4 @@ theorem positions_dominated :
   · simp [Fin.sum_univ_succ]
     norm_num
 
-end Lex.Review4.Threshold
+end Lex.ThresholdTies

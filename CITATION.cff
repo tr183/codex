@@ -6,6 +6,6 @@ authors:
     given-names: "Thibault"
 license: Apache-2.0
 repository-code: "https://github.com/tr183/codex"
-version: "20"
-date-released: "2026-12-16"
+version: "21"
+date-released: "2026-12-17"
 doi: 10.5281/zenodo.25176497

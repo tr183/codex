@@ -1,5 +1,5 @@
 import Lex.IPII
-import Lex.Review6
+import Lex.CivilExactConditions
 import Lex.CostlyTransfers
 import Lex.CorporationsIII
 
@@ -12,7 +12,7 @@ section Band
 
 theorem empty_band_cases {v₁ v₂ c₁ c₂ : ℝ} (hempty : ¬ ∃ ρ, 0 ≤ ρ ∧ IPII.BothMade c₁ c₂ (v₁ + ρ) (v₂ - ρ)) :
     v₂ < c₂ ∨ (c₂ ≤ v₂ ∧ v₁ + (v₂ - c₂) < c₁) := by
-  rw [Review6.band_nonneg_iff] at hempty
+  rw [CivilExactConditions.band_nonneg_iff] at hempty
   by_cases h2 : c₂ ≤ v₂
   · right
     refine ⟨h2, ?_⟩

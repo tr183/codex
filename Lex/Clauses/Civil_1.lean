@@ -3,7 +3,7 @@ import Lex.SettledFamilies
 import Lex.TraitThreshold
 import Lex.Property
 import Lex.FoundationsThree
-import Lex.Review6
+import Lex.CivilExactConditions
 import Lex.CivilGapsII
 import Lex.Resources
 import Lex.CostBenefit
@@ -158,7 +158,7 @@ def V4_4 : Prop := ∀ S d τ : ℝ, S - d ≤ τ → reached S d τ = d
 
 theorem V4_4_iff : V4_4 ↔ True := iff_true_intro fun _ _ _ h => reached_absent h
 
-open Review6
+open CivilExactConditions
 
 def V4_5 (vA D t : ℝ) : Prop := 0 < t ∧ vA ≤ D ∧ D - vA ≤ t
 

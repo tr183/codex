@@ -334,6 +334,17 @@ theorem no_draw_of_provision {α : Type*} (prov : C.Law → α) (hfix : FixesPro
   rw [h0, h1] at h
   exact hxy h
 
+theorem no_draw_of_provisions_both (hfix : FixesProv C.inForce P) {x y : C.Law} {m : C.Measure}
+    (hx : C.inForce x m) (hy : ¬ C.inForce y m) :
+    ¬ ∃ f : (coin C P hP).Law, (f.1 0 = x ∧ f.1 1 = y) ∨ (f.1 0 = y ∧ f.1 1 = x) := by
+  rintro ⟨f, ⟨h0, h1⟩ | ⟨h0, h1⟩⟩
+  · have h := congrFun (hfix _ _ f.2) m
+    rw [h0, h1] at h
+    exact hy (h ▸ hx)
+  · have h := congrFun (hfix _ _ f.2) m
+    rw [h0, h1] at h
+    exact hy (h.symm ▸ hx)
+
 end Coin
 
 section Realized

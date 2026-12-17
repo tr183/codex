@@ -507,9 +507,29 @@ theorem H_split {r r' : ℚ} (h : r < r') :
   norm_num [min_def]
   constructor <;> nlinarith
 
-theorem guarantee (r : ℚ) (hr : 0 < r) :
-    (0 : ℚ) * (54 / 125) = 0 ∧ (0 : ℚ) * (41 / 125) = 0 ∧ 0 < r * (54 / 125) ∧ 0 < r * (41 / 125) ∧
-    0 < (0 * (47 / 125) + (1 - 2 * 0) * (124 / 375) : ℚ) ∧ 0 < (0 * (34 / 125) + (1 - 2 * 0) * (2 / 5) : ℚ) := by
-  refine ⟨by norm_num, by norm_num, by positivity, by positivity, by norm_num, by norm_num⟩
+theorem below_ten (r eb en e1 : ℚ) : EU (fun w => if w < 10 then 1 else 0) r eb en e1 = r * eb := by
+  unfold EU; norm_num
+
+theorem at_most_ten (r eb en e1 : ℚ) :
+    EU (fun w => if w ≤ 10 then 1 else 0) r eb en e1 = r * eb + (r * en + (1 - 2 * r) * e1) := by
+  unfold EU; norm_num
+
+theorem guarantee (r : ℚ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1 / 2) :
+    (EU (fun w => if w < 10 then 1 else 0) r (54 / 125) (47 / 125) (124 / 375) = 0 ↔ r = 0) ∧
+    (EU (fun w => if w < 10 then 1 else 0) r (41 / 125) (34 / 125) (2 / 5) = 0 ↔ r = 0) ∧
+    0 < EU (fun w => if w ≤ 10 then 1 else 0) r (54 / 125) (47 / 125) (124 / 375) ∧
+    0 < EU (fun w => if w ≤ 10 then 1 else 0) r (41 / 125) (34 / 125) (2 / 5) := by
+  rw [below_ten, below_ten, at_most_ten, at_most_ten]
+  refine ⟨⟨fun h => by linarith [mul_eq_zero.1 h |>.resolve_right (by norm_num)], fun h => by subst h; ring⟩,
+    ⟨fun h => by linarith [mul_eq_zero.1 h |>.resolve_right (by norm_num)], fun h => by subst h; ring⟩,
+    by nlinarith, by nlinarith⟩
+
+theorem guarantee_pos (r : ℚ) (hr : 0 < r) :
+    0 < EU (fun w => if w < 10 then 1 else 0) r (54 / 125) (47 / 125) (124 / 375) ∧
+    0 < EU (fun w => if w < 10 then 1 else 0) r (41 / 125) (34 / 125) (2 / 5) ∧
+    EU (fun w => if w < 10 then 1 else 0) 0 (54 / 125) (47 / 125) (124 / 375) = 0 ∧
+    EU (fun w => if w < 10 then 1 else 0) 0 (41 / 125) (34 / 125) (2 / 5) = 0 := by
+  rw [below_ten, below_ten, below_ten, below_ten]
+  refine ⟨by positivity, by positivity, by ring, by ring⟩
 
 end Lex.Panels

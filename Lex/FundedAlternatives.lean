@@ -233,6 +233,33 @@ theorem i13_worked :
   exact (i13_settlement_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2
     ⟨by norm_num, by norm_num, by norm_num⟩
 
+theorem i13_settlement_k_four :
+    (i13 4 0 1).Justified (4 * 1 - 0, 1) ∧ (i13 4 0 1).Protects (4 * 1 - 0, 1) ∧
+      ¬ ((1 : ℝ) + (4 * 1 - 0) ≤ 2) := by
+  have hsub : ({((0 : ℝ), (0 : ℝ)), (2, 1), (-0, 0), (4 * 1 - 0, 1)} : Set (ℝ × ℝ)) ⊆
+      {q : ℝ × ℝ | q.1 - 3 * q.2 ≤ 1 ∧ q.1 ≤ 4 * q.2 ∧ q.2 ≤ 1} := by
+    intro p hp
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp
+    rcases hp with rfl | rfl | rfl | rfl <;> norm_num
+  have hconv : Convex ℝ {q : ℝ × ℝ | q.1 - 3 * q.2 ≤ 1 ∧ q.1 ≤ 4 * q.2 ∧ q.2 ≤ 1} := by
+    intro p hp q hq a b ha hb hab
+    simp only [Set.mem_ofPred_eq, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at *
+    obtain ⟨p1, p2, p3⟩ := hp
+    obtain ⟨q1, q2, q3⟩ := hq
+    refine ⟨?_, ?_, ?_⟩
+    · nlinarith [mul_le_mul_of_nonneg_left p1 ha, mul_le_mul_of_nonneg_left q1 hb]
+    · nlinarith [mul_le_mul_of_nonneg_left p2 ha, mul_le_mul_of_nonneg_left q2 hb]
+    · nlinarith [mul_le_mul_of_nonneg_left p3 ha, mul_le_mul_of_nonneg_left q3 hb]
+  refine ⟨fun q hq hbeat => ?_, ⟨by simp only [i13]; norm_num, by simp only [i13]; norm_num⟩, by norm_num⟩
+  have hin : q.1 - 3 * q.2 ≤ 1 ∧ q.1 ≤ 4 * q.2 ∧ q.2 ≤ 1 := convexHull_min hsub hconv hq
+  obtain ⟨hW, u, -, hlt⟩ := hbeat
+  have hid := hW _ chooser_id
+  simp only [Mech.welf, i13, val_pr, id_eq] at hid hlt
+  have hy : q.2 = 1 := by linarith [hin.1, hin.2.1, hin.2.2]
+  have hx : q.1 = 4 := by linarith [hin.1, hin.2.1, hin.2.2]
+  rw [hx, hy] at hlt
+  norm_num at hlt
+
 theorem i13_partial_beaten {k c B y : ℝ} (hB : 0 < B) (hc : 0 < c) (hyB : y < B) :
     Beats (wt 3) (pr (8 + y / B * (k * B - c)) (10 - y)) (pr (8 + (k * y - c)) (10 - y)) := by
   apply return_beats (by norm_num)

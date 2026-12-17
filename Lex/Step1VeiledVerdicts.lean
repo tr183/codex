@@ -4,7 +4,7 @@ import Lex.Step1Products
 open Finset Filter
 
 namespace Lex
-namespace Step1Rerun
+namespace Step1VeiledVerdicts
 
 open Contract Suffering
 
@@ -230,5 +230,5 @@ theorem shared_veiled (r : Fin 2 → Bool) :
     VeiledProtects (contract Step1Products.Shared.spec) r ↔ ProtectsExAnte (contract Step1Products.Shared.spec) r :=
   (Step1Products.Shared.veiled_iff r).trans (Step1Products.Shared.protects_iff r).symm
 
-end Step1Rerun
+end Step1VeiledVerdicts
 end Lex

@@ -32,7 +32,7 @@ import Lex.Migrate.UtilitiesW
 import Lex.NationalSecurity
 import Lex.Regulation
 import Lex.Resources
-import Lex.Review7
+import Lex.DisclosureBoundedTransfers
 import Lex.SecuritiesII
 import Lex.SocialInsurance
 import Lex.Space
@@ -894,7 +894,7 @@ def E06_113 : Prop :=
 
 theorem E06_113_holds : E06_113 := by
   unfold E06_113
-  exact ⟨(by unfold E06_113_c1; exact @Lex.Associations.closedShop_not_justified), (by unfold E06_113_c2; exact @Lex.Employment.membership_not_justified), (by unfold E06_113_c3; exact @Lex.Migrate.MarketFailuresTUW.voluntary_not_justified_W), (by unfold E06_113_c4; exact @Lex.MarketFailures.publicGood_underprovision), (by unfold E06_113_c5; exact @Lex.Review7.voluntary_not_justified_bounded)⟩
+  exact ⟨(by unfold E06_113_c1; exact @Lex.Associations.closedShop_not_justified), (by unfold E06_113_c2; exact @Lex.Employment.membership_not_justified), (by unfold E06_113_c3; exact @Lex.Migrate.MarketFailuresTUW.voluntary_not_justified_W), (by unfold E06_113_c4; exact @Lex.MarketFailures.publicGood_underprovision), (by unfold E06_113_c5; exact @Lex.DisclosureBoundedTransfers.voluntary_not_justified_bounded)⟩
 
 def E06_114_c1 : Prop := type_of% @Lex.Associations.votes_by_stake_best.{0}
 

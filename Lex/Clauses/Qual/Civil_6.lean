@@ -2,7 +2,7 @@ import Lex.Clauses.Qual.FeaturesCivil
 import Lex.ContractsII
 import Lex.Contracts
 import Lex.Torts
-import Lex.Review6
+import Lex.CivilExactConditions
 import Lex.SingletonsII
 import Lex.CommercialFinance
 import Lex.Transport
@@ -94,7 +94,7 @@ theorem V171_2_iff (C : Contract W) : V171_2 C ↔ True :=
 def V171_2c (Δ L K c : ℝ) : Prop := c ≤ Δ * min L K
 
 theorem V171_2c_iff {Δ L K c : ℝ} (hΔ : 0 ≤ Δ) : V171_2c Δ L K c ↔ c ≤ Δ * L ∧ c ≤ Δ * K :=
-  Review6.cap_keeps_care_iff hΔ
+  CivilExactConditions.cap_keeps_care_iff hΔ
 
 def V171_3 (ε e φ F r : ℝ) : Prop := -(ε * e) + (φ * F + (ε + φ) * r) ≥ 0
 

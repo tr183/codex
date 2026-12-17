@@ -2,7 +2,7 @@ import Lex.DueProcess
 
 open Finset
 
-namespace Lex.Review4.RestrictedTrial
+namespace Lex.RestrictedTrial
 
 open DueProcess
 open Contract (superior_irrefl)
@@ -185,4 +185,4 @@ theorem balanced_acquits_unrestricted {E : Type} [DecidableEq E] (T : Trial C E)
     (hpos : 0 < (ofTrial T).pG e) : e ∉ r :=
   (ofTrial T).balanced_acquits hS hc trivial hj hbal hpos
 
-end Lex.Review4.RestrictedTrial
+end Lex.RestrictedTrial

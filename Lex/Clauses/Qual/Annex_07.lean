@@ -22,7 +22,7 @@ import Lex.PersonalRights
 import Lex.Polities
 import Lex.PublicDebt
 import Lex.Regulation
-import Lex.Review7
+import Lex.DisclosureBoundedTransfers
 import Lex.SocialInsurance
 import Lex.StatusLifts
 import Lex.Tax
@@ -164,7 +164,7 @@ def E07_5 : Prop :=
 
 theorem E07_5_holds : E07_5 := by
   unfold E07_5
-  exact ⟨(by unfold E07_5_c1; exact @Lex.Tax.pigou_before_effort), (by unfold E07_5_c2; exact @Lex.Tax.pigou_best), (by unfold E07_5_c3; exact @Lex.Tax.priority), (by unfold E07_5_c4; exact @Lex.Migrate.TaxW.distorting_mix_not_justified_W), (by unfold E07_5_c5; exact @Lex.MarketFailures.pigou_charge), (by unfold E07_5_c6; exact @Lex.Migrate.MarketFailuresTUW.Externality.not_justified_W), (by unfold E07_5_c7; exact @Lex.Review7.externality_not_justified_bounded)⟩
+  exact ⟨(by unfold E07_5_c1; exact @Lex.Tax.pigou_before_effort), (by unfold E07_5_c2; exact @Lex.Tax.pigou_best), (by unfold E07_5_c3; exact @Lex.Tax.priority), (by unfold E07_5_c4; exact @Lex.Migrate.TaxW.distorting_mix_not_justified_W), (by unfold E07_5_c5; exact @Lex.MarketFailures.pigou_charge), (by unfold E07_5_c6; exact @Lex.Migrate.MarketFailuresTUW.Externality.not_justified_W), (by unfold E07_5_c7; exact @Lex.DisclosureBoundedTransfers.externality_not_justified_bounded)⟩
 
 def E07_6_c1 : Prop :=
   ∀ (β h R x tp τ t : ℝ), Lex.Tax.surplus β h R x h τ t - Lex.Tax.surplus β h R x tp τ t = (tp - h) ^ 2 / 2

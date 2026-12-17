@@ -878,6 +878,40 @@ theorem table :
   have := fixed_lower (fun _ => 1) hL
   simpa [List.map_const', Finset.sum_const] using this
 
+theorem table_derived :
+    ((∃ L : List ((Fin 3 × Fin 2) × Fin 3), FixedWorks 1 L ∧ L.length = 18) ∧
+      ∀ L : List ((Fin 3 × Fin 2) × Fin 3), FixedWorks 1 L → 18 ≤ L.length) ∧
+    ((∃ T : Tree (Fin 2) (Fin 3), Correct 1 T ∧
+        ∀ w : World (Fin 2) (Fin 3), w.bad.card ≤ 1 → T.cost (fun _ => 1) w.ans ≤ 5) ∧
+      (∀ T : Tree (Fin 2) (Fin 3), Correct 1 T →
+        ∃ w : World (Fin 2) (Fin 3), w.bad.card ≤ 1 ∧ 5 ≤ T.cost (fun _ => 1) w.ans) ∧
+      ∀ T : Fin 3 → Tree (Fin 2) (Fin 3), (∀ i, Correct 1 (T i)) →
+        ∃ w : Fin 3 → World (Fin 2) (Fin 3), (∀ i, (w i).bad.card ≤ 1) ∧
+          15 ≤ ∑ i, (T i).cost (fun _ => 1) (w i).ans) ∧
+    ((∃ T : Fin 3 → Tree (Fin 2) (Fin 3), (∀ i, Correct 1 (T i)) ∧
+        ∀ w : JWorld (fun _ : Fin 3 => Fin 2) (Fin 3), w.bad.card ≤ 1 → sealedCost T w ≤ 14) ∧
+      ∀ T : Fin 3 → Tree (Fin 2) (Fin 3), (∀ i, Correct 1 (T i)) →
+        ∃ w : JWorld (fun _ : Fin 3 => Fin 2) (Fin 3), w.bad.card ≤ 1 ∧ 14 ≤ sealedCost T w) ∧
+    ((∃ T : Tree (Fin 3 × Fin 2) (Fin 3), Correct 1 T ∧
+        ∀ w : World (Fin 3 × Fin 2) (Fin 3), w.bad.card ≤ 1 → T.cost (fun _ => 1) w.ans ≤ 13) ∧
+      ∀ T : Tree (Fin 3 × Fin 2) (Fin 3), Correct 1 T →
+        ∃ w : World (Fin 3 × Fin 2) (Fin 3), w.bad.card ≤ 1 ∧ 13 ≤ T.cost (fun _ => 1) w.ans) := by
+  refine ⟨⟨?_, table.2.1⟩, ?_, ?_, ?_⟩
+  · obtain ⟨L, hL, hs⟩ := fixed_upper (R := Fin 3 × Fin 2) (fun _ => 1) (p := (0 : Fin 3)) (q := 1) (r := 2)
+      (by decide) (by decide) (by decide)
+    refine ⟨L, hL, ?_⟩
+    simpa [List.map_const', Finset.sum_const] using hs
+  · have h := shared_unit (R := Fin 2) (S := Fin 3) (by simp)
+    simp only [Fintype.card_fin] at h
+    refine ⟨h.1, h.2, fun T hT => ?_⟩
+    obtain ⟨w, hw, hc⟩ := sealed_moving (G := Fin 3) (Rg := fun _ => Fin 2) (S := Fin 3) T hT
+    refine ⟨w, hw, ?_⟩
+    simpa [Fintype.card_fin, Finset.sum_const] using hc
+  · have h := sealed_exact (G := Fin 3) (Rg := fun _ => Fin 2) (S := Fin 3) (by simp)
+    simpa [Fintype.card_fin, Finset.sum_const] using h
+  · have h := shared_unit (R := Fin 3 × Fin 2) (S := Fin 3) (by simp)
+    simpa [Fintype.card_prod, Fintype.card_fin] using h
+
 end Numbers
 
 end Lex.Inquiry

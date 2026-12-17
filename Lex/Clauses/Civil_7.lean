@@ -2,7 +2,7 @@ import Lex.Family
 import Lex.Population
 import Lex.StatusProxies
 import Lex.SettledFamilies
-import Lex.Review5
+import Lex.PenalOrdersChildSupport
 import Lex.Evidence
 import Lex.Litigation
 import Lex.Contracts
@@ -12,7 +12,7 @@ import Lex.MarketFailures
 import Lex.Freedom
 import Lex.SingletonsII
 import Lex.CommercialFinance
-import Lex.Review6
+import Lex.CivilExactConditions
 import Lex.Transport
 import Lex.Employment
 import Lex.CivilGaps
@@ -116,7 +116,7 @@ def V162_1 (C : Contract W) : Prop :=
     C.Prefers lS lN ∧ ((∃ i s, 0 < t i s) → C.Superior lS lN)
 
 theorem V162_1_iff (C : Contract W) : V162_1 C ↔ True :=
-  iff_true_intro fun _ _ _ _ _ _ hi hpc hch hp hc ht hm hr => Review5.child_support_many hi hpc hch hp hc ht hm hr
+  iff_true_intro fun _ _ _ _ _ _ hi hpc hch hp hc ht hm hr => PenalOrdersChildSupport.child_support_many hi hpc hch hp hc ht hm hr
 
 def V162_2 (C : Contract W) : Prop :=
   ∀ (l l' : C.Law) (x y : W.Being), x ≠ y → C.chance x = C.chance y → ∀ (s₀ : C.State) (d : ℝ), 0 ≤ d →
@@ -305,7 +305,7 @@ theorem V171_1_iff : V171_1 ↔ True := ByControl_iff
 def V171_2 (Δ c K : ℝ) : Prop := c / Δ ≤ K
 
 theorem V171_2_iff {Δ c L K : ℝ} (hΔ : 0 < Δ) (hL : c ≤ Δ * L) : V171_2 Δ c K ↔ c ≤ Δ * min L K := by
-  rw [Review6.cap_keeps_care_iff hΔ.le, V171_2, div_le_iff₀ hΔ, mul_comm K]
+  rw [CivilExactConditions.cap_keeps_care_iff hΔ.le, V171_2, div_le_iff₀ hΔ, mul_comm K]
   exact ⟨fun h => ⟨hL, h⟩, fun h => h.2⟩
 
 def V171_2c (C : Contract W) : Prop :=

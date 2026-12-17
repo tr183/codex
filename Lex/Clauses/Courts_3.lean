@@ -1,7 +1,7 @@
 import Lex.Clauses.Courts_2
 import Lex.BenchmarkGaps
 import Lex.CounterCourts
-import Lex.Review5
+import Lex.PenalOrdersChildSupport
 import Lex.StandardsBurdens
 import Lex.Torts
 import Lex.Evidence
@@ -56,13 +56,13 @@ def K40_7 (P σ e S : ℝ) : Prop := P + σ ≤ e * (S + σ)
 
 theorem K40_7_iff (P σ e S c : ℝ) :
     K40_7 P σ e S ↔ ∀ ν : ℝ, 0 ≤ ν → ν ≤ 1 → CourtsGaps.penalInnocent ν (P + σ) e (S + σ) c ≤ e * (S + σ) :=
-  Review5.penal_stigma_safe_iff.symm
+  PenalOrdersChildSupport.penal_stigma_safe_iff.symm
 
 def K40_7n (σ e S : ℝ) : Prop := e * S < (1 - e) * σ
 
 theorem K40_7n_iff (σ e S : ℝ) : K40_7n σ e S ↔ ∀ P : ℝ, 0 ≤ P → ¬ K40_7 P σ e S := by
   constructor
-  · exact fun h => Review5.penal_stigma_none_cap h
+  · exact fun h => PenalOrdersChildSupport.penal_stigma_none_cap h
   · intro h
     by_contra hc
     unfold K40_7n at hc

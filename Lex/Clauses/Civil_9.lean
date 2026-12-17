@@ -10,7 +10,7 @@ import Lex.DerivedCivil
 import Lex.IP
 import Lex.IPII
 import Lex.CleanLifts
-import Lex.Review6
+import Lex.CivilExactConditions
 import Lex.Torts
 import Lex.TortsII
 import Lex.Intermediaries
@@ -263,7 +263,7 @@ theorem V70_2e_iff (v₁ v₂ c₁ c₂ : ℝ) :
   constructor
   · rintro ⟨h2, h⟩
     refine ⟨h2, fun hb => ?_⟩
-    have := (Review6.band_nonneg_iff.1 hb).1
+    have := (CivilExactConditions.band_nonneg_iff.1 hb).1
     linarith
   · rintro ⟨h2, h⟩
     refine ⟨h2, ?_⟩

@@ -537,6 +537,47 @@ def Greatest (C : Contract sw) (S : Set C.Law) (h : ℝ) : Prop :=
 def Least (C : Contract sw) (S : Set C.Law) (w : ℝ) : Prop :=
   (∀ l ∈ S, Floor C w l) ∧ ∃ l ∈ S, ∀ t, Floor C t l → t ≤ w
 
+theorem otherTestsTie_of_plain (C : Contract sw) (A : (C.State → sw.Being → ℝ) → C.State → sw.Being → ℝ)
+    (S : Set C.Law) (compt : C.State → sw.Being → Prop) (lift : C.Law → sw.Being → sw.Liberty → C.Law)
+    (hs : ∀ l ∈ S, ∀ st b, C.suffering l st b = 0) (hf : ∀ l b x, C.free l b x) (hh : ∀ l b r, C.holds l b r) :
+    OtherTestsTie C A S compt lift := by
+  intro P hP a _ b hb _
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hP
+  rcases hP with rfl | rfl | rfl
+  · intro l' hl' hsup
+    exfalso
+    have e : negS C l' = negS C b := funext fun st => funext fun x => by simp [negS, hs l' hl', hs b hb]
+    rw [e] at hsup
+    obtain ⟨-, φ, -, h⟩ := hsup
+    obtain ⟨T, hT⟩ := h.exists
+    exact lt_irrefl _ hT
+  · exact weighedFreedomStrict_of_free fun x y => hf b x y
+  · exact fun r x y _ _ _ => iff_of_true (hh b x r) (hh b y r)
+
+theorem x29_otherTestsTie {ρ : ℝ} (h0 : 0 < ρ) (A : ((X29Cycle.xC ρ).State → sw.Being → ℝ) →
+    (X29Cycle.xC ρ).State → sw.Being → ℝ) (compt : (X29Cycle.xC ρ).State → sw.Being → Prop)
+    (lift : (X29Cycle.xC ρ).Law → sw.Being → sw.Liberty → (X29Cycle.xC ρ).Law) :
+    X29Cycle.OtherTestsTie ρ A compt lift := by
+  refine otherTestsTie_of_plain (X29Cycle.xC ρ) A (X29Cycle.Jset ρ) compt lift ?_ (fun _ _ _ => trivial)
+    (fun _ _ _ => trivial)
+  intro l hl st b
+  obtain ⟨h4l, h4r⟩ := hl.1
+  show max (-(X29Cycle.wX ρ l st b)) 0 = 0
+  have : 0 ≤ X29Cycle.wX ρ l st b := by
+    unfold X29Cycle.wX
+    split_ifs
+    · linarith
+    · positivity
+    · norm_num
+  exact max_eq_right (by linarith)
+
+theorem x29_record_instance (A : ((X29Cycle.xC (1 / 2)).State → sw.Being → ℝ) →
+    (X29Cycle.xC (1 / 2)).State → sw.Being → ℝ) (compt : (X29Cycle.xC (1 / 2)).State → sw.Being → Prop)
+    (lift : (X29Cycle.xC (1 / 2)).Law → sw.Being → sw.Liberty → (X29Cycle.xC (1 / 2)).Law) (x : ℝ) :
+    x ∈ (X29Cycle.xC (1 / 2)).OrderOfDecision A (X29Cycle.Jset (1 / 2)) compt lift (X29Cycle.hX (1 / 2)) ↔
+      2 ≤ x ∧ x ≤ 8 / 3 :=
+  (X29Cycle.record_instance (x29_otherTestsTie (by norm_num) A compt lift) x).2
+
 end Levels
 
 section Transfer2

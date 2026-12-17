@@ -3,7 +3,7 @@ import Lex.CopiesPair
 import Lex.Polities
 import Lex.PublicDebt
 import Lex.JointCrimeCourts
-import Lex.Review7
+import Lex.DisclosureBoundedTransfers
 import Lex.TaxAdmin
 import Lex.TaxGaps
 import Lex.TaxInternational
@@ -131,7 +131,7 @@ def X37_1 (p₁ K r : ℝ) : Prop := r = p₁ * K
 theorem X37_1_iff {p p₁ σ K r : ℝ} (hσ : 0 < σ) :
     X37_1 p₁ K r ↔ (p * K ≤ σ * r + (p - σ * p₁) * K ∧
       ∀ r' < r, ¬ p * K ≤ σ * r' + (p - σ * p₁) * K) := by
-  simp only [Review7.signal_price_deters_iff hσ]
+  simp only [DisclosureBoundedTransfers.signal_price_deters_iff hσ]
   unfold X37_1
   constructor
   · rintro rfl; exact ⟨le_rfl, fun r' h h' => by linarith⟩

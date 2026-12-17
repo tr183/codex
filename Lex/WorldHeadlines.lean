@@ -13,7 +13,7 @@ import Lex.PremiseFacts
 
 open Finset Filter
 
-namespace Lex.WorldPilot
+namespace Lex.WorldHeadlines
 
 open WorldStructure
 
@@ -147,4 +147,4 @@ theorem cdn_and_sl :
       ∀ x ∈ w.killings, x.1.S ≤ x.1.X ∧ x.1.BanRegion :=
   ⟨fun _ hR => w.cdn hR, fun _ hx => w.sl hx⟩
 
-end Lex.WorldPilot
+end Lex.WorldHeadlines

@@ -5,7 +5,7 @@ import Lex.Application
 
 open Finset Filter
 
-namespace Review5
+namespace PenalOrdersChildSupport
 
 open Lex
 
@@ -298,4 +298,4 @@ theorem single_overshoot :
 
 end Examples
 
-end Review5
+end PenalOrdersChildSupport

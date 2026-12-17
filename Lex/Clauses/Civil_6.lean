@@ -11,7 +11,7 @@ import Lex.Torts
 import Lex.QuickWins
 import Lex.RulesPresumptions
 import Lex.BenchmarkGaps
-import Lex.Review6
+import Lex.CivilExactConditions
 import Lex.SettledFamilies
 import Lex.Corporations
 import Lex.Family
@@ -641,7 +641,7 @@ def V151_1d (C : Contract W) : Prop :=
     (∃ s, 0 < u s ∧ C.welfare lX s i + u s ≤ C.welfare lX s v - u s) → C.Superior lD lX
 
 theorem V151_1d_iff (C : Contract W) : V151_1d C ↔ True :=
-  iff_true_intro fun _ _ _ _ _ hvi hch hv hi hu hm hr hp => Review6.nonDeterring_discharge_superior hvi hch hv hi hu hm hr hp
+  iff_true_intro fun _ _ _ _ _ hvi hch hv hi hu hm hr hp => CivilExactConditions.nonDeterring_discharge_superior hvi hch hv hi hu hm hr hp
 
 def V151_3 (C : Contract W) : Prop :=
   ∀ (lX lD : C.Law) (v i : W.Being) (u : C.State → ℝ), i ≠ v → C.chance i = C.chance v →
@@ -651,7 +651,7 @@ def V151_3 (C : Contract W) : Prop :=
     (∃ s, 0 < u s ∧ C.welfare lD s v + u s ≤ C.welfare lD s i - u s) → C.Superior lX lD
 
 theorem V151_3_iff (C : Contract W) : V151_3 C ↔ True :=
-  iff_true_intro fun _ _ _ _ _ hiv hch hi hv hu hm hr hp => Review6.nonDeterring_exclusion_superior hiv hch hi hv hu hm hr hp
+  iff_true_intro fun _ _ _ _ _ hiv hch hi hv hu hm hr hp => CivilExactConditions.nonDeterring_exclusion_superior hiv hch hi hv hu hm hr hp
 
 end V149
 

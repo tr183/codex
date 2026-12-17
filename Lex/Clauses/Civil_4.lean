@@ -1,7 +1,7 @@
 import Lex.Contracts
 import Lex.ContractsII
 import Lex.CopiesPair
-import Lex.Review6
+import Lex.CivilExactConditions
 import Lex.NYDCivilContracts
 import Lex.RulesPresumptions
 import Lex.BurdensFunds
@@ -181,7 +181,7 @@ def V40_2b (C : Contract W) : Prop :=
 
 theorem V40_2b_iff (C : Contract W) : V40_2b C ↔ True :=
   iff_true_intro fun _ _ _ _ _ _ _ _ _ h hx hy hk ht hng hp hle hf =>
-    Review6.enforcement_superior_le_copies h hx hy hk ht hng hp hle hf
+    CivilExactConditions.enforcement_superior_le_copies h hx hy hk ht hng hp hle hf
 
 def V40_4 (C : Contract W) : Prop :=
   ∀ B : Evidence.Burden C, BadMinority C → (∀ s, B.claim s ↔ C.bad s B.defendant) → W.actor B.defendant →
@@ -960,7 +960,7 @@ theorem V70_2r_iff (v₁ v₂ c₁ c₂ ρ : ℝ) : V70_2r v₁ v₂ c₁ c₂ �
 def V70_2c (v₁ v₂ c₁ c₂ : ℝ) : Prop := c₁ + c₂ ≤ v₁ + v₂ ∧ c₂ ≤ v₂
 
 theorem V70_2c_iff (v₁ v₂ c₁ c₂ : ℝ) :
-    V70_2c v₁ v₂ c₁ c₂ ↔ ∃ ρ, 0 ≤ ρ ∧ BothMade c₁ c₂ (v₁ + ρ) (v₂ - ρ) := Review6.band_nonneg_iff.symm
+    V70_2c v₁ v₂ c₁ c₂ ↔ ∃ ρ, 0 ≤ ρ ∧ BothMade c₁ c₂ (v₁ + ρ) (v₂ - ρ) := CivilExactConditions.band_nonneg_iff.symm
 
 def V70_4 (C : Contract W) [Nonempty C.State] : Prop :=
   ∀ (lS lP : C.Law) (n : ℝ) (base : C.State → W.Being → ℝ) (hold use : W.Being → ℝ),

@@ -316,6 +316,19 @@ theorem noFC_split :
       min (0 : ℝ) (-2) + min (-(2 / (3 / 4))) (-2) < min (-2 : ℝ) (-2) + min (-1) (-2) := by
   norm_num
 
+theorem noFC_split_gen {F α β : ℝ} (hF : 0 < F) (hα : 0 < α) (hα1 : α < 1) (hβ : 0 ≤ β) (hαβ : α * β < 1)
+    (h : 1 < α * (1 + β)) :
+    -F + -(β * F) < 0 + -(F / α) ∧
+      min 0 (-F) + min (-(F / α)) (-F) < min (-F) (-F) + min (-(β * F)) (-F) := by
+  have h1 : F < F / α := by rw [lt_div_iff₀ hα]; nlinarith
+  have h2 : β * F < F / α := by rw [lt_div_iff₀ hα]; nlinarith
+  have h3 : F / α < F * (1 + β) := by rw [div_lt_iff₀ hα]; nlinarith
+  refine ⟨by linarith, ?_⟩
+  rw [min_eq_right (by linarith : -F ≤ 0), min_eq_left (by linarith : -(F / α) ≤ -F), min_self]
+  rcases le_total β 1 with hb | hb
+  · rw [min_eq_right (by nlinarith : -F ≤ -(β * F))]; linarith
+  · rw [min_eq_left (by nlinarith : -(β * F) ≤ -F)]; linarith
+
 theorem noFC_reversed {φ : ℝ → ℝ} (hφ : Chooser φ) {F β : ℝ} (hF : 0 ≤ F) (hβ : 0 ≤ β) :
     φ (-F) + φ (-(β * F)) ≤ φ 0 + φ (-(F / 1)) ∧ (0 < F → 0 < β → -F + -(β * F) < 0 + -(F / 1)) := by
   refine ⟨?_, fun hF' hβ' => by rw [div_one]; nlinarith⟩

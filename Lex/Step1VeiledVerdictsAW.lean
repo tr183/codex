@@ -1,7 +1,7 @@
 import Lex.Step1DefaultsB
 
 namespace Lex
-namespace Step1Rerun
+namespace Step1VeiledVerdicts
 
 open Contract Suffering Step1DefaultsB
 
@@ -33,5 +33,5 @@ theorem aw_take_only (M : AWData) (heh : M.e ≤ M.h) :
   · simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Bool.true_eq_false, iff_false]
     exact hnT
 
-end Step1Rerun
+end Step1VeiledVerdicts
 end Lex

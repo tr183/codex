@@ -5,7 +5,7 @@ import Lex.BoundedTransfers
 
 open Finset
 
-namespace Lex.Review7
+namespace Lex.DisclosureBoundedTransfers
 
 section Disclosure
 
@@ -108,4 +108,4 @@ theorem contracting_out_not_justified_bounded [Nonempty C.State] {G : Finset W.B
 
 end Bounded
 
-end Lex.Review7
+end Lex.DisclosureBoundedTransfers

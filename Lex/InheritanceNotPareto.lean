@@ -2,7 +2,7 @@ import Lex.TaxGaps2
 
 open Finset
 
-namespace Lex.Review4.Inheritance
+namespace Lex.InheritanceNotPareto
 
 open BequestFinite
 
@@ -99,4 +99,4 @@ theorem veil_not_pareto :
       heir (-2) 0 < heir (-10) 0 ∧ heir (-2) 1 < heir (-10) 1 :=
   ⟨fun _ hφ => every_chooser_prefers hφ, ⟨id, chooser_id, utilitarian_strict⟩, heirs_lose⟩
 
-end Lex.Review4.Inheritance
+end Lex.InheritanceNotPareto

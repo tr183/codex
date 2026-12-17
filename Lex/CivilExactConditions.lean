@@ -3,7 +3,7 @@ import Lex.IPII
 
 open Finset Filter
 
-namespace Review6
+namespace CivilExactConditions
 
 open Lex
 
@@ -192,4 +192,4 @@ theorem nonDeterring_exclusion_superior {lX lD : C.Law} {v i : W.Being} {u : C.S
 
 end Discharge
 
-end Review6
+end CivilExactConditions

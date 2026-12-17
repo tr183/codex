@@ -37,7 +37,7 @@ import Lex.Policing
 import Lex.Property
 import Lex.PropertyII
 import Lex.Resources
-import Lex.Review7
+import Lex.DisclosureBoundedTransfers
 import Lex.Sanctions
 import Lex.Securities
 import Lex.SecuritiesII
@@ -76,7 +76,7 @@ def E06_1 : Prop :=
 
 theorem E06_1_holds : E06_1 := by
   unfold E06_1
-  exact ⟨(by unfold E06_1_c1; exact @Lex.MarketFailures.pigou_beats_ban), (by unfold E06_1_c2; exact @Lex.Migrate.MarketFailuresTUW.ban_not_justified_W), (by unfold E06_1_c3; exact @Lex.MarketFailures.quad_externality), (by unfold E06_1_c4; exact @Lex.MarketFailures.pigou_charge), (by unfold E06_1_c5; exact @Lex.CounterMarket.ban_justified), (by unfold E06_1_c6; exact @Lex.Review7.ban_not_justified_bounded)⟩
+  exact ⟨(by unfold E06_1_c1; exact @Lex.MarketFailures.pigou_beats_ban), (by unfold E06_1_c2; exact @Lex.Migrate.MarketFailuresTUW.ban_not_justified_W), (by unfold E06_1_c3; exact @Lex.MarketFailures.quad_externality), (by unfold E06_1_c4; exact @Lex.MarketFailures.pigou_charge), (by unfold E06_1_c5; exact @Lex.CounterMarket.ban_justified), (by unfold E06_1_c6; exact @Lex.DisclosureBoundedTransfers.ban_not_justified_bounded)⟩
 
 def E06_2_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (m : ℝ), C.Regressive l l' m → (∃ s b, C.welfare l s b < C.welfare l' s b) → ¬C.Superior l l'
@@ -1180,14 +1180,14 @@ def E06_55_c4 : Prop :=
 def E06_55_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (K : Type) (inst : DecidableEq K) (ctrl : W.Being ⊕ W.Entity → K) (H : Finset (W.Being ⊕ W.Entity)) (l : C.Law) (s : C.State) (κ : ℝ), (∀ (c : K), C.ctrlPower ctrl H l s Lex.Domain.force c ≤ κ) → ∀ h ∈ H, C.power l s Lex.Domain.force h ≤ κ
 
-def E06_55_c6 : Prop := type_of% @Lex.Review7.contracting_out_not_justified_bounded
+def E06_55_c6 : Prop := type_of% @Lex.DisclosureBoundedTransfers.contracting_out_not_justified_bounded
 
 def E06_55 : Prop :=
   E06_55_c1 ∧ E06_55_c2 ∧ E06_55_c3 ∧ E06_55_c4 ∧ E06_55_c5 ∧ E06_55_c6
 
 theorem E06_55_holds : E06_55 := by
   unfold E06_55
-  exact ⟨(by unfold E06_55_c1; exact @Lex.Administration.contracting_out_not_justified), (by unfold E06_55_c2; exact @Lex.Administration.public_better_iff), (by unfold E06_55_c3; exact @Lex.Administration.hsv_gap), (by unfold E06_55_c4; exact @Lex.Administration.contractor_overcuts), (by unfold E06_55_c5; exact @Lex.Policing.fleet_capped), (by unfold E06_55_c6; exact @Lex.Review7.contracting_out_not_justified_bounded)⟩
+  exact ⟨(by unfold E06_55_c1; exact @Lex.Administration.contracting_out_not_justified), (by unfold E06_55_c2; exact @Lex.Administration.public_better_iff), (by unfold E06_55_c3; exact @Lex.Administration.hsv_gap), (by unfold E06_55_c4; exact @Lex.Administration.contractor_overcuts), (by unfold E06_55_c5; exact @Lex.Policing.fleet_capped), (by unfold E06_55_c6; exact @Lex.DisclosureBoundedTransfers.contracting_out_not_justified_bounded)⟩
 
 def E06_56_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (banker : W.Being) (safe risky : C.Action) (θ Rh Rs : ℝ) (G : Finset W.Being) (imp : C.State → W.Being → Prop) (run : C.State → Prop) (base : W.Being → ℝ) (u : ℝ → ℝ) (c₁ c₂ m kG kK : ℝ) (μ : C.State → ℝ) (lu lG lK : C.Law), Lex.Finance.BankSystem C G imp run banker safe risky base u c₁ c₂ Rs m lu lG lK → Lex.Finance.BankIncentives C banker safe risky θ Rh Rs kG kK μ lu lG lK → W.actor banker → θ < 1 → kG < Lex.Finance.kStar θ Rh Rs → Lex.Finance.kStar θ Rh Rs < kK → m < Rs → (∃ s, C.selfish s banker ∧ ¬C.bad s banker) → G.Nonempty → lK ∈ C.feasible → ¬C.Justified lG

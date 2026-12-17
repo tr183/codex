@@ -92,7 +92,35 @@ theorem not_quorum_superior_of_half (E₁ E₃ : Concentration.Exposure C) {l₁
   simp only [lv, id, hp₁, hp₃]
   nlinarith [mul_lt_mul_of_pos_right hlt hH, mul_nonneg (sub_nonneg.2 hm.2) hc0]
 
+theorem quorum_regressive_not_superior (E₁ E₃ : Concentration.Exposure C) {l₁ l₃ : C.Law} {v H c p : ℝ}
+    (h₁ : E₁.Gives l₁ v (v - H)) (h₃ : E₃.Gives l₃ (v - c) (v - c - H))
+    (hp₃ : E₃.p = capture p) (h0 : 0 < p) (h1 : p ≤ 1) (hH : 0 ≤ H) (hc : 0 < c) : ¬ C.Superior l₃ l₁ := by
+  refine Bottlenecks.regressive_maximin_objects E₁ E₃ h₁ h₃ hH hc ?_
+  rw [hp₃]
+  unfold capture
+  have h1' : 0 ≤ 1 - p := by linarith
+  have : 0 < p ^ 3 := by positivity
+  nlinarith [mul_nonneg (mul_nonneg (by norm_num : (0:ℝ) ≤ 3) (sq_nonneg p)) h1']
+
+theorem quorum_regressive_util_iff {p v H c : ℝ} :
+    Concentration.lv id p v (v - H) < Concentration.lv id (capture p) (v - c) (v - c - H) ↔
+      c < p * (1 - p) * (1 - 2 * p) * H := by
+  rw [Bottlenecks.regressive_util_iff, gap_eq]
+
 end Veil
+
+def seat (p : ℝ) (bad : Bool) : ℝ := if bad then p else 1 - p
+
+open Classical in
+
+theorem capture_independent (p : ℝ) :
+    ∑ a : Bool, ∑ b : Bool, ∑ d : Bool,
+      seat p a * seat p b * seat p d * (if Captured 3 2 (a.toNat + b.toNat + d.toNat) then 1 else 0) =
+      capture p := by
+  simp only [captured_three_two, Fintype.sum_bool, seat, capture, Bool.toNat_true, Bool.toNat_false, if_true,
+    if_false]
+  norm_num
+  ring
 
 theorem worked_tenth : capture (1 / 10) = 7 / 250 := by unfold capture; norm_num
 
