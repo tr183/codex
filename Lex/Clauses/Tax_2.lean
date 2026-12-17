@@ -30,8 +30,16 @@ theorem X15_1_iff (β h R x τ t tp : ℝ) :
 
 variable {W : World} {C : Contract W}
 
-def X15_3 (C : Contract W) (G : Finset W.Being) (lN lP : C.Law) : Prop :=
+def X15_3_before (C : Contract W) (G : Finset W.Being) (lN lP : C.Law) : Prop :=
   Contract.gsum C G id lN < Contract.gsum C G id lP
+
+def X15_3 (C : Contract W) (G : Finset W.Being) (lN lP : C.Law) : Prop :=
+  Contract.gsum C G id lN ≤ Contract.gsum C G id lP
+
+theorem X15_3_iff {lN lP : C.Law} (G : Finset W.Being)
+    (hout : ∀ s b, b ∉ G → C.welfare lN s b = C.welfare lP s b) (hnc : UnequalShifts.NoCrossing C G lN lP) :
+    X15_3 C G lN lP ↔ C.Prefers lP lN :=
+  (UnequalShifts.prefers_iff_noCrossing G hout hnc).symm
 
 def X15_3_fix (C : Contract W) (G : Finset W.Being) (lN lP : C.Law) : Prop :=
   Contract.gsum C G id lN ≤ Contract.gsum C G id lP
@@ -43,8 +51,8 @@ theorem X15_3_fix_iff {lN lP : C.Law} (G : Finset W.Being)
 
 theorem X15_3_gap {lN lP : C.Law} (G : Finset W.Being)
     (hout : ∀ s b, b ∉ G → C.welfare lN s b = C.welfare lP s b) (hnc : UnequalShifts.NoCrossing C G lN lP) :
-    (X15_3 C G lN lP ↔ C.Prefers lP lN) ↔ Contract.gsum C G id lN ≠ Contract.gsum C G id lP := by
-  rw [← X15_3_fix_iff G hout hnc, X15_3, X15_3_fix]
+    (X15_3_before C G lN lP ↔ C.Prefers lP lN) ↔ Contract.gsum C G id lN ≠ Contract.gsum C G id lP := by
+  rw [← X15_3_fix_iff G hout hnc, X15_3_before, X15_3_fix]
   constructor
   · intro h heq
     exact absurd (h.2 heq.le) (lt_irrefl _ |> fun h' => by rw [heq]; exact h')
@@ -54,8 +62,8 @@ theorem X15_3_gap {lN lP : C.Law} (G : Finset W.Being)
 theorem X15_3_gap_superior {lN lP : C.Law} (G : Finset W.Being)
     (hout : ∀ s b, b ∉ G → C.welfare lN s b = C.welfare lP s b) (hnc : UnequalShifts.NoCrossing C G lN lP)
     (heq : Contract.gsum C G id lN = Contract.gsum C G id lP) {g : W.Being} (hg : g ∈ G) {s : C.State}
-    (hgain : C.welfare lN s g < C.welfare lP s g) : ¬ X15_3 C G lN lP ∧ C.Superior lP lN :=
-  ⟨fun h => by unfold X15_3 at h; rw [heq] at h; exact lt_irrefl _ h,
+    (hgain : C.welfare lN s g < C.welfare lP s g) : ¬ X15_3_before C G lN lP ∧ C.Superior lP lN :=
+  ⟨fun h => by unfold X15_3_before at h; rw [heq] at h; exact lt_irrefl _ h,
     UnequalShifts.superior_of_noCrossing G hout hnc heq.le hg hgain⟩
 
 end X15
@@ -227,7 +235,9 @@ theorem X49_1_iff {X w q : ℝ} (hq : 0 < q) (hw : 0 < w) :
     have := (H (w - q)).1 (BasicIncome.keepWork_justified hq hqw)
     linarith
 
-def X49_2 (w q : ℝ) : Prop := 2 * q < w
+def X49_2_before (w q : ℝ) : Prop := 2 * q < w
+
+def X49_2 (w q : ℝ) : Prop := 2 * q ≤ w
 
 def X49_2_fix (w q : ℝ) : Prop := 2 * q ≤ w
 
@@ -243,9 +253,13 @@ theorem X49_2_fix_iff {X w q : ℝ} (hq : 0 < q) (hw : 0 < w) :
     · have := (H w).1 ((hv.1 hwq w).2 rfl); linarith
     · have := (H w).1 (((hv.2.1 hqw h2) w).2 (Or.inr rfl)); linarith
 
+theorem X49_2_iff {X w q : ℝ} (hq : 0 < q) (hw : 0 < w) :
+    X49_2 w q ↔ ∀ p, (BasicIncome.autoC X w q).Justified p ↔ p = w - q :=
+  X49_2_fix_iff hq hw
+
 theorem X49_2_gap {X w q : ℝ} (hq : 0 < q) (hw : 0 < w) :
-    (X49_2 w q ↔ ∀ p, (BasicIncome.autoC X w q).Justified p ↔ p = w - q) ↔ w ≠ 2 * q := by
-  rw [← X49_2_fix_iff hq hw, X49_2, X49_2_fix]
+    (X49_2_before w q ↔ ∀ p, (BasicIncome.autoC X w q).Justified p ↔ p = w - q) ↔ w ≠ 2 * q := by
+  rw [← X49_2_fix_iff hq hw, X49_2_before, X49_2_fix]
   constructor
   · intro h heq
     exact absurd (h.2 heq.symm.le) (by rw [heq]; exact lt_irrefl _)

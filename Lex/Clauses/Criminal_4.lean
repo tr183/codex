@@ -13,7 +13,30 @@ section R28
 
 open Step1Veiled Suffering
 
-def R28_4 (m n x y : ℝ) (c : Bool) : Prop := R2_4 m n x y c
+def R28_4_before (m n x y : ℝ) (c : Bool) : Prop := R2_4_before m n x y c
+
+def R28_4 (m n x y : ℝ) (P : Set Bool) : Prop :=
+  (y < x → n * y < m * x → P = {false}) ∧
+  (x ≤ y → m * x < n * y → P = {true}) ∧
+  (y < x ∧ m * x < n * y → P = Set.univ) ∧
+  (m * x = n * y → (y < x → P = {false}) ∧ (x < y → P = {true}) ∧ (x = y → P = Set.univ))
+
+theorem R28_4_iff (M : TGData) (hyx : M.y < M.x) (P : Set Bool) :
+    R28_4 M.m M.n M.x M.y P ↔ P = {l | (contract M.spec).Justified l} := by
+  obtain ⟨h1, h2⟩ := tg_justified_set M hyx
+  unfold R28_4
+  constructor
+  · rintro ⟨ha, -, hb, hc⟩
+    rcases le_or_gt ((M.n : ℝ) * M.y) (M.m * M.x) with h | h
+    · rw [h1 h]
+      rcases h.lt_or_eq with h' | h'
+      · exact ha hyx h'
+      · exact (hc h'.symm).1 hyx
+    · rw [h2 h]
+      exact hb ⟨hyx, h⟩
+  · intro hP
+    exact ⟨fun _ h => hP.trans (h1 h.le), fun h' _ => absurd h' (not_le.2 hyx), fun h => hP.trans (h2 h.2),
+      fun h => ⟨fun _ => hP.trans (h1 h.ge), fun h' => absurd h' (not_lt.2 hyx.le), fun h' => absurd h' hyx.ne'⟩⟩
 
 def R28_4_fix (m n x y : ℝ) (c : Bool) : Prop := R2_4_fix m n x y c
 
@@ -24,7 +47,7 @@ theorem R28_4_fix_iff (M : TGData) {t : ℝ} (ht0 : t ≤ 0) (htx : t ≤ M.g - 
   R2_4_fix_iff M ht0 htx hyx c
 
 theorem R28_4_gap (m n x y : ℝ) (heq : m * x = n * y) (hyx : y < x) :
-    R28_4 m n x y true ∧ ¬ R28_4_fix m n x y true :=
+    R28_4_before m n x y true ∧ ¬ R28_4_fix m n x y true :=
   R2_4_gap m n x y heq hyx
 
 variable {W : World} {C : Contract W}

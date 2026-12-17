@@ -125,10 +125,12 @@ variable {W : World}
 
 def C67_3 (C : Contract W) : Prop :=
   ∀ (holder : C.Office → W.Being) (K : Control C) (l : C.Law) (a : C.Act), C.coercive a →
-    (∀ o o', o ∈ C.needs l a → o' ∈ C.needs l a → K.Same (holder o) (holder o')) → ¬ Contract.CheckedC C holder K l
+    (∀ o o', o ∈ C.needs l a → o' ∈ C.needs l a → K.SameOwner (holder o) (holder o')) →
+      ¬ Contract.CheckedC C holder K l
 
 theorem C67_3_iff (C : Contract W) : C67_3 C ↔ True :=
-  ⟨fun _ => trivial, fun _ _ _ _ _ ha hU => SettledFamilies.not_checkedC_of_common_control ha hU⟩
+  ⟨fun _ => trivial, fun _ _ _ _ _ ha hU =>
+    SettledFamilies.not_checkedC_of_common_control ha fun o o' ho ho' => (hU o o' ho ho').same⟩
 
 def C67_3_ctrl (C : Contract W) : Prop :=
   ∀ (holder : C.Office → W.Being) (lP lW : C.Law) (R : Checks.Remedy C holder lP lW),
@@ -141,10 +143,15 @@ theorem C67_3_ctrl_iff (C : Contract W) : C67_3_ctrl C ↔ True :=
 
 def C67_3_same (C : Contract W) : Prop :=
   ∀ (holder : C.Office → W.Being) (l l' : C.Law) (R : Checks.Remedy C holder l l'),
-    holder R.checking = holder R.acting → ¬ C.Superior l' l
+    W.lineage (holder R.checking) = W.lineage (holder R.acting) →
+    R.gain = Checks.mass C R.stops * R.harmMass ∧
+      (Checks.mass C (fun s => C.bad s (holder R.acting) ∧ C.bad s (holder R.checking)) <
+        Checks.mass C (C.bad · (holder R.acting)) → 0 < R.harmMass → 0 < R.gain)
 
 theorem C67_3_same_iff (C : Contract W) : C67_3_same C ↔ True :=
-  ⟨fun _ => trivial, fun _ _ _ _ R h => R.same_holder_not_superior h⟩
+  ⟨fun _ => trivial, fun _ _ _ _ R _ => ⟨R.gain_eq, fun hq hH => by
+    rw [R.gain_eq, R.mass_stops]
+    exact mul_pos (sub_pos.2 hq) hH⟩⟩
 
 end A67
 

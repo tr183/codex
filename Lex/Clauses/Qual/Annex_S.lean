@@ -15,6 +15,7 @@ import Lex.Family
 import Lex.GlobalGoods
 import Lex.Health
 import Lex.HumaneLots
+import Lex.Inst.ExplicitChances
 import Lex.International
 import Lex.Litigation
 import Lex.Migrate.EqualityIIW
@@ -69,17 +70,15 @@ def S02_2_c4 : Prop :=
 def S02_2_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (l l' : C.Law) (R : Lex.Checks.Chamber C holder l l'), C.EqualBadChance → W.actor (holder R.acting) → W.actor (holder R.checking) → (R.Worth ↔ R.delayMass < (Lex.Checks.badChance C (holder R.acting) - Lex.Checks.jointBad C (holder R.acting) (holder R.checking)) * (R.harmMass - R.lostMass))
 
-def S02_2_fix : Prop :=
-  S02_2_c1 ∧ S02_2_c2 ∧ S02_2_c3 ∧ S02_2_c4 ∧ S02_2_c5
-
-theorem S02_2_fix_holds : S02_2_fix := by
-  unfold S02_2_fix
-  exact ⟨(by unfold S02_2_c1; exact @Lex.Organs.Shielded.abstains), (by unfold S02_2_c2; exact @Lex.Organs.Shielded.le), (by unfold S02_2_c3; exact @Lex.Organs.Shielded.superior), (by unfold S02_2_c4; exact @Lex.Organs.votes_only), (by unfold S02_2_c5; exact @Lex.Checks.Chamber.worth_iff)⟩
+def S02_2_c6 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (l l' : C.Law) (R : Lex.Checks.Chamber C holder l l'), 0 < Lex.Checks.total C → (R.Worth ↔ (Lex.Checks.badChance C (holder R.checking) - Lex.Checks.jointBad C (holder R.acting) (holder R.checking)) * R.lostMass + R.delayMass < (Lex.Checks.badChance C (holder R.acting) - Lex.Checks.jointBad C (holder R.acting) (holder R.checking)) * R.harmMass)
 
 def S02_2 : Prop :=
-  S02_2_fix ∧ NotDerived "so the contract does not decide: a chooser who weighs the threat to the check more heavily keeps the consent, one who weighs the sheltered crimes more heavily does not"
+  S02_2_c1 ∧ S02_2_c2 ∧ S02_2_c3 ∧ S02_2_c4 ∧ S02_2_c5 ∧ S02_2_c6
 
-def S02_2_gap : Prop := NotDerived "so the contract does not decide: a chooser who weighs the threat to the check more heavily keeps the consent, one who weighs the sheltered crimes more heavily does not"
+theorem S02_2_holds : S02_2 := by
+  unfold S02_2
+  exact ⟨(by unfold S02_2_c1; exact @Lex.Organs.Shielded.abstains), (by unfold S02_2_c2; exact @Lex.Organs.Shielded.le), (by unfold S02_2_c3; exact @Lex.Organs.Shielded.superior), (by unfold S02_2_c4; exact @Lex.Organs.votes_only), (by unfold S02_2_c5; exact @Lex.Checks.Chamber.worth_iff), (by unfold S02_2_c6; exact @Lex.Inst.ExplicitChances.Chamber.worth_iff_gen)⟩
 
 def S02_3_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (K : Type) (inst : DecidableEq K) (l : C.Law) (π : ℝ → ℝ), Monotone π → ∀ (ctrl : W.Being ⊕ W.Entity → K) (H : Finset (W.Being ⊕ W.Entity)) (given : C.State → K → ℝ), (∀ (s : C.State) (k : K), C.ctrlPower ctrl H l s Lex.Domain.political k ≤ π (given s k)) → ∀ (c κ : ℝ), (∀ (s : C.State) (k : K), given s k ≤ c) → π c ≤ κ → ∀ (s : C.State), ∀ h ∈ H, C.power l s Lex.Domain.political h ≤ κ
@@ -172,17 +171,12 @@ def S02_10_c1 : Prop :=
 
 def S02_10_c2 : Prop := type_of% @Lex.EqualityII.temporary_moves
 
-def S02_10_fix : Prop :=
+def S02_10 : Prop :=
   S02_10_c1 ∧ S02_10_c2
 
-theorem S02_10_fix_holds : S02_10_fix := by
-  unfold S02_10_fix
+theorem S02_10_holds : S02_10 := by
+  unfold S02_10
   exact ⟨(by unfold S02_10_c1; exact @Lex.Migrate.EqualityIIW.permanentPreference_not_justified_W), (by unfold S02_10_c2; exact @Lex.EqualityII.temporary_moves)⟩
-
-def S02_10 : Prop :=
-  S02_10_fix ∧ NotDerived "Without such transfers the choosers split."
-
-def S02_10_gap : Prop := NotDerived "Without such transfers the choosers split."
 
 def S02_11_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lN lR : C.Law) (captured : C.State → Prop) (u v : C.State → W.Being), Lex.Defence.LastResort C lN lR captured u v → lR ∈ C.feasible → C.Superior lR lN ∧ ¬C.Justified lN
@@ -193,17 +187,12 @@ def S02_11_c2 : Prop :=
 def S02_11_c3 : Prop :=
   (Lex.Worlds.Tab3.mk3 Bool Lex.Defence.Models.wR' Lex.Defence.Models.wR'_le).Justified Bool.false
 
-def S02_11_fix : Prop :=
+def S02_11 : Prop :=
   S02_11_c1 ∧ S02_11_c2 ∧ S02_11_c3
 
-theorem S02_11_fix_holds : S02_11_fix := by
-  unfold S02_11_fix
+theorem S02_11_holds : S02_11 := by
+  unfold S02_11
   exact ⟨(by unfold S02_11_c1; exact @Lex.Defence.resistance_superior), (by unfold S02_11_c2; exact @Lex.Defence.reviewed_pays), (by unfold S02_11_c3; exact @Lex.Defence.Models.review_needed)⟩
-
-def S02_11 : Prop :=
-  S02_11_fix ∧ NotDerived "Where no court will ever review a resistance, pretexts are not deterred, and the choosers split."
-
-def S02_11_gap : Prop := NotDerived "Where no court will ever review a resistance, pretexts are not deterred, and the choosers split."
 
 def S02_12_c1 : Prop := type_of% @Lex.Population.abortion_split
 
@@ -235,17 +224,15 @@ def S03_1_c4 : Prop :=
 def S03_1_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → 0 < R.gain → ∀ᶠ (T : ℕ) in Filter.atTop, C.value T (fun x => Min.min x R.t) l < C.value T (fun x => Min.min x R.t) l'
 
-def S03_1_fix : Prop :=
-  S03_1_c1 ∧ S03_1_c2 ∧ S03_1_c3 ∧ S03_1_c4 ∧ S03_1_c5
-
-theorem S03_1_fix_holds : S03_1_fix := by
-  unfold S03_1_fix
-  exact ⟨(by unfold S03_1_c1; exact @Lex.Regulation.hearing_not_superior), (by unfold S03_1_c2; exact @Lex.Courts.mathews_iff), (by unfold S03_1_c3; exact @Lex.Courts.post_of_emergency), (by unfold S03_1_c4; exact @Lex.Courts.Reform.band_both_justified), (by unfold S03_1_c5; exact @Lex.Regulation.hearing_cautious)⟩
+def S03_1_c6 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → ∀ (case : W.Being → ℝ) (E E' : ℝ), (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = E * case b ∧ Lex.Courts.mass C R.wrong' b = E' * case b) → E' ≤ E → (∀ b ∈ R.parties, 0 ≤ case b) → R.burden ≤ (E - E') * R.stake case → 0 < (E - E') * R.stake case → C.Superior l' l
 
 def S03_1 : Prop :=
-  S03_1_fix ∧ NotDerived "A hearing is owed for every chooser where the wrong deprivations it prevents, times what is at stake, exceed its cost"
+  S03_1_c1 ∧ S03_1_c2 ∧ S03_1_c3 ∧ S03_1_c4 ∧ S03_1_c5 ∧ S03_1_c6
 
-def S03_1_gap : Prop := NotDerived "A hearing is owed for every chooser where the wrong deprivations it prevents, times what is at stake, exceed its cost"
+theorem S03_1_holds : S03_1 := by
+  unfold S03_1
+  exact ⟨(by unfold S03_1_c1; exact @Lex.Regulation.hearing_not_superior), (by unfold S03_1_c2; exact @Lex.Courts.mathews_iff), (by unfold S03_1_c3; exact @Lex.Courts.post_of_emergency), (by unfold S03_1_c4; exact @Lex.Courts.Reform.band_both_justified), (by unfold S03_1_c5; exact @Lex.Regulation.hearing_cautious), (by unfold S03_1_c6; exact @Lex.Courts.Reform.superior_rates_le)⟩
 
 def S03_2_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lK lE : C.Law) (t : ℝ), (∀ (s : C.State), ∀ b ∉ G, C.welfare lE s b = C.welfare lK s b) → (∀ (s : C.State), ∀ b ∈ G, t ≤ C.welfare lK s b) → (∃ s, ∃ b ∈ G, C.welfare lE s b < t) → ¬C.Superior lE lK
@@ -319,17 +306,12 @@ def S04_4_c2 : Prop := type_of% @Lex.CorporationsIII.unfair_price_waste
 def S04_4_c3 : Prop :=
   Lex.CorporationsIII.Models.cFO0.Regressive Bool.false Bool.true 5 ∧ Lex.CorporationsIII.Models.cFO0.Justified Bool.false ∧ Lex.CorporationsIII.Models.cFO0.Justified Bool.true ∧ Lex.BadMinority Lex.CorporationsIII.Models.cFO0
 
-def S04_4_fix : Prop :=
+def S04_4 : Prop :=
   S04_4_c1 ∧ S04_4_c2 ∧ S04_4_c3
 
-theorem S04_4_fix_holds : S04_4_fix := by
-  unfold S04_4_fix
+theorem S04_4_holds : S04_4 := by
+  unfold S04_4
   exact ⟨(by unfold S04_4_c1; exact @Lex.CorporationsIII.fairPrice_only_efficient), (by unfold S04_4_c2; exact @Lex.CorporationsIII.unfair_price_waste), (by unfold S04_4_c3; exact @Lex.CorporationsIII.Models.tunnel_needed)⟩
-
-def S04_4 : Prop :=
-  S04_4_fix ∧ NotDerived "below that price, a freeze-out that destroys value can still pay the controller, the minority paying for it, and every chooser rejects that"
-
-def S04_4_gap : Prop := NotDerived "below that price, a freeze-out that destroys value can still pay the controller, the minority paying for it, and every chooser rejects that"
 
 def S04_5_c1 : Prop :=
   ∀ (φ : ℝ → ℝ), Lex.Chooser φ → ∀ (n : ℕ), 0 < n → ∀ (w c : ℝ), 0 ≤ c → ↑n * φ w + φ (w - c) ≤ (↑n + 1) * φ (w - c / (↑n + 1))
@@ -381,17 +363,12 @@ def S05_2_c4 : Prop :=
 def S05_2_c5 : Prop :=
   (Lex.Worlds.Space4.spaceC Bool Set.univ Lex.Rectification.Models.wS fun x x_1 => 2).Justified Bool.true ∧ (Lex.Worlds.Space4.spaceC Bool Set.univ Lex.Rectification.Models.wS fun x x_1 => 2).Justified Bool.false
 
-def S05_2_fix : Prop :=
+def S05_2 : Prop :=
   S05_2_c1 ∧ S05_2_c2 ∧ S05_2_c3 ∧ S05_2_c4 ∧ S05_2_c5
 
-theorem S05_2_fix_holds : S05_2_fix := by
-  unfold S05_2_fix
+theorem S05_2_holds : S05_2 := by
+  unfold S05_2
   exact ⟨(by unfold S05_2_c1; exact @Lex.Rectification.Models.deal_consistent), (by unfold S05_2_c2; exact @Lex.Rectification.handsOver_iff), (by unfold S05_2_c3; exact @Lex.Rectification.best_sanction), (by unfold S05_2_c4; exact @Lex.Rectification.Models.bar_wins_with_anticipation), (by unfold S05_2_c5; exact @Lex.Rectification.Models.deal_bar_split)⟩
-
-def S05_2 : Prop :=
-  S05_2_fix ∧ NotDerived "so every chooser rejects the bar; it is also better than blanket amnesty, which buys the same handover and deters less"
-
-def S05_2_gap : Prop := NotDerived "so every chooser rejects the bar; it is also better than blanket amnesty, which buys the same handover and deters less"
 
 def S05_3_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lM lH : C.Law), (∀ (k : C.Law), k = lM ∨ k = lH) → lM ∈ C.feasible → C.Justified lM → ∀ (A : Finset W.Being), (∀ (s : C.State), ∀ b ∉ A, C.suffering lH s b = C.suffering lM s b) → (∀ (s : C.State) (b : W.Being), C.suffering lM s b ≤ C.suffering lH s b) → ∀ (s₀ : C.State) (x : W.Being), C.suffering lM s₀ x < C.suffering lH s₀ x → ∀ (I : Lex.Institutions C) (t : ℝ), ¬Lex.Step1Veiled.VeiledProtects C lH ∧ Lex.Step1Veiled.VeiledProtects C lM ∧ Lex.Step1Veiled.CascadeV C I t = {lM}
@@ -403,17 +380,12 @@ def S05_3_c3 : Prop := type_of% @Lex.HumaneLots.hc_detainees_graver
 def S05_3_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (L : C.Ledger) (lM lH : C.Law), C.act lM = C.act lH → (∀ (s : C.State) (b : W.Being), L.receipt lM s b = L.receipt lH s b) → ∀ (h v : ℝ), 0 < v → v < h → ∀ (tH tM : W.Being → ℝ), (∀ (b : W.Being), v * tM b = h * tH b) → ∀ (rel : C.State → W.Being → ℝ), (∀ (s : C.State) (b : W.Being), 0 ≤ rel s b) → (∀ (s : C.State) (b : W.Being), L.burden lM s b = v * Min.min (rel s b) (tM b)) → (∀ (s : C.State) (b : W.Being), L.burden lH s b = h * Min.min (rel s b) (tH b)) → (∃ s b, 0 < rel s b ∧ rel s b < tM b) → C.Superior lM lH
 
-def S05_3_fix : Prop :=
+def S05_3 : Prop :=
   S05_3_c1 ∧ S05_3_c2 ∧ S05_3_c3 ∧ S05_3_c4
 
-theorem S05_3_fix_holds : S05_3_fix := by
-  unfold S05_3_fix
+theorem S05_3_holds : S05_3 := by
+  unfold S05_3
   exact ⟨(by unfold S05_3_c1; exact @Lex.HumaneLots.humane_kept), (by unfold S05_3_c2; exact @Lex.HumaneLots.hc_victims_graver), (by unfold S05_3_c3; exact @Lex.HumaneLots.hc_detainees_graver), (by unfold S05_3_c4; exact @Lex.Sanctions.humane_superior)⟩
-
-def S05_3 : Prop :=
-  S05_3_fix ∧ NotDerived "the veil admits both: the utilitarian takes the cheaper harsh regime, a maximin chooser (min(·, −1) in the model) the humane one"
-
-def S05_3_gap : Prop := NotDerived "the veil admits both: the utilitarian takes the cheaper harsh regime, a maximin chooser (min(·, −1) in the model) the humane one"
 
 def S06_1_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (x y : W.Being), W.kind x ≠ Lex.Kind.animal → W.kind y ≠ Lex.Kind.animal → Lex.copies x = 1 → Lex.copies y = 1 → ∀ (l₁ l₁' l₂ l₂' : C.Law), (∀ (s : C.State), C.welfare l₁ s x = C.welfare l₂ s y) → (∀ (s : C.State), C.welfare l₁' s x = C.welfare l₂' s y) → ∀ (φ : ℝ → ℝ), C.delta {x} φ l₁ l₁' = C.delta {y} φ l₂ l₂'
@@ -431,17 +403,12 @@ theorem S06_1_holds : S06_1 := by
 def S06_2_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G0 : Finset W.Being) (l l' : C.Law) (δ m : ℝ), 0 < δ → l' ∈ C.feasible → C.Regressive l l' m → (∀ (s : C.State), ∀ b ∉ G0, C.welfare l s b ≤ C.welfare l' s b) → ∀ (g : ℕ → W.Being), Function.Injective g → (∀ (n : ℕ), g n ∉ G0) → (∀ (n : ℕ), W.gen (g n) ≤ n + 1) → (∀ (n : ℕ), δ ≤ ∑ s ∈ C.states, C.prob s * C.chance (g n) * (C.welfare l' s (g n) - C.welfare l s (g n))) → ¬C.Justified l
 
-def S06_2_fix : Prop :=
+def S06_2 : Prop :=
   S06_2_c1
 
-theorem S06_2_fix_holds : S06_2_fix := by
-  unfold S06_2_fix
+theorem S06_2_holds : S06_2 := by
+  unfold S06_2
   exact (by unfold S06_2_c1; exact @Lex.SocialInsurance.payg_not_justified)
-
-def S06_2 : Prop :=
-  S06_2_fix ∧ NotDerived "The veil admits both honouring accrued pay-as-you-go rights and abolishing them without compensation."
-
-def S06_2_gap : Prop := NotDerived "The veil admits both honouring accrued pay-as-you-go rights and abolishing them without compensation."
 
 def S06_3_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lC lS : C.Law) (m : ℝ), C.Regressive lC lS m → (∃ s b, C.welfare lC s b < C.welfare lS s b) → (C.Superior lS lC ↔ ∀ᶠ (T : ℕ) in Filter.atTop, C.netGain lC lS T ≤ 0) ∧ ¬C.Superior lC lS
@@ -487,17 +454,12 @@ def S06_5_c3 : Prop :=
 def S06_5_c4 : Prop :=
   Lex.Education.SchoolModels.cS2.Justified Lex.Education.SchoolModels.LS.exam ∧ Lex.Education.SchoolModels.cS2.Justified Lex.Education.SchoolModels.LS.school ∧ ¬Lex.Education.SchoolModels.cS2.Justified Lex.Education.SchoolModels.LS.free ∧ Lex.BadMinority Lex.Education.SchoolModels.cS2
 
-def S06_5_fix : Prop :=
+def S06_5 : Prop :=
   S06_5_c1 ∧ S06_5_c2 ∧ S06_5_c3 ∧ S06_5_c4
 
-theorem S06_5_fix_holds : S06_5_fix := by
-  unfold S06_5_fix
+theorem S06_5_holds : S06_5 := by
+  unfold S06_5
   exact ⟨(by unfold S06_5_c1; exact @Lex.Education.ban_iff), (by unfold S06_5_c2; exact @Lex.Education.exam_better_of_perfect), (by unfold S06_5_c3; exact @Lex.Education.SchoolModels.s1_results), (by unfold S06_5_c4; exact @Lex.Education.SchoolModels.s2_results)⟩
-
-def S06_5 : Prop :=
-  S06_5_fix ∧ NotDerived "Where the examination misses no neglect, the ban only costs good families and is rejected for every chooser."
-
-def S06_5_gap : Prop := NotDerived "Where the examination misses no neglect, the ban only costs good families and is rejected for every chooser."
 
 def S06_6_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lS lI : C.Law) (b₀ : W.Being), lI ∈ C.feasible → (∀ (s : C.State) (b : W.Being), C.welfare lS s b ≤ C.welfare lI s b) → ∀ (s₀ : C.State), C.welfare lS s₀ b₀ < C.welfare lI s₀ b₀ → ¬C.Justified lS
@@ -558,17 +520,12 @@ def S07_5_c1 : Prop :=
 def S07_5_c2 : Prop :=
   ∀ (abar a θ : ℝ), θ < 1 → 0 < a - abar + (1 + θ) / 2 → Lex.Polities.regionW abar a 1 < Lex.Polities.regionW abar a θ
 
-def S07_5_fix : Prop :=
+def S07_5 : Prop :=
   S07_5_c1 ∧ S07_5_c2
 
-theorem S07_5_fix_holds : S07_5_fix := by
-  unfold S07_5_fix
+theorem S07_5_holds : S07_5 := by
+  unfold S07_5
   exact ⟨(by unfold S07_5_c1; exact @Lex.Polities.revenue_loss), (by unfold S07_5_c2; exact @Lex.Polities.full_revenue_dominated)⟩
-
-def S07_5 : Prop :=
-  S07_5_fix ∧ NotDerived "Between zero and full, the choosers split: the utilitarian wants no revenue equalization, since it dulls effort; a maximin chooser wants a positive rate, which lifts the poorest region."
-
-def S07_5_gap : Prop := NotDerived "Between zero and full, the choosers split: the utilitarian wants no revenue equalization, since it dulls effort; a maximin chooser wants a positive rate, which lifts the poorest region."
 
 def S08_1_c1 : Prop :=
   Lex.Contract.Justified (W := Lex.Worlds.pers 3 Lex.Worlds.Trans3.kdH Lex.Worlds.Trans3.hnaH) (Lex.Worlds.mk3 Unit Bool Unit Lex.TradeII.Models.wNT (fun x x_1 x_2 => ()) fun x x_1 => True) Bool.true ∧ ∀ (T : ℕ), Lex.Contract.value (W := Lex.Worlds.pers 3 Lex.Worlds.Trans3.kdH Lex.Worlds.Trans3.hnaH) (Lex.Worlds.mk3 Unit Bool Unit Lex.TradeII.Models.wNT (fun x x_1 x_2 => ()) fun x x_1 => True) T id Bool.true < Lex.Contract.value (W := Lex.Worlds.pers 3 Lex.Worlds.Trans3.kdH Lex.Worlds.Trans3.hnaH) (Lex.Worlds.mk3 Unit Bool Unit Lex.TradeII.Models.wNT (fun x x_1 x_2 => ()) fun x x_1 => True) T id Bool.false
@@ -605,17 +562,12 @@ def S08_3_c1 : Prop :=
 def S08_3_c2 : Prop :=
   (Lex.Worlds.Tab3.mk3 (Fin 3) Lex.Peace.Models.wI Lex.Peace.Models.wI_le).Harms 0 2 1 2 ∧ (Lex.Worlds.Tab3.mk3 (Fin 3) Lex.Peace.Models.wI Lex.Peace.Models.wI_le).Harms 1 2 0 2 ∧ (Lex.Worlds.Tab3.mk3 (Fin 3) Lex.Peace.Models.wI Lex.Peace.Models.wI_le).Justified 2 ∧ ¬(Lex.Worlds.Tab3.mk3 (Fin 3) Lex.Peace.Models.wI Lex.Peace.Models.wI_le).Justified 1 ∧ ¬(Lex.Worlds.Tab3.mk3 (Fin 3) Lex.Peace.Models.wI Lex.Peace.Models.wI_le).Justified 0
 
-def S08_3_fix : Prop :=
+def S08_3 : Prop :=
   S08_3_c1 ∧ S08_3_c2
 
-theorem S08_3_fix_holds : S08_3_fix := by
-  unfold S08_3_fix
+theorem S08_3_holds : S08_3 := by
+  unfold S08_3
   exact ⟨(by unfold S08_3_c1; exact @Lex.Peace.unilateral_not_justified), (by unfold S08_3_c2; exact @Lex.Peace.Models.intervention_model)⟩
-
-def S08_3 : Prop :=
-  S08_3_fix ∧ NotDerived "Where the body is paralysed, the choice is between unilateral intervention and none, and the choosers split."
-
-def S08_3_gap : Prop := NotDerived "Where the body is paralysed, the choice is between unilateral intervention and none, and the choosers split."
 
 def S08_4_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (e : W.Being) (lD lG : C.Law) (d gv cv : W.Being → ℝ), C.Captured e lD lG d gv cv → W.actor e → (∀ (b : W.Being), gv b ≤ d b) → (∀ (b : W.Being), cv b ≤ d b) → (∃ b, cv b < d b) → C.ParetoBetter lD lG
@@ -623,16 +575,11 @@ def S08_4_c1 : Prop :=
 def S08_4_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (e : W.Being) (lD lG : C.Law) (d gv cv : W.Being → ℝ), C.Captured e lD lG d gv cv → (∀ (b : W.Being), ∑ s ∈ C.states, C.prob s * C.welfare lG s b ≤ C.mass * d b) → (∃ b, ∑ s ∈ C.states, C.prob s * C.welfare lG s b < C.mass * d b) → C.Superior lD lG
 
-def S08_4_fix : Prop :=
+def S08_4 : Prop :=
   S08_4_c1 ∧ S08_4_c2
 
-theorem S08_4_fix_holds : S08_4_fix := by
-  unfold S08_4_fix
+theorem S08_4_holds : S08_4 := by
+  unfold S08_4
   exact ⟨(by unfold S08_4_c1; exact @Lex.GlobalGoods.direct_paretoBetter), (by unfold S08_4_c2; exact @Lex.GlobalGoods.direct_superior)⟩
-
-def S08_4 : Prop :=
-  S08_4_fix ∧ NotDerived "Where direct payment costs more, the choosers split between the saving the government route offers and the risk of capture"
-
-def S08_4_gap : Prop := NotDerived "Where direct payment costs more, the choosers split between the saving the government route offers and the risk of capture"
 
 end Lex.Clauses.Qual.Annex

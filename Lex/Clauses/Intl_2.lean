@@ -64,7 +64,11 @@ def I3_2 (C : Contract W) : Prop :=
 theorem I3_2_iff (C : Contract W) : I3_2 C ↔ True :=
   iff_true_intro fun _ _ _ _ h hG hst hC => h.not_justified hG hst hC
 
-def I3_2c (loss gain : ℝ) : Prop := loss < gain
+def I3_2c_before (loss gain : ℝ) : Prop := loss < gain
+
+def I3_2c (lam loss gain : ℝ) : Prop := lam * loss < gain
+
+theorem I3_2c_iff (lam loss gain : ℝ) : I3_2c lam loss gain ↔ lam * loss < gain := Iff.rfl
 
 def I3_2c_fix (lam loss gain : ℝ) : Prop := lam * loss < gain
 
@@ -78,17 +82,17 @@ theorem I3_2c_fix_void {C : Contract W} {G : Finset W.Being} {lam : ℝ} {l l' :
     ⟨Classical.arbitrary C.State, h _⟩
 
 theorem I3_2c_gap (lam : ℝ) :
-    (∀ loss gain : ℝ, 0 ≤ loss → (I3_2c loss gain ↔ I3_2c_fix lam loss gain)) ↔ lam = 1 := by
+    (∀ loss gain : ℝ, 0 ≤ loss → (I3_2c_before loss gain ↔ I3_2c_fix lam loss gain)) ↔ lam = 1 := by
   constructor
   · intro h
     by_contra hne
     rcases lt_or_gt_of_ne hne with hl | hl
     · have := (h 1 ((1 + lam) / 2) zero_le_one).2 (by unfold I3_2c_fix; linarith)
-      unfold I3_2c at this; linarith
-    · have := (h 1 ((1 + lam) / 2) zero_le_one).1 (by unfold I3_2c; linarith)
+      unfold I3_2c_before at this; linarith
+    · have := (h 1 ((1 + lam) / 2) zero_le_one).1 (by unfold I3_2c_before; linarith)
       unfold I3_2c_fix at this; linarith
   · rintro rfl loss gain _
-    unfold I3_2c I3_2c_fix; rw [one_mul]
+    unfold I3_2c_before I3_2c_fix; rw [one_mul]
 
 def I3_3 : Prop :=
   ∀ (α : Type) (G : Finset α) (wR : α → ℝ) (SF : ℝ), G.Nonempty → ∑ b ∈ G, wR b < SF →

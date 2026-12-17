@@ -37,6 +37,19 @@ theorem listedByTotals_gap (nP nV a b : ℝ) (heq : nP * a = nV * b) (hab : a < 
   refine ⟨fun h => absurd (h.1 rfl) (by rw [heq]; exact lt_irrefl _), ?_⟩
   exact ⟨fun _ => Or.inr ⟨heq, hab⟩, fun _ => rfl⟩
 
+theorem tg_listed_set (M : TGData) (hyx : M.y < M.x) :
+    (M.n * M.y ≤ M.m * M.x → {c : Bool | (contract M.spec).Justified (!c)} = {true}) ∧
+      (M.m * M.x < M.n * M.y → {c : Bool | (contract M.spec).Justified (!c)} = Set.univ) := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · ext c
+    have e := Set.ext_iff.1 ((tg_justified_set M hyx).1 h) (!c)
+    rw [Set.mem_ofPred_eq, Set.mem_singleton_iff] at e
+    rw [Set.mem_ofPred_eq, Set.mem_singleton_iff, e]
+    cases c <;> simp
+  · ext c
+    rw [Set.mem_ofPred_eq]
+    exact iff_of_true ((M.split h hyx).1 _) (Set.mem_univ _)
+
 end Totals
 
 section R8
@@ -156,7 +169,33 @@ theorem R11_2_iff {L : Contract.Ledger C} {lN lD : C.Law} {att : C.State → W.B
     (hm : C.feasible = {lD, lN}) (c : C.Law) : R11_2 lD c ↔ C.Justified c :=
   (pick2 hm (h.noDefence_not_justified (by rw [hm]; simp)) c).symm
 
-def R11_3 (nP nV a b : ℝ) (c : Bool) : Prop := ListedByTotals nP nV a b c
+def R11_3_before (nP nV a b : ℝ) (c : Bool) : Prop := ListedByTotals nP nV a b c
+
+def R11_3 (nP nV a b : ℝ) (P : Set Bool) : Prop :=
+  (a < b → nP * a < nV * b → P = {true}) ∧
+  (b ≤ a → nV * b < nP * a → P = {false}) ∧
+  ((a < b ∧ nV * b < nP * a) ∨ (b < a ∧ nP * a < nV * b) → P = Set.univ) ∧
+  (nP * a = nV * b → (a < b → P = {true}) ∧ (b < a → P = {false}) ∧ (a = b → P = Set.univ))
+
+theorem R11_3_iff (M : Step1Veiled.TGData) (hyx : M.y < M.x) (P : Set Bool) :
+    R11_3 M.n M.m M.y M.x P ↔ P = {c : Bool | (Suffering.contract M.spec).Justified (!c)} := by
+  obtain ⟨h1, h2⟩ := tg_listed_set M hyx
+  unfold R11_3
+  constructor
+  · rintro ⟨ha, -, hb, hc⟩
+    rcases le_or_gt ((M.n : ℝ) * M.y) (M.m * M.x) with h | h
+    · rw [h1 h]
+      rcases h.lt_or_eq with h' | h'
+      · exact ha hyx h'
+      · exact (hc h').1 hyx
+    · rw [h2 h]
+      exact hb (Or.inl ⟨hyx, h⟩)
+  · intro hP
+    refine ⟨fun _ h => hP.trans (h1 h.le), fun h' _ => absurd h' (not_le.2 hyx), fun h => ?_,
+      fun h => ⟨fun _ => hP.trans (h1 h.le), fun h' => absurd h' (not_lt.2 hyx.le), fun h' => absurd h' hyx.ne⟩⟩
+    rcases h with ⟨-, h⟩ | ⟨h', -⟩
+    · exact hP.trans (h2 h)
+    · exact absurd h' (not_lt.2 hyx.le)
 
 def R11_3_fix (nP nV a b : ℝ) (c : Bool) : Prop := ListedByTotalsFix nP nV a b c
 
@@ -168,10 +207,39 @@ theorem R11_3_fix_iff (M : Step1Veiled.TGData) {t : ℝ} (ht0 : t ≤ 0) (htx : 
   listedByTotalsFix_iff M ht0 htx hyx c
 
 theorem R11_3_gap (nP nV a b : ℝ) (heq : nP * a = nV * b) (hab : a < b) :
-    ¬ R11_3 nP nV a b true ∧ R11_3_fix nP nV a b true :=
+    ¬ R11_3_before nP nV a b true ∧ R11_3_fix nP nV a b true :=
   listedByTotals_gap nP nV a b heq hab
 
-def R12_1 (nP nV a b : ℝ) (c : Bool) : Prop := ListedByTotals nP nV a b c
+def R12_1_before (nP nV a b : ℝ) (c : Bool) : Prop := ListedByTotals nP nV a b c
+
+def R12_1 (nP nV a b : ℝ) (P : Set Bool) : Prop :=
+  (a < b → nP * a < nV * b → P = {true}) ∧
+  (b ≤ a → nV * b < nP * a → P = {false}) ∧
+  (nP * a = nV * b → (a < b → P = {true}) ∧ (b < a → P = {false}) ∧ (a = b → P = Set.univ)) ∧
+  (¬ (a < b ∧ nP * a < nV * b) → ¬ (b ≤ a ∧ nV * b < nP * a) → nP * a ≠ nV * b → P = Set.univ)
+
+theorem R12_1_iff (M : Step1Veiled.TGData) (hyx : M.y < M.x) (P : Set Bool) :
+    R12_1 M.n M.m M.y M.x P ↔ P = {c : Bool | (Suffering.contract M.spec).Justified (!c)} := by
+  obtain ⟨h1, h2⟩ := tg_listed_set M hyx
+  unfold R12_1
+  constructor
+  · rintro ⟨ha, -, hc, hd⟩
+    rcases le_or_gt ((M.n : ℝ) * M.y) (M.m * M.x) with h | h
+    · rw [h1 h]
+      rcases h.lt_or_eq with h' | h'
+      · exact ha hyx h'
+      · exact (hc h').1 hyx
+    · rw [h2 h]
+      exact hd (fun h' => absurd h'.2 (not_lt.2 h.le)) (fun h' => absurd h'.1 (not_le.2 hyx)) h.ne'
+  · intro hP
+    refine ⟨fun _ h => hP.trans (h1 h.le), fun h' _ => absurd h' (not_le.2 hyx),
+      fun h => ⟨fun _ => hP.trans (h1 h.le), fun h' => absurd h' (not_lt.2 hyx.le), fun h' => absurd h' hyx.ne⟩,
+      fun hn _ hne => ?_⟩
+    rcases le_or_gt ((M.n : ℝ) * M.y) (M.m * M.x) with h | h
+    · rcases h.lt_or_eq with h' | h'
+      · exact absurd ⟨hyx, h'⟩ hn
+      · exact absurd h' hne
+    · exact hP.trans (h2 h)
 
 def R12_1_fix (nP nV a b : ℝ) (c : Bool) : Prop := ListedByTotalsFix nP nV a b c
 
@@ -183,7 +251,7 @@ theorem R12_1_fix_iff (M : Step1Veiled.TGData) {t : ℝ} (ht0 : t ≤ 0) (htx : 
   listedByTotalsFix_iff M ht0 htx hyx c
 
 theorem R12_1_gap (nP nV a b : ℝ) (heq : nP * a = nV * b) (hab : a < b) :
-    ¬ R12_1 nP nV a b true ∧ R12_1_fix nP nV a b true :=
+    ¬ R12_1_before nP nV a b true ∧ R12_1_fix nP nV a b true :=
   listedByTotals_gap nP nV a b heq hab
 
 def R12_2 (lS c : C.Law) : Prop := c = lS

@@ -68,16 +68,24 @@ theorem floor_of_undom {C : Contract W} {t : ℝ} {Ps : List (C.Law → Prop)} {
   by_contra hfl
   exact hl.2 a ha ⟨fun P hP hPl => hall P hP l hl.1 hPl, Contract.Floor C t, hF, hfa, hfl⟩
 
+theorem floor_of_undom_outdone {C : Contract W} {t : ℝ} {Ps : List (C.Law → Prop)} {S : Set C.Law}
+    (hF : Contract.Floor C t ∈ Ps)
+    (hout : ∀ b ∈ S, ¬ Contract.Floor C t b → ∃ a ∈ S, Contract.Floor C t a ∧ ∀ P ∈ Ps, P b → P a)
+    {l : C.Law} (hl : l ∈ MinCascade.undom Ps S) : Contract.Floor C t l := by
+  by_contra hfl
+  obtain ⟨a, ha, hfa, hall⟩ := hout l hl.1 hfl
+  exact hl.2 a ha ⟨hall, Contract.Floor C t, hF, hfa, hfl⟩
+
 def C127_3 (C : Contract W) (I : Institutions C) (t : ℝ) : Prop :=
   (∀ (Ps : List (C.Law → Prop)) (S : Set C.Law), Contract.Floor C t ∈ Ps →
-    (∃ a ∈ S, Contract.Floor C t a ∧ ∀ P ∈ Ps, ∀ b ∈ S, P b → P a) →
+    (∀ b ∈ S, ¬ Contract.Floor C t b → ∃ a ∈ S, Contract.Floor C t a ∧ ∀ P ∈ Ps, P b → P a) →
     ∀ l ∈ MinCascade.undom Ps S, Contract.Floor C t l) ∧
   ((∃ l ∈ Contract.cascadeRights C I, Contract.Floor C t l) → ∀ l ∈ Contract.Cascade C I t, Contract.Floor C t l) ∧
   (Environment.OneEarth C → ∀ e0 a c ρ : ℝ, (∀ l s, C.env l s .earth 0 = e0) → Environment.MattersEnough C e0 t a c ρ →
     0 < a → ∀ l : C.Law, (∀ s b, t ≤ C.welfare l s b) → C.ProtectsEnv l)
 
 theorem C127_3_iff (C : Contract W) (I : Institutions C) (t : ℝ) : C127_3 C I t ↔ True :=
-  ⟨fun _ => trivial, fun _ => ⟨fun _ _ hF htop _ hl => floor_of_undom hF htop hl,
+  ⟨fun _ => trivial, fun _ => ⟨fun _ _ hF hout _ hl => floor_of_undom_outdone hF hout hl,
     fun h _ hl => Contract.cascade_floor h hl,
     fun hE _ _ _ _ hpres hM ha _ hfl => Environment.protectsEnv_of_floor hE hpres hM ha hfl⟩⟩
 

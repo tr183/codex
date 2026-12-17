@@ -116,60 +116,85 @@ section A85
 
 def C85_4 (_π _G _a : ℝ) : Prop := True
 
-def C85_4_fix (π G a : ℝ) : Prop := a < π * G
+def C85_4_fix (π G a : ℝ) : Prop := a ≤ π * G ∧ 0 < π * G
 
-theorem C85_4_fix_iff (π G a : ℝ) : C85_4_fix π G a ↔ 0 < π * G - a :=
-  (Regulation.petition_worth_iff π G a).symm
+theorem C85_4_fix_iff (π G a : ℝ) :
+    C85_4_fix π G a ↔ (0 < π * G - a ∧ 0 < π * G) ∨ (a = π * G ∧ 0 < π * G) := by
+  unfold C85_4_fix
+  constructor
+  · rintro ⟨h1, h2⟩
+    rcases h1.lt_or_eq with h | h
+    · exact Or.inl ⟨by linarith, h2⟩
+    · exact Or.inr ⟨h, h2⟩
+  · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+    · exact ⟨by linarith, h2⟩
+    · exact ⟨h1.le, h2⟩
 
-theorem C85_4_gap (π G a : ℝ) : (C85_4 π G a ∧ ¬ 0 < π * G - a) ↔ π * G ≤ a :=
-  ⟨fun h => by linarith [not_lt.1 h.2], fun h => ⟨trivial, not_lt.2 (by linarith)⟩⟩
+theorem C85_4_fix_of_worth {π G a : ℝ} (ha : 0 ≤ a) (h : 0 < π * G - a) : C85_4_fix π G a := by
+  have h' := (Regulation.petition_worth_iff π G a).1 h
+  exact ⟨h'.le, lt_of_le_of_lt ha h'⟩
+
+theorem C85_4_fix_eq {π G a : ℝ} (he : a = π * G) (hp : 0 < π * G) :
+    C85_4_fix π G a ∧ ¬ 0 < π * G - a :=
+  ⟨⟨he.le, hp⟩, by rw [he, sub_self]; exact lt_irrefl 0⟩
+
+theorem C85_4_gap (π G a : ℝ) : (C85_4 π G a ∧ ¬ C85_4_fix π G a) ↔ (π * G < a ∨ π * G ≤ 0) := by
+  unfold C85_4 C85_4_fix
+  constructor
+  · rintro ⟨-, h⟩
+    by_contra hn
+    obtain ⟨h1, h2⟩ := not_or.1 hn
+    exact h ⟨not_lt.1 h1, not_le.1 h2⟩
+  · intro h
+    refine ⟨trivial, fun ⟨h1, h2⟩ => ?_⟩
+    rcases h with h | h <;> linarith
 
 end A85
 
 section A86
 
-def C86_3 (_R _qb _F : ℝ) : Prop := True
+def C86_3_before (_R _qb _F : ℝ) : Prop := True
 
-def C86_3_fix (R qb F : ℝ) : Prop := qb * F < R
+def C86_3 (R qb F : ℝ) : Prop := qb * F < R
 
-theorem C86_3_fix_iff (R qb F : ℝ) : C86_3_fix R qb F ↔ 0 < R - qb * F :=
+theorem C86_3_iff (R qb F : ℝ) : C86_3 R qb F ↔ 0 < R - qb * F :=
   (Transitions.oneOff_better_iff R qb F).symm
 
-theorem C86_3_gap (R qb F : ℝ) : (C86_3 R qb F ∧ ¬ 0 < R - qb * F) ↔ R ≤ qb * F :=
+theorem C86_3_before_gap (R qb F : ℝ) : (C86_3_before R qb F ∧ ¬ 0 < R - qb * F) ↔ R ≤ qb * F :=
   ⟨fun h => by linarith [not_lt.1 h.2], fun h => ⟨trivial, not_lt.2 (by linarith)⟩⟩
 
 end A86
 
 section A88
 
-def C88_3 (q H c : ℝ) : Prop := q * H ≤ c
+def C88_3_before (q H c : ℝ) : Prop := q * H ≤ c
 
-def C88_3_fix (q H c : ℝ) : Prop := q * H < c
+def C88_3 (q H c : ℝ) : Prop := q * H < c
 
-theorem C88_3_fix_iff {w q H c : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hH : 0 < H) :
-    C88_3_fix q H c ↔
+theorem C88_3_iff {w q H c : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hH : 0 < H) :
+    C88_3 q H c ↔
       ¬ ∀ φ : ℝ → ℝ, Chooser φ → VeilRanked.valFines φ w q H ≤ VeilRanked.valConf φ w c := by
-  unfold C88_3_fix
+  unfold C88_3
   rw [ChoicesSettled.threshold_iff hq0 hq1 hH, div_le_iff₀ hH, not_le]
 
-theorem C88_3_gap {w q H c : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hH : 0 < H) :
-    (C88_3 q H c ∧ ∀ φ : ℝ → ℝ, Chooser φ → VeilRanked.valFines φ w q H ≤ VeilRanked.valConf φ w c) ↔
+theorem C88_3_before_gap {w q H c : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hH : 0 < H) :
+    (C88_3_before q H c ∧ ∀ φ : ℝ → ℝ, Chooser φ → VeilRanked.valFines φ w q H ≤ VeilRanked.valConf φ w c) ↔
       q * H = c := by
-  unfold C88_3
+  unfold C88_3_before
   rw [ChoicesSettled.threshold_iff hq0 hq1 hH, div_le_iff₀ hH]
   constructor
   · rintro ⟨h1, h2⟩; linarith
   · intro h; exact ⟨h.le, by linarith⟩
 
-def C88_4 (D : ℝ) : Prop := 0 < D
+def C88_4_before (D : ℝ) : Prop := 0 < D
 
-def C88_4_fix (θ g D : ℝ) : Prop := (1 - θ) * g < D
+def C88_4 (θ g D : ℝ) : Prop := (1 - θ) * g < D
 
-theorem C88_4_fix_iff (θ g D : ℝ) : C88_4_fix θ g D ↔ Regulation.interimLoss θ g < D := Iff.rfl
+theorem C88_4_iff (θ g D : ℝ) : C88_4 θ g D ↔ Regulation.interimLoss θ g < D := Iff.rfl
 
-theorem C88_4_gap (θ g D : ℝ) :
-    (C88_4 D ∧ ¬ Regulation.interimLoss θ g < D) ↔ 0 < D ∧ D ≤ (1 - θ) * g := by
-  unfold C88_4 Regulation.interimLoss
+theorem C88_4_before_gap (θ g D : ℝ) :
+    (C88_4_before D ∧ ¬ Regulation.interimLoss θ g < D) ↔ 0 < D ∧ D ≤ (1 - θ) * g := by
+  unfold C88_4_before Regulation.interimLoss
   rw [not_lt]
 
 def C88_6 (K cr er cs es H n : ℝ) : Prop := K ≤ n * ((cs + es * H) - (cr + er * H))
@@ -183,23 +208,23 @@ end A88
 
 section A89
 
-def C89_1 (c e r E : ℝ) : Prop := c / (e * r) < E
+def C89_1_before (c e r E : ℝ) : Prop := c / (e * r) < E
 
-def C89_1_fix (c e r E : ℝ) : Prop := c / (e * r) ≤ E
+def C89_1 (c e r E : ℝ) : Prop := c / (e * r) ≤ E
 
-theorem C89_1_fix_iff {w c e r E : ℝ} (her : 0 < e * r) (her1 : e * r ≤ 1) (hE : 0 < E) :
-    C89_1_fix c e r E ↔
+theorem C89_1_iff {w c e r E : ℝ} (her : 0 < e * r) (her1 : e * r ≤ 1) (hE : 0 < E) :
+    C89_1 c e r E ↔
       ∀ φ : ℝ → ℝ, Chooser φ → VeilRanked.valFines φ w (e * r) E ≤ VeilRanked.valConf φ w c := by
-  unfold C89_1_fix
+  unfold C89_1
   rw [ChoicesSettled.threshold_iff her.le her1 hE, div_le_iff₀ hE, div_le_iff₀ her]
   constructor <;> intro h <;> linarith
 
-theorem C89_1_gap {w c e r E : ℝ} (her : 0 < e * r) (her1 : e * r ≤ 1) (hE : 0 < E) :
-    (¬ C89_1 c e r E ∧
+theorem C89_1_before_gap {w c e r E : ℝ} (her : 0 < e * r) (her1 : e * r ≤ 1) (hE : 0 < E) :
+    (¬ C89_1_before c e r E ∧
       ∀ φ : ℝ → ℝ, Chooser φ → VeilRanked.valFines φ w (e * r) E ≤ VeilRanked.valConf φ w c) ↔
       E = c / (e * r) := by
-  rw [← C89_1_fix_iff her her1 hE]
-  unfold C89_1 C89_1_fix
+  rw [← C89_1_iff her her1 hE]
+  unfold C89_1_before C89_1
   constructor
   · rintro ⟨h1, h2⟩; exact le_antisymm (not_lt.1 h1) h2
   · intro h; exact ⟨not_lt.2 h.le, h.ge⟩

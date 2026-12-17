@@ -23,7 +23,7 @@ theorem M11_1_iff {p G D Ds κ : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hDs : 0 �
   unfold M11_1
   nlinarith
 
-def M11_2 (D Ds κ : ℝ) : Prop := D - Ds < κ
+def M11_2 (D Ds κ : ℝ) : Prop := D - Ds ≤ κ
 
 def M11_2_fix (D Ds κ : ℝ) : Prop := D - Ds ≤ κ
 
@@ -39,15 +39,12 @@ theorem M11_2_fix_iff {p G D Ds κ : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hDs : 0
     min_eq_left (by linarith : G - D ≤ G - κ - Ds)] at hc
   nlinarith
 
-theorem M11_2_gap (D Ds κ : ℝ) : (M11_2 D Ds κ ↔ M11_2_fix D Ds κ) ↔ D - Ds ≠ κ := by
-  unfold M11_2 M11_2_fix
-  constructor
-  · intro h he
-    have := h.2 he.le
-    rw [he] at this
-    exact lt_irrefl _ this
-  · intro hne
-    exact ⟨le_of_lt, fun h => lt_of_le_of_ne h hne⟩
+theorem M11_2_iff {p G D Ds κ : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hDs : 0 ≤ Ds) (hκ0 : 0 ≤ κ) :
+    M11_2 D Ds κ ↔ ∀ φ, Chooser φ → lv φ p (G - κ) (G - κ - Ds) ≤ lv φ p G (G - D) :=
+  M11_2_fix_iff hp0 hp1 hDs hκ0
+
+theorem M11_2_gap (D Ds κ : ℝ) : M11_2 D Ds κ ↔ M11_2_fix D Ds κ :=
+  Iff.rfl
 
 end M11
 

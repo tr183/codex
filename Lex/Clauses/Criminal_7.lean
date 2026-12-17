@@ -23,7 +23,16 @@ section R42
 
 open JointCrimeCourts
 
-def R42_2 (v π c F : ℝ) : Prop := F = v * (1 - π) / π / c
+def R42_2_before (v π c F : ℝ) : Prop := F = v * (1 - π) / π / c
+
+def R42_2 (v π π₀ c F : ℝ) : Prop := F = v * (1 - π) / (π - π₀) / c
+
+theorem R42_2_iff {v π π₀ : ℝ} (hp : π₀ < π) (F : ℝ) :
+    R42_2 v π π₀ 1 F ↔ IsLeast {F' | DeterredConf v π π₀ F'} F := by
+  have e : {F' | DeterredConf v π π₀ F'} = Set.Ici ((1 - π) * v / (π - π₀)) := by
+    ext F'; simp [least_conf_iff hp]
+  rw [e, R42_2, div_one, show v * (1 - π) = (1 - π) * v by ring]
+  exact ⟨fun h => h ▸ isLeast_Ici, fun h => (isLeast_Ici.unique h).symm⟩
 
 def R42_2_fix (v π π₀ c F : ℝ) : Prop := F = v * (1 - π) / (π - π₀) / c
 
@@ -35,8 +44,8 @@ theorem R42_2_fix_iff {v π π₀ : ℝ} (hp : π₀ < π) (F : ℝ) :
   exact ⟨fun h => h ▸ isLeast_Ici, fun h => (isLeast_Ici.unique h).symm⟩
 
 theorem R42_2_gap {v π π₀ : ℝ} (hv : 0 < v) (hε : 0 < π₀) (hp : π₀ < π) (hp1 : π < 1) {F : ℝ}
-    (h : R42_2 v π 1 F) : ¬ DeterredConf v π π₀ F := by
-  rw [R42_2, div_one, show v * (1 - π) = (1 - π) * v by ring] at h
+    (h : R42_2_before v π 1 F) : ¬ DeterredConf v π π₀ F := by
+  rw [R42_2_before, div_one, show v * (1 - π) = (1 - π) * v by ring] at h
   rw [h]; exact separate_conf_underdeters hv hε hp hp1
 
 end R42

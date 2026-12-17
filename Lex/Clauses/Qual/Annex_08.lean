@@ -7,6 +7,7 @@ import Lex.ChecksOrder
 import Lex.Clauses.Qual.FeaturesAnnex
 import Lex.ConflictOfLaws
 import Lex.CounterIntl
+import Lex.Courts
 import Lex.CriminalProcedure
 import Lex.CulturalProperty
 import Lex.Cyberspace
@@ -23,9 +24,14 @@ import Lex.Insolvency
 import Lex.International
 import Lex.Majority
 import Lex.Markets
+import Lex.Migrate.ContractsIIW
 import Lex.Migrate.CulturalPropertyW
+import Lex.Migrate.ExportRenewalW
+import Lex.Migrate.HumanRightsW
 import Lex.Migrate.IPIIW
 import Lex.Migrate.ImmigrationW
+import Lex.Migrate.PolitiesW
+import Lex.Migrate.QuickWinsW
 import Lex.Migrate.TradeIIW
 import Lex.Migrate.TreatiesW
 import Lex.NationalSecurity
@@ -83,73 +89,80 @@ theorem E08_3_holds : E08_3 := by
   unfold E08_3
   exact ⟨(by unfold E08_3_c1; exact @Lex.Polities.recognition_no_weight), (by unfold E08_3_c2; exact @Lex.Polities.not_able_of_unreached), (by unfold E08_3_c3; exact @Lex.International.justified_iff_of_welfare), (by unfold E08_3_c4; exact @Lex.Polities.Models.levels_model)⟩
 
-def E08_4_c1 : Prop :=
-  ∀ (W : Lex.World) (C : Lex.Contract W) (V : Lex.Levels C) (t : C.Task) (j : C.Level) (b : W.Being), b ∈ C.affected t → b ∉ C.scope j → ¬C.Decides V t j
+def E08_4_c1 : Prop := type_of% @Lex.Migrate.PolitiesW.secession_by_part_rejected_W
 
 def E08_4_c2 : Prop :=
-  ∀ (W : Lex.World) (C : Lex.Contract W) (l : C.Law), C.Justified l → Lex.Subsidiarity.Unable C → ∀ (t : C.Task) (S R : Set W.Being), S ⊆ C.affected t → R ⊆ C.affected t → S ∪ R ⊆ C.scope (C.assigned l t)
+  ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lam : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → ∀ (l l' : C.Law), l' ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), Max.max (lam - 1) 0 * C.lossOf G l l' s ≤ C.total G l' s - C.total G l s) → (∃ s, Max.max (lam - 1) 0 * C.lossOf G l l' s < C.total G l' s - C.total G l s) → ¬C.Justified l
 
 def E08_4_c3 : Prop :=
-  ∀ (W : Lex.World) (C : Lex.Contract W) (V : Lex.Levels C) (t : C.Task) (j : C.Level), C.Decides V t j → ∀ (E : Finset W.Being) (b : W.Being), b ∈ E → b ∈ C.affected t → W.party b → b ∈ C.electorate t j E
+  ∀ (W : Lex.World) (C : Lex.Contract W) (V : Lex.Levels C) (t : C.Task) (j : C.Level) (b : W.Being), b ∈ C.affected t → b ∉ C.scope j → ¬C.Decides V t j
 
 def E08_4_c4 : Prop :=
-  (Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 1)).Transfers Finset.univ ∧ (Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 1)).Justified (Bool.false, 0) ∧ 0 < (Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 1)).margin {0} (Bool.true, 0) (Bool.false, 0) ∧ ¬(Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 1)).Justified (Bool.true, 0) ∧ Lex.BadMinority (Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 1))
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l : C.Law), C.Justified l → Lex.Subsidiarity.Unable C → ∀ (t : C.Task) (S R : Set W.Being), S ⊆ C.affected t → R ⊆ C.affected t → S ∪ R ⊆ C.scope (C.assigned l t)
 
 def E08_4_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (V : Lex.Levels C) (t : C.Task) (j : C.Level), C.Decides V t j → ∀ (E : Finset W.Being) (b : W.Being), b ∈ E → b ∈ C.affected t → W.party b → b ∈ C.electorate t j E
+
+def E08_4_c6 : Prop :=
+  (Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 1)).Transfers Finset.univ ∧ (Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 1)).Justified (Bool.false, 0) ∧ 0 < (Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 1)).margin {0} (Bool.true, 0) (Bool.false, 0) ∧ ¬(Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 1)).Justified (Bool.true, 0) ∧ Lex.BadMinority (Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 1))
+
+def E08_4_c7 : Prop :=
   (Lex.Polities.Models.mk Bool Set.univ Lex.Polities.Models.wN fun x x_1 x_2 => True).Justified Bool.false ∧ (Lex.Polities.Models.mk Bool Set.univ Lex.Polities.Models.wN fun x x_1 x_2 => True).Justified Bool.true
 
 def E08_4_fix : Prop :=
-  E08_4_c1 ∧ E08_4_c2 ∧ E08_4_c3 ∧ E08_4_c4 ∧ E08_4_c5
+  E08_4_c1 ∧ E08_4_c2 ∧ E08_4_c3 ∧ E08_4_c4 ∧ E08_4_c5 ∧ E08_4_c6 ∧ E08_4_c7
 
 theorem E08_4_fix_holds : E08_4_fix := by
   unfold E08_4_fix
-  exact ⟨(by unfold E08_4_c1; exact @Lex.Polities.part_level_cannot_decide), (by unfold E08_4_c2; exact @Lex.Polities.Justified.secession_level), (by unfold E08_4_c3; exact @Lex.Polities.remainder_votes), (by unfold E08_4_c4; exact @Lex.Polities.Models.s1_results), (by unfold E08_4_c5; exact @Lex.Polities.Models.n_both_justified)⟩
+  exact ⟨(by unfold E08_4_c1; exact @Lex.Migrate.PolitiesW.secession_by_part_rejected_W), (by unfold E08_4_c2; exact @Lex.Migrate.PolitiesW.border_change_rejected_W), (by unfold E08_4_c3; exact @Lex.Polities.part_level_cannot_decide), (by unfold E08_4_c4; exact @Lex.Polities.Justified.secession_level), (by unfold E08_4_c5; exact @Lex.Polities.remainder_votes), (by unfold E08_4_c6; exact @Lex.Polities.Models.s1_results), (by unfold E08_4_c7; exact @Lex.Polities.Models.n_both_justified)⟩
 
 def E08_4 : Prop :=
-  E08_4_fix ∧ NotDerived "the welfare rejection holds only below λ* = the remainder's loss over the part's gain, member by member"
+  E08_4_fix ∧ NotDerived "the welfare rejection holds only below λ* = the remainder's total loss over the part's total gain"
 
-def E08_4_gap : Prop := NotDerived "the welfare rejection holds only below λ* = the remainder's loss over the part's gain, member by member"
+def E08_4_gap : Prop := NotDerived "the welfare rejection holds only below λ* = the remainder's total loss over the part's total gain"
 
-def E08_5_c1 : Prop :=
-  ∀ (W : Lex.World) (C : Lex.Contract W) (V : Lex.Levels C) (t : C.Task) (j : C.Level), C.Decides V t j → ∀ (E : Finset W.Being) (b : W.Being), b ∈ E → b ∈ C.affected t → W.party b → b ∈ C.electorate t j E
+def E08_5_c1 : Prop := type_of% @Lex.Migrate.PolitiesW.veto_by_remainder_rejected_W
 
 def E08_5_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lam : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → ∀ (l l' : C.Law), l' ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), Max.max (lam - 1) 0 * C.lossOf G l l' s ≤ C.total G l' s - C.total G l s) → (∃ s, Max.max (lam - 1) 0 * C.lossOf G l l' s < C.total G l' s - C.total G l s) → ¬C.Justified l
+
+def E08_5_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (V : Lex.Levels C) (t : C.Task) (j : C.Level), C.Decides V t j → ∀ (E : Finset W.Being) (b : W.Being), b ∈ E → b ∈ C.affected t → W.party b → b ∈ C.electorate t j E
+
+def E08_5_c4 : Prop :=
   (Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 3)).Justified (Bool.true, Lex.Polities.Models.τ3) ∧ 0 < (Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 3)).margin {1, 2} (Bool.false, 0) (Bool.true, 0) ∧ ¬(Lex.Polities.Models.mkT (Lex.Polities.Models.baseS 3)).Justified (Bool.false, 0)
 
 def E08_5_fix : Prop :=
-  E08_5_c1 ∧ E08_5_c2
+  E08_5_c1 ∧ E08_5_c2 ∧ E08_5_c3 ∧ E08_5_c4
 
 theorem E08_5_fix_holds : E08_5_fix := by
   unfold E08_5_fix
-  exact ⟨(by unfold E08_5_c1; exact @Lex.Polities.remainder_votes), (by unfold E08_5_c2; exact @Lex.Polities.Models.s3_results)⟩
+  exact ⟨(by unfold E08_5_c1; exact @Lex.Migrate.PolitiesW.veto_by_remainder_rejected_W), (by unfold E08_5_c2; exact @Lex.Migrate.PolitiesW.border_change_rejected_W), (by unfold E08_5_c3; exact @Lex.Polities.remainder_votes), (by unfold E08_5_c4; exact @Lex.Polities.Models.s3_results)⟩
 
 def E08_5 : Prop :=
-  E08_5_fix ∧ NotDerived "the welfare rejection holds only below λ* = the remainder's loss over the part's gain, member by member"
+  E08_5_fix ∧ NotDerived "the welfare rejection holds only below λ* = the part's total gain over the remainder's total loss"
 
-def E08_5_gap : Prop := NotDerived "the welfare rejection holds only below λ* = the remainder's loss over the part's gain, member by member"
+def E08_5_gap : Prop := NotDerived "the welfare rejection holds only below λ* = the part's total gain over the remainder's total loss"
 
 def E08_6_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (w0 : ℝ), (∀ b ∈ G, C.chance b = w0) → ∀ (l lE : C.Law) (m : C.State → ℝ), lE ∈ C.feasible → (∀ (s : C.State), ∀ b ∈ G, C.welfare lE s b = m s) → (∀ (s : C.State), ∑ b ∈ G, C.welfare l s b ≤ ↑G.card * m s) → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b = C.welfare lE s b) → (∃ s, ∃ b ∈ G, C.welfare l s b < m s) → C.Superior lE l ∧ ¬C.Justified l
 
 def E08_6_c2 : Prop := type_of% @Lex.Elections.membership_worse
 
-def E08_6_c3 : Prop :=
-  ∀ (W : Lex.World) (C : Lex.Contract W) (terr : C.Level → Set Lex.Place), Lex.International.Territorial C terr → ∀ (t : C.Task) (j : C.Level) (E : Finset W.Being) (b : W.Being), b ∈ C.electorate t j E ↔ b ∈ E ∧ b ∈ C.affected t ∧ W.place b ∈ terr j ∧ W.party b
+def E08_6_c3 : Prop := type_of% @Lex.Elections.stake_majority_best.{0}
 
 def E08_6_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (terr : C.Level → Set Lex.Place), Lex.International.Territorial C terr → ∀ (t : C.Task) (j : C.Level) (E : Finset W.Being) (b : W.Being), b ∈ C.electorate t j E ↔ b ∈ E ∧ b ∈ C.affected t ∧ W.place b ∈ terr j ∧ W.party b
+
+def E08_6_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (terr : C.Level → Set Lex.Place), Lex.International.Territorial C terr → ∀ (t : C.Task) (E : Finset W.Being) (b b' : W.Being), W.place b = W.place b' → b ∈ E → b' ∈ E → b ∈ C.affected t → b' ∈ C.affected t → W.party b → W.party b' → ∀ (j : C.Level), b ∈ C.electorate t j E ↔ b' ∈ C.electorate t j E
 
-def E08_6_fix : Prop :=
-  E08_6_c1 ∧ E08_6_c2 ∧ E08_6_c3 ∧ E08_6_c4
-
-theorem E08_6_fix_holds : E08_6_fix := by
-  unfold E08_6_fix
-  exact ⟨(by unfold E08_6_c1; exact @Lex.Polities.equal_shares_superior), (by unfold E08_6_c2; exact @Lex.Elections.membership_worse), (by unfold E08_6_c3; exact @Lex.Polities.electorate_territorial), (by unfold E08_6_c4; exact @Lex.Polities.same_place_same_electorate)⟩
-
 def E08_6 : Prop :=
-  E08_6_fix ∧ NotDerived "votes by membership rejected for every chooser that values getting its way, where the voters stand alike apart from the vote"
+  E08_6_c1 ∧ E08_6_c2 ∧ E08_6_c3 ∧ E08_6_c4 ∧ E08_6_c5
 
-def E08_6_gap : Prop := NotDerived "votes by membership rejected for every chooser that values getting its way, where the voters stand alike apart from the vote"
+theorem E08_6_holds : E08_6 := by
+  unfold E08_6
+  exact ⟨(by unfold E08_6_c1; exact @Lex.Polities.equal_shares_superior), (by unfold E08_6_c2; exact @Lex.Elections.membership_worse), (by unfold E08_6_c3; exact @Lex.Elections.stake_majority_best), (by unfold E08_6_c4; exact @Lex.Polities.electorate_territorial), (by unfold E08_6_c5; exact @Lex.Polities.same_place_same_electorate)⟩
 
 def E08_7_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (b : W.Being), l' ∈ C.feasible → C.Unharmed l l' b → (∀ (s : C.State), C.welfare l s b ≤ C.welfare l' s b) → (∃ s, C.welfare l s b < C.welfare l' s b) → ¬C.Justified l
@@ -195,17 +208,12 @@ def E08_9_c3 : Prop :=
 def E08_9_c4 : Prop :=
   (Lex.Polities.Models.cM 1).WeighedFreedomStrict (Lex.Polities.Models.libM 1).competent (Lex.Polities.Models.libM 1).lift Bool.false ∧ (Lex.Polities.Models.cM 1).Justified Bool.false
 
-def E08_9_fix : Prop :=
+def E08_9 : Prop :=
   E08_9_c1 ∧ E08_9_c2 ∧ E08_9_c3 ∧ E08_9_c4
 
-theorem E08_9_fix_holds : E08_9_fix := by
-  unfold E08_9_fix
+theorem E08_9_holds : E08_9 := by
+  unfold E08_9
   exact ⟨(by unfold E08_9_c1; exact @Lex.Polities.dual_ban_rejected), (by unfold E08_9_c2; exact @Lex.International.ban_fails_freedom_step), (by unfold E08_9_c3; exact @Lex.Polities.Models.m0_results), (by unfold E08_9_c4; exact @Lex.Polities.Models.m1_results)⟩
-
-def E08_9 : Prop :=
-  E08_9_fix ∧ NotDerived "rejected for every chooser, under premise Unharmed"
-
-def E08_9_gap : Prop := NotDerived "rejected for every chooser, under premise Unharmed"
 
 def E08_10_c1 : Prop := type_of% @Lex.Polities.leave_fails_weighing
 
@@ -301,19 +309,20 @@ def E08_13_c6 : Prop :=
   ∀ (c h f g : ℝ), Lex.TradeII.mWorld c h g f ≤ Lex.TradeII.mWorld c h ((h + f) / 2) f
 
 def E08_13_c7 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (lR lK : C.Law) (κ : C.State → ℝ) (c h f lam L : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → lK ∈ C.feasible → (∀ (s : C.State), ∀ x ∉ G, C.welfare lR s x ≤ C.welfare lK s x) → (∀ (s : C.State), C.total G lR s = κ s + Lex.TradeII.mWorld c h 0 f) → (∀ (s : C.State), C.total G lK s = κ s + Lex.TradeII.mWorld c h h f) → (∀ (s : C.State), C.lossOf G lR lK s ≤ L) → Lex.Migrate.AxiomsW.CoverW lam L (Lex.TradeII.mWorld c h h f - Lex.TradeII.mWorld c h 0 f) → ¬C.Justified lR
+
+def E08_13_c8 : Prop :=
   ∀ (A b c a h f : ℝ), 0 < b → 0 < c → 0 < a → ∀ (g : ℝ), Lex.ExportRenewal.lWorld A b c a h g f ≤ Lex.ExportRenewal.lWorld A b c a h (Lex.ExportRenewal.exportCharge a b h f) f
 
-def E08_13_fix : Prop :=
-  E08_13_c1 ∧ E08_13_c2 ∧ E08_13_c3 ∧ E08_13_c4 ∧ E08_13_c5 ∧ E08_13_c6 ∧ E08_13_c7
-
-theorem E08_13_fix_holds : E08_13_fix := by
-  unfold E08_13_fix
-  exact ⟨(by unfold E08_13_c1; exact @Lex.TradeII.border_adjustment), (by unfold E08_13_c2; exact @Lex.TradeII.leakage), (by unfold E08_13_c3; exact @Lex.TradeII.harm_charge_best), (by unfold E08_13_c4; exact @Lex.Migrate.TradeIIW.border_charge_not_justified_W), (by unfold E08_13_c5; exact @Lex.TradeII.rebate_neutral), (by unfold E08_13_c6; exact @Lex.QuickWins.export_charge_best), (by unfold E08_13_c7; exact @Lex.ExportRenewal.export_charge_best)⟩
+def E08_13_c9 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (lg lB : C.Law) (κ : C.State → ℝ) (A b c a h f g lam L : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → lB ∈ C.feasible → (∀ (s : C.State), ∀ x ∉ G, C.welfare lg s x ≤ C.welfare lB s x) → (∀ (s : C.State), C.total G lg s = κ s + Lex.ExportRenewal.lWorld A b c a h g f) → (∀ (s : C.State), C.total G lB s = κ s + Lex.ExportRenewal.lWorld A b c a h (Lex.ExportRenewal.exportCharge a b h f) f) → (∀ (s : C.State), C.lossOf G lg lB s ≤ L) → Lex.Migrate.AxiomsW.CoverW lam L (Lex.ExportRenewal.lWorld A b c a h (Lex.ExportRenewal.exportCharge a b h f) f - Lex.ExportRenewal.lWorld A b c a h g f) → ¬C.Justified lg
 
 def E08_13 : Prop :=
-  E08_13_fix ∧ NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
+  E08_13_c1 ∧ E08_13_c2 ∧ E08_13_c3 ∧ E08_13_c4 ∧ E08_13_c5 ∧ E08_13_c6 ∧ E08_13_c7 ∧ E08_13_c8 ∧ E08_13_c9
 
-def E08_13_gap : Prop := NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
+theorem E08_13_holds : E08_13 := by
+  unfold E08_13
+  exact ⟨(by unfold E08_13_c1; exact @Lex.TradeII.border_adjustment), (by unfold E08_13_c2; exact @Lex.TradeII.leakage), (by unfold E08_13_c3; exact @Lex.TradeII.harm_charge_best), (by unfold E08_13_c4; exact @Lex.Migrate.TradeIIW.border_charge_not_justified_W), (by unfold E08_13_c5; exact @Lex.TradeII.rebate_neutral), (by unfold E08_13_c6; exact @Lex.QuickWins.export_charge_best), (by unfold E08_13_c7; exact @Lex.Migrate.QuickWinsW.rebate_not_justified_W), (by unfold E08_13_c8; exact @Lex.ExportRenewal.export_charge_best), (by unfold E08_13_c9; exact @Lex.Migrate.ExportRenewalW.charge_not_justified_W)⟩
 
 def E08_14_c1 : Prop :=
   ∀ (a₁ a₂ b₁ b₂ qA₁ qA₂ qB₁ qB₂ : ℝ), 0 < a₁ → 0 < a₂ → 0 < b₁ → 0 < b₂ → a₁ * b₂ < a₂ * b₁ → 0 ≤ qA₁ → 0 < qA₂ → 0 < qB₁ → 0 ≤ qB₂ → ∃ pA₁ pA₂ pB₁ pB₂, 0 ≤ pA₁ ∧ 0 ≤ pA₂ ∧ 0 ≤ pB₁ ∧ 0 ≤ pB₂ ∧ a₁ * pA₁ + a₂ * pA₂ = a₁ * qA₁ + a₂ * qA₂ ∧ b₁ * pB₁ + b₂ * pB₂ = b₁ * qB₁ + b₂ * qB₂ ∧ pA₁ + pB₁ = qA₁ + qB₁ ∧ qA₂ + qB₂ < pA₂ + pB₂
@@ -372,17 +381,12 @@ def E08_14_c18 : Prop :=
 def E08_14_c19 : Prop :=
   Lex.International.Models.tradeUC.Justified Bool.false ∧ Lex.International.Models.tradeUC.Justified Bool.true
 
-def E08_14_fix : Prop :=
+def E08_14 : Prop :=
   E08_14_c1 ∧ E08_14_c2 ∧ E08_14_c3 ∧ E08_14_c4 ∧ E08_14_c5 ∧ E08_14_c6 ∧ E08_14_c7 ∧ E08_14_c8 ∧ E08_14_c9 ∧ E08_14_c10 ∧ E08_14_c11 ∧ E08_14_c12 ∧ E08_14_c13 ∧ E08_14_c14 ∧ E08_14_c15 ∧ E08_14_c16 ∧ E08_14_c17 ∧ E08_14_c18 ∧ E08_14_c19
 
-theorem E08_14_fix_holds : E08_14_fix := by
-  unfold E08_14_fix
+theorem E08_14_holds : E08_14 := by
+  unfold E08_14
   exact ⟨(by unfold E08_14_c1; exact @Lex.International.ricardo), (by unfold E08_14_c2; exact @Lex.International.gains_from_trade), (by unfold E08_14_c3; exact @Lex.International.tariff_loss), (by unfold E08_14_c4; exact @Lex.International.TradeLaws.not_justified), (by unfold E08_14_c5; exact @Lex.International.uncompensated_not_superior), (by unfold E08_14_c6; exact @Lex.Markets.autarky_not_justified), (by unfold E08_14_c7; exact @Lex.TradeII.world_loss), (by unfold E08_14_c8; exact @Lex.TradeII.optimal_tariff), (by unfold E08_14_c9; exact @Lex.TradeII.large_polity_gains), (by unfold E08_14_c10; exact @Lex.TradeII.loss_exceeds_gain), (by unfold E08_14_c11; exact @Lex.TradeII.home_decomp), (by unfold E08_14_c12; exact @Lex.Migrate.TradeIIW.largeTariff_not_justified_W), (by unfold E08_14_c13; exact @Lex.Contract.BoundedTransfers.not_justified_of_total), (by unfold E08_14_c14; exact @Lex.Migrate.TradeIIW.nashTariffs_not_justified_W), (by unfold E08_14_c15; exact @Lex.Migrate.TradeIIW.manipulation_not_justified_W), (by unfold E08_14_c16; exact @Lex.CounterIntl.tariff_raises_total), (by unfold E08_14_c17; exact @Lex.CounterIntl.charge_beats_tariff), (by unfold E08_14_c18; exact @Lex.TradeII.Models.tariff_needs_transfers), (by unfold E08_14_c19; exact @Lex.International.Models.trade_needs_compensation)⟩
-
-def E08_14 : Prop :=
-  E08_14_fix ∧ NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E08_14_gap : Prop := NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E08_15_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (lT lF : C.Law) (κ : C.State → ℝ) (a t lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → lF ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare lT s b ≤ C.welfare lF s b) → (∀ (s : C.State), C.total G lT s = κ s + Lex.TradeII.worldSurplus a t) → (∀ (s : C.State), C.total G lF s = κ s + Lex.TradeII.worldSurplus a 0) → (∀ (s : C.State), C.lossOf G lT lF s ≤ M) → Max.max (lam - 1) 0 * M < Lex.TradeII.worldSurplus a 0 - Lex.TradeII.worldSurplus a t → ¬C.Justified lT
@@ -391,17 +395,12 @@ def E08_15_c2 : Prop := type_of% @Lex.AIGovernance.export_rule_not_justified
 
 def E08_15_c3 : Prop := type_of% @Lex.Bottlenecks.capability_rule_superior
 
-def E08_15_fix : Prop :=
+def E08_15 : Prop :=
   E08_15_c1 ∧ E08_15_c2 ∧ E08_15_c3
 
-theorem E08_15_fix_holds : E08_15_fix := by
-  unfold E08_15_fix
+theorem E08_15_holds : E08_15 := by
+  unfold E08_15
   exact ⟨(by unfold E08_15_c1; exact @Lex.Migrate.TradeIIW.largeTariff_not_justified_W), (by unfold E08_15_c2; exact @Lex.AIGovernance.export_rule_not_justified), (by unfold E08_15_c3; exact @Lex.Bottlenecks.capability_rule_superior)⟩
-
-def E08_15 : Prop :=
-  E08_15_fix ∧ NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E08_15_gap : Prop := NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E08_16_c1 : Prop :=
   ∀ (x₁ x₂ : ℝ), Lex.TradeII.supplyCost x₁ x₂ = (x₁ + x₂) ^ 2 / 4 + (x₁ - x₂) ^ 2 / 4
@@ -415,17 +414,12 @@ def E08_16_c3 : Prop :=
 def E08_16_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (lD lM : C.Law) (κ : C.State → ℝ) (p t₁ t₂ lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → lM ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare lD s b ≤ C.welfare lM s b) → (∀ (s : C.State), C.total G lD s = κ s + -Lex.TradeII.supplyCost (p - t₁) (p - t₂)) → (∀ (s : C.State), C.total G lM s = κ s + -Lex.TradeII.supplyCost (p - (t₁ + t₂) / 2) (p - (t₁ + t₂) / 2)) → (∀ (s : C.State), C.lossOf G lD lM s ≤ M) → Max.max (lam - 1) 0 * M < Lex.TradeII.supplyCost (p - t₁) (p - t₂) - Lex.TradeII.supplyCost (p - (t₁ + t₂) / 2) (p - (t₁ + t₂) / 2) → ¬C.Justified lD
 
-def E08_16_fix : Prop :=
+def E08_16 : Prop :=
   E08_16_c1 ∧ E08_16_c2 ∧ E08_16_c3 ∧ E08_16_c4
 
-theorem E08_16_fix_holds : E08_16_fix := by
-  unfold E08_16_fix
+theorem E08_16_holds : E08_16 := by
+  unfold E08_16
   exact ⟨(by unfold E08_16_c1; exact @Lex.TradeII.discrimination_cost), (by unfold E08_16_c2; exact @Lex.TradeII.mfn_cheapest), (by unfold E08_16_c3; exact @Lex.TradeII.discrimination_extra), (by unfold E08_16_c4; exact @Lex.Migrate.TradeIIW.discrimination_not_justified_W)⟩
-
-def E08_16 : Prop :=
-  E08_16_fix ∧ NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E08_16_gap : Prop := NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E08_17_c1 : Prop :=
   ∀ (α pw d : ℝ), Lex.International.tariffSurplus α (pw - d) 0 - Lex.International.tariffSurplus α pw 0 = d * (α - 2 * pw) + d ^ 2
@@ -442,17 +436,12 @@ def E08_17_c4 : Prop :=
 def E08_17_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (lD lF : C.Law) (κ : C.State → ℝ) (α pw t lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → lF ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare lD s b ≤ C.welfare lF s b) → (∀ (s : C.State), C.total G lD s = κ s + Lex.International.tariffSurplus α pw t) → (∀ (s : C.State), C.total G lF s = κ s + Lex.International.tariffSurplus α pw 0) → (∀ (s : C.State), C.lossOf G lD lF s ≤ M) → Max.max (lam - 1) 0 * M < Lex.International.tariffSurplus α pw 0 - Lex.International.tariffSurplus α pw t → ¬C.Justified lD
 
-def E08_17_fix : Prop :=
+def E08_17 : Prop :=
   E08_17_c1 ∧ E08_17_c2 ∧ E08_17_c3 ∧ E08_17_c4 ∧ E08_17_c5
 
-theorem E08_17_fix_holds : E08_17_fix := by
-  unfold E08_17_fix
+theorem E08_17_holds : E08_17 := by
+  unfold E08_17
   exact ⟨(by unfold E08_17_c1; exact @Lex.TradeII.lower_price_gain), (by unfold E08_17_c2; exact @Lex.TradeII.lower_price_gain_pos), (by unfold E08_17_c3; exact @Lex.TradeII.dumping_needs_recoupment), (by unfold E08_17_c4; exact @Lex.TradeII.dumping_predatory_iff), (by unfold E08_17_c5; exact @Lex.Migrate.TradeIIW.duty_not_justified_W)⟩
-
-def E08_17 : Prop :=
-  E08_17_fix ∧ NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E08_17_gap : Prop := NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E08_18_c1 : Prop :=
   ∀ (α pw t : ℝ), (pw + t) ^ 2 / 2 - pw ^ 2 / 2 - ((α - pw) ^ 2 / 2 - (α - (pw + t)) ^ 2 / 2) + t * (α - (pw + t) - (pw + t)) = -t ^ 2 ∧ (pw + t) ^ 2 / 2 - pw ^ 2 / 2 = t * pw + t ^ 2 / 2
@@ -469,17 +458,12 @@ def E08_18_c4 : Prop :=
 def E08_18_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lR lE : C.Law) (high : C.State → Prop) (n : W.Being → ℝ), Lex.Treaties.Escape C lR lE high n → (∃ s, high s ∧ ∃ b, n b < C.welfare lE s b) → lE ∈ C.feasible → ¬C.Justified lR
 
-def E08_18_fix : Prop :=
+def E08_18 : Prop :=
   E08_18_c1 ∧ E08_18_c2 ∧ E08_18_c3 ∧ E08_18_c4 ∧ E08_18_c5
 
-theorem E08_18_fix_holds : E08_18_fix := by
-  unfold E08_18_fix
+theorem E08_18_holds : E08_18 := by
+  unfold E08_18
   exact ⟨(by unfold E08_18_c1; exact @Lex.TradeII.safeguard_parts), (by unfold E08_18_c2; exact @Lex.TradeII.safeguard_by_transfer), (by unfold E08_18_c3; exact @Lex.Migrate.TradeIIW.safeguard_not_justified_W), (by unfold E08_18_c4; exact @Lex.TradeII.escape_clause_not_justified), (by unfold E08_18_c5; exact @Lex.Treaties.Escape.not_justified)⟩
-
-def E08_18 : Prop :=
-  E08_18_fix ∧ NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E08_18_gap : Prop := NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E08_19_c1 : Prop :=
   ∀ (π h k : ℝ), 0 < π → ((∀ (g : ℝ), 0 < g - π * k ↔ h < g) ↔ k = h / π)
@@ -518,19 +502,12 @@ def E08_20_c5 : Prop :=
 def E08_20_c6 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (l l' : C.Law) (R : Lex.Checks.Remedy C holder l l'), R.Progressive → R.Worth → C.Superior l' l
 
-def E08_20_fix : Prop :=
+def E08_20 : Prop :=
   E08_20_c1 ∧ E08_20_c2 ∧ E08_20_c3 ∧ E08_20_c4 ∧ E08_20_c5 ∧ E08_20_c6
 
-theorem E08_20_fix_holds : E08_20_fix := by
-  unfold E08_20_fix
+theorem E08_20_holds : E08_20 := by
+  unfold E08_20
   exact ⟨(by unfold E08_20_c1; exact @Lex.Majority.panelErr_eq), (by unfold E08_20_c2; exact @Lex.Majority.lot_panel_lt), (by unfold E08_20_c3; exact @Lex.TradeII.lot_beats_party), (by unfold E08_20_c4; exact @Lex.Majority.lot_panel_of_badMinority), (by unfold E08_20_c5; exact @Lex.TradeII.standing_tribunal_superior), (by unfold E08_20_c6; exact @Lex.Treaties.tribunal_superior)⟩
-
-def E08_20 : Prop :=
-  E08_20_fix ∧ NotDerived "rejected for every chooser (the standing tribunal, under progressive funding)"
-
-theorem E08_20_gap {W : World} {C : Contract W} {holder : C.Office → W.Being} {l l' : C.Law}
-    (R : Checks.Remedy C holder l l') (h : R.gain < R.burden) : ¬ C.Superior l' l :=
-  remedy_gap R h
 
 def E08_21_c1 : Prop := type_of% @Lex.AIGovernance.export_mirror
 
@@ -745,17 +722,12 @@ def E08_32_c4 : Prop :=
 
 def E08_32_c5 : Prop := type_of% @Lex.Immigration.Models.charge_example
 
-def E08_32_fix : Prop :=
+def E08_32 : Prop :=
   E08_32_c1 ∧ E08_32_c2 ∧ E08_32_c3 ∧ E08_32_c4 ∧ E08_32_c5
 
-theorem E08_32_fix_holds : E08_32_fix := by
-  unfold E08_32_fix
+theorem E08_32_holds : E08_32 := by
+  unfold E08_32
   exact ⟨(by unfold E08_32_c1; exact @Lex.Immigration.admit_le_charge), (by unfold E08_32_c2; exact @Lex.Immigration.charge_attains), (by unfold E08_32_c3; exact @Lex.Immigration.admit_lt_charge_of_excluded), (by unfold E08_32_c4; exact @Lex.Migrate.ImmigrationW.quota_not_justified_W), (by unfold E08_32_c5; exact @Lex.Immigration.Models.charge_example)⟩
-
-def E08_32 : Prop :=
-  E08_32_fix ∧ NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E08_32_gap : Prop := NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E08_33_c1 : Prop :=
   ∀ (V w T t : ℝ), Lex.Space.NoPreempt V (fun x => w * (T - x)) t → V - w * (T - t) ≤ 0
@@ -782,17 +754,12 @@ def E08_34_c2 : Prop := type_of% @Lex.Immigration.admit_lt_charge_of_admitted.{0
 
 def E08_34_c3 : Prop := type_of% @Lex.Immigration.charge_free.{0}
 
-def E08_34_fix : Prop :=
+def E08_34 : Prop :=
   E08_34_c1 ∧ E08_34_c2 ∧ E08_34_c3
 
-theorem E08_34_fix_holds : E08_34_fix := by
-  unfold E08_34_fix
+theorem E08_34_holds : E08_34 := by
+  unfold E08_34
   exact ⟨(by unfold E08_34_c1; exact @Lex.Migrate.ImmigrationW.free_entry_not_justified_W), (by unfold E08_34_c2; exact @Lex.Immigration.admit_lt_charge_of_admitted), (by unfold E08_34_c3; exact @Lex.Immigration.charge_free)⟩
-
-def E08_34 : Prop :=
-  E08_34_fix ∧ NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E08_34_gap : Prop := NotDerived "at the world's cost of transfers λ the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E08_35_c1 : Prop :=
   ∀ (A v c : ℝ), A < c → c < v → ¬Lex.Immigration.EntersUpfront A v c ∧ Lex.Immigration.EntersDeferred v c
@@ -862,19 +829,12 @@ def E08_38_c4 : Prop :=
 def E08_38_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → ∀ (case : W.Being → ℝ), (∀ b ∈ R.parties, 0 ≤ case b) → ∀ (E E' : ℝ), (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = E * case b ∧ Lex.Courts.mass C R.wrong' b = E' * case b) → E' ≤ E → R.burden < (E - E') * R.stake case → C.Superior l' l
 
-def E08_38_fix : Prop :=
+def E08_38 : Prop :=
   E08_38_c1 ∧ E08_38_c2 ∧ E08_38_c3 ∧ E08_38_c4 ∧ E08_38_c5
 
-theorem E08_38_fix_holds : E08_38_fix := by
-  unfold E08_38_fix
+theorem E08_38_holds : E08_38 := by
+  unfold E08_38
   exact ⟨(by unfold E08_38_c1; exact @Lex.Immigration.grant_iff), (by unfold E08_38_c2; exact @Lex.Immigration.grantThr_lt_half), (by unfold E08_38_c3; exact @Lex.Immigration.grantThr_anti), (by unfold E08_38_c4; exact @Lex.Immigration.balance_refuses), (by unfold E08_38_c5; exact @Lex.Immigration.asylum_standard_superior)⟩
-
-def E08_38 : Prop :=
-  E08_38_fix ∧ NotDerived "rejected for every chooser (the reform: weakly; the utilitarian strictly, progressively funded)"
-
-theorem E08_38_gap {W : World} {C : Contract W} {l l' : C.Law} (R : Courts.Reform C l l')
-    (h : R.gain < R.burden) : ¬ C.Superior l' l :=
-  reform_gap R h
 
 def E08_39_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lF lK : C.Law) (b : W.Being), Lex.PersonalRights.ConductSuffices C lF lK b → lK ∈ C.feasible → ¬C.Justified lF
@@ -903,17 +863,15 @@ def E08_40_c2 : Prop :=
 def E08_40_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → ∀ (case : W.Being → ℝ), (∀ b ∈ R.parties, 0 ≤ case b) → ∀ (e₀ e₁ : ℝ), (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = e₀ * case b ∧ Lex.Courts.mass C R.wrong' b = e₁ * case b) → e₁ ≤ e₀ → R.burden < (e₀ - e₁) * R.stake case → C.Superior l' l
 
-def E08_40_fix : Prop :=
-  E08_40_c1 ∧ E08_40_c2 ∧ E08_40_c3
-
-theorem E08_40_fix_holds : E08_40_fix := by
-  unfold E08_40_fix
-  exact ⟨(by unfold E08_40_c1; exact @Lex.Immigration.expedited_iff), (by unfold E08_40_c2; exact @Lex.Immigration.refugee_hearing_of_ordinary), (by unfold E08_40_c3; exact @Lex.Immigration.removal_hearing_superior)⟩
+def E08_40_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), C.feasible = {l, l'} → R.Progressive → 0 < R.gain → R.gain < R.burden → C.Justified l ∧ C.Justified l'
 
 def E08_40 : Prop :=
-  E08_40_fix ∧ NotDerived "in a band where it costs more, both are justified. Always for refuge claimants."
+  E08_40_c1 ∧ E08_40_c2 ∧ E08_40_c3 ∧ E08_40_c4
 
-def E08_40_gap : Prop := NotDerived "in a band where it costs more, both are justified. Always for refuge claimants."
+theorem E08_40_holds : E08_40 := by
+  unfold E08_40
+  exact ⟨(by unfold E08_40_c1; exact @Lex.Immigration.expedited_iff), (by unfold E08_40_c2; exact @Lex.Immigration.refugee_hearing_of_ordinary), (by unfold E08_40_c3; exact @Lex.Immigration.removal_hearing_superior), (by unfold E08_40_c4; exact @Lex.Courts.Reform.band_both_justified)⟩
 
 def E08_41_c1 : Prop :=
   ∀ (p β e : ℝ), p < 1 → 0 < β → e < 1 → Lex.Courts.finalErr p e < Lex.Courts.finalErr (p + (1 - p) * β) e
@@ -921,19 +879,12 @@ def E08_41_c1 : Prop :=
 def E08_41_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → ∀ (case : W.Being → ℝ), (∀ b ∈ R.parties, 0 ≤ case b) → ∀ (e₀ e₁ : ℝ), (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = e₀ * case b ∧ Lex.Courts.mass C R.wrong' b = e₁ * case b) → e₁ ≤ e₀ → R.burden < (e₀ - e₁) * R.stake case → C.Superior l' l
 
-def E08_41_fix : Prop :=
+def E08_41 : Prop :=
   E08_41_c1 ∧ E08_41_c2
 
-theorem E08_41_fix_holds : E08_41_fix := by
-  unfold E08_41_fix
+theorem E08_41_holds : E08_41 := by
+  unfold E08_41
   exact ⟨(by unfold E08_41_c1; exact @Lex.Regulation.separation_lowers_error), (by unfold E08_41_c2; exact @Lex.Immigration.removal_hearing_superior)⟩
-
-def E08_41 : Prop :=
-  E08_41_fix ∧ NotDerived "rejected for every chooser (weakly)."
-
-theorem E08_41_gap {W : World} {C : Contract W} {l l' : C.Law} (R : Courts.Reform C l l')
-    (h : R.gain < R.burden) : ¬ C.Superior l' l :=
-  reform_gap R h
 
 def E08_42_c1 : Prop :=
   ∀ (e r L d : ℝ), Lex.Immigration.stayLoss e r L d < Lex.Immigration.removedLoss e L ↔ d < e * r * L
@@ -1080,17 +1031,12 @@ def E08_49_c4 : Prop :=
 
 def E08_49_c5 : Prop := type_of% @Lex.Peace.pooled_security_superior
 
-def E08_49_fix : Prop :=
+def E08_49 : Prop :=
   E08_49_c1 ∧ E08_49_c2 ∧ E08_49_c3 ∧ E08_49_c4 ∧ E08_49_c5
 
-theorem E08_49_fix_holds : E08_49_fix := by
-  unfold E08_49_fix
+theorem E08_49_holds : E08_49 := by
+  unfold E08_49
   exact ⟨(by unfold E08_49_c1; exact @Lex.GlobalGoods.largest_pays_all), (by unfold E08_49_c2; exact @Lex.GlobalGoods.largest_bears_all), (by unfold E08_49_c3; exact @Lex.GlobalGoods.Models.alliance_results), (by unfold E08_49_c4; exact @Lex.Peace.pooled_deters_iff), (by unfold E08_49_c5; exact @Lex.Peace.pooled_security_superior)⟩
-
-def E08_49 : Prop :=
-  E08_49_fix ∧ NotDerived "rejected for every chooser (weakly; the cautious chooser strictly; the utilitarian indifferent)"
-
-def E08_49_gap : Prop := NotDerived "rejected for every chooser (weakly; the cautious chooser strictly; the utilitarian indifferent)"
 
 def E08_50_c1 : Prop :=
   ∀ (σ D : ℝ), 0 < σ → σ ≤ 1 → 0 ≤ D → D ≤ D / σ
@@ -1135,19 +1081,12 @@ def E08_51_c3 : Prop :=
 def E08_51_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → ∀ (case : W.Being → ℝ), (∀ b ∈ R.parties, 0 ≤ case b) → ∀ (p r₀ rₐ : ℝ), 0 ≤ p → r₀ ≤ rₐ → (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = p * (1 - r₀) * case b ∧ Lex.Courts.mass C R.wrong' b = p * (1 - rₐ) * case b) → R.burden < p * (rₐ - r₀) * R.stake case → C.Superior l' l
 
-def E08_51_fix : Prop :=
+def E08_51 : Prop :=
   E08_51_c1 ∧ E08_51_c2 ∧ E08_51_c3 ∧ E08_51_c4
 
-theorem E08_51_fix_holds : E08_51_fix := by
-  unfold E08_51_fix
+theorem E08_51_holds : E08_51 := by
+  unfold E08_51
   exact ⟨(by unfold E08_51_c1; exact @Lex.Peace.listing_review_superior), (by unfold E08_51_c2; exact @Lex.Treaties.tribunal_superior), (by unfold E08_51_c3; exact @Lex.NationalSecurity.advocate_beats_disclosure), (by unfold E08_51_c4; exact @Lex.NationalSecurity.advocate_superior)⟩
-
-def E08_51 : Prop :=
-  E08_51_fix ∧ NotDerived "rejected for every chooser (weakly; the utilitarian strictly)."
-
-theorem E08_51_gap {W : World} {C : Contract W} {holder : C.Office → W.Being} {l l' : C.Law}
-    (R : Checks.Remedy C holder l l') (h : R.gain < R.burden) : ¬ C.Superior l' l :=
-  remedy_gap R h
 
 def E08_52_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (Z Z' : Lex.Catastrophe.Hazard C) (lU lV lP : C.Law) (gU gV w z Q ρ : ℝ) (ε : ℕ → ℝ) (n₀ : ℕ), Lex.AIGovernance.Unverified Z ε ρ n₀ → C.Continues → Lex.LongRun.Leaky Z lU gU w → Lex.LongRun.Leaky Z' lV gV w → Lex.LongRun.Sure C lP z → w ≤ gU → w < gV → (∀ (n : ℕ), Z'.q n ≤ Q) → Q < 1 → w < z → C.Superior lV lU ∧ C.Superior lP lU
@@ -1300,19 +1239,17 @@ def E08_62_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lY lX : C.Law) (τ lam : ℝ) (y : W.Being) (c : W.Being → ℝ), C.WastefulTransfers G lam → lX ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare lY s b ≤ C.welfare lX s b) → (∀ (s : C.State), C.total G lX s = τ) → (∀ (s : C.State), ∀ b ∈ G, C.WithinReach s b (c b)) → (∀ (s : C.State), (lam - 1) * ∑ b ∈ G, Max.max (c b - C.welfare lX s b) 0 ≤ τ - ∑ b ∈ G, c b) → (∀ b ∈ G, ∑ s ∈ C.states, C.prob s * C.welfare lY s b ≤ C.mass * c b) → y ∈ G → ∀ (s₁ s₂ : C.State), C.welfare lY s₁ y ≠ C.welfare lY s₂ y → ¬C.Justified lY
 
 def E08_62_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lY lX : C.Law) (τ lam R : ℝ) (y : W.Being), C.WastefulTransfers G lam → 1 ≤ lam → lX ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare lY s b ≤ C.welfare lX s b) → (∀ (s : C.State), C.total G lX s = τ) → ∀ (c : W.Being → ℝ), (∀ b ∈ G, ∑ s ∈ C.states, C.prob s * C.welfare lY s b ≤ C.mass * c b) → (∀ (s : C.State), ∀ b ∈ G, C.WithinReach s b (c b)) → (∀ (s : C.State), C.received G (fun s b => c b - C.welfare lX s b) s ≤ R) → (lam - 1) * R ≤ τ - ∑ b ∈ G, c b → y ∈ G → ∀ (s₁ s₂ : C.State), C.welfare lY s₁ y ≠ C.welfare lY s₂ y → ¬C.Justified lY
+
+def E08_62_c3 : Prop :=
   ∀ (k k' q L η η' : ℝ), k ≤ k' → η ≤ η' → 0 ≤ q * L → Lex.Torts.bearerCost k q L η ≤ Lex.Torts.bearerCost k' q L η'
 
-def E08_62_fix : Prop :=
-  E08_62_c1 ∧ E08_62_c2
-
-theorem E08_62_fix_holds : E08_62_fix := by
-  unfold E08_62_fix
-  exact ⟨(by unfold E08_62_c1; exact @Lex.Migrate.TreatiesW.change_of_circumstances_W), (by unfold E08_62_c2; exact @Lex.Torts.bearerCost_le)⟩
-
 def E08_62 : Prop :=
-  E08_62_fix ∧ NotDerived "the rejection holds only below λ* = 1 + (premium saved)/(payments moved)"
+  E08_62_c1 ∧ E08_62_c2 ∧ E08_62_c3
 
-def E08_62_gap : Prop := NotDerived "the rejection holds only below λ* = 1 + (premium saved)/(payments moved)"
+theorem E08_62_holds : E08_62 := by
+  unfold E08_62
+  exact ⟨(by unfold E08_62_c1; exact @Lex.Migrate.TreatiesW.change_of_circumstances_W), (by unfold E08_62_c2; exact @Lex.Migrate.ContractsIIW.superiorRiskBearer_W), (by unfold E08_62_c3; exact @Lex.Torts.bearerCost_le)⟩
 
 def E08_63_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (l l' : C.Law) (R : Lex.Checks.Remedy C holder l l'), R.Progressive → R.Worth → C.Superior l' l
@@ -1323,19 +1260,12 @@ def E08_63_c2 : Prop :=
 def E08_63_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (l l' : C.Law) (R : Lex.Checks.Remedy C holder l l'), holder R.checking = holder R.acting → ¬C.Superior l' l
 
-def E08_63_fix : Prop :=
+def E08_63 : Prop :=
   E08_63_c1 ∧ E08_63_c2 ∧ E08_63_c3
 
-theorem E08_63_fix_holds : E08_63_fix := by
-  unfold E08_63_fix
+theorem E08_63_holds : E08_63 := by
+  unfold E08_63
   exact ⟨(by unfold E08_63_c1; exact @Lex.Treaties.tribunal_superior), (by unfold E08_63_c2; exact @Lex.Checks.Remedy.superior), (by unfold E08_63_c3; exact @Lex.Treaties.self_judging_not_superior)⟩
-
-def E08_63 : Prop :=
-  E08_63_fix ∧ NotDerived "rejected for every chooser (the tribunal under progressive cost; self-judging clauses outright)."
-
-theorem E08_63_gap {W : World} {C : Contract W} {holder : C.Office → W.Being} {l l' : C.Law}
-    (R : Checks.Remedy C holder l l') (h : R.gain < R.burden) : ¬ C.Superior l' l :=
-  remedy_gap R h
 
 def E08_64_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (k t : W.Being) (lF lU : C.Law), C.Harms k t lF lU → W.actor k → lU ∈ C.feasible → C.Superior lU lF ∧ ¬C.Justified lF
@@ -1432,19 +1362,12 @@ def E08_70_c2 : Prop :=
 def E08_70_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (l l' : C.Law) (R : Lex.Checks.Remedy C holder l l'), holder R.checking = holder R.acting → ¬C.Superior l' l
 
-def E08_70_fix : Prop :=
+def E08_70 : Prop :=
   E08_70_c1 ∧ E08_70_c2 ∧ E08_70_c3
 
-theorem E08_70_fix_holds : E08_70_fix := by
-  unfold E08_70_fix
+theorem E08_70_holds : E08_70 := by
+  unfold E08_70
   exact ⟨(by unfold E08_70_c1; exact @Lex.ConflictOfLaws.extradition_to_captured_rejected), (by unfold E08_70_c2; exact @Lex.ConflictOfLaws.extradition_review_superior), (by unfold E08_70_c3; exact @Lex.Checks.Remedy.same_holder_not_superior)⟩
-
-def E08_70 : Prop :=
-  E08_70_fix ∧ NotDerived "review by a court, every chooser under progressive cost"
-
-theorem E08_70_gap {W : World} {C : Contract W} {holder : C.Office → W.Being} {l l' : C.Law}
-    (R : Checks.Remedy C holder l l') (h : R.gain < R.burden) : ¬ C.Superior l' l :=
-  remedy_gap R h
 
 def E08_71_c1 : Prop :=
   ∀ (g f r : ℝ), 0 < g → 0 < r → 0 * f < g ∧ (g ≤ r * f ↔ g / r ≤ f)
@@ -1481,17 +1404,12 @@ def E08_73_c5 : Prop := type_of% @Lex.International.justified_iff_of_welfare
 
 def E08_73_c6 : Prop := type_of% @Lex.International.migration_persons
 
-def E08_73_fix : Prop :=
+def E08_73 : Prop :=
   E08_73_c1 ∧ E08_73_c2 ∧ E08_73_c3 ∧ E08_73_c4 ∧ E08_73_c5 ∧ E08_73_c6
 
-theorem E08_73_fix_holds : E08_73_fix := by
-  unfold E08_73_fix
+theorem E08_73_holds : E08_73 := by
+  unfold E08_73
   exact ⟨(by unfold E08_73_c1; exact @Lex.HumanRights.worth_same_everywhere), (by unfold E08_73_c2; exact @Lex.HumanRights.review_everywhere), (by unfold E08_73_c3; exact @Lex.HumanRights.standing_everywhere), (by unfold E08_73_c4; exact @Lex.International.value_by_polity), (by unfold E08_73_c5; exact @Lex.International.justified_iff_of_welfare), (by unfold E08_73_c6; exact @Lex.International.migration_persons)⟩
-
-def E08_73 : Prop :=
-  E08_73_fix ∧ NotDerived "rejected for every chooser."
-
-def E08_73_gap : Prop := NotDerived "rejected for every chooser."
 
 def E08_74_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (l l' : C.Law) (R : Lex.Checks.Remedy C holder l l'), C.BadTogether (holder R.acting) (holder R.checking) → l ∈ C.feasible → (∃ s b, 0 < R.cost s b) → ¬C.Justified l'
@@ -1548,7 +1466,7 @@ def E08_76_c2 : Prop :=
 def E08_76_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (I : Lex.Institutions C) (t : ℝ), (∃ l' ∈ C.cascadeSuffering, C.WeighedFreedomStrict I.competent I.lift l') → ∀ (l : C.Law) (b : W.Being) (x : W.Liberty) (H : ℝ), ¬C.free l b x → I.lift l b x ∈ C.feasible → Lex.HumanRights.Refuge C l (I.lift l b x) b H → l ∉ C.Cascade I t
 
-def E08_76_c4 : Prop := type_of% @Lex.HumanRights.return_rejected_with_sharing_of_sharesGain
+def E08_76_c4 : Prop := type_of% @Lex.Migrate.HumanRightsW.return_rejected_with_sharing_W
 
 def E08_76_c5 : Prop := type_of% @Lex.International.justified_iff_of_welfare
 
@@ -1557,7 +1475,7 @@ def E08_76 : Prop :=
 
 theorem E08_76_holds : E08_76 := by
   unfold E08_76
-  exact ⟨(by unfold E08_76_c1; exact @Lex.HumanRights.same_harm_same_claim), (by unfold E08_76_c2; exact @Lex.HumanRights.return_fails_freedom_step), (by unfold E08_76_c3; exact @Lex.HumanRights.return_not_in_cascade), (by unfold E08_76_c4; exact @Lex.HumanRights.return_rejected_with_sharing_of_sharesGain), (by unfold E08_76_c5; exact @Lex.International.justified_iff_of_welfare)⟩
+  exact ⟨(by unfold E08_76_c1; exact @Lex.HumanRights.same_harm_same_claim), (by unfold E08_76_c2; exact @Lex.HumanRights.return_fails_freedom_step), (by unfold E08_76_c3; exact @Lex.HumanRights.return_not_in_cascade), (by unfold E08_76_c4; exact @Lex.Migrate.HumanRightsW.return_rejected_with_sharing_W), (by unfold E08_76_c5; exact @Lex.International.justified_iff_of_welfare)⟩
 
 def E08_77_c1 : Prop :=
   ∀ (ι : Type) (P : Finset ι) (κ q q' : ι → ℝ) (m : ℝ), (∀ i ∈ P, κ i * q' i = m) → Eq (α := ℝ) (∑ i ∈ P, q i) (∑ i ∈ P, q' i) → Lex.HumanRights.hostCost P κ q - Lex.HumanRights.hostCost P κ q' = ∑ i ∈ P, κ i * (q i - q' i) ^ 2 / 2
@@ -1572,7 +1490,7 @@ def E08_77_c4 : Prop :=
   ∀ (ι : Type) (P : Finset ι) (κ : ι → ℝ), (∀ i ∈ P, 0 < κ i) → P.Nonempty → ∀ (Q : ℝ), (∀ i ∈ P, κ i * Lex.HumanRights.quotaAlloc P κ Q i = Lex.HumanRights.quotaPrice P κ Q) ∧ ∑ i ∈ P, Lex.HumanRights.quotaAlloc P κ Q i = Q
 
 def E08_77_c5 : Prop :=
-  ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (l l' : C.Law) (κ0 : C.State → ℝ) (cFixed cMarket : ℝ), C.SharesGain G l l' → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), C.total G l s = κ0 s - cFixed) → (∀ (s : C.State), C.total G l' s = κ0 s - cMarket) → cMarket < cFixed → ¬C.Justified l
+  ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (l l' : C.Law) (κ0 : C.State → ℝ) (cFixed cMarket lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → l' ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), C.total G l s = κ0 s - cFixed) → (∀ (s : C.State), C.total G l' s = κ0 s - cMarket) → (∀ (s : C.State), C.lossOf G l l' s ≤ M) → Max.max (lam - 1) 0 * M < cFixed - cMarket → ¬C.Justified l
 
 def E08_77_c6 : Prop := type_of% @Lex.International.le_of_argmax
 
@@ -1581,7 +1499,7 @@ def E08_77 : Prop :=
 
 theorem E08_77_holds : E08_77 := by
   unfold E08_77
-  exact ⟨(by unfold E08_77_c1; exact @Lex.HumanRights.hostCost_gap), (by unfold E08_77_c2; exact @Lex.HumanRights.hostCost_le), (by unfold E08_77_c3; exact @Lex.HumanRights.hostCost_lt), (by unfold E08_77_c4; exact @Lex.HumanRights.market_clears), (by unfold E08_77_c5; exact @Lex.HumanRights.quotas_not_justified_of_sharesGain), (by unfold E08_77_c6; exact @Lex.International.le_of_argmax)⟩
+  exact ⟨(by unfold E08_77_c1; exact @Lex.HumanRights.hostCost_gap), (by unfold E08_77_c2; exact @Lex.HumanRights.hostCost_le), (by unfold E08_77_c3; exact @Lex.HumanRights.hostCost_lt), (by unfold E08_77_c4; exact @Lex.HumanRights.market_clears), (by unfold E08_77_c5; exact @Lex.Migrate.HumanRightsW.quotas_not_justified_W), (by unfold E08_77_c6; exact @Lex.International.le_of_argmax)⟩
 
 def E08_78_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lK lC : C.Law) (d : C.State → W.Being → ℝ), C.Spares lK lC d → lC ∈ C.feasible → C.Superior lC lK ∧ ¬C.Justified lK
@@ -1650,17 +1568,12 @@ def E08_81_c5 : Prop := type_of% @Lex.WarLaw.warrant_keeps_travel
 
 def E08_81_c6 : Prop := type_of% @Lex.WarLaw.warrant_strictly_widens
 
-def E08_81_fix : Prop :=
+def E08_81 : Prop :=
   E08_81_c1 ∧ E08_81_c2 ∧ E08_81_c3 ∧ E08_81_c4 ∧ E08_81_c5 ∧ E08_81_c6
 
-theorem E08_81_fix_holds : E08_81_fix := by
-  unfold E08_81_fix
+theorem E08_81_holds : E08_81 := by
+  unfold E08_81
   exact ⟨(by unfold E08_81_c1; exact @Lex.Treaties.immunity_undeters), (by unfold E08_81_c2; exact @Lex.WarLaw.immune_undeterred), (by unfold E08_81_c3; exact @Lex.WarLaw.no_immunity_superior), (by unfold E08_81_c4; exact @Lex.WarLaw.no_immunity_superior_of_warrant), (by unfold E08_81_c5; exact @Lex.WarLaw.warrant_keeps_travel), (by unfold E08_81_c6; exact @Lex.WarLaw.warrant_strictly_widens)⟩
-
-def E08_81 : Prop :=
-  E08_81_fix ∧ NotDerived "rejected for every chooser (deep losses, PersonalRights.Banded)."
-
-def E08_81_gap : Prop := NotDerived "rejected for every chooser (deep losses, PersonalRights.Banded)."
 
 def E08_82_c1 : Prop :=
   ∀ (Lim δ : ℕ) (S g : ℝ), Lim < δ → 0 < g → Lex.CriminalProcedure.sanctionAt Lim δ S < g

@@ -127,6 +127,7 @@ theorem ratio_of_root {t : ℝ} (ht1 : t < 1) : t / (1 - t) / (t / (1 - t) + 1) 
   ring
 
 theorem root_three : (3 : ℝ) / (3 + 1) = 3 / 4 := by norm_num
+
 theorem root_one : (1 : ℝ) / (1 + 1) = 1 / 2 := by norm_num
 theorem root_third : (1 / 3 : ℝ) / (1 / 3 + 1) = 1 / 4 := by norm_num
 

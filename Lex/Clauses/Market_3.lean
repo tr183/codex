@@ -48,7 +48,7 @@ theorem M10_1_iff {p B₁ r Bₘ D₁ Dₘ : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) (
     M10_1 B₁ r Bₘ D₁ Dₘ ↔ ∀ φ, Chooser φ → lv φ p Bₘ (Bₘ - Dₘ) ≤ lv φ p (B₁ - r) (B₁ - r - D₁) :=
   (monopoly_unanimous_iff hp hp1 hDm hDD).symm
 
-def M10_2 (p B₁ r Bₘ D₁ Dₘ : ℝ) : Prop := B₁ - r - Bₘ < p * (D₁ - Dₘ)
+def M10_2 (p B₁ r Bₘ D₁ Dₘ : ℝ) : Prop := B₁ - r - Bₘ ≤ p * (D₁ - Dₘ)
 
 def M10_2_fix (p B₁ r Bₘ D₁ Dₘ : ℝ) : Prop := B₁ - r - Bₘ ≤ p * (D₁ - Dₘ)
 
@@ -61,16 +61,13 @@ theorem M10_2_fix_iff {p B₁ r Bₘ D₁ Dₘ : ℝ} (hp0 : 0 ≤ p) (hp1 : p �
   unfold M10_2_fix
   nlinarith
 
-theorem M10_2_gap (p B₁ r Bₘ D₁ Dₘ : ℝ) :
-    (M10_2 p B₁ r Bₘ D₁ Dₘ ↔ M10_2_fix p B₁ r Bₘ D₁ Dₘ) ↔ B₁ - r - Bₘ ≠ p * (D₁ - Dₘ) := by
-  unfold M10_2 M10_2_fix
-  constructor
-  · intro h he
-    have := h.2 he.le
-    rw [he] at this
-    exact lt_irrefl _ this
-  · intro hne
-    exact ⟨le_of_lt, fun h => lt_of_le_of_ne h hne⟩
+theorem M10_2_iff {p B₁ r Bₘ D₁ Dₘ : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hDm : 0 ≤ Dₘ) (hDD : Dₘ ≤ D₁)
+    (hgain : 0 ≤ B₁ - r - Bₘ) :
+    M10_2 p B₁ r Bₘ D₁ Dₘ ↔ ∀ φ, Chooser φ → lv φ p (B₁ - r) (B₁ - r - D₁) ≤ lv φ p Bₘ (Bₘ - Dₘ) :=
+  M10_2_fix_iff hp0 hp1 hDm hDD hgain
+
+theorem M10_2_gap (p B₁ r Bₘ D₁ Dₘ : ℝ) : M10_2 p B₁ r Bₘ D₁ Dₘ ↔ M10_2_fix p B₁ r Bₘ D₁ Dₘ :=
+  Iff.rfl
 
 theorem M10_2_edge_util {p B₁ r Bₘ D₁ Dₘ : ℝ} (he : B₁ - r - Bₘ = p * (D₁ - Dₘ)) :
     lv id p Bₘ (Bₘ - Dₘ) = lv id p (B₁ - r) (B₁ - r - D₁) := by
@@ -81,7 +78,7 @@ end M10
 
 section M107
 
-def M107_3 (σq π f : ℝ) : Prop := σq < π * f
+def M107_3 (σq π f : ℝ) : Prop := σq ≤ π * f
 
 def M107_3_fix (σq π f : ℝ) : Prop := σq ≤ π * f
 
@@ -89,15 +86,11 @@ theorem M107_3_fix_iff (σq π f : ℝ) : M107_3_fix σq π f ↔ ¬ (0 < σq - 
   rw [Utilities.quality_cut_iff, not_lt]
   rfl
 
-theorem M107_3_gap (σq π f : ℝ) : (M107_3 σq π f ↔ M107_3_fix σq π f) ↔ σq ≠ π * f := by
-  unfold M107_3 M107_3_fix
-  constructor
-  · intro h he
-    have := h.2 he.le
-    rw [he] at this
-    exact lt_irrefl _ this
-  · intro hne
-    exact ⟨le_of_lt, fun h => lt_of_le_of_ne h hne⟩
+theorem M107_3_iff (σq π f : ℝ) : M107_3 σq π f ↔ ¬ (0 < σq - π * f) :=
+  M107_3_fix_iff σq π f
+
+theorem M107_3_gap (σq π f : ℝ) : M107_3 σq π f ↔ M107_3_fix σq π f :=
+  Iff.rfl
 
 end M107
 

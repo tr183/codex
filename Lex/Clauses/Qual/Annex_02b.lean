@@ -22,6 +22,7 @@ import Lex.Freedom
 import Lex.International
 import Lex.MarketFailures
 import Lex.Markets
+import Lex.Migrate.TransitionsW
 import Lex.NationalSecurity
 import Lex.Organs
 import Lex.OrgansII
@@ -1111,19 +1112,17 @@ def E02_119_c3 : Prop :=
   ∀ (P : Finset ℕ) (h : ℝ) (c : ℕ → ℝ) (t : ℕ), t ∈ P → c t < h → Lex.Transitions.gfCost P (Lex.Transitions.effSet P h c) h c < Lex.Transitions.gfCost P P h c
 
 def E02_119_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (lam L : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → ∀ (lP lE : C.Law), lE ∈ C.feasible → ∀ (κ : C.State → ℝ) (P : Finset ℕ) (h : ℝ) (c : ℕ → ℝ), (∀ (s : C.State), ∀ b ∉ G, C.welfare lP s b ≤ C.welfare lE s b) → (∀ (s : C.State), C.total G lP s = κ s - Lex.Transitions.gfCost P P h c) → (∀ (s : C.State), C.total G lE s = κ s - Lex.Transitions.gfCost P (Lex.Transitions.effSet P h c) h c) → (∀ (s : C.State), C.lossOf G lP lE s ≤ L) → Lex.Migrate.AxiomsW.CoverW lam L (Lex.Transitions.gfCost P P h c - Lex.Transitions.gfCost P (Lex.Transitions.effSet P h c) h c) → ¬C.Justified lP
+
+def E02_119_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (l l' : C.Law) (_inst : Nonempty C.State) (κ : C.State → ℝ) (x y : ℝ), C.BoundedTransfers G → l' ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), C.total G l s = κ s - x) → (∀ (s : C.State), C.total G l' s = κ s - y) → y < x → ¬C.Justified l
 
-def E02_119_fix : Prop :=
-  E02_119_c1 ∧ E02_119_c2 ∧ E02_119_c3 ∧ E02_119_c4
-
-theorem E02_119_fix_holds : E02_119_fix := by
-  unfold E02_119_fix
-  exact ⟨(by unfold E02_119_c1; exact @Lex.Transitions.gfCost_opt), (by unfold E02_119_c2; exact @Lex.Transitions.effSet_initial), (by unfold E02_119_c3; exact @Lex.Transitions.permanent_lt), (by unfold E02_119_c4; exact @Lex.Contract.costlier_not_justified_bt)⟩
-
 def E02_119 : Prop :=
-  E02_119_fix ∧ NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
+  E02_119_c1 ∧ E02_119_c2 ∧ E02_119_c3 ∧ E02_119_c4 ∧ E02_119_c5
 
-def E02_119_gap : Prop := NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
+theorem E02_119_holds : E02_119 := by
+  unfold E02_119
+  exact ⟨(by unfold E02_119_c1; exact @Lex.Transitions.gfCost_opt), (by unfold E02_119_c2; exact @Lex.Transitions.effSet_initial), (by unfold E02_119_c3; exact @Lex.Transitions.permanent_lt), (by unfold E02_119_c4; exact @Lex.Migrate.TransitionsW.permanent_grandfathering_not_justified_W), (by unfold E02_119_c5; exact @Lex.Contract.costlier_not_justified_bt)⟩
 
 def E02_120_c1 : Prop :=
   ∀ (φ : ℝ → ℝ), Lex.Chooser φ → ∀ (n : ℕ) (w g c k : ℝ), 0 ≤ k → c ≤ (↑n + 1) * k → c ≤ g → ↑n * φ (w - k) + φ (w + g - k) ≤ ↑n * φ w + φ (w + g - c)

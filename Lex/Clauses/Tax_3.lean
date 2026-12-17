@@ -62,7 +62,9 @@ theorem X8_2a_pt_iff {β θ τ : ℝ} (hβ : 0 < β) (hθ : 0 < θ) : X8_2a_pt �
 
 theorem X8_2a_pt_one (β τ : ℝ) : X8_2a_pt β 1 τ ↔ τ = -1 / β := by unfold X8_2a_pt; rw [one_mul]
 
-def X8_2b (Ab kb β τ : ℝ) : Prop := τ ≤ min 1 (Lex.Tax.tauMax Ab (β * kb))
+def X8_2b_before (Ab kb β τ : ℝ) : Prop := τ ≤ min 1 (Lex.Tax.tauMax Ab (β * kb))
+
+def X8_2b (A0 k0 Ab kb β τ : ℝ) : Prop := τ ≤ min 1 (TaxSchedules.capWS 1 A0 k0 Ab kb β)
 
 def X8_2b_fix (A0 k0 Ab kb β τ : ℝ) : Prop := τ ≤ min 1 (TaxSchedules.capWS 1 A0 k0 Ab kb β)
 
@@ -97,10 +99,15 @@ theorem X8_2b_fix_iff {A0 k0 A1 k1 Ab kb β τ : ℝ} (hβ : 0 < β) (hk0 : 0 �
     have hcap1 : TaxSchedules.capWS 1 A0 k0 Ab kb β ≤ 1 := hlt.le.trans h1
     exact hn ⟨_, hcap1, g0, g1⟩
 
+theorem X8_2b_iff {A0 k0 A1 k1 Ab kb β τ : ℝ} (hβ : 0 < β) (hk0 : 0 ≤ k0) (hD : 0 < 2 * kb - k0)
+    (hkb : 0 < kb) (hA0 : A0 ≤ Ab) (hk0b : k0 ≤ kb) (hA1 : Ab ≤ A1) (hk1 : kb ≤ k1) :
+    X8_2b A0 k0 Ab kb β τ ↔ X8_2b_derived A0 k0 A1 k1 Ab kb β τ :=
+  X8_2b_fix_iff hβ hk0 hD hkb hA0 hk0b hA1 hk1
+
 theorem X8_2b_gap (A0 k0 Ab kb β : ℝ) :
-    (∀ τ, X8_2b Ab kb β τ ↔ X8_2b_fix A0 k0 Ab kb β τ) ↔
+    (∀ τ, X8_2b_before Ab kb β τ ↔ X8_2b_fix A0 k0 Ab kb β τ) ↔
       min 1 (Lex.Tax.tauMax Ab (β * kb)) = min 1 (TaxSchedules.capWS 1 A0 k0 Ab kb β) := by
-  unfold X8_2b X8_2b_fix
+  unfold X8_2b_before X8_2b_fix
   constructor
   · intro h
     exact le_antisymm ((h _).1 le_rfl) ((h _).2 le_rfl)

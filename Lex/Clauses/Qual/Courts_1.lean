@@ -73,13 +73,12 @@ theorem K4_1_iff : K4_1 C ↔ True :=
   ⟨fun _ => trivial, fun _ _b _b' hc _l _m hm =>
     ⟨fun l' => EqualRights.superior_mirror_iff hc hm l', fun hj hmF => EqualRights.Justified.of_mirror hj hc hm hmF⟩⟩
 
-def K4_2 {E E' : Type} [DecidableEq E] [Fintype E] [DecidableEq E'] [Fintype E']
-    (T : DueProcess.Trial C E) (T' : DueProcess.Trial C E') : Prop :=
-  ∑ e, T.pG e = ∑ e, T'.pG e ∧ ∑ e, T.pG e < ∑ e, T.pI e
+def K4_2 {E : Type} [DecidableEq E] [Fintype E] (T : DueProcess.Trial C E) : Prop :=
+  ∑ e, T.pG e = Contract.pBad C T.accused ∧ ∑ e, T.pG e < ∑ e, T.pI e
 
-theorem K4_2_iff {E E' : Type} [DecidableEq E] [Fintype E] [DecidableEq E'] [Fintype E'] (hG : BadMinority C)
-    (hE : C.EqualBadChance) (T : DueProcess.Trial C E) (T' : DueProcess.Trial C E') : K4_2 T T' ↔ True :=
-  ⟨fun _ => trivial, fun _ => ⟨T.prior_eq hE T', DueProcess.Trial.prior_lt_half hG T⟩⟩
+theorem K4_2_iff {E : Type} [DecidableEq E] [Fintype E] (hG : BadMinority C) (T : DueProcess.Trial C E) :
+    K4_2 T ↔ True :=
+  ⟨fun _ => trivial, fun _ => ⟨by rw [T.sum_pG]; rfl, DueProcess.Trial.prior_lt_half hG T⟩⟩
 
 def K4_4 (k t : W.Being) (lU lC : C.Law) : Prop := Contract.GuardianCheck C k t lU lC
 

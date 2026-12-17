@@ -2,6 +2,7 @@ import Lex.Clauses.Qual.FeaturesConst4
 import Lex.Clauses.Qual.Const_4
 import Lex.Defence
 import Lex.NationalSecurity
+import Lex.MinCascade
 
 open Finset
 
@@ -186,10 +187,15 @@ section A110
 
 variable {W : World}
 
-def C110_1 (C : Contract W) (I : Institutions C) (t : ℝ) : Prop := ChecksRule C I t
+def C110_1 (C : Contract W) (I : Institutions C) : Prop :=
+  ∀ l : C.Law, C.Justified l → ∀ a : C.Act, MinCascade.WorthAct C I.holder I.toControl a → C.coercive a →
+    ∃ o o', ¬ I.toControl.Same (I.holder o) (I.holder o') ∧ o ∈ C.needs l a ∧ o' ∈ C.needs l a
 
-theorem C110_1_iff (C : Contract W) (I : Institutions C) (t : ℝ) : C110_1 C I t ↔ True :=
-  ⟨fun _ => trivial, fun _ => checksRule C I t⟩
+theorem C110_1_iff (C : Contract W) (I : Institutions C) : C110_1 C I ↔ True :=
+  ⟨fun _ => trivial, fun _ _ h a hw hc => (MinCascade.justified_checkedWorth h).2 a hw hc⟩
+
+theorem C110_1_fallback (C : Contract W) (I : Institutions C) (t : ℝ) : ChecksRule C I t :=
+  checksRule C I t
 
 def C110_2 (C : Contract W) [Nonempty C.State] : Prop :=
   ∀ (H R : Finset W.Being) (lP lT : C.Law) (σ : ℝ),

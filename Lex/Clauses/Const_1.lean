@@ -82,19 +82,19 @@ theorem C3_2b_nr_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Reg
 theorem C3_2b_nr_sound (D : Simplicity.Detail C l l') (h : C3_2b_nr D) : ¬ C.Superior l' l :=
   D.not_superior_detailed h
 
-def C3_2b (D : Simplicity.Detail C l l') : Prop := D.accuracy < D.burden
+def C3_2b_before (D : Simplicity.Detail C l l') : Prop := D.accuracy < D.burden
 
-def C3_2b_fix (D : Simplicity.Detail C l l') : Prop := D.accuracy ≤ D.burden
+def C3_2b (D : Simplicity.Detail C l l') : Prop := D.accuracy ≤ D.burden
 
-theorem C3_2b_fix_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l' l m)
-    (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) : C3_2b_fix D ↔ C.Superior l l' :=
+theorem C3_2b_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l' l m)
+    (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) : C3_2b D ↔ C.Superior l l' :=
   (D.simpler_superior_iff hR hc).symm
 
-theorem C3_2b_gap (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l' l m)
+theorem C3_2b_before_gap (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l' l m)
     (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) :
-    (C3_2b D ↔ C.Superior l l') ↔ D.accuracy ≠ D.burden := by
-  rw [← C3_2b_fix_iff D hR hc]
-  unfold C3_2b C3_2b_fix
+    (C3_2b_before D ↔ C.Superior l l') ↔ D.accuracy ≠ D.burden := by
+  rw [← C3_2b_iff D hR hc]
+  unfold C3_2b_before C3_2b
   constructor
   · intro h heq; exact (ne_of_lt (h.2 heq.le)) heq
   · intro hne; exact ⟨le_of_lt, fun h => lt_of_le_of_ne h hne⟩

@@ -41,13 +41,22 @@ section R6
 
 open JointCrimeCourts
 
-def R6_2 (G K π c F : ℝ) : Prop := F = (G / π - K) / c
+def R6_2_before (G K π c F : ℝ) : Prop := F = (G / π - K) / c
+
+def R6_2 (G K π π₀ c F : ℝ) : Prop := F = (G - π * K) / (c * (π - π₀))
 
 theorem R6_2_iff_of_no_wrongful {G π : ℝ} (hp : 0 < π) (F : ℝ) :
-    R6_2 G G π 1 F ↔ IsLeast {F' | DeterredConf G π 0 F'} F := by
+    R6_2_before G G π 1 F ↔ IsLeast {F' | DeterredConf G π 0 F'} F := by
   have e : {F' | DeterredConf G π 0 F'} = Set.Ici ((1 - π) * G / (π - 0)) := by
     ext F'; simp [least_conf_iff (show (0 : ℝ) < π from hp)]
-  rw [e, R6_2, div_one, sub_zero, show G / π - G = (1 - π) * G / π by rw [eq_div_iff hp.ne', sub_mul, div_mul_cancel₀ _ hp.ne']; ring]
+  rw [e, R6_2_before, div_one, sub_zero, show G / π - G = (1 - π) * G / π by rw [eq_div_iff hp.ne', sub_mul, div_mul_cancel₀ _ hp.ne']; ring]
+  exact ⟨fun h => h ▸ isLeast_Ici, fun h => (isLeast_Ici.unique h).symm⟩
+
+theorem R6_2_iff {G π π₀ : ℝ} (hp : π₀ < π) (F : ℝ) :
+    R6_2 G G π π₀ 1 F ↔ IsLeast {F' | DeterredConf G π π₀ F'} F := by
+  have e : {F' | DeterredConf G π π₀ F'} = Set.Ici ((1 - π) * G / (π - π₀)) := by
+    ext F'; simp [least_conf_iff hp]
+  rw [e, R6_2, one_mul, show G - π * G = (1 - π) * G by ring]
   exact ⟨fun h => h ▸ isLeast_Ici, fun h => (isLeast_Ici.unique h).symm⟩
 
 def R6_2_fix (G K π π₀ c F : ℝ) : Prop := F = (G - π * K) / (c * (π - π₀))
@@ -60,9 +69,9 @@ theorem R6_2_fix_iff {G π π₀ : ℝ} (hp : π₀ < π) (F : ℝ) :
   exact ⟨fun h => h ▸ isLeast_Ici, fun h => (isLeast_Ici.unique h).symm⟩
 
 theorem R6_2_gap {G π π₀ : ℝ} (hG : 0 < G) (hε : 0 < π₀) (hp : π₀ < π) (hp1 : π < 1) {F : ℝ}
-    (h : R6_2 G G π 1 F) : ¬ DeterredConf G π π₀ F := by
+    (h : R6_2_before G G π 1 F) : ¬ DeterredConf G π π₀ F := by
   have hπ : 0 < π := hε.trans hp
-  rw [R6_2, div_one, show G / π - G = (1 - π) * G / π by rw [eq_div_iff hπ.ne', sub_mul, div_mul_cancel₀ _ hπ.ne']; ring] at h
+  rw [R6_2_before, div_one, show G / π - G = (1 - π) * G / π by rw [eq_div_iff hπ.ne', sub_mul, div_mul_cancel₀ _ hπ.ne']; ring] at h
   rw [h]; exact separate_conf_underdeters hG hε hp hp1
 
 def R6_3c (g α A : ℝ) : Prop := α * A < g

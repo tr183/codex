@@ -180,12 +180,14 @@ theorem I17_3_iff (C : Contract W) : I17_3 C ↔ True :=
 
 def I17_5 (C : Contract W) : Prop :=
   ∀ (lS lR : C.Law) (A D : C.State → Finset W.Being) (n m : ℕ) (κ : C.State → ℝ) (a d w : ℝ),
-    RetreatRegion.RetreatGroup C lS lR A D n m κ a d w w → 0 ≤ a → 0 ≤ d → (m : ℝ) * d < n * a →
+    RetreatRegion.RetreatGroup C lS lR A D n m κ a d w w → 0 ≤ a → 0 ≤ d →
     ((m : ℝ) * d) * RetreatRegion.groupAttackMass C lS lR A D κ a d w w ≤
-      ((n : ℝ) * a) * RetreatRegion.groupFoughtMass C lS lR A D κ a d w w → d ≤ a → C.Prefers lR lS
+      ((n : ℝ) * a) * RetreatRegion.groupFoughtMass C lS lR A D κ a d w w → d ≤ a →
+    ¬ (((m : ℝ) * d) * RetreatRegion.groupAttackMass C lS lR A D κ a d w w =
+      ((n : ℝ) * a) * RetreatRegion.groupFoughtMass C lS lR A D κ a d w w ∧ d = a) → C.Prefers lR lS
 
 theorem I17_5_iff (C : Contract W) : I17_5 C ↔ True :=
-  iff_true_intro fun _ _ _ _ _ _ _ _ _ _ h ha hd _ hle hda =>
+  iff_true_intro fun _ _ _ _ _ _ _ _ _ _ h ha hd hle hda _ =>
     (RetreatRegion.group_retreat_prefers_iff h ha hd).2 ⟨hle, Or.inr hda⟩
 
 def I17_6h (C : Contract W) : Prop :=

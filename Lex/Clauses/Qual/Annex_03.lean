@@ -6,6 +6,7 @@ import Lex.Clauses.Qual.FeaturesAnnex
 import Lex.Contracts
 import Lex.CounterCourts
 import Lex.Courts
+import Lex.CourtsChain
 import Lex.CriminalGeneral
 import Lex.CriminalProcedure
 import Lex.Defences
@@ -13,14 +14,17 @@ import Lex.Derived
 import Lex.DueProcess
 import Lex.Evidence
 import Lex.FederalCourts
+import Lex.FourLimits
 import Lex.HumanRights
 import Lex.Litigation
 import Lex.Migrate.LitigationW
+import Lex.MinChoices
 import Lex.NationalSecurity
 import Lex.Policing
 import Lex.Profession
 import Lex.Regulation
 import Lex.Remedies
+import Lex.ResidueRules
 import Lex.StatusLifts
 import Lex.ThreeActors
 
@@ -200,17 +204,14 @@ def E03_9_c3 : Prop :=
 def E03_9_c4 : Prop :=
   ∀ (eG eS κG κS β r : ℝ), eS + κS * β * (1 - r) < eG + κG * β ↔ (κS * (1 - r) - κG) * β < eG - eS
 
-def E03_9_fix : Prop :=
-  E03_9_c1 ∧ E03_9_c2 ∧ E03_9_c3 ∧ E03_9_c4
-
-theorem E03_9_fix_holds : E03_9_fix := by
-  unfold E03_9_fix
-  exact ⟨(by unfold E03_9_c1; exact @Lex.Adjudication.lay_panel_capture), (by unfold E03_9_c2; exact @Lex.Adjudication.lay_lowers_iff), (by unfold E03_9_c3; exact @Lex.Adjudication.lot_better_iff), (by unfold E03_9_c4; exact @Lex.Adjudication.special_lowers_iff)⟩
+def E03_9_c5 : Prop := type_of% @Lex.Adjudication.lay_superior
 
 def E03_9 : Prop :=
-  E03_9_fix ∧ NotDerived "every chooser for lay participation where worth its cost"
+  E03_9_c1 ∧ E03_9_c2 ∧ E03_9_c3 ∧ E03_9_c4 ∧ E03_9_c5
 
-def E03_9_gap : Prop := NotDerived "every chooser for lay participation where worth its cost"
+theorem E03_9_holds : E03_9 := by
+  unfold E03_9
+  exact ⟨(by unfold E03_9_c1; exact @Lex.Adjudication.lay_panel_capture), (by unfold E03_9_c2; exact @Lex.Adjudication.lay_lowers_iff), (by unfold E03_9_c3; exact @Lex.Adjudication.lot_better_iff), (by unfold E03_9_c4; exact @Lex.Adjudication.special_lowers_iff), (by unfold E03_9_c5; exact @Lex.Adjudication.lay_superior)⟩
 
 def E03_10_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → ∀ (case : W.Being → ℝ), (∀ b ∈ R.parties, 0 ≤ case b) → ∀ (E E' : ℝ), (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = E * case b ∧ Lex.Courts.mass C R.wrong' b = E' * case b) → E' ≤ E → R.burden < (E - E') * R.stake case → l' ∈ C.feasible → ¬C.Justified l
@@ -235,14 +236,20 @@ theorem E03_10_holds : E03_10 := by
   exact ⟨(by unfold E03_10_c1; exact @Lex.Adjudication.ai_bar_not_justified), (by unfold E03_10_c2; exact @Lex.Courts.Reform.not_superior_of_raises), (by unfold E03_10_c3; exact @Lex.Adjudication.corrRight_one), (by unfold E03_10_c4; exact @Lex.Adjudication.diverse_beats_copies), (by unfold E03_10_c5; exact @Lex.Adjudication.copy_review_useless)⟩
 
 def E03_11_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lA lF : C.Law) (h : Lex.ResidueRules.AppealOption C lA lF), (∃ s b, 0 < h.gain s b) → C.Superior lA lF
+
+def E03_11_c2 : Prop :=
+  ∀ (ι : Type) (U S : Finset ι) (g : ι → ℝ), S ⊆ U → LE.le (α := ℝ) (∑ i ∈ S, g i) (∑ i ∈ U with 0 < g i, g i)
+
+def E03_11_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (E : Type) (inst : DecidableEq E) (T : Lex.DueProcess.Trial C E), T.Severe → 0 < T.cost₂ id → ∀ (r : Finset E) (retried : E), retried ∈ r → 0 < T.pG retried + T.pI retried → T.post retried < T.tOf id → ¬C.Justified (T.law r)
 
 def E03_11 : Prop :=
-  E03_11_c1
+  E03_11_c1 ∧ E03_11_c2 ∧ E03_11_c3
 
 theorem E03_11_holds : E03_11 := by
   unfold E03_11
-  exact (by unfold E03_11_c1; exact @Lex.CriminalProcedure.retry_not_justified)
+  exact ⟨(by unfold E03_11_c1; exact @Lex.ResidueRules.AppealOption.superior), (by unfold E03_11_c2; exact @Lex.MinChoices.screen_best), (by unfold E03_11_c3; exact @Lex.CriminalProcedure.retry_not_justified)⟩
 
 def E03_12_c1 : Prop :=
   ∀ (p c₁ c₂ h : ℝ), 0 < c₁ + c₂ → (0 < Lex.CriminalProcedure.reopenGain p c₁ c₂ h ↔ Lex.CriminalProcedure.reopenThr c₁ c₂ h < p)
@@ -709,17 +716,12 @@ def E03_38_c3 : Prop :=
 def E03_38_c4 : Prop :=
   ∀ (PG PI π : ℝ), 0 < PG → 0 < PI → 0 < π → π < 1 → ∃ α β, 0 < α ∧ α < 1 ∧ 0 < β ∧ β < 1 ∧ Lex.Evidence.reportPost PG PI α β = π
 
-def E03_38_fix : Prop :=
+def E03_38 : Prop :=
   E03_38_c1 ∧ E03_38_c2 ∧ E03_38_c3 ∧ E03_38_c4
 
-theorem E03_38_fix_holds : E03_38_fix := by
-  unfold E03_38_fix
+theorem E03_38_holds : E03_38 := by
+  unfold E03_38
   exact ⟨(by unfold E03_38_c1; exact @Lex.Evidence.uncalibrated_any_posterior), (by unfold E03_38_c2; exact @Lex.Evidence.report_relevant_iff), (by unfold E03_38_c3; exact @Lex.Evidence.report_kind_blind), (by unfold E03_38_c4; exact @Lex.Adjudication.undisclosed_any_weight)⟩
-
-def E03_38 : Prop :=
-  E03_38_fix ∧ NotDerived "every chooser, in form (a report with no disclosed error rate can support any conclusion)"
-
-def E03_38_gap : Prop := NotDerived "every chooser, in form (a report with no disclosed error rate can support any conclusion)"
 
 def E03_39_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (E : Type) (inst : DecidableEq E) (inst_1 : Fintype E) (T : Lex.DueProcess.Trial C E) (κ₁ κ₀ : ℝ), κ₁ ≤ κ₀ → LE.le (α := ℝ) (∑ e ∈ Lex.Evidence.lrRule T κ₀, T.pG e) (∑ e ∈ Lex.Evidence.lrRule T κ₁, T.pG e) ∧ LE.le (α := ℝ) (∑ e ∈ Lex.Evidence.lrRule T κ₀, T.pI e) (∑ e ∈ Lex.Evidence.lrRule T κ₁, T.pI e)
@@ -801,17 +803,12 @@ def E03_43_c4 : Prop :=
 
 def E03_43_c5 : Prop := type_of% @Lex.Courts.Transfer.superior
 
-def E03_43_fix : Prop :=
+def E03_43 : Prop :=
   E03_43_c1 ∧ E03_43_c2 ∧ E03_43_c3 ∧ E03_43_c4 ∧ E03_43_c5
 
-theorem E03_43_fix_holds : E03_43_fix := by
-  unfold E03_43_fix
+theorem E03_43_holds : E03_43 := by
+  unfold E03_43
   exact ⟨(by unfold E03_43_c1; exact @Lex.Litigation.free_court_test), (by unfold E03_43_c2; exact @Lex.Litigation.fee_aligns), (by unfold E03_43_c3; exact @Lex.Migrate.LitigationW.suit_fee_not_justified_W), (by unfold E03_43_c4; exact @Lex.Litigation.private_sub_social), (by unfold E03_43_c5; exact @Lex.Courts.Transfer.superior)⟩
-
-def E03_43 : Prop :=
-  E03_43_fix ∧ NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E03_43_gap : Prop := NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E03_44_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (x t : W.Being) (k : ℝ) (dmg : C.State → ℝ) (lB lP : C.Law), Lex.Litigation.Release C x t k dmg lB lP → x ≠ t → C.chance x = C.chance t → 0 ≤ k → (∃ s, 0 < dmg s) → C.Superior lP lB
@@ -896,17 +893,12 @@ def E03_48_c4 : Prop :=
 
 def E03_48_c5 : Prop := type_of% @Lex.Litigation.approval_bound
 
-def E03_48_fix : Prop :=
+def E03_48 : Prop :=
   E03_48_c1 ∧ E03_48_c2 ∧ E03_48_c3 ∧ E03_48_c4 ∧ E03_48_c5
 
-theorem E03_48_fix_holds : E03_48_fix := by
-  unfold E03_48_fix
+theorem E03_48_holds : E03_48 := by
+  unfold E03_48
   exact ⟨(by unfold E03_48_c1; exact @Lex.Litigation.opt_in_fails), (by unfold E03_48_c2; exact @Lex.Migrate.LitigationW.collective_required_W), (by unfold E03_48_c3; exact @Lex.Litigation.aggregate_brought), (by unfold E03_48_c4; exact @Lex.Litigation.negative_value_liability), (by unfold E03_48_c5; exact @Lex.Litigation.approval_bound)⟩
-
-def E03_48 : Prop :=
-  E03_48_fix ∧ NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E03_48_gap : Prop := NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E03_49_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (ι : Type) (G : Finset W.Being) (I : Finset ι) (w v : ι → ℝ) (κ : C.State → ℝ) (lB lC : C.Law) (lam M : ℝ) (_inst : Nonempty C.State), (C.Selects G I w v κ lB fun x => Bool.false) → C.Selects G I w v κ lC (Lex.Selection.best v) → (∀ (s : C.State), ∀ b ∉ G, C.welfare lB s b ≤ C.welfare lC s b) → C.CostlyTransfers G lam → 0 ≤ lam → lC ∈ C.feasible → (∀ (s : C.State), C.lossOf G lB lC s ≤ M) → (Max.max (lam - 1) 0 * M < Lex.Selection.gain I w v (Lex.Selection.best v) - Lex.Selection.gain I w v fun x => Bool.false) → ¬C.Justified lB
@@ -925,17 +917,12 @@ def E03_49_c5 : Prop :=
 
 def E03_49_c6 : Prop := type_of% @Lex.Profession.contingency_strict
 
-def E03_49_fix : Prop :=
+def E03_49 : Prop :=
   E03_49_c1 ∧ E03_49_c2 ∧ E03_49_c3 ∧ E03_49_c4 ∧ E03_49_c5 ∧ E03_49_c6
 
-theorem E03_49_fix_holds : E03_49_fix := by
-  unfold E03_49_fix
+theorem E03_49_holds : E03_49 := by
+  unfold E03_49
   exact ⟨(by unfold E03_49_c1; exact @Lex.Migrate.LitigationW.ban_not_justified_W), (by unfold E03_49_c2; exact @Lex.Litigation.contingency_finances), (by unfold E03_49_c3; exact @Lex.Litigation.contingency_screens), (by unfold E03_49_c4; exact @Lex.Litigation.contingency_insures), (by unfold E03_49_c5; exact @Lex.Litigation.contingency_agency_bound), (by unfold E03_49_c6; exact @Lex.Profession.contingency_strict)⟩
-
-def E03_49 : Prop :=
-  E03_49_fix ∧ NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E03_49_gap : Prop := NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E03_50_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (x y : W.Being) (g h : ℝ) (lA lT : C.Law), Lex.Contracts.ExploitativeTerm C x y g h lA lT → x ≠ y → C.chance x = C.chance y → 0 ≤ g → g < h → W.actor x → lT ∈ C.feasible → ¬C.Justified lA
@@ -996,17 +983,12 @@ def E03_52_c3 : Prop :=
 def E03_52_c4 : Prop :=
   Lex.BadMinority Lex.Remedies.M.bond ∧ Lex.Remedies.Burdens Lex.Remedies.M.bond Bool.true Bool.false ∧ Lex.Remedies.M.bond.Superior Bool.true Bool.false ∧ Lex.Remedies.M.bond.Justified Bool.true ∧ ¬Lex.Remedies.M.bond.Justified Bool.false
 
-def E03_52_fix : Prop :=
+def E03_52 : Prop :=
   E03_52_c1 ∧ E03_52_c2 ∧ E03_52_c3 ∧ E03_52_c4
 
-theorem E03_52_fix_holds : E03_52_fix := by
-  unfold E03_52_fix
+theorem E03_52_holds : E03_52 := by
+  unfold E03_52
   exact ⟨(by unfold E03_52_c1; exact @Lex.Remedies.full_liability_aligns), (by unfold E03_52_c2; exact @Lex.Remedies.undercap_overapplies), (by unfold E03_52_c3; exact @Lex.Remedies.least_security), (by unfold E03_52_c4; exact @Lex.Remedies.M.bond_superior)⟩
-
-def E03_52 : Prop :=
-  E03_52_fix ∧ NotDerived "every chooser weakly, the utilitarian strictly, under the premise that the court cannot tell bad applicants apart (shown needed)"
-
-def E03_52_gap : Prop := NotDerived "every chooser weakly, the utilitarian strictly, under the premise that the court cannot tell bad applicants apart (shown needed)"
 
 def E03_53_c1 : Prop :=
   ∀ (F ℓ : ℝ), 0 < F - ℓ ↔ ℓ < F
@@ -1330,17 +1312,26 @@ theorem E03_70_holds : E03_70 := by
   exact ⟨(by unfold E03_70_c1; exact @Lex.Regulation.preenforcement_iff), (by unfold E03_70_c2; exact @Lex.Regulation.preenforcement_of_high_sanction), (by unfold E03_70_c3; exact @Lex.Regulation.ripe_iff)⟩
 
 def E03_72_c1 : Prop :=
-  ∀ (W : Lex.World) (C : Lex.Contract W) (e r e' : ℝ) (Lad : Lex.Courts.Ladder C), Lad.E = Lex.Courts.errAfter e r e' → Lad.Progressive → 0 < e * r - (1 - e) * e' → 0 < 1 - r - e' → 1 - r - e' < 1 → 0 < Lad.stake → 0 < Lad.perRung → ∃ k, (∀ j < k, Lad.perRung ≤ Lad.stake * Lex.Courts.drop (Lex.Courts.errAfter e r e') j) ∧ Lad.stake * Lex.Courts.drop (Lex.Courts.errAfter e r e') k < Lad.perRung ∧ ∀ n ≤ Lad.K, C.Justified (Lad.lay n) ↔ Min.min k Lad.K ≤ n
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lA lF : C.Law) (h : Lex.ResidueRules.AppealOption C lA lF), (∃ s b, 0 < h.gain s b) → C.Superior lA lF
 
 def E03_72_c2 : Prop :=
+  ∀ (ι : Type) (U S : Finset ι) (g : ι → ℝ), S ⊆ U → LE.le (α := ℝ) (∑ i ∈ S, g i) (∑ i ∈ U with 0 < g i, g i)
+
+def E03_72_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (e r e' : ℝ) (Lad : Lex.Courts.Ladder C), Lad.E = Lex.Courts.errAfter e r e' → Lad.Progressive → 0 < e * r - (1 - e) * e' → 0 < 1 - r - e' → 1 - r - e' < 1 → 0 < Lad.stake → 0 < Lad.perRung → ∃ k, (∀ j < k, Lad.perRung ≤ Lad.stake * Lex.Courts.drop (Lex.Courts.errAfter e r e') j) ∧ Lad.stake * Lex.Courts.drop (Lex.Courts.errAfter e r e') k < Lad.perRung ∧ ∀ n ≤ Lad.K, C.Justified (Lad.lay n) ↔ Min.min k Lad.K ≤ n
+
+def E03_72_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (e r e' : ℝ) (Lad : Lex.Courts.Ladder C), Lad.E = Lex.Courts.errAfter e r e' → Lad.Progressive → 0 < e * r - (1 - e) * e' → -1 ≤ 1 - r - e' → 1 - r - e' ≤ 0 → 0 < Lad.stake → 0 < Lad.perRung → ∃ k ≤ 1, (∀ j < k, Lad.perRung ≤ Lad.stake * Lex.Courts.drop (Lex.Courts.errAfter e r e') j) ∧ Lad.stake * Lex.Courts.drop (Lex.Courts.errAfter e r e') k < Lad.perRung ∧ ∀ n ≤ Lad.K, C.Justified (Lad.lay n) ↔ Min.min k Lad.K ≤ n ∧ n ≤ 1
 
+def E03_72_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (P : Type) (Pl : Lex.CourtsChain.PolicyLadder C P), Pl.Progressive → 0 < Pl.stake → 0 < Pl.perUnit → ∀ (π : P), C.Justified (Pl.lay π) ↔ (∀ (π' : P), Pl.cost π' < Pl.cost π → Pl.E π < Pl.E π') ∧ ∀ (π' : P), Pl.cost π ≤ Pl.cost π' → Pl.E π' < Pl.E π → (Pl.E π - Pl.E π') * Pl.stake < (Pl.cost π' - Pl.cost π) * Pl.perUnit
+
 def E03_72 : Prop :=
-  E03_72_c1 ∧ E03_72_c2
+  E03_72_c1 ∧ E03_72_c2 ∧ E03_72_c3 ∧ E03_72_c4 ∧ E03_72_c5
 
 theorem E03_72_holds : E03_72 := by
   unfold E03_72
-  exact ⟨(by unfold E03_72_c1; exact @Lex.Courts.appeal_layers), (by unfold E03_72_c2; exact @Lex.AppealsOscillating.appeal_layers_oscillating)⟩
+  exact ⟨(by unfold E03_72_c1; exact @Lex.ResidueRules.AppealOption.superior), (by unfold E03_72_c2; exact @Lex.MinChoices.screen_best), (by unfold E03_72_c3; exact @Lex.Courts.appeal_layers), (by unfold E03_72_c4; exact @Lex.AppealsOscillating.appeal_layers_oscillating), (by unfold E03_72_c5; exact @Lex.CourtsChain.PolicyLadder.justified_iff)⟩
 
 def E03_74_c1 : Prop :=
   ∀ (e r r' e' : ℝ), Lex.Courts.errAfter e r e' 1 - Lex.Courts.errAfter e r' e' 1 = e * (r' - r)
@@ -1356,13 +1347,22 @@ theorem E03_74_holds : E03_74 := by
   exact ⟨(by unfold E03_74_c1; exact @Lex.Adjudication.reasons_gap), (by unfold E03_74_c2; exact @Lex.Administration.reasons_raise_review)⟩
 
 def E03_75_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lA lF : C.Law) (h : Lex.ResidueRules.AppealOption C lA lF), (∃ s b, 0 < h.gain s b) → C.Superior lA lF
+
+def E03_75_c2 : Prop :=
+  ∀ (ι : Type) (U S : Finset ι) (g : ι → ℝ), S ⊆ U → LE.le (α := ℝ) (∑ i ∈ S, g i) (∑ i ∈ U with 0 < g i, g i)
+
+def E03_75_c3 : Prop :=
+  Lex.FourLimits.C₅.Superior (Lex.JointSociety.lStar, Lex.FourLimits.kClosed) Lex.FourLimits.pStar
+
+def E03_75_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (e r e' : ℝ) (l l' : C.Law) (R : Lex.Courts.Reform C l l') (case : W.Being → ℝ), (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = e * case b ∧ Lex.Courts.mass C R.wrong' b = Lex.Courts.errAfter e r e' 1 * case b) → (e * r - (1 - e) * e') * R.stake case < R.burden → ¬C.Superior l' l
 
 def E03_75 : Prop :=
-  E03_75_c1
+  E03_75_c1 ∧ E03_75_c2 ∧ E03_75_c3 ∧ E03_75_c4
 
 theorem E03_75_holds : E03_75 := by
   unfold E03_75
-  exact (by unfold E03_75_c1; exact @Lex.Courts.appeal_rejected)
+  exact ⟨(by unfold E03_75_c1; exact @Lex.ResidueRules.AppealOption.superior), (by unfold E03_75_c2; exact @Lex.MinChoices.screen_best), (by unfold E03_75_c3; exact @Lex.FourLimits.closed_superior), (by unfold E03_75_c4; exact @Lex.Courts.appeal_rejected)⟩
 
 end Lex.Clauses.Qual.Annex

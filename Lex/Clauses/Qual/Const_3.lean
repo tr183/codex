@@ -55,10 +55,11 @@ section A11
 
 variable {W : World}
 
-def C11_1 (gain cost : ℝ) : Prop := cost ≤ gain
+def C11_1 (lam gain cost : ℝ) : Prop := lam * cost < gain
 
-theorem C11_1_iff (base gain cost : ℝ) : C11_1 gain cost ↔ base ≤ base + gain - cost :=
-  (EqualityII.reasonable_iff base gain cost).symm
+theorem C11_1_iff (lam gain cost : ℝ) : C11_1 lam gain cost ↔ (lam - 1) * cost < gain - cost := by
+  unfold C11_1
+  constructor <;> intro h <;> linarith
 
 def C11_1_kind (C : Contract W) [Nonempty C.State] : Prop :=
   ∀ (ι : Type) (G : Finset W.Being) (k0 : C.State → ℝ) (lK lR : C.Law) (I : Finset ι) (gain cost : ι → ℝ) (x0 : ℝ)

@@ -22,20 +22,20 @@ section A128
 
 variable {p v H c θ A m : ℝ}
 
-def C128_1a (p H c θ A m : ℝ) : Prop := θ * A < m ∧ c < p * H
+def C128_1a_before (p H c θ A m : ℝ) : Prop := θ * A < m ∧ c < p * H
 
-def C128_1a_fix (p H c θ A m : ℝ) : Prop := θ * A < m ∧ c ≤ p * H
+def C128_1a (p H c θ A m : ℝ) : Prop := θ * A < m ∧ c ≤ p * H
 
-theorem C128_1a_fix_iff (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hc : 0 < c) :
-    C128_1a_fix p H c θ A m ↔
+theorem C128_1a_iff (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hc : 0 < c) :
+    C128_1a p H c θ A m ↔
       ∀ φ, Chooser φ → Concentration.lv φ p v (if m ≤ θ * A then v else v - H) ≤ φ (v - c) :=
   (Bottlenecks.boundary_iff hp0 hp1 hc).symm
 
-theorem C128_1a_gap (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hc : 0 < c) :
+theorem C128_1a_before_gap (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hc : 0 < c) :
     ((∀ φ, Chooser φ → Concentration.lv φ p v (if m ≤ θ * A then v else v - H) ≤ φ (v - c)) ∧
-      ¬ C128_1a p H c θ A m) ↔ θ * A < m ∧ c = p * H := by
-  rw [← C128_1a_fix_iff hp0 hp1 hc]
-  unfold C128_1a C128_1a_fix
+      ¬ C128_1a_before p H c θ A m) ↔ θ * A < m ∧ c = p * H := by
+  rw [← C128_1a_iff hp0 hp1 hc]
+  unfold C128_1a_before C128_1a
   constructor
   · rintro ⟨⟨h1, h2⟩, hn⟩
     exact ⟨h1, le_antisymm h2 (not_lt.1 fun h => hn ⟨h1, h⟩)⟩

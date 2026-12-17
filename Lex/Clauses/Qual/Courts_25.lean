@@ -6,6 +6,7 @@ import Lex.Cyberspace
 import Lex.Space
 import Lex.ConflictOfLaws
 import Lex.FederalCourts
+import Lex.ReadingsDerived
 
 open Finset
 
@@ -70,10 +71,10 @@ def K81_2 {seat : C.Level → Place} {site : C.Task → Place} (l : C.Law) (t : 
 
 theorem K81_2_imp {seat : C.Level → Place} {site : C.Task → Place} {resp : C.Task → ℝ}
     {dist : Place → Place → ℝ} (hD : Subsidiarity.Delay C can seat site resp dist)
-    (hA : Subsidiarity.AbleReading C move can) {l : C.Law} (hs : C.Subsidiary l) {t : C.Task}
+    {l : C.Law} (hs : C.SubsidiaryCapable move can l) {t : C.Task}
     (hfar : ∀ j, seat j ≠ site t → resp t < dist (seat j) (site t) / Subsidiarity.lightSpeed) :
     K81_2 (seat := seat) (site := site) l t :=
-  Subsidiarity.decides_at_site hD hA hs hfar
+  ReadingsDerived.decides_at_site_capable hD hs hfar
 
 def K81_3 (lU : C.Law) : Prop := ¬ C.Justified lU
 

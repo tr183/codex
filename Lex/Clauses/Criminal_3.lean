@@ -34,7 +34,9 @@ theorem R25_4a_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f w : ℝ}
   rw [this]
   tauto
 
-def R25_4b (c f s : ℝ) : Prop := s * f < c ∧ c < f
+def R25_4b_before (c f s : ℝ) : Prop := s * f < c ∧ c < f
+
+def R25_4b (c f s : ℝ) : Prop := 0 < s ∧ s * f < c ∧ c < f
 
 def R25_4b_fix (c f s : ℝ) : Prop := 0 < s ∧ s * f < c ∧ c < f
 
@@ -51,7 +53,14 @@ theorem R25_4b_fix_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f w : 
   rw [e1, e2]
   tauto
 
-theorem R25_4b_gap {c f : ℝ} (hc : 0 < c) (hcf : c < f) : R25_4b c f 0 ∧ ¬ R25_4b_fix c f 0 :=
+theorem R25_4b_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f w : ℝ}
+    (h : RetreatAt C lS lR att vic c f w w) (hc : 0 ≤ c) (hf : 0 ≤ f) {s : ℝ}
+    (hM : 0 < attackMass C lS lR att vic c f w w)
+    (hs : s * attackMass C lS lR att vic c f w w = foughtMass C lS lR att vic c f w w) :
+    R25_4b c f s ↔ (¬ C.Prefers lR lS ∧ ¬ C.Prefers lS lR) :=
+  R25_4b_fix_iff h hc hf hM hs
+
+theorem R25_4b_gap {c f : ℝ} (hc : 0 < c) (hcf : c < f) : R25_4b_before c f 0 ∧ ¬ R25_4b_fix c f 0 :=
   ⟨⟨by simpa using hc, hcf⟩, fun h => lt_irrefl _ h.1⟩
 
 def R25_4c (c f s : ℝ) : Prop := c ≤ s * f

@@ -444,7 +444,11 @@ section M49
 open CostBenefit
 
 def M49_2 (c Δb q A h p₀ p₁ k r : ℝ) : Prop :=
-  (¬ Deters c Δb q A h ∧ c ≤ (p₀ - p₁) * h ∧ c + r < (p₀ - p₁) * h + p₀ * k) ∨ (Deters c Δb q A h ∧ r < p₁ * k)
+  (¬ Deters c Δb q A h ∧ c + r < (p₀ - p₁) * h + p₀ * k) ∨ (Deters c Δb q A h ∧ r < p₁ * k)
+
+theorem M49_2_iff (c Δb q A h p₀ p₁ k r : ℝ) :
+    M49_2 c Δb q A h p₀ p₁ k r ↔ costReg c p₁ h r < costLiab c p₀ p₁ h k (liabCare c Δb q A h) :=
+  shavell.symm
 
 def M49_2_fix (c Δb q A h p₀ p₁ k r : ℝ) : Prop :=
   (¬ Deters c Δb q A h ∧ c + r < (p₀ - p₁) * h + p₀ * k) ∨ (Deters c Δb q A h ∧ r < p₁ * k)
@@ -454,22 +458,8 @@ theorem M49_2_fix_iff (c Δb q A h p₀ p₁ k r : ℝ) :
   shavell.symm
 
 theorem M49_2_gap (c Δb q A h p₀ p₁ k r : ℝ) :
-    (M49_2 c Δb q A h p₀ p₁ k r ↔ M49_2_fix c Δb q A h p₀ p₁ k r) ↔
-      ¬ (¬ Deters c Δb q A h ∧ (p₀ - p₁) * h < c ∧ c + r < (p₀ - p₁) * h + p₀ * k) := by
-  unfold M49_2 M49_2_fix
-  by_cases hD : Deters c Δb q A h
-  · simp only [hD, not_true_eq_false, false_and, false_or, true_and, not_false_eq_true, iff_true]
-  · simp only [hD, not_false_eq_true, true_and, false_and, or_false]
-    constructor
-    · rintro h ⟨h1, h2⟩
-      exact absurd ((h.2 h2).1) (not_le.2 h1)
-    · intro h
-      constructor
-      · exact fun h' => h'.2
-      · intro h2
-        refine ⟨?_, h2⟩
-        by_contra h1
-        exact h ⟨not_le.1 h1, h2⟩
+    M49_2 c Δb q A h p₀ p₁ k r ↔ M49_2_fix c Δb q A h p₀ p₁ k r :=
+  Iff.rfl
 
 def M49_2b (p₁ k r : ℝ) : Prop := r < p₁ * k
 

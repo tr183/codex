@@ -157,10 +157,17 @@ theorem R7_3_iff {S : DueProcess.Sanctions C} (hA : DueProcess.Announced S) (hC 
     (hm : C.feasible = {R.narrow l, R.wide l}) (c : C.Law) : R7_3 R l c ↔ C.Justified c :=
   (pick2_sup hm (CriminalGeneral.lenity_superior hA hC R hlt) c).symm
 
-def R7_4 {lP lV : C.Law} {G : Finset W.Being} (P : CriminalGeneral.Precision C lP lV G) : Prop :=
+def R7_4_before {lP lV : C.Law} {G : Finset W.Being} (P : CriminalGeneral.Precision C lP lV G) : Prop :=
   CriminalGeneral.wsum C G P.cost < CriminalGeneral.wsum C G P.spared
 
+def R7_4 {lP lV : C.Law} {G : Finset W.Being} (P : CriminalGeneral.Precision C lP lV G) : Prop :=
+  CriminalGeneral.wsum C G P.cost ≤ CriminalGeneral.wsum C G P.spared
+
 def R7_4_derived (lP lV : C.Law) : Prop := ∀ᶠ T in atTop, C.value T id lV ≤ C.value T id lP
+
+theorem R7_4_iff {lP lV : C.Law} {G : Finset W.Being} (P : CriminalGeneral.Precision C lP lV G) :
+    R7_4 P ↔ R7_4_derived (C := C) lP lV :=
+  P.util_iff.symm
 
 def R7_4_fix {lP lV : C.Law} {G : Finset W.Being} (P : CriminalGeneral.Precision C lP lV G) : Prop :=
   CriminalGeneral.wsum C G P.cost ≤ CriminalGeneral.wsum C G P.spared
@@ -170,9 +177,9 @@ theorem R7_4_fix_iff {lP lV : C.Law} {G : Finset W.Being} (P : CriminalGeneral.P
   P.util_iff.symm
 
 theorem R7_4_gap {lP lV : C.Law} {G : Finset W.Being} (P : CriminalGeneral.Precision C lP lV G) :
-    (R7_4 P ↔ R7_4_derived (C := C) lP lV) ↔
+    (R7_4_before P ↔ R7_4_derived (C := C) lP lV) ↔
       CriminalGeneral.wsum C G P.cost ≠ CriminalGeneral.wsum C G P.spared := by
-  rw [← R7_4_fix_iff P, R7_4, R7_4_fix]
+  rw [← R7_4_fix_iff P, R7_4_before, R7_4_fix]
   constructor
   · intro h heq
     have h' := h.2 heq.le
@@ -243,7 +250,37 @@ section R2_4
 
 open Step1Veiled Suffering
 
-def R2_4 (m n a b : ℝ) (c : Bool) : Prop := (m * a < n * b → c = true) ∧ (n * b < m * a → c = false)
+def R2_4_before (m n a b : ℝ) (c : Bool) : Prop := (m * a < n * b → c = true) ∧ (n * b < m * a → c = false)
+
+def R2_4 (m n a b : ℝ) (P : Set Bool) : Prop :=
+  (b ≤ a → n * b < m * a → P = {false}) ∧
+  ((b < a ∧ m * a < n * b) ∨ (a < b ∧ n * b < m * a) → P = Set.univ) ∧
+  (m * a = n * b → (b < a → P = {false}) ∧ (a < b → P = {true}) ∧ (a = b → P = Set.univ))
+
+theorem tg_justified_set (M : TGData) (hyx : M.y < M.x) :
+    (M.n * M.y ≤ M.m * M.x → {l | (contract M.spec).Justified l} = ({false} : Set Bool)) ∧
+      (M.m * M.x < M.n * M.y → {l | (contract M.spec).Justified l} = Set.univ) :=
+  ⟨fun h => M.J_false h hyx, fun h => Set.eq_univ_of_forall fun l => (M.split h hyx).1 l⟩
+
+theorem R2_4_iff (M : TGData) (hyx : M.y < M.x) (P : Set Bool) :
+    R2_4 M.m M.n M.x M.y P ↔ P = {l | (contract M.spec).Justified l} := by
+  obtain ⟨h1, h2⟩ := tg_justified_set M hyx
+  unfold R2_4
+  constructor
+  · rintro ⟨ha, hb, hc⟩
+    rcases le_or_gt (M.n * M.y) (M.m * M.x) with h | h
+    · rw [h1 h]
+      rcases h.lt_or_eq with h' | h'
+      · exact ha hyx.le h'
+      · exact (hc h'.symm).1 hyx
+    · rw [h2 h]
+      exact hb (Or.inl ⟨hyx, h⟩)
+  · intro hP
+    refine ⟨fun _ h => hP.trans (h1 h.le), fun h => ?_, fun h => ⟨fun _ => hP.trans (h1 h.ge), fun h' => absurd h'
+      (not_lt.2 hyx.le), fun h' => absurd h' hyx.ne'⟩⟩
+    rcases h with ⟨-, h⟩ | ⟨h', -⟩
+    · exact hP.trans (h2 h)
+    · exact absurd h' (not_lt.2 hyx.le)
 
 def R2_4_fix (m n a b : ℝ) (c : Bool) : Prop :=
   (m * a < n * b → c = true) ∧ (n * b < m * a → c = false) ∧ (m * a = n * b → (c = true ↔ a < b))
@@ -274,7 +311,7 @@ theorem R2_4_fix_iff (M : TGData) {t : ℝ} (ht0 : t ≤ 0) (htx : t ≤ M.g - M
       exact ⟨fun h' => absurd h' (by linarith), fun _ => rfl, fun _ => by simp [hxy]⟩
 
 theorem R2_4_gap (m n a b : ℝ) (heq : m * a = n * b) (hba : b < a) :
-    R2_4 m n a b true ∧ ¬ R2_4_fix m n a b true := by
+    R2_4_before m n a b true ∧ ¬ R2_4_fix m n a b true := by
   refine ⟨⟨fun _ => rfl, fun h => absurd heq (ne_of_gt h)⟩, fun ⟨_, _, h⟩ => ?_⟩
   exact absurd ((h heq).1 rfl) (not_lt.2 hba.le)
 

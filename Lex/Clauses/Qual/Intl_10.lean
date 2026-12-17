@@ -5,6 +5,8 @@ import Lex.Torts
 import Lex.SettledFamilies
 import Lex.Polities
 import Lex.Subsidiarity
+import Lex.MinCascade
+import Lex.TwoRow
 
 open Finset Filter
 
@@ -150,11 +152,18 @@ section I29
 variable {W : World}
 
 def I29_1 (C : Contract W) : Prop :=
-  ∀ l : C.Law, C.Justified l → Subsidiarity.Unable C → ∀ (t : C.Task) (S R : Set W.Being),
-    S ⊆ C.affected t → R ⊆ C.affected t → S ∪ R ⊆ C.scope (C.assigned l t)
+  (∀ l : C.Law, C.Justified l → Subsidiarity.Unable C → ∀ (t : C.Task) (S R : Set W.Being),
+    S ⊆ C.affected t → R ⊆ C.affected t → S ∪ R ⊆ C.scope (C.assigned l t)) ∧
+  (∀ (α : Type) (Ps : List (α → Prop)) (S : Set α),
+    (∀ P ∈ Ps, ∀ a ∈ S, ∀ b ∈ S, (P a ↔ P b)) → MinCascade.undom Ps S = S) ∧
+  (ProcedureContract.FollowsMajority ProcedureContract.ModelQ.μ (fun _ => (1 : ℝ)) ProcedureContract.ModelQ.ballot
+      ProcedureContract.ModelQ.rank (fun _ => 0) ∧
+    ProcedureContract.PSup ProcedureContract.ModelQ.μ (fun _ => (1 : ℝ)) ProcedureContract.ModelQ.u
+      ProcedureContract.ModelQ.ballot (fun _ => 1) (fun _ => 0))
 
 theorem I29_1_iff (C : Contract W) : I29_1 C ↔ True :=
-  iff_true_intro fun _ h hU _ _ _ hS hR => Polities.Justified.secession_level h hU hS hR
+  iff_true_intro ⟨fun _ h hU _ _ _ hS hR => Polities.Justified.secession_level h hU hS hR,
+    fun _ Ps _ hc => MinCascade.undom_of_const Ps hc, TwoRow.tie_not_majority⟩
 
 def I29_2 : Prop :=
   (Worlds.Space4.spaceC Bool Set.univ Space.Models.wInd fun _ _ => 2).Superior true false ∧

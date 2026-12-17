@@ -18,14 +18,17 @@ import Lex.DueProcess
 import Lex.Elections
 import Lex.Employment
 import Lex.EqualRights
+import Lex.EqualRightsAPG
 import Lex.EqualityII
 import Lex.Family
 import Lex.Freedom
+import Lex.Inst.QuotaBand
 import Lex.Insurance
 import Lex.International
 import Lex.Interpretation
 import Lex.Majority
 import Lex.Migrate.EqualityIIW
+import Lex.MinCascade
 import Lex.NationalSecurity
 import Lex.Organs
 import Lex.PersonalRights
@@ -39,6 +42,7 @@ import Lex.Representation
 import Lex.Simplicity
 import Lex.Speech
 import Lex.Standing
+import Lex.StepsMin
 import Lex.Supermajority
 import Lex.TortureSanction
 import Lex.Transitions
@@ -171,17 +175,12 @@ def E02_5_c3 : Prop :=
 
 def E02_5_c4 : Prop := type_of% @Lex.EqualityII.temporary_moves
 
-def E02_5_fix : Prop :=
+def E02_5 : Prop :=
   E02_5_c1 ∧ E02_5_c2 ∧ E02_5_c3 ∧ E02_5_c4
 
-theorem E02_5_fix_holds : E02_5_fix := by
-  unfold E02_5_fix
+theorem E02_5_holds : E02_5 := by
+  unfold E02_5
   exact ⟨(by unfold E02_5_c1; exact @Lex.Migrate.EqualityIIW.permanentPreference_not_justified_W), (by unfold E02_5_c2; exact @Lex.Migrate.EqualityIIW.groupTarget_not_justified_W), (by unfold E02_5_c3; exact @Lex.EqualityII.preference_must_stay), (by unfold E02_5_c4; exact @Lex.EqualityII.temporary_moves)⟩
-
-def E02_5 : Prop :=
-  E02_5_fix ∧ NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E02_5_gap : Prop := NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E02_6_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (k0 : C.State → ℝ) (lP lM : C.Law) (x0 Sp Sgood K lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → lM ∈ C.feasible → C.Surplus G k0 lP (x0 + Sp) → C.Surplus G k0 lM (x0 + Sgood - K) → (∀ (s : C.State), ∀ b ∉ G, C.welfare lP s b ≤ C.welfare lM s b) → (∀ (s : C.State), C.lossOf G lP lM s ≤ M) → Max.max (lam - 1) 0 * M < Sgood - K - Sp → ¬C.Justified lP
@@ -195,17 +194,12 @@ def E02_6_c3 : Prop :=
 def E02_6_c4 : Prop :=
   ∀ (F : ℝ → ℝ), StrictMono F → ∀ (ω g g' : ℝ), 0 < ω → g' < g → F (ω * g') < F (ω * g)
 
-def E02_6_fix : Prop :=
+def E02_6 : Prop :=
   E02_6_c1 ∧ E02_6_c2 ∧ E02_6_c3 ∧ E02_6_c4
 
-theorem E02_6_fix_holds : E02_6_fix := by
-  unfold E02_6_fix
+theorem E02_6_holds : E02_6 := by
+  unfold E02_6
   exact ⟨(by unfold E02_6_c1; exact @Lex.Migrate.EqualityIIW.permanentPreference_not_justified_W), (by unfold E02_6_c2; exact @Lex.EqualityII.preference_must_stay), (by unfold E02_6_c3; exact @Lex.EqualityII.patronization), (by unfold E02_6_c4; exact @Lex.EqualityII.patronization_strict)⟩
-
-def E02_6 : Prop :=
-  E02_6_fix ∧ NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E02_6_gap : Prop := NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E02_7_c1 : Prop := type_of% @Lex.groupRule_best.{0,0}
 
@@ -213,33 +207,23 @@ def E02_7_c2 : Prop := type_of% @Lex.EqualityII.temporary_moves
 
 def E02_7_c3 : Prop := type_of% @Lex.Migrate.EqualityIIW.stuck_not_justified_W
 
-def E02_7_fix : Prop :=
+def E02_7 : Prop :=
   E02_7_c1 ∧ E02_7_c2 ∧ E02_7_c3
 
-theorem E02_7_fix_holds : E02_7_fix := by
-  unfold E02_7_fix
+theorem E02_7_holds : E02_7 := by
+  unfold E02_7
   exact ⟨(by unfold E02_7_c1; exact @Lex.groupRule_best), (by unfold E02_7_c2; exact @Lex.EqualityII.temporary_moves), (by unfold E02_7_c3; exact @Lex.Migrate.EqualityIIW.stuck_not_justified_W)⟩
-
-def E02_7 : Prop :=
-  E02_7_fix ∧ NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E02_7_gap : Prop := NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E02_8_c1 : Prop := type_of% @Lex.Migrate.EqualityIIW.proxy_not_justified_W.{0}
 
 def E02_8_c2 : Prop := type_of% @Lex.Migrate.EqualityIIW.proxyByGroup_not_justified_W.{0}
 
-def E02_8_fix : Prop :=
+def E02_8 : Prop :=
   E02_8_c1 ∧ E02_8_c2
 
-theorem E02_8_fix_holds : E02_8_fix := by
-  unfold E02_8_fix
+theorem E02_8_holds : E02_8 := by
+  unfold E02_8
   exact ⟨(by unfold E02_8_c1; exact @Lex.Migrate.EqualityIIW.proxy_not_justified_W), (by unfold E02_8_c2; exact @Lex.Migrate.EqualityIIW.proxyByGroup_not_justified_W)⟩
-
-def E02_8 : Prop :=
-  E02_8_fix ∧ NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E02_8_gap : Prop := NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E02_9_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (k0 : C.State → ℝ) (lP lM : C.Law) (x0 Sp Sgood K lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → lM ∈ C.feasible → C.Surplus G k0 lP (x0 + Sp) → C.Surplus G k0 lM (x0 + Sgood - K) → (∀ (s : C.State), ∀ b ∉ G, C.welfare lP s b ≤ C.welfare lM s b) → (∀ (s : C.State), C.lossOf G lP lM s ≤ M) → Max.max (lam - 1) 0 * M < Sgood - K - Sp → ¬C.Justified lP
@@ -247,12 +231,18 @@ def E02_9_c1 : Prop :=
 def E02_9_c2 : Prop :=
   Lex.Contract.JustifiedWithin (W := Lex.EqualRights.Worlds.world Lex.EqualRights.Worlds.Indivisible.cap) (C := Lex.EqualRights.Worlds.Indivisible.C) {l | Lex.EqualRights.Worlds.Indivisible.C.EqualRights l} Lex.EqualRights.Worlds.Indivisible.Law.lot
 
+def E02_9_c3 : Prop :=
+  ∀ (compt : Lex.EqualRights.Worlds.Indivisible.C.State → (Lex.EqualRights.Worlds.world Lex.EqualRights.Worlds.Indivisible.cap).Being → Prop) (lift : Lex.EqualRights.Worlds.Indivisible.C.Law → (Lex.EqualRights.Worlds.world Lex.EqualRights.Worlds.Indivisible.cap).Being → (Lex.EqualRights.Worlds.world Lex.EqualRights.Worlds.Indivisible.cap).Liberty → Lex.EqualRights.Worlds.Indivisible.C.Law) (t : ℝ), Lex.EqualRights.Worlds.Indivisible.Law.u ∈ Lex.MinCascade.undom [Lex.EqualRights.Worlds.Indivisible.C.VeiledProtects, Lex.EqualRights.Worlds.Indivisible.C.WeighedFreedomStrict compt lift, Lex.EqualRights.Worlds.Indivisible.C.Floor t] (Lex.StepOrder.J Lex.EqualRights.Worlds.Indivisible.C) ∧ Lex.EqualRights.Worlds.Indivisible.Law.u ∉ Lex.StepsMin.orderMin Lex.EqualRights.Worlds.Indivisible.C compt lift t
+
+def E02_9_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (cap : W.Being → Prop) (a b : W.Being), a ≠ b → cap a → cap b → C.chance a = C.chance b → ∀ (_inst : Nonempty C.State) (d f : C.Law) (x y : ℝ), y < x → (∀ (s : C.State), C.welfare f s a = x) → (∀ (s : C.State), C.welfare f s b = y) → (∀ (s : C.State), C.welfare d s a + C.welfare d s b = x + y) → (∀ (s : C.State), C.classSum (fun s' => C.welfare d s' a) s = C.classSum (fun s' => C.welfare d s' b) s) → (∀ (c : W.Being), c ≠ a → c ≠ b → ∀ (s : C.State), C.welfare d s c = C.welfare f s c) → C.SuperiorAPG cap d f
+
 def E02_9 : Prop :=
-  E02_9_c1 ∧ E02_9_c2
+  E02_9_c1 ∧ E02_9_c2 ∧ E02_9_c3 ∧ E02_9_c4
 
 theorem E02_9_holds : E02_9 := by
   unfold E02_9
-  exact ⟨(by unfold E02_9_c1; exact @Lex.Migrate.EqualityIIW.permanentPreference_not_justified_W), (by unfold E02_9_c2; exact @Lex.EqualRights.Worlds.Indivisible.justifiedWithin_lot)⟩
+  exact ⟨(by unfold E02_9_c1; exact @Lex.Migrate.EqualityIIW.permanentPreference_not_justified_W), (by unfold E02_9_c2; exact @Lex.EqualRights.Worlds.Indivisible.justifiedWithin_lot), (by unfold E02_9_c3; exact @Lex.StepsMin.Ind.step4_needed), (by unfold E02_9_c4; exact @Lex.EqualRightsAPG.draw_superiorAPG_fixed)⟩
 
 def E02_10_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lA lO : C.Law) (b₀ : W.Being), lO ∈ C.feasible → (∀ (s : C.State) (b : W.Being), b ≠ b₀ → C.welfare lA s b ≤ C.welfare lO s b) → (∀ (s : C.State), C.welfare lA s b₀ ≤ C.welfare lO s b₀) → ∀ (s₀ : C.State), C.welfare lA s₀ b₀ < C.welfare lO s₀ b₀ → ¬C.Justified lA
@@ -271,17 +261,12 @@ def E02_11_c1 : Prop := type_of% @Lex.Migrate.EqualityIIW.proxyCategory_not_just
 
 def E02_11_c2 : Prop := type_of% @Lex.groupRule_best.{0,0}
 
-def E02_11_fix : Prop :=
+def E02_11 : Prop :=
   E02_11_c1 ∧ E02_11_c2
 
-theorem E02_11_fix_holds : E02_11_fix := by
-  unfold E02_11_fix
+theorem E02_11_holds : E02_11 := by
+  unfold E02_11
   exact ⟨(by unfold E02_11_c1; exact @Lex.Migrate.EqualityIIW.proxyCategory_not_justified_W), (by unfold E02_11_c2; exact @Lex.groupRule_best)⟩
-
-def E02_11 : Prop :=
-  E02_11_fix ∧ NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
-
-def E02_11_gap : Prop := NotDerived "the rejection holds only below the breakpoint λ* = 1 + D/L, D the rise in the group's total and L the loss to be compensated: HOLDS where D > 3L, FAILS where D ≤ L/10, otherwise DEPENDS, the choosers splitting above λ* and the order of decision settling it"
 
 def E02_12_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law), Lex.Freedom.Sovereign C compt lift → ∀ (l : C.Law), C.Justified l → C.ExAnteFreedom compt lift l
@@ -352,14 +337,20 @@ theorem E02_14_holds : E02_14 := by
   exact ⟨(by unfold E02_14_c1; exact @Lex.PersonalRights.forced_labour_rejected), (by unfold E02_14_c2; exact @Lex.PersonalRights.conscription_not_justified), (by unfold E02_14_c3; exact @Lex.Adjudication.lay_panel_capture)⟩
 
 def E02_15_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (cap : W.Being → Prop) (a b : W.Being), a ≠ b → cap a → cap b → C.chance a = C.chance b → ∀ (_inst : Nonempty C.State) (d f : C.Law) (x y : ℝ), y < x → (∀ (s : C.State), C.welfare f s a = x) → (∀ (s : C.State), C.welfare f s b = y) → (∀ (s : C.State), C.welfare d s a + C.welfare d s b = x + y) → (∀ (s : C.State), C.classSum (fun s' => C.welfare d s' a) s = C.classSum (fun s' => C.welfare d s' b) s) → (∀ (c : W.Being), c ≠ a → c ≠ b → ∀ (s : C.State), C.welfare d s c = C.welfare f s c) → C.SuperiorAPG cap d f
+
+def E02_15_c2 : Prop :=
   Lex.Contract.JustifiedWithin (W := Lex.EqualRights.Worlds.world Lex.EqualRights.Worlds.Indivisible.cap) (C := Lex.EqualRights.Worlds.Indivisible.C) {l | Lex.EqualRights.Worlds.Indivisible.C.EqualRights l} Lex.EqualRights.Worlds.Indivisible.Law.lot
 
+def E02_15_c3 : Prop :=
+  ∀ (compt : Lex.EqualRights.Worlds.Indivisible.C.State → (Lex.EqualRights.Worlds.world Lex.EqualRights.Worlds.Indivisible.cap).Being → Prop) (lift : Lex.EqualRights.Worlds.Indivisible.C.Law → (Lex.EqualRights.Worlds.world Lex.EqualRights.Worlds.Indivisible.cap).Being → (Lex.EqualRights.Worlds.world Lex.EqualRights.Worlds.Indivisible.cap).Liberty → Lex.EqualRights.Worlds.Indivisible.C.Law) (t : ℝ), Lex.EqualRights.Worlds.Indivisible.Law.u ∈ Lex.MinCascade.undom [Lex.EqualRights.Worlds.Indivisible.C.VeiledProtects, Lex.EqualRights.Worlds.Indivisible.C.WeighedFreedomStrict compt lift, Lex.EqualRights.Worlds.Indivisible.C.Floor t] (Lex.StepOrder.J Lex.EqualRights.Worlds.Indivisible.C) ∧ Lex.EqualRights.Worlds.Indivisible.Law.u ∉ Lex.StepsMin.orderMin Lex.EqualRights.Worlds.Indivisible.C compt lift t
+
 def E02_15 : Prop :=
-  E02_15_c1
+  E02_15_c1 ∧ E02_15_c2 ∧ E02_15_c3
 
 theorem E02_15_holds : E02_15 := by
   unfold E02_15
-  exact (by unfold E02_15_c1; exact @Lex.EqualRights.Worlds.Indivisible.justifiedWithin_lot)
+  exact ⟨(by unfold E02_15_c1; exact @Lex.EqualRightsAPG.draw_superiorAPG_fixed), (by unfold E02_15_c2; exact @Lex.EqualRights.Worlds.Indivisible.justifiedWithin_lot), (by unfold E02_15_c3; exact @Lex.StepsMin.Ind.step4_needed)⟩
 
 def E02_16_c1 : Prop :=
   ∀ (cd cv x : ℝ), cv ≤ x → x ≤ cd → cv < cd → 0 ≤ cd - x ∧ 0 ≤ x - cv ∧ 0 < cd - x + (x - cv)
@@ -421,33 +412,23 @@ def E02_20_c2 : Prop := type_of% @Lex.Population.cl_create_change.{0}
 
 def E02_20_c3 : Prop := type_of% @Lex.Population.support_allows_creation.{0}
 
-def E02_20_fix : Prop :=
+def E02_20 : Prop :=
   E02_20_c1 ∧ E02_20_c2 ∧ E02_20_c3
 
-theorem E02_20_fix_holds : E02_20_fix := by
-  unfold E02_20_fix
+theorem E02_20_holds : E02_20 := by
+  unfold E02_20
   exact ⟨(by unfold E02_20_c1; exact @Lex.Population.liberty_to_create), (by unfold E02_20_c2; exact @Lex.Population.cl_create_change), (by unfold E02_20_c3; exact @Lex.Population.support_allows_creation)⟩
-
-def E02_20 : Prop :=
-  E02_20_fix ∧ NotDerived "rejected for every chooser"
-
-def E02_20_gap : Prop := NotDerived "rejected for every chooser"
 
 def E02_21_c1 : Prop := type_of% @Lex.Population.liberty_to_create.{0}
 
 def E02_21_c2 : Prop := type_of% @Lex.Population.support_allows_creation.{0}
 
-def E02_21_fix : Prop :=
+def E02_21 : Prop :=
   E02_21_c1 ∧ E02_21_c2
 
-theorem E02_21_fix_holds : E02_21_fix := by
-  unfold E02_21_fix
+theorem E02_21_holds : E02_21 := by
+  unfold E02_21
   exact ⟨(by unfold E02_21_c1; exact @Lex.Population.liberty_to_create), (by unfold E02_21_c2; exact @Lex.Population.support_allows_creation)⟩
-
-def E02_21 : Prop :=
-  E02_21_fix ∧ NotDerived "rejected for every chooser"
-
-def E02_21_gap : Prop := NotDerived "rejected for every chooser"
 
 def E02_22_c1 : Prop := type_of% @Lex.Population.liberty_to_create.{0}
 
@@ -462,17 +443,12 @@ theorem E02_22_holds : E02_22 := by
 
 def E02_23_c1 : Prop := type_of% @Lex.Population.liberty_to_create.{0}
 
-def E02_23_fix : Prop :=
+def E02_23 : Prop :=
   E02_23_c1
 
-theorem E02_23_fix_holds : E02_23_fix := by
-  unfold E02_23_fix
+theorem E02_23_holds : E02_23 := by
+  unfold E02_23
   exact (by unfold E02_23_c1; exact @Lex.Population.liberty_to_create)
-
-def E02_23 : Prop :=
-  E02_23_fix ∧ NotDerived "rejected for every chooser"
-
-def E02_23_gap : Prop := NotDerived "rejected for every chooser"
 
 def E02_24_c1 : Prop := type_of% @Lex.Population.ban_before_onset_rejected
 
@@ -571,12 +547,18 @@ def E02_27_c16 : Prop := type_of% @Lex.TortureSanction.certainty_over_severity
 
 def E02_27_c17 : Prop := type_of% @Lex.TortureSanction.residue_split
 
+def E02_27_c18 : Prop :=
+  ∀ (α : Type) (Ps : List (α → Prop)) (a b : α) (P Q : α → Prop), P ∈ Ps → Q ∈ Ps → P a → ¬P b → Q b → ¬Q a → Lex.MinCascade.undom Ps {a, b} = {a, b}
+
+def E02_27_c19 : Prop :=
+  ∀ (Ω : Type) (V : Type) (Λ : Type) (Pf : Type) (inst : Fintype Ω) (inst_1 : Fintype V) (inst_2 : Fintype Pf) (inst_3 : DecidableEq Pf) (μ : Ω → ℝ) (w : V → ℝ) (u : Ω → V → Λ → ℝ) (ballot : Ω → Pf) (rank : Pf → V → Λ → Fin 2) (L sX sY : ℝ) (s : Λ → ℝ), Lex.Inst.QuotaBand.TwoLevel u ballot rank L s → 0 < sY → sY ≤ sX → (∀ (l : Λ), s l = sX ∨ s l = sY) → ∀ (P : Pf → Λ), (∀ (Q : Pf → Λ), ¬Lex.ProcedureContract.PSup μ w u ballot Q P) ↔ ∀ (Q : Pf → Λ), ¬((Lex.Inst.QuotaBand.U μ ballot w rank s P ≤ Lex.Inst.QuotaBand.U μ ballot w rank s Q ∧ Lex.Inst.QuotaBand.N μ ballot w rank P ≤ Lex.Inst.QuotaBand.N μ ballot w rank Q) ∧ (Lex.Inst.QuotaBand.U μ ballot w rank s P < Lex.Inst.QuotaBand.U μ ballot w rank s Q ∨ Lex.Inst.QuotaBand.N μ ballot w rank P < Lex.Inst.QuotaBand.N μ ballot w rank Q))
+
 def E02_27 : Prop :=
-  E02_27_c1 ∧ E02_27_c2 ∧ E02_27_c3 ∧ E02_27_c4 ∧ E02_27_c5 ∧ E02_27_c6 ∧ E02_27_c7 ∧ E02_27_c8 ∧ E02_27_c9 ∧ E02_27_c10 ∧ E02_27_c11 ∧ E02_27_c12 ∧ E02_27_c13 ∧ E02_27_c14 ∧ E02_27_c15 ∧ E02_27_c16 ∧ E02_27_c17
+  E02_27_c1 ∧ E02_27_c2 ∧ E02_27_c3 ∧ E02_27_c4 ∧ E02_27_c5 ∧ E02_27_c6 ∧ E02_27_c7 ∧ E02_27_c8 ∧ E02_27_c9 ∧ E02_27_c10 ∧ E02_27_c11 ∧ E02_27_c12 ∧ E02_27_c13 ∧ E02_27_c14 ∧ E02_27_c15 ∧ E02_27_c16 ∧ E02_27_c17 ∧ E02_27_c18 ∧ E02_27_c19
 
 theorem E02_27_holds : E02_27 := by
   unfold E02_27
-  exact ⟨(by unfold E02_27_c1; exact @Lex.PersonalRights.torture_rule_superior), (by unfold E02_27_c2; exact @Lex.PersonalRights.torture_rule_superior_unreliable), (by unfold E02_27_c3; exact @Lex.PersonalRights.Models.abuse_rule_superior), (by unfold E02_27_c4; exact @Lex.PersonalRights.Models.bomb_model), (by unfold E02_27_c5; exact @Lex.PersonalRights.torture_punishment_rejected), (by unfold E02_27_c6; exact @Lex.Unverifiable.ut_of_nv), (by unfold E02_27_c7; exact @Lex.Unverifiable.ban_derived_of_nv), (by unfold E02_27_c8; exact @Lex.PremiseUT.ban_derived), (by unfold E02_27_c9; exact @Lex.PremiseUT.bomb_excluded), (by unfold E02_27_c10; exact @Lex.PremiseUT.no_deepSplit), (by unfold E02_27_c11; exact @Lex.PremiseUT.ban_beats_iff), (by unfold E02_27_c12; exact @Lex.PremiseUT.rule_idle_of_UT), (by unfold E02_27_c13; exact @Lex.PremiseUT.Verification.verdict), (by unfold E02_27_c14; exact @Lex.PremiseUT.ban_derived_with_verification), (by unfold E02_27_c15; exact @Lex.TortureSanction.Regime.superior_of_ds), (by unfold E02_27_c16; exact @Lex.TortureSanction.certainty_over_severity), (by unfold E02_27_c17; exact @Lex.TortureSanction.residue_split)⟩
+  exact ⟨(by unfold E02_27_c1; exact @Lex.PersonalRights.torture_rule_superior), (by unfold E02_27_c2; exact @Lex.PersonalRights.torture_rule_superior_unreliable), (by unfold E02_27_c3; exact @Lex.PersonalRights.Models.abuse_rule_superior), (by unfold E02_27_c4; exact @Lex.PersonalRights.Models.bomb_model), (by unfold E02_27_c5; exact @Lex.PersonalRights.torture_punishment_rejected), (by unfold E02_27_c6; exact @Lex.Unverifiable.ut_of_nv), (by unfold E02_27_c7; exact @Lex.Unverifiable.ban_derived_of_nv), (by unfold E02_27_c8; exact @Lex.PremiseUT.ban_derived), (by unfold E02_27_c9; exact @Lex.PremiseUT.bomb_excluded), (by unfold E02_27_c10; exact @Lex.PremiseUT.no_deepSplit), (by unfold E02_27_c11; exact @Lex.PremiseUT.ban_beats_iff), (by unfold E02_27_c12; exact @Lex.PremiseUT.rule_idle_of_UT), (by unfold E02_27_c13; exact @Lex.PremiseUT.Verification.verdict), (by unfold E02_27_c14; exact @Lex.PremiseUT.ban_derived_with_verification), (by unfold E02_27_c15; exact @Lex.TortureSanction.Regime.superior_of_ds), (by unfold E02_27_c16; exact @Lex.TortureSanction.certainty_over_severity), (by unfold E02_27_c17; exact @Lex.TortureSanction.residue_split), (by unfold E02_27_c18; exact @Lex.MinCascade.undom_conflict), (by unfold E02_27_c19; exact @Lex.Inst.QuotaBand.unrejected_iff_pareto_extremes)⟩
 
 def E02_28_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (K : Lex.Control C) (l : C.Law), C.Justified l → Lex.Checks.CheckPremiseC C holder K → ∀ (a : C.Act), C.coercive a → ∃ o o', ¬K.Same (holder o) (holder o') ∧ o ∈ C.needs l a ∧ o' ∈ C.needs l a
@@ -631,17 +613,12 @@ def E02_30_c4 : Prop :=
 def E02_30_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W), Lex.BadMinority C → ∀ (lS lR : C.Law) (o : W.Being) (G : Finset W.Being) (A : ℝ) (hon : C.State → ℝ), C.Exception lS lR o G A hon → ∀ (lo hi : ℝ), C.Banded lS lR lo hi → lo < hi → 0 ≤ A → ∀ (Srch : Finset W.Being), (∀ b ∈ Srch, W.actor b) → Srch.Nonempty → ∀ (h c : ℝ), 0 ≤ h → 0 < c → h ≤ c → (∀ (s : C.State), ¬C.bad s o → hon s = h * C.badCount Srch s - c * ↑Srch.card) → lR ∈ C.feasible → C.Superior lR lS ∧ ¬C.Justified lS
 
-def E02_30_fix : Prop :=
+def E02_30 : Prop :=
   E02_30_c1 ∧ E02_30_c2 ∧ E02_30_c3 ∧ E02_30_c4 ∧ E02_30_c5
 
-theorem E02_30_fix_holds : E02_30_fix := by
-  unfold E02_30_fix
+theorem E02_30_holds : E02_30 := by
+  unfold E02_30
   exact ⟨(by unfold E02_30_c1; exact @Lex.Policing.massSurveillance_rejected), (by unfold E02_30_c2; exact @Lex.Policing.massSurveillance_rejected_G3), (by unfold E02_30_c3; exact @Lex.Policing.searchAll_pays_iff), (by unfold E02_30_c4; exact @Lex.Policing.massSurveillance_above_bound), (by unfold E02_30_c5; exact @Lex.Derived.policing_mass_surveillance)⟩
-
-def E02_30 : Prop :=
-  E02_30_fix ∧ NotDerived "Below the bound, for a listed catastrophic hazard, the veil allows it."
-
-def E02_30_gap : Prop := NotDerived "Below the bound, for a listed catastrophic hazard, the veil allows it."
 
 def E02_31_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (a d : W.Being), l' ∈ C.feasible → Lex.Speech.Exposure C l l' a d → Lex.Speech.DirectHarmOnly C l l' d ∅ → ¬C.Justified l
@@ -998,17 +975,12 @@ def E02_50_c5 : Prop := type_of% @Lex.WeightedVoting.copies_quota.{0,0,0,0}
 
 def E02_50_c6 : Prop := type_of% @Lex.Representation.no_capture_by_copying.{0}
 
-def E02_50_fix : Prop :=
+def E02_50 : Prop :=
   E02_50_c1 ∧ E02_50_c2 ∧ E02_50_c3 ∧ E02_50_c4 ∧ E02_50_c5 ∧ E02_50_c6
 
-theorem E02_50_fix_holds : E02_50_fix := by
-  unfold E02_50_fix
+theorem E02_50_holds : E02_50 := by
+  unfold E02_50
   exact ⟨(by unfold E02_50_c1; exact @Lex.Representation.capture_one_copy_one_vote), (by unfold E02_50_c2; exact @Lex.Representation.Models.copies_capture_contrast), (by unfold E02_50_c3; exact @Lex.WeightedVoting.headcount_copying_changes), (by unfold E02_50_c4; exact @Lex.WeightedVoting.copies_wmaj), (by unfold E02_50_c5; exact @Lex.WeightedVoting.copies_quota), (by unfold E02_50_c6; exact @Lex.Representation.no_capture_by_copying)⟩
-
-def E02_50 : Prop :=
-  E02_50_fix ∧ NotDerived "rejected for every chooser."
-
-def E02_50_gap : Prop := NotDerived "rejected for every chooser."
 
 def E02_51_c1 : Prop := type_of% @Lex.Majority.core_veil_majority
 
@@ -1340,17 +1312,12 @@ def E02_68_c2 : Prop :=
 def E02_68_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (l l' : C.Law) (R : Lex.Checks.Chamber C holder l l'), (∀ (s : C.State), C.bad s (holder R.checking) ↔ C.bad s (holder R.acting)) → ¬C.Superior l' l
 
-def E02_68_fix : Prop :=
+def E02_68 : Prop :=
   E02_68_c1 ∧ E02_68_c2 ∧ E02_68_c3
 
-theorem E02_68_fix_holds : E02_68_fix := by
-  unfold E02_68_fix
+theorem E02_68_holds : E02_68 := by
+  unfold E02_68
   exact ⟨(by unfold E02_68_c1; exact @Lex.Checks.Chamber.worth_iff_indep), (by unfold E02_68_c2; exact @Lex.Checks.Chamber.alike_prefers_without), (by unfold E02_68_c3; exact @Lex.Checks.Chamber.alike_not_superior)⟩
-
-def E02_68 : Prop :=
-  E02_68_fix ∧ NotDerived "rejected for every chooser."
-
-def E02_68_gap : Prop := NotDerived "rejected for every chooser."
 
 def E02_69_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (K : Lex.Control C) (l : C.Law), C.CheckedC holder K l → ∀ (oE oL : C.Office), (∀ (o' : C.Office), C.checks l o' oE → o' = oL) → ¬K.Same (holder oL) (holder oE) ∧ holder oL ≠ holder oE

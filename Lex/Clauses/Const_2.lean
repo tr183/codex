@@ -30,23 +30,23 @@ section A22
 
 variable {W : World} {C : Contract W}
 
-def C22_1 (C : Contract W) (o : W.Being) (A : ℝ) (hon : C.State → ℝ) : Prop :=
+def C22_1_before (C : Contract W) (o : W.Being) (A : ℝ) (hon : C.State → ℝ) : Prop :=
   Contract.honestTotal C o hon < Contract.pBad C o * A
 
-def C22_1_fix (C : Contract W) (o : W.Being) (A : ℝ) (hon : C.State → ℝ) : Prop :=
+def C22_1 (C : Contract W) (o : W.Being) (A : ℝ) (hon : C.State → ℝ) : Prop :=
   Contract.honestTotal C o hon ≤ Contract.pBad C o * A
 
-theorem C22_1_fix_iff {lS lR : C.Law} {o : W.Being} {G : Finset W.Being} {A : ℝ} {hon : C.State → ℝ}
+theorem C22_1_iff {lS lR : C.Law} {o : W.Being} {G : Finset W.Being} {A : ℝ} {hon : C.State → ℝ}
     (hE : Contract.Exception C lS lR o G A hon) {lo hi : ℝ} (hB : Contract.Banded C lS lR lo hi) (hlh : lo < hi)
-    (hd : CriminalGaps.DeepLoss C lS lR lo) (hA : 0 < A) : C22_1_fix C o A hon ↔ C.Superior lR lS :=
+    (hd : CriminalGaps.DeepLoss C lS lR lo) (hA : 0 < A) : C22_1 C o A hon ↔ C.Superior lR lS :=
   (CriminalGaps.rule_superior_iff hE hB hlh hd hA).symm
 
-theorem C22_1_gap {lS lR : C.Law} {o : W.Being} {G : Finset W.Being} {A : ℝ} {hon : C.State → ℝ}
+theorem C22_1_before_gap {lS lR : C.Law} {o : W.Being} {G : Finset W.Being} {A : ℝ} {hon : C.State → ℝ}
     (hE : Contract.Exception C lS lR o G A hon) {lo hi : ℝ} (hB : Contract.Banded C lS lR lo hi) (hlh : lo < hi)
     (hd : CriminalGaps.DeepLoss C lS lR lo) (hA : 0 < A) :
-    (C22_1 C o A hon ↔ C.Superior lR lS) ↔ Contract.honestTotal C o hon ≠ Contract.pBad C o * A := by
-  rw [← C22_1_fix_iff hE hB hlh hd hA]
-  unfold C22_1 C22_1_fix
+    (C22_1_before C o A hon ↔ C.Superior lR lS) ↔ Contract.honestTotal C o hon ≠ Contract.pBad C o * A := by
+  rw [← C22_1_iff hE hB hlh hd hA]
+  unfold C22_1_before C22_1
   constructor
   · intro h heq; exact (ne_of_lt (h.2 heq.le)) heq
   · intro hne; exact ⟨le_of_lt, fun h => lt_of_le_of_ne h hne⟩
@@ -90,19 +90,19 @@ section A33
 
 variable {W : World} {C : Contract W} {l l' : C.Law}
 
-def C33_2 (D : Simplicity.Detail C l l') : Prop := D.burden < D.accuracy
+def C33_2_before (D : Simplicity.Detail C l l') : Prop := D.burden < D.accuracy
 
-def C33_2_fix (D : Simplicity.Detail C l l') : Prop := D.burden ≤ D.accuracy
+def C33_2 (D : Simplicity.Detail C l l') : Prop := D.burden ≤ D.accuracy
 
-theorem C33_2_fix_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l l' m)
-    (hg : ∃ s b, C.welfare l s b < C.welfare l' s b) : C33_2_fix D ↔ C.Superior l' l :=
+theorem C33_2_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l l' m)
+    (hg : ∃ s b, C.welfare l s b < C.welfare l' s b) : C33_2 D ↔ C.Superior l' l :=
   (D.superior_iff hR hg).symm
 
-theorem C33_2_gap (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l l' m)
+theorem C33_2_before_gap (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l l' m)
     (hg : ∃ s b, C.welfare l s b < C.welfare l' s b) :
-    (C33_2 D ↔ C.Superior l' l) ↔ D.burden ≠ D.accuracy := by
-  rw [← C33_2_fix_iff D hR hg]
-  unfold C33_2 C33_2_fix
+    (C33_2_before D ↔ C.Superior l' l) ↔ D.burden ≠ D.accuracy := by
+  rw [← C33_2_iff D hR hg]
+  unfold C33_2_before C33_2
   constructor
   · intro h heq; exact (ne_of_lt (h.2 heq.le)) heq
   · intro hne; exact ⟨le_of_lt, fun h => lt_of_le_of_ne h hne⟩

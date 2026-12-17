@@ -138,6 +138,7 @@ theorem premisesV3M : Derived.PremisesV3 (CLM lam) (instM lam) (.inl lStar) wher
 noncomputable def ncM (lam : ℝ) : Population.NeverCreated (CLM lam) 3 := { ncT lam with }
 
 set_option maxHeartbeats 4000000 in
+
 theorem jointL_CLM (hlam : 1 < lam) : JointL socWorldM (CLM lam) lam := by
   refine ⟨(instM lam), .inl lStar, (fundM lam), permitsT, killsT, bansUseT, (0, 0), kind_ind 0, fun _ => 1, fun x => x / 2, .inl lNoRight, .inl lNoCheck, fun _ c => if c = (0, 0) then 1 else 0, {(0, 0)}, fun s => (CLM lam).welfare (.inl lStar) s (0, 0), (1, 0), (0, 0), fun _ => -2, fun _ _ => 1, fun _ i => provS lNoRight i, fun b => (CLM lam).welfare (.inl lStar) 0 b, fun b => (CLM lam).welfare (.inl lNoCheck) 1 b, fun b => (CLM lam).welfare (.inl lNoCheck) 0 b, recWorld, (CL' lam), (recountM lam), {b | DB b}, ?_⟩
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

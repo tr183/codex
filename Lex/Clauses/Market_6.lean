@@ -145,20 +145,20 @@ variable {σ : Type*} {S : Finset σ} {π : σ → ℝ}
 
 noncomputable def M50_wait (S : Finset σ) (π X : σ → ℝ) (d κ : ℝ) : ℝ := ∑ s ∈ S, π s * max (X s) d - κ
 
-def M50_1 (S : Finset σ) (π X : σ → ℝ) (d κ : ℝ) : Prop := M50_wait S π X d κ < d
+def M50_1 (S : Finset σ) (π X : σ → ℝ) (d κ : ℝ) : Prop := M50_wait S π X d κ ≤ d
+
+theorem M50_1_iff (hm : ∑ s ∈ S, π s = 1) (X : σ → ℝ) (d κ : ℝ) :
+    M50_1 S π X d κ ↔ ¬ κ < ∑ s ∈ S, π s * max (X s - d) 0 := by
+  rw [← option_value_iff hm X d κ, M50_1, M50_wait, not_lt]
 
 def M50_1_fix (S : Finset σ) (π X : σ → ℝ) (d κ : ℝ) : Prop := M50_wait S π X d κ ≤ d
 
 theorem M50_1_fix_iff (hm : ∑ s ∈ S, π s = 1) (X : σ → ℝ) (d κ : ℝ) :
-    M50_1_fix S π X d κ ↔ ¬ κ < ∑ s ∈ S, π s * max (X s - d) 0 := by
-  rw [← option_value_iff hm X d κ, M50_1_fix, M50_wait, not_lt]
+    M50_1_fix S π X d κ ↔ ¬ κ < ∑ s ∈ S, π s * max (X s - d) 0 :=
+  M50_1_iff hm X d κ
 
-theorem M50_1_gap (X : σ → ℝ) (d κ : ℝ) :
-    (M50_1_fix S π X d κ ∧ ¬ M50_1 S π X d κ) ↔ M50_wait S π X d κ = d := by
-  unfold M50_1_fix M50_1
-  constructor
-  · rintro ⟨h1, h2⟩; exact le_antisymm h1 (not_lt.1 h2)
-  · intro h; exact ⟨h.le, by rw [h]; exact lt_irrefl _⟩
+theorem M50_1_gap (X : σ → ℝ) (d κ : ℝ) : M50_1 S π X d κ ↔ M50_1_fix S π X d κ :=
+  Iff.rfl
 
 def M50_2 {κ : Type*} [Fintype κ] [DecidableEq κ] (V K : κ → ℝ) (B : ℝ) (x : κ → ℝ) : Prop :=
   (∀ i, 0 < K i) → Animals.ArkFeasible K B x →

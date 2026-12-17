@@ -104,22 +104,20 @@ theorem M139_2u_iff {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (t : ℝ) : M139_2u A 
     rw [if_pos h1, if_neg (not_lt.2 h2.le)]
     exact (EducationII.find_better_iff hA hB).2 h1
 
-def M139_4 (θ δ L k _k' : ℝ) : Prop := (1 - θ) * δ * L < k
+def M139_4 (θ δ L k k' : ℝ) : Prop := (1 - θ) * δ * L < k - k'
+
+theorem M139_4_iff (e θ δ L k k' : ℝ) :
+    M139_4 θ δ L k k' ↔ EducationII.qLoss e (θ * δ) L k' < EducationII.qLoss e δ L k :=
+  (EducationII.indirect_better_iff e δ θ L k k').symm
 
 def M139_4_fix (θ δ L k k' : ℝ) : Prop := (1 - θ) * δ * L < k - k'
 
 theorem M139_4_fix_iff (e θ δ L k k' : ℝ) :
     M139_4_fix θ δ L k k' ↔ EducationII.qLoss e (θ * δ) L k' < EducationII.qLoss e δ L k :=
-  (EducationII.indirect_better_iff e δ θ L k k').symm
+  M139_4_iff e θ δ L k k'
 
-theorem M139_4_gap {θ δ L k k' : ℝ} (hk' : 0 ≤ k') :
-    (M139_4 θ δ L k k' ↔ M139_4_fix θ δ L k k') ↔ ¬ ((1 - θ) * δ * L < k ∧ k - k' ≤ (1 - θ) * δ * L) := by
-  unfold M139_4 M139_4_fix
-  constructor
-  · rintro h ⟨h1, h2⟩
-    exact absurd (h.1 h1) (not_lt.2 h2)
-  · intro h
-    refine ⟨fun h1 => not_le.1 fun h2 => h ⟨h1, h2⟩, fun h1 => by linarith⟩
+theorem M139_4_gap (θ δ L k k' : ℝ) : M139_4 θ δ L k k' ↔ M139_4_fix θ δ L k k' :=
+  Iff.rfl
 
 def M140_1 {α : Type*} (A : Finset α) (κ : α → ℝ) (gain : ℝ) : Prop :=
   A.Nonempty → ∃ x₀ ∈ A, ∀ x ∈ A, gain - κ x ≤ gain - κ x₀

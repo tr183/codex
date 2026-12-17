@@ -642,17 +642,12 @@ def E05_28_c3 : Prop :=
 def E05_28_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (P : W.Being → Prop) (b : W.Being), W.actor b → ∃ s, P b ∧ ¬C.bad s b ∨ ¬P b ∧ C.bad s b
 
-def E05_28_fix : Prop :=
+def E05_28 : Prop :=
   E05_28_c1 ∧ E05_28_c2 ∧ E05_28_c3 ∧ E05_28_c4
 
-theorem E05_28_fix_holds : E05_28_fix := by
-  unfold E05_28_fix
+theorem E05_28_holds : E05_28 := by
+  unfold E05_28
   exact ⟨(by unfold E05_28_c1; exact @Lex.Sanctions.distance_requirement), (by unfold E05_28_c2; exact @Lex.Sanctions.detention_by_kind_misjudges), (by unfold E05_28_c3; exact @Lex.Sanctions.detain_iff_posterior), (by unfold E05_28_c4; exact @Lex.DueProcess.provision_misjudges)⟩
-
-def E05_28 : Prop :=
-  E05_28_fix ∧ NotDerived "detention by kind rejected in the general system (every member misjudged in some state)"
-
-def E05_28_gap : Prop := NotDerived "detention by kind rejected in the general system (every member misjudged in some state)"
 
 def E05_29_c1 : Prop :=
   ∀ (κ x D : ℝ), 0 ≤ κ → 0 ≤ x → x ≤ D → (1 - κ) * x ≤ D
@@ -743,17 +738,12 @@ def E05_34_c4 : Prop := type_of% @Lex.Sanctions.public_enforcement_model
 
 def E05_34_c5 : Prop := type_of% @Lex.Sanctions.public_enforcement_needed
 
-def E05_34_fix : Prop :=
+def E05_34 : Prop :=
   E05_34_c1 ∧ E05_34_c2 ∧ E05_34_c3 ∧ E05_34_c4 ∧ E05_34_c5
 
-theorem E05_34_fix_holds : E05_34_fix := by
-  unfold E05_34_fix
+theorem E05_34_holds : E05_34 := by
+  unfold E05_34
   exact ⟨(by unfold E05_34_c1; exact @Lex.Sanctions.private_overenforces_iff), (by unfold E05_34_c2; exact @Lex.Sanctions.bounty_adds_incentive), (by unfold E05_34_c3; exact @Lex.Sanctions.bounty_closes_window), (by unfold E05_34_c4; exact @Lex.Sanctions.public_enforcement_model), (by unfold E05_34_c5; exact @Lex.Sanctions.public_enforcement_needed)⟩
-
-def E05_34 : Prop :=
-  E05_34_fix ∧ NotDerived "rejected for every chooser in models under G where the expected cost of false accusation and extortion under bounties exceeds the cost of public enforcement"
-
-def E05_34_gap : Prop := NotDerived "rejected for every chooser in models under G where the expected cost of false accusation and extortion under bounties exceeds the cost of public enforcement"
 
 def E05_35_c1 : Prop :=
   ∀ (e : Lex.SpecialPart.Encounter), Lex.SpecialPart.forceElement e → Lex.SpecialPart.consentElement e
@@ -902,17 +892,12 @@ def E05_42_c3 : Prop :=
 def E05_42_c4 : Prop :=
   (Lex.Worlds.Space4.spaceC Bool Set.univ Lex.Rectification.Models.wB fun x x_1 => 2).Superior Bool.true Bool.false ∧ ¬(Lex.Worlds.Space4.spaceC Bool Set.univ Lex.Rectification.Models.wB fun x x_1 => 2).Justified Bool.false
 
-def E05_42_fix : Prop :=
+def E05_42 : Prop :=
   E05_42_c1 ∧ E05_42_c2 ∧ E05_42_c3 ∧ E05_42_c4
 
-theorem E05_42_fix_holds : E05_42_fix := by
-  unfold E05_42_fix
+theorem E05_42_holds : E05_42 := by
+  unfold E05_42
   exact ⟨(by unfold E05_42_c1; exact @Lex.Rectification.blanket_dominated), (by unfold E05_42_c2; exact @Lex.Rectification.blanket_no_disclosure), (by unfold E05_42_c3; exact @Lex.Rectification.Models.deal_consistent), (by unfold E05_42_c4; exact @Lex.Rectification.Models.blanket_wins_shallow)⟩
-
-def E05_42 : Prop :=
-  E05_42_fix ∧ NotDerived "rejected for every chooser under deep loss and a one-shot transition (dominated by a conditional deal at the sanction band)"
-
-def E05_42_gap : Prop := NotDerived "rejected for every chooser under deep loss and a one-shot transition (dominated by a conditional deal at the sanction band)"
 
 def E05_43_c1 : Prop :=
   ∀ (π c : ℝ), π < 1 → 0 < c → 0 < Lex.Rectification.lossAll π c

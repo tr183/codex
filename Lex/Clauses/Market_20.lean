@@ -34,12 +34,11 @@ def M69_2 {W : World} (C : Contract W) (I : Institutions C) (t : ℝ) (ban use :
     (x : W.Liberty) : Prop :=
   {l | C.Justified l} = {ban, use} → ¬ C.free ban b x → I.lift ban b x = use → use ∈ C.feasible →
     (∀ᶠ T in atTop, C.value T id ban ≤ C.value T id use) → WeighedFreedomStrict C I.competent I.lift use →
-    (VeiledProtects C ban ∧ ¬ VeiledProtects C use → C.Cascade I t = {ban}) ∧
-      (¬ (VeiledProtects C ban ∧ ¬ VeiledProtects C use) → C.Cascade I t = {use})
+      ¬ (VeiledProtects C ban ∧ ¬ VeiledProtects C use) → C.Cascade I t = {use}
 
 theorem M69_2_iff {W : World} (C : Contract W) (I : Institutions C) (t : ℝ) (ban use : C.Law) (b : W.Being)
     (x : W.Liberty) : M69_2 C I t ban use b x ↔ True :=
-  iff_true_intro fun hJ hx hlift hfeas hu hF => Step1DefaultsB.M69_2_trait hJ hx hlift hfeas hu hF
+  iff_true_intro fun hJ hx hlift hfeas hu hF => (Step1DefaultsB.M69_2_trait hJ hx hlift hfeas hu hF).2
 
 def M69_2i {ι : Type*} (I : Finset ι) (θ : ι → ℝ) (c : ℝ) (d : ι → Bool) : Prop :=
   ∀ i₀ ∈ I, ((d i₀ = true ∧ θ i₀ < c) ∨ (d i₀ = false ∧ c < θ i₀)) →

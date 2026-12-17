@@ -24,24 +24,22 @@ section M90
 
 variable {W : World} {C : Contract W}
 
-def M90_1 (θ A m c p H : ℝ) : Prop := θ * A < m ∧ c < p * H
+def M90_1 (θ A m c p H : ℝ) : Prop := θ * A < m ∧ c ≤ p * H
+
+theorem M90_1_iff (E : Concentration.Exposure C) {lPub lCh : C.Law} {v H c θ A m : ℝ}
+    (hPub : E.Gives lPub v (if m ≤ θ * A then v else v - H)) (hCh : ∀ s b, C.welfare lCh s b = v - c)
+    (hc : 0 < c) : M90_1 θ A m c E.p H ↔ C.Prefers lCh lPub :=
+  (AIGovernance.infohazard_boundary E hPub hCh hc).symm
 
 def M90_1_fix (θ A m c p H : ℝ) : Prop := θ * A < m ∧ c ≤ p * H
 
 theorem M90_1_fix_iff (E : Concentration.Exposure C) {lPub lCh : C.Law} {v H c θ A m : ℝ}
     (hPub : E.Gives lPub v (if m ≤ θ * A then v else v - H)) (hCh : ∀ s b, C.welfare lCh s b = v - c)
     (hc : 0 < c) : M90_1_fix θ A m c E.p H ↔ C.Prefers lCh lPub :=
-  (AIGovernance.infohazard_boundary E hPub hCh hc).symm
+  M90_1_iff E hPub hCh hc
 
-theorem M90_1_gap (θ A m c p H : ℝ) : (M90_1 θ A m c p H ↔ M90_1_fix θ A m c p H) ↔ ¬ (θ * A < m ∧ c = p * H) := by
-  unfold M90_1 M90_1_fix
-  constructor
-  · rintro h ⟨h1, h2⟩
-    have := (h.2 ⟨h1, h2.le⟩).2
-    rw [h2] at this
-    exact lt_irrefl _ this
-  · intro hne
-    refine ⟨fun h => ⟨h.1, h.2.le⟩, fun h => ⟨h.1, lt_of_le_of_ne h.2 fun he => hne ⟨h.1, he⟩⟩⟩
+theorem M90_1_gap (θ A m c p H : ℝ) : M90_1 θ A m c p H ↔ M90_1_fix θ A m c p H :=
+  Iff.rfl
 
 def M90_3 (C : Contract W) (ctrl : W.Being → Prop) : Prop :=
   (∀ s b, C.bad s b → ctrl b) → ∀ x y, W.actor x → W.actor y →

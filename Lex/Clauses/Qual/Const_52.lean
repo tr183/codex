@@ -5,6 +5,7 @@ import Lex.Space
 import Lex.Cyberspace
 import Lex.Polities
 import Lex.International
+import Lex.ReadingsDerived
 
 open Finset Filter
 
@@ -39,16 +40,17 @@ variable {W : World}
 
 def C120_1 (C : Contract W) (move : C.Law → C.Task → C.Level → C.Law) (can : C.Level → C.Task → Prop)
     (seat : C.Level → Place) (site : C.Task → Place) (resp : C.Task → ℝ) (dist : Place → Place → ℝ) : Prop :=
-  Subsidiarity.Delay C can seat site resp dist → Subsidiarity.AbleReading C move can →
-    (∀ j t, resp t < dist (seat j) (site t) / Subsidiarity.lightSpeed → ¬ C.able j t) ∧
-    ∀ l, C.Subsidiary l → ∀ t, (∀ j, seat j ≠ site t → resp t < dist (seat j) (site t) / Subsidiarity.lightSpeed) →
+  Subsidiarity.Delay C can seat site resp dist →
+    (∀ j t, resp t < dist (seat j) (site t) / Subsidiarity.lightSpeed → ¬ Contract.Capable C move can j t) ∧
+    ∀ l, C.SubsidiaryCapable move can l → ∀ t,
+      (∀ j, seat j ≠ site t → resp t < dist (seat j) (site t) / Subsidiarity.lightSpeed) →
       seat (C.assigned l t) = site t
 
 theorem C120_1_iff (C : Contract W) (move : C.Law → C.Task → C.Level → C.Law) (can : C.Level → C.Task → Prop)
     (seat : C.Level → Place) (site : C.Task → Place) (resp : C.Task → ℝ) (dist : Place → Place → ℝ) :
     C120_1 C move can seat site resp dist ↔ True :=
-  ⟨fun _ => trivial, fun _ hD hA => ⟨fun _ _ h => hD.not_able hA h,
-    fun _ hs _ hfar => Subsidiarity.decides_at_site hD hA hs hfar⟩⟩
+  ⟨fun _ => trivial, fun _ hD => ⟨fun _ _ h => ReadingsDerived.Delay.not_capable (move := move) hD h,
+    fun _ hs _ hfar => ReadingsDerived.decides_at_site_capable hD hs hfar⟩⟩
 
 def C120_3 (C : Contract W) (V : Levels C) (delay : Place → Place → ℝ) (site : C.Task → Place)
     (response : C.Task → ℝ) : Prop :=

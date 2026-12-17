@@ -32,24 +32,28 @@ theorem M65_place_eq {a p m : ℝ} (hap : a < p) : M65_place a p m = 2 * ((m - a
   field_simp
   ring
 
-def M65_2 (lam y : ℝ) : Prop := y < (2 * lam + 1) / (2 * (2 * lam - 1))
+def M65_2 (lam y : ℝ) : Prop := y < 2 / (2 * lam - 1)
+
+theorem M65_2_iff {lam y : ℝ} (hlam : 1 / 2 < lam) (hy : 0 < y) :
+    M65_2 lam y ↔
+      LambdaRatios.Passes lam (((1 + y) / 2) ^ 2 / 2 - 1 / 8) (((1 + y) / 2 - 1 / 2) ^ 2) := by
+  rw [LambdaRatios.monopsony_passes_iff hlam (by linarith), M65_2]
+  have h1 : 0 < 2 * lam - 1 := by linarith
+  rw [div_lt_div_iff₀ (by norm_num) (show (0 : ℝ) < 2 * (2 * lam - 1) by linarith), lt_div_iff₀ h1]
+  constructor <;> intro h <;> nlinarith
 
 def M65_2_fix (lam y : ℝ) : Prop := y < 2 / (2 * lam - 1)
 
 theorem M65_2_fix_iff {lam y : ℝ} (hlam : 1 / 2 < lam) (hy : 0 < y) :
     M65_2_fix lam y ↔
-      LambdaRatios.Passes lam (((1 + y) / 2) ^ 2 / 2 - 1 / 8) (((1 + y) / 2 - 1 / 2) ^ 2) := by
-  rw [LambdaRatios.monopsony_passes_iff hlam (by linarith), M65_2_fix]
-  have h1 : 0 < 2 * lam - 1 := by linarith
-  rw [div_lt_div_iff₀ (by norm_num) (show (0 : ℝ) < 2 * (2 * lam - 1) by linarith), lt_div_iff₀ h1]
-  constructor <;> intro h <;> nlinarith
+      LambdaRatios.Passes lam (((1 + y) / 2) ^ 2 / 2 - 1 / 8) (((1 + y) / 2 - 1 / 2) ^ 2) :=
+  M65_2_iff hlam hy
 
-theorem M65_2_gap (lam y : ℝ) :
-    (M65_2 lam y ∧ ¬ M65_2_fix lam y) ↔ 2 / (2 * lam - 1) ≤ y ∧ y < (2 * lam + 1) / (2 * (2 * lam - 1)) := by
-  unfold M65_2 M65_2_fix; rw [not_lt]; exact and_comm
+theorem M65_2_gap (lam y : ℝ) : M65_2 lam y ↔ M65_2_fix lam y :=
+  Iff.rfl
 
-theorem M65_2_gap_four : M65_2 4 (1 / 2) ∧ ¬ M65_2_fix 4 (1 / 2) := by
-  unfold M65_2 M65_2_fix; norm_num
+theorem M65_2_gap_four (y : ℝ) : M65_2 4 y ↔ y < 2 / 7 := by
+  unfold M65_2; norm_num
 
 def M65_2c (lam : ℝ) : Prop := lam < 3 / 2
 

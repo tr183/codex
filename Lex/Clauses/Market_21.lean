@@ -36,17 +36,21 @@ theorem M101_2_util (D : Simplicity.Detail C l l') :
     M101_2 D ↔ ∀ᶠ T in atTop, C.value T id l ≤ C.value T id l' :=
   D.util_prefers_iff.symm
 
-def M101_2r (D : Simplicity.Detail C l l') : Prop := D.burden ≤ D.accuracy
+def M101_2r (D : Simplicity.Detail C l l') : Prop := D.burden < D.accuracy
+
+theorem M101_2r_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l' l m)
+    (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) : M101_2r D ↔ ¬ C.Superior l l' := by
+  rw [D.simpler_superior_iff hR hc, not_le]
+  rfl
 
 def M101_2r_fix (D : Simplicity.Detail C l l') : Prop := D.burden < D.accuracy
 
 theorem M101_2r_fix_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l' l m)
-    (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) : M101_2r_fix D ↔ ¬ C.Superior l l' := by
-  rw [D.simpler_superior_iff hR hc, not_le]
-  rfl
+    (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) : M101_2r_fix D ↔ ¬ C.Superior l l' :=
+  M101_2r_iff D hR hc
 
-theorem M101_2r_gap (D : Simplicity.Detail C l l') : (M101_2r D ↔ M101_2r_fix D) ↔ D.burden ≠ D.accuracy :=
-  m20_le_iff_lt_iff
+theorem M101_2r_gap (D : Simplicity.Detail C l l') : M101_2r D ↔ M101_2r_fix D :=
+  Iff.rfl
 
 def M128_2 (D : Simplicity.Detail C l l') : Prop := D.burden ≤ D.accuracy
 
@@ -54,17 +58,21 @@ theorem M128_2_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regre
     (hg : ∃ s b, C.welfare l s b < C.welfare l' s b) : M128_2 D ↔ C.Superior l' l :=
   (D.superior_iff hR hg).symm
 
-def M128_2r (D : Simplicity.Detail C l l') : Prop := D.burden ≤ D.accuracy
+def M128_2r (D : Simplicity.Detail C l l') : Prop := D.burden < D.accuracy
+
+theorem M128_2r_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l' l m)
+    (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) : M128_2r D ↔ ¬ C.Superior l l' := by
+  rw [D.simpler_superior_iff hR hc, not_le]
+  rfl
 
 def M128_2r_fix (D : Simplicity.Detail C l l') : Prop := D.burden < D.accuracy
 
 theorem M128_2r_fix_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l' l m)
-    (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) : M128_2r_fix D ↔ ¬ C.Superior l l' := by
-  rw [D.simpler_superior_iff hR hc, not_le]
-  rfl
+    (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) : M128_2r_fix D ↔ ¬ C.Superior l l' :=
+  M128_2r_iff D hR hc
 
-theorem M128_2r_gap (D : Simplicity.Detail C l l') : (M128_2r D ↔ M128_2r_fix D) ↔ D.burden ≠ D.accuracy :=
-  m20_le_iff_lt_iff
+theorem M128_2r_gap (D : Simplicity.Detail C l l') : M128_2r D ↔ M128_2r_fix D :=
+  Iff.rfl
 
 def M130_4 (D : Simplicity.Detail C l l') : Prop := D.burden ≤ D.accuracy
 
@@ -72,17 +80,21 @@ theorem M130_4_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regre
     (hg : ∃ s b, C.welfare l s b < C.welfare l' s b) : M130_4 D ↔ C.Superior l' l :=
   (D.superior_iff hR hg).symm
 
-def M130_4r (D : Simplicity.Detail C l l') : Prop := D.burden ≤ D.accuracy
+def M130_4r (D : Simplicity.Detail C l l') : Prop := D.burden < D.accuracy
+
+theorem M130_4r_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l' l m)
+    (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) : M130_4r D ↔ ¬ C.Superior l l' := by
+  rw [D.simpler_superior_iff hR hc, not_le]
+  rfl
 
 def M130_4r_fix (D : Simplicity.Detail C l l') : Prop := D.burden < D.accuracy
 
 theorem M130_4r_fix_iff (D : Simplicity.Detail C l l') {m : ℝ} (hR : Contract.Regressive C l' l m)
-    (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) : M130_4r_fix D ↔ ¬ C.Superior l l' := by
-  rw [D.simpler_superior_iff hR hc, not_le]
-  rfl
+    (hc : ∃ s b, C.welfare l' s b < C.welfare l s b) : M130_4r_fix D ↔ ¬ C.Superior l l' :=
+  M130_4r_iff D hR hc
 
-theorem M130_4r_gap (D : Simplicity.Detail C l l') : (M130_4r D ↔ M130_4r_fix D) ↔ D.burden ≠ D.accuracy :=
-  m20_le_iff_lt_iff
+theorem M130_4r_gap (D : Simplicity.Detail C l l') : M130_4r D ↔ M130_4r_fix D :=
+  Iff.rfl
 
 end Detail
 
@@ -117,10 +129,10 @@ def M105_1 (θ d Q : ℝ) : Prop := 0 < θ → 0 < d → 0 < Q → 0 < θ * d * 
 theorem M105_1_iff (θ d Q : ℝ) : M105_1 θ d Q ↔ True :=
   iff_true_intro fun hθ hd hQ => Securities.conflict_disclosure_insufficient hθ hd hQ
 
-def M105_2 (f p L : ℝ) : Prop := f / p ≤ L
+def M105_2 (f p L : ℝ) : Prop := f / p < L
 
-theorem M105_2_iff {f p L : ℝ} (hp : 0 < p) : M105_2 f p L ↔ ¬ 0 < f - p * L := by
-  rw [Securities.inflate_pays_iff, not_lt, M105_2, div_le_iff₀ hp, mul_comm]
+theorem M105_2_iff {f p L : ℝ} (hp : 0 < p) : M105_2 f p L ↔ f - p * L < 0 := by
+  rw [M105_2, div_lt_iff₀ hp, sub_neg, mul_comm]
 
 def M105_3 (a b : ℝ) : Prop := a ≠ b → (a + b) / 2 < max a b
 
@@ -166,14 +178,17 @@ def M125_2 (J Δ cp cd cs : ℝ) : Prop :=
 theorem M125_2_iff (J Δ cp cd cs : ℝ) : M125_2 J Δ cp cd cs ↔ True :=
   iff_true_intro (SecuritiesII.private_exceeds_social J Δ cp cd cs)
 
-def M126_1 (c ι S : ℝ) : Prop := c / ι < S
+def M126_1 (c ι S : ℝ) : Prop := c / ι ≤ S
+
+theorem M126_1_iff {c ι S : ℝ} (hι : 0 < ι) : M126_1 c ι S ↔ c ≤ ι * S :=
+  (SecuritiesII.register_iff hι).symm
 
 def M126_1_fix (c ι S : ℝ) : Prop := c / ι ≤ S
 
 theorem M126_1_fix_iff {c ι S : ℝ} (hι : 0 < ι) : M126_1_fix c ι S ↔ c ≤ ι * S :=
-  (SecuritiesII.register_iff hι).symm
+  M126_1_iff hι
 
-theorem M126_1_gap (c ι S : ℝ) : (M126_1 c ι S ↔ M126_1_fix c ι S) ↔ c / ι ≠ S := m20_lt_iff_le_iff
+theorem M126_1_gap (c ι S : ℝ) : M126_1 c ι S ↔ M126_1_fix c ι S := Iff.rfl
 
 def M126_3 (x κ θ w loss : ℝ) : Prop :=
   (loss ≤ min x κ → loss ≤ κ) ∧ (loss ≤ min x (θ * w) → loss ≤ θ * w)

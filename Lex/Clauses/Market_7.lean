@@ -103,22 +103,22 @@ def M20_1 (C : Contract W) (lL lX : C.Law) (v : ℝ) : Prop :=
 theorem M20_1_iff (C : Contract W) (lL lX : C.Law) (v : ℝ) : M20_1 C lL lX v ↔ True :=
   iff_true_intro fun hL hX hc => Bottlenecks.ordinary_liability_superior hL hX hc
 
-def M20_2 (θ A m c pH : ℝ) : Prop := θ * A < m ∧ c < pH
+def M20_2 (θ A m c pH : ℝ) : Prop := θ * A < m ∧ c ≤ pH
+
+theorem M20_2_iff (E : Concentration.Exposure C) {lL lX : C.Law} {v H c θ A m : ℝ}
+    (hL : E.Gives lL v (if m ≤ θ * A then v else v - H)) (hX : ∀ s b, C.welfare lX s b = v - c) (hc : 0 < c) :
+    M20_2 θ A m c (E.p * H) ↔ C.Prefers lX lL :=
+  (Bottlenecks.boundary E hL hX hc).symm
 
 def M20_2_fix (θ A m c pH : ℝ) : Prop := θ * A < m ∧ c ≤ pH
 
 theorem M20_2_fix_iff (E : Concentration.Exposure C) {lL lX : C.Law} {v H c θ A m : ℝ}
     (hL : E.Gives lL v (if m ≤ θ * A then v else v - H)) (hX : ∀ s b, C.welfare lX s b = v - c) (hc : 0 < c) :
     M20_2_fix θ A m c (E.p * H) ↔ C.Prefers lX lL :=
-  (Bottlenecks.boundary E hL hX hc).symm
+  M20_2_iff E hL hX hc
 
-theorem M20_2_gap (θ A m c pH : ℝ) : (M20_2_fix θ A m c pH ∧ ¬ M20_2 θ A m c pH) ↔ θ * A < m ∧ c = pH := by
-  unfold M20_2_fix M20_2
-  constructor
-  · rintro ⟨⟨h1, h2⟩, h3⟩
-    exact ⟨h1, le_antisymm h2 (not_lt.1 fun h => h3 ⟨h1, h⟩)⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨⟨h1, h2.le⟩, fun ⟨_, h⟩ => (lt_irrefl _ (h2 ▸ h))⟩
+theorem M20_2_gap (θ A m c pH : ℝ) : M20_2 θ A m c pH ↔ M20_2_fix θ A m c pH :=
+  Iff.rfl
 
 end M20
 

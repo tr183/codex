@@ -2,6 +2,7 @@ import Lex.Population
 import Lex.CoreExtPopulation
 import Lex.Lineages
 import Lex.Proportionality
+import Lex.ReadingsDerived
 
 open Finset
 
@@ -107,10 +108,10 @@ section A20
 variable {W : World}
 
 def C20_1 (C : Contract W) : Prop :=
-  Proportionality.MeasuresMatter C → ∀ l : C.Law, C.Justified l → Contract.ProportionateV C l
+  ∀ l : C.Law, C.Justified l → ReadingsDerived.ProportionateB C l
 
 theorem C20_1_iff (C : Contract W) : C20_1 C ↔ True :=
-  ⟨fun _ => trivial, fun _ hp _ h => Proportionality.proportionateV_of_justified h hp⟩
+  ⟨fun _ => trivial, fun _ _ h => ReadingsDerived.proportionateB_of_justified h⟩
 
 end A20
 
