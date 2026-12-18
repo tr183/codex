@@ -51,9 +51,9 @@ A provision of the code has one of these statuses:
   choice within it is the legislature's.
 - NOT YET DERIVED: the derivation has not yet settled which of the above holds.
 
-The package has 851 modules in one library, `Lex` (303,192 lines of Lean; comments and docstrings are removed).
-Their source has 41,870 declarations, 27,375 of them `theorem` declarations, and keeps 843 deprecated aliases for
-names that moved between modules. Compiled, the modules hold 72,360 declarations, 48,818 of them theorems (counts of the kernel's
+The package has 884 modules in one library, `Lex` (311,960 lines of Lean; comments and docstrings are removed).
+Their source has 42,910 declarations, 28,319 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
+names that moved between modules. Compiled, the modules hold 73,863 declarations, 50,035 of them theorems (counts of the kernel's
 constants, auxiliary ones included, measured by the axiom audit). The core is `Lex.Basic` (the sorts and the choosers), `Lex.Axioms` (the
 contract, the order of decision, and the lemmas the modules share), `Lex.Model` and `Lex.Worlds` (models and the shared
 model builders). `Lex.Derived` collects headline results, one theorem each citing the module theorem that proves it;
@@ -114,6 +114,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.BIRole` | What independence of substrates does and does not settle about the scope of bodily integrity. |
 | `Lex.BITransplant` | The transplant one-off under BI. |
 | `Lex.BackupRenewal` | Keeping a backup supplier: renewal under dependent calls, and revision after the count. |
+| `Lex.BandFloor` | Which members of a band meet the floor at its sustainable level. |
 | `Lex.BandsFractions` | The numbers inside the bands that are not times: fractions, shares, thresholds, counts. |
 | `Lex.BandsPeriods` | The numbers inside the bands: time (periods, delays, deadlines, terms, intervals). |
 | `Lex.BarInterval` | The evidence bar: the exact interval of bars at which a verdict holds, and two finite checks. |
@@ -165,6 +166,8 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.Catastrophe` | Irreversible harm across generations, and where the veil then puts the cap on force and computation. |
 | `Lex.Characterization` | A characterization of the order of decision. |
 | `Lex.CharacterizationCore` | The characterization applied to the core's order of decision. |
+| `Lex.CheckFunding` | Who pays for a check is part of the law. |
+| `Lex.CheckFundingAPG` | Who pays for a check, under AP_G. |
 | `Lex.Checks` | Checks and balances, clauses (a) and (b) of P3, derived from the veil. |
 | `Lex.ChecksOrder` | Checks by bodies, the order of checks and caps, assignment by lot against an assigning official, the checks and suffering steps on benches and layers of review, and the level of review above a polity. |
 | `Lex.ChecksPerModel` | The deletion of the checks step, model by model. |
@@ -177,6 +180,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.CivilGaps` | Open points of the civil chapter: piercing, the sorting rule, the commons, caps on hours. |
 | `Lex.CivilGapsII` | Open points of the civil chapter: easy rescue, exceptions, exclusions, priority, creditors, whistleblowers, lockouts, common control, lineage estates, forks after an act. |
 | `Lex.CivilItems` | Items of the civil and criminal chapters that needed a proof. |
+| `Lex.ClaimReadings` | Four readings a record can get wrong: impossible completions, "only", a bound off its graphs, and descent. |
 | `Lex.Clauses.Civil` | Clauses checked against theorems: Chapter 3, Civil. |
 | `Lex.Clauses.Civil_1` | Clauses checked against theorems: Chapter 3, Civil, Articles V1 to V14. |
 | `Lex.Clauses.Civil_10` | Clauses checked against theorems: Chapter 3, Civil, Articles V78 to V118, remaining paragraphs. |
@@ -387,12 +391,14 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.ConstLevy` | C6: a fine on a trigger is beaten by the charge on the same trigger (Article 4(1)). |
 | `Lex.ConstPremises` | Four premises of the constitutional chapter made theorems of the veil. |
 | `Lex.ConstQuota` | C36: the quota for a permanent question when entrenched rules lapse (premise HZ). |
+| `Lex.ConstRangesPairs` | Ranges of justified laws, pairs whose suffering crosses, and four record models. |
 | `Lex.ConstRegimes` | C17 and C21(a): two regime models (ending the life of a being without capacity; consent given to a power-holder). |
 | `Lex.ConstSwitch` | C12: which step of the order of decision keeps the switch, at every dread intensity. |
 | `Lex.ContinuumExistence` | Justified laws on a compact menu of laws with continuous welfare. |
 | `Lex.Contracts` | Contract law (the civil-law chapter). |
 | `Lex.ContractsII` | The rest of the law of contract. |
 | `Lex.CopiesCovering` | When a lineage can carry several residential elections at once by making copies. |
+| `Lex.CopiesMaximin` | The maximin earnings schedule when the lower earners are copies. |
 | `Lex.CopiesPair` | The veil's verdict on a pair of beings of unequal chances, as copies of lineages of unequal size: fraud, transfers, liability, divisions, pools. |
 | `Lex.CopyShares` | Which copies answer: the sanction divided between the doer and a copy that diverged before the act. |
 | `Lex.CoreAPG` | The contract's verdict with AP_G built in. |
@@ -418,6 +424,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.CostlyDraw` | A fair draw that costs something. |
 | `Lex.CostlyTransfers` | The transfer results with a cost of public funds `λ ≥ 1`. |
 | `Lex.CostlyTwoGroup` | Costly transfers between two equal groups: the permitted range in every case. |
+| `Lex.CostlyTwoGroupOrder` | The order of decision on the costly two-group menu. |
 | `Lex.CounterCivil` | Counterexamples to readings of the civil chapter (Articles V23(1), V28(2), V36(1), V38(1), V158(2)). |
 | `Lex.CounterConst` | Counterexamples to the reach of derived articles of the constitution (Const. Arts. 8(3), 12(2), 23(1), 42(1), 51, 92(1), 131(1)). |
 | `Lex.CounterCourts` | Counterexamples to the reach of three articles of the courts chapter (Articles K36(7), K40(3), K47(1)). |
@@ -429,12 +436,16 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.CourtsChain` | Appeal chains whose levels differ (full review, review of the cases appealed, a summary level), their costs, and the veil's choice among them. |
 | `Lex.CourtsGaps` | Open points of the courts chapter: measures on uncertain evidence, overruling, incapacitation, collateral review, settlement offers, arbitral review, challenges, published votes, choice of fact-finder. |
 | `Lex.CourtsItems` | Items of the courts chapter that needed a proof. |
+| `Lex.CourtsRiskReadings` | How the courts' results read risk, ties, benches and the decisive event. |
 | `Lex.CoverageVertex` | A verdict for a whole region of laws proved from its corners; the sign test of the exact search. |
+| `Lex.CrimPairs` | Pairs of criminal-law rules under the order of decision. |
 | `Lex.Criminal` | The criminal-law chapter, derived from the veil. |
 | `Lex.CriminalGaps` | Open points of the criminal chapter: exceptions with deep losses, fines to victims and funds, entity fines, penal labour, solicitation. |
 | `Lex.CriminalGeneral` | The general part of criminal law, derived from the veil. |
 | `Lex.CriminalProcedure` | Criminal procedure, derived from the veil. |
 | `Lex.CriticalLevelZ` | What the veil over possible beings says about the critical level z. |
+| `Lex.CrossingDeprivation` | Laws that each deprive someone more than the other: the order of decision, case by case. |
+| `Lex.CrossingLottery` | Two laws that each deprive someone more: step 1 by the lottery comparison. |
 | `Lex.CulturalProperty` | Restitution of stolen and looted cultural property (good-faith purchase, limitation, the discovery rule), export bans and national treasures against purchase options, moral rights in works of art, resale royalties (droit de suite). |
 | `Lex.Cyberspace` | Where beings that live in cyberspace are governed, what they own, how their hosting, security, taxes, data, moves and copies are ruled, and how polities act against offences and operations across their borders. |
 | `Lex.Defence` | Armed forces under civilian control, deployment by concurrence, national consent and the pooled force, conscription as a tax in kind, conscientious objection, strikes in the armed forces, and resistance as a last resort. |
@@ -455,12 +466,14 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.DiscoverDemo` | Two synthetic demonstrations of a discovered failure. |
 | `Lex.Division` | When separately permitted choices compose: the finest independent division. |
 | `Lex.DoubleDistortion` | Redistribute through the tax system, not through legal rules (Kaplow and Shavell 1994), and where the veil agrees or differs. |
+| `Lex.DrawBandOrder` | The order of decision in the band of a measure on uncertain evidence. |
 | `Lex.DrawOrder` | The order of decision on a range of fair draws. |
 | `Lex.DrawRanges` | Permitted ranges of fair draws between two laws. |
 | `Lex.DrawStatewise` | Draws between laws and statewise dominance. |
 | `Lex.DreadSym` | Dread on both sides. |
 | `Lex.DueProcess` | The rule of law and criminal procedure, derived from the veil. |
 | `Lex.Durability` | Durability of a guarantee against future alternatives: the treatment example. |
+| `Lex.DurabilityFounding` | Durability at founding: plans over the futures that new laws may bring. |
 | `Lex.Education` | Education. |
 | `Lex.EducationII` | Rights within schools and universities (Article 006.76). |
 | `Lex.Elections` | The vote, representation and its finance. |
@@ -473,6 +486,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.EqualizeBound` | The equal split of the largest total is justified; a model for the double distortion's headline. |
 | `Lex.Evidence` | The law of evidence, derived from the veil. |
 | `Lex.EvidenceBreakpoint` | The admission standard as a dial, and each verdict's breakpoint. |
+| `Lex.EvidencePurchase` | When the office buys evidence: selective upgrades, an early reservation, a late draw and a supplier who may arrive. |
 | `Lex.Existence` | The order of the veil, the existence of justified laws, and the independence of six of the code's principles from the veil. |
 | `Lex.ExportRenewal` | The charge on exports in a general linear market (Article X33(2)(a)), and the renewal of emergency powers when concurrence has a cost (Const. Art. 102(4)). |
 | `Lex.FVKappa` | The full-value (FV) award multiple re-derived under the adapting reference point, replacing the static `κ̄ · market value` of `Lex.AbstractPremises`. |
@@ -480,6 +494,8 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.FederalCourts` | Levels of government in conflict, and courts of several levels, derived from the veil. |
 | `Lex.Finance` | Financial stability (laws against market failures). |
 | `Lex.FiscalFixedPoint` | The fiscal fixed point: existence for divisible marginal programmes, and the threshold counterexample. |
+| `Lex.FloorModels` | One floor for every admitted model: the veil over models fixes the floor's scope. |
+| `Lex.FloorScope` | The scope of the floor: who sets the level, which contract keeps a passer, plans across futures. |
 | `Lex.ForceDefence` | Force in defence, three questions the code left open. |
 | `Lex.FoundationAxioms` | Three stipulations derived from weaker, general axioms. |
 | `Lex.FoundationAxioms2` | Three more assumptions behind the contract derived. |
@@ -533,6 +549,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.Intermediaries` | The liability of intermediaries (hosts, platforms, search, networks) for what their users publish; the moderation of platforms and due process for their users; the allocation of radio spectrum and the non-discrimination of traffic by networks (net neutrality). |
 | `Lex.International` | International (and interplanetary) law. |
 | `Lex.Interpretation` | Interpretation and conflicts of norms, derived from the veil on an error-cost model of courts. |
+| `Lex.IntlDecisionOrder` | International law: the order of decision where the record had left it open. |
 | `Lex.IntlGaps` | Open points of the international chapter: affected beings from welfare, misattributed operations, moving hardware, indivisible stakes, border adjustments, force on a host's territory, extinction. |
 | `Lex.IntlGaps2` | Open points of the international chapter: occupation, detention of prisoners on hardware, refugees' choice, abatement over generations. |
 | `Lex.IntlItems` | Items of the tax and international chapters that needed a proof. |
@@ -545,6 +562,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.JointAllIICore` | The core's premises in the society with transfers. |
 | `Lex.JointAllIIMore` | Further premise structures joined in the society with transfers, each with bite. |
 | `Lex.JointAllIISociety` | The joint society with laws that carry transfers. |
+| `Lex.JointChecks` | Joint checks: what separate rates, separate charges and separate detections leave open. |
 | `Lex.JointCrimeCourts` | Crime ↔ punishment ↔ courts on one model: certainty, severity and accuracy together. |
 | `Lex.JointFeas` | Joint feasibility: one policy for a bundle of promises. |
 | `Lex.JointInsuranceLiability` | Insurance ↔ liability on one care-and-insurance model with the choice of payer. |
@@ -584,10 +602,12 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.LossAversionContract` | Loss aversion in the contract: the felt contract around a status quo. |
 | `Lex.LossAversionJoint` | Loss aversion in the one model. |
 | `Lex.Majority` | Deciding between two options. |
+| `Lex.MarketEndsDraws` | The order of decision on two market laws and the draws between them. |
 | `Lex.MarketFailures` | Market failures, their least restrictive corrections, and the test for regulation. |
 | `Lex.MarketGaps` | Open points of the market chapter: the freedom step where the curtailed being is also protected, home instruction, minimum wage, mergers. |
 | `Lex.MarketGapsII` | Open points of the market chapter: the equal split of the largest total, a kind rule against no control, prudence. |
 | `Lex.MarketGapsIII` | Open points of the market chapter: self-preferencing by a gatekeeper, a cap's reset and capture, state aid. |
+| `Lex.MarketSplitFloor` | The floor at the sustainable level in market splits. |
 | `Lex.Markets` | The welfare theorems, and what the veil makes of free markets. |
 | `Lex.MaximalLotteries` | Maximal lotteries for the residue of step 6. |
 | `Lex.MaximalLotteriesModels` | Maximal lotteries on the choice-consistency witnesses CE3 and X3. |
@@ -696,6 +716,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.NoChoice.Markets` | No author choices left: the Markets chapter. |
 | `Lex.NoChoice.TaxIntl` | No author choices left: Tax (X) and International and space (I). |
 | `Lex.NoLossRows` | The rows whose λ breakpoint was in form only. |
+| `Lex.NoSplit` | Two laws on which the choosers do not split. |
 | `Lex.NrsDrop` | Dropping NRS: what the veil's verdicts become when risk-seekers are admitted. |
 | `Lex.NydFinal` | The last NOT YET DERIVED rows. |
 | `Lex.NydKrCourts` | NOT YET DERIVED, Chapter 2 (Courts): the items that need a proof. |
@@ -717,8 +738,10 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.OrgansII` | Clemency and pardon; legislative inquiry. |
 | `Lex.PairModels` | The order of decision on two laws, from what the laws do. |
 | `Lex.PairRule` | The pair rule: two laws with crossing test results, on the menu of the two and on a larger menu. |
+| `Lex.PairSpecified` | Two laws whose rights are given alike: the order of decision without "the same rights and power". |
 | `Lex.Panels` | Panels drawn by lot for concurrent cases. |
 | `Lex.PanelsGeneral` | Panels drawn by lot: general results. |
+| `Lex.PanelsJoint` | Which joint lottery of concurrent panels the contract keeps. |
 | `Lex.ParameterBounds` | Exact bounds of the derived numbers over their admitted ranges. |
 | `Lex.PaternalismInfo` | Hard paternalism and information: what "the adult knows more about itself" derives. |
 | `Lex.Peace` | Non-intervention and its limits, self-defence of a polity, the causes of war and their remedies, the credibility of collective security under the caps on force, and economic sanctions. |
@@ -767,6 +790,8 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.ReferencePointTyped` | The reference-point results with κ per being. |
 | `Lex.RegCivil` | Civil chapter: choices settled by derivation. |
 | `Lex.RegCivilRanges` | Civil chapter: the derived ranges. |
+| `Lex.RegimeDraws` | Fixed rules compared without draws between them. |
+| `Lex.RegimeDraws2` | Two laws that split the choosers, compared without draws made when the law is made. |
 | `Lex.Regulation` | How offices make rules and decide on single beings, and when courts review them. |
 | `Lex.RegulationMenu` | The band of Article M3 for any menu of feasible laws. |
 | `Lex.Remedies` | Interim relief, protection orders, coercive enforcement of non-money orders, contempt, and declaratory relief. |
@@ -787,8 +812,10 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.Restriction` | Thresholds on the guarantee: the response of the permitted set, an added test, and promises that never fall. |
 | `Lex.RestrictionExamples` | Thresholds on the guarantee: the worked examples. |
 | `Lex.RetreatRegion` | The duty to retreat: the exact region in which every chooser agrees, unequal starting levels, and polities read through their members (Articles R25(4), I17(5)). |
+| `Lex.ReturnShares` | In what shares unneeded revenue is returned. |
 | `Lex.Reversals` | One permitted set read by several claims at once: the order of decision under any list of later tests. |
 | `Lex.ReviewChain` | Review chains: how a later stage changes an earlier benefit. |
+| `Lex.ReviewGuarantee` | When a wider power of review lowers the guarantee, and what a reserve can restore. |
 | `Lex.ReviewInformation` | What a decision tells the level that reviews it (Article K1(5)). |
 | `Lex.Revision.Art36APG` | Const. Art. 36 (shared relief for unforeseeable losses) under AP_G. |
 | `Lex.Revision.HandThreshold` | When every chooser prefers the smaller harm, for two-point losses. |
@@ -814,6 +841,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.SettledReadings` | Readings the derivation settles. |
 | `Lex.SharesGain` | A local, bounded transfers premise (`Contract.SharesGain`) in place of the global, unbounded one, with a model where only the local one holds. |
 | `Lex.ShortList` | The short list: when a smaller menu gives the same verdicts. |
+| `Lex.Shortfall` | Who bears the shortfall: pooled transfers, a prepaid inquiry, and related designs. |
 | `Lex.Simplicity` | Simplicity of the law, derived from the veil as a corollary of efficiency (P6). |
 | `Lex.SingletonsII` | Small singletons II. |
 | `Lex.SocialInsurance` | Social insurance, old-age provision and the safety net. |
@@ -841,6 +869,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.Succession` | Intestacy, testamentary freedom, dependants' maintenance, formalities, trusts and fiduciaries, the dead hand (perpetuities and cy-près), spendthrift trusts, succession in lineages, beings that need not die, deletion and estates. |
 | `Lex.Suffering` | Protection from pain and suffering (P5). |
 | `Lex.Supermajority` | Which voting threshold a constitution should require. |
+| `Lex.SupplyLimits` | Limits of four supply results: a certain bad choice, the size of relief, one bit against the count, and decoding. |
 | `Lex.Sustainable` | The floor at the sustainable level: the highest guarantee of a law on the menu. |
 | `Lex.Synthesis` | Synthesis of missing institutions: certificates that a package of new laws restores a guarantee, or fails to. |
 | `Lex.TRulesCut` | The ranked rules cut to the torture rule, the torture rank under premise DT, and what fixes the order of the cascade; then no ranked rules. |
@@ -851,6 +880,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.TaxGaps` | Open points of the tax chapter: the budget in real resources and copies, transfers per child, the export charge, shared taxes, amnesty and hardship, the annual tax's base. |
 | `Lex.TaxGaps2` | The lower end of the inheritance rate with unequal families, without transfers. |
 | `Lex.TaxInternational` | International taxation (topics 007.36, 008.28, 008.32 in part). |
+| `Lex.TaxMoneyPairs` | Two money laws the contract leaves, specified: the order of decision at the sustainable floor. |
 | `Lex.TaxSchedules` | Tax schedules: Articles X5, X8, X12, X53 and M64(2). |
 | `Lex.TermAgeThreshold` | The judicial term, the voting age, the record threshold δ. |
 | `Lex.TermsEmergencies` | Term limits, emergency powers, the renewal of emergency powers and the frequency of elections, for every chooser. |
@@ -869,6 +899,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.ToyGeneral` | Toy-model verdicts as instances of general theorems. |
 | `Lex.TradeII` | The law of trade, standards, investment and money across borders, and the border adjustment of harm charges. |
 | `Lex.TraitThreshold` | Traits that carry information: the threshold in place of equal chance. |
+| `Lex.TransferFamilies` | Two families of laws on one menu: the order of decision reduces to two laws. |
 | `Lex.Transitions` | Legal change. |
 | `Lex.TransplantOneOff` | The transplant surgeon's one-off, with failing surgery and unequal stakes. |
 | `Lex.Transport` | Carriage of goods and passengers, and maritime private law. |
@@ -876,6 +907,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.TwoLawDominance` | Three verdicts between two laws tried by derivation. |
 | `Lex.TwoRow` | When does step 6's majority hold between two laws? |
 | `Lex.UnappealedReview` | Decisions nobody appealed: what an assessment can learn, the timing of a public draw, and charges on established errors. |
+| `Lex.UnequalRisks` | Four concessions under unequal revocation chances: one rule before the facts are known. |
 | `Lex.UnequalShifts` | Unequal shifts: transfers among beings of unequal chance or standing. |
 | `Lex.UniformHorizon` | The uniform horizon order: one horizon for every chooser, against the earlier order in which the horizon could depend on the chooser. |
 | `Lex.UnionJoinTable` | The truth table of Const. Art. 16(1): a join to a plural union over an objection. |
@@ -892,6 +924,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.VertexSearch` | A finite search for the best common guarantee over every mixture of laws. |
 | `Lex.VertexSearchOrder` | The order of decision over every mixture of laws. |
 | `Lex.Viability` | Viability: service that must survive the work it creates, as the greatest fixed point of `Lex.Capacity`. |
+| `Lex.VotesForReview` | What the third vote and the fact of division are worth to a later check, in general. |
 | `Lex.VotingMath` | Voting mathematics that the Codex cited without proof. |
 | `Lex.WageDesign` | A wage set by the regulator against both arrangements of a wage agreement. |
 | `Lex.WarLaw` | The law of armed conflict (jus in bello) and international crimes, derived from the veil. |
@@ -914,12 +947,14 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WrongfulConvictions` | The least deterring fine where those who did not offend may also be convicted. |
 | `Lex.X29Cycle` | Transfers between bodies (Article X29(3)): the whole cycle on the deterministic extension. |
 
-## Release 23 (branch v2)
+## Release 24 (branch v2)
 
-Release 23 is a preview of v2, in progress, after release 22 on the same branch `v2`; `main` keeps release 19, the
-release the Zenodo record cites. It adds one module to the 850 of release 22: `Lex.WhoCounts`.
-None of release 22's modules is changed, removed or renamed; the modules renamed in releases 19 to 21 keep their
-public names. Comments and docstrings are removed from the Lean source, as before; each module's subject
+Release 24 is a preview of v2, in progress, after release 23 on the same branch `v2`; `main` keeps release 19, the
+release the Zenodo record cites. It adds 33 modules to the 851 of release 23: `Lex.BandFloor`, `Lex.CheckFunding`, `Lex.CheckFundingAPG`, `Lex.ClaimReadings`, `Lex.ConstRangesPairs`, `Lex.CopiesMaximin`, `Lex.CostlyTwoGroupOrder`, `Lex.CourtsRiskReadings`, `Lex.CrimPairs`, `Lex.CrossingDeprivation`, `Lex.CrossingLottery`, `Lex.DrawBandOrder`, `Lex.DurabilityFounding`, `Lex.EvidencePurchase`, `Lex.FloorModels`, `Lex.FloorScope`, `Lex.IntlDecisionOrder`, `Lex.JointChecks`, `Lex.MarketEndsDraws`, `Lex.MarketSplitFloor`, `Lex.NoSplit`, `Lex.PairSpecified`, `Lex.PanelsJoint`, `Lex.RegimeDraws`, `Lex.RegimeDraws2`, `Lex.ReturnShares`, `Lex.ReviewGuarantee`, `Lex.Shortfall`, `Lex.SupplyLimits`, `Lex.TaxMoneyPairs`, `Lex.TransferFamilies`, `Lex.UnequalRisks`, `Lex.VotesForReview`.
+Eight of them, named in the source for the stage of the work that produced them, are released under their subjects'
+names, as in releases 19 to 21: `Lex.CheckFunding`, `Lex.CheckFundingAPG`, `Lex.ConstRangesPairs`, `Lex.CostlyTwoGroupOrder`, `Lex.IntlDecisionOrder`, `Lex.MarketEndsDraws`, `Lex.MarketSplitFloor`, `Lex.TaxMoneyPairs`; their namespaces are renamed with them.
+None of release 23's modules is changed, removed or renamed; the modules renamed in releases 19 to 21 keep their
+public names. The count of theorems in the source now takes `lemma` declarations and theorems with an attribute too. Comments and docstrings are removed from the Lean source, as before; each module's subject
 is in the table above. `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are unchanged.
 
 ## How it was made
@@ -929,14 +964,14 @@ a small world, built from the shared model builders, in which the premise fails 
 (for example `Litigation.premiseM_needed`, `Sanctions.equal_deterrence_needed`). Laws the derivation rejects are stated
 as theorems too (a law is not justified, or another is superior to it), and so are the places where the choosers split.
 
-The source release 23 was cut from (the same modules with their comments) was verified by the procedure of release
-19: each of its 851 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
+The source release 24 was cut from (the same modules with their comments) was verified by the procedure of release
+19: each of its 884 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
 `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe` and `set_option debug`, (ii) a compile with no error and
 no `sorry`, (iii) an axiom audit of every declaration (only `propext`, `Classical.choice` and `Quot.sound` admitted) and
 (iv) a kernel replay with `leanchecker`. The released files, comments removed, were then compiled on one Mac with no
 error, and every compiled declaration was compared with that of the verified source: the same names, kinds, statements
 and proofs, each module's copy of each declaration included. The axioms used are propext, Classical.choice, Quot.sound. The record is in
-`verification/` ("Release 23").
+`verification/` ("Release 24").
 
 ## Verify
 
