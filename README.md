@@ -51,9 +51,9 @@ A provision of the code has one of these statuses:
   choice within it is the legislature's.
 - NOT YET DERIVED: the derivation has not yet settled which of the above holds.
 
-The package has 842 modules in one library, `Lex` (301,245 lines of Lean; comments and docstrings are removed).
-Their source has 41,471 declarations, 27,114 of them `theorem` declarations, and keeps 843 deprecated aliases for
-names that moved between modules. Compiled, the modules hold 71,808 declarations, 48,422 of them theorems (counts of the kernel's
+The package has 850 modules in one library, `Lex` (303,038 lines of Lean; comments and docstrings are removed).
+Their source has 41,830 declarations, 27,350 of them `theorem` declarations, and keeps 843 deprecated aliases for
+names that moved between modules. Compiled, the modules hold 72,306 declarations, 48,779 of them theorems (counts of the kernel's
 constants, auxiliary ones included, measured by the axiom audit). The core is `Lex.Basic` (the sorts and the choosers), `Lex.Axioms` (the
 contract, the order of decision, and the lemmas the modules share), `Lex.Model` and `Lex.Worlds` (models and the shared
 model builders). `Lex.Derived` collects headline results, one theorem each citing the module theorem that proves it;
@@ -113,11 +113,13 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.BIProxy` | BI's consent clause: only the being's own consent counts. |
 | `Lex.BIRole` | What independence of substrates does and does not settle about the scope of bodily integrity. |
 | `Lex.BITransplant` | The transplant one-off under BI. |
+| `Lex.BackupRenewal` | Keeping a backup supplier: renewal under dependent calls, and revision after the count. |
 | `Lex.BandsFractions` | The numbers inside the bands that are not times: fractions, shares, thresholds, counts. |
 | `Lex.BandsPeriods` | The numbers inside the bands: time (periods, delays, deadlines, terms, intervals). |
 | `Lex.BarInterval` | The evidence bar: the exact interval of bars at which a verdict holds, and two finite checks. |
 | `Lex.Basic` | The sorts and the choosers. |
 | `Lex.BasicIncome` | Does the code need a basic income? |
+| `Lex.BeforeReliance` | Before reliance: a later choice between schedules for a revocable concession, the information that reaches it, and adaptive search. |
 | `Lex.BenchmarkGaps` | Questions that a comparison with national law found the derivations had never asked. |
 | `Lex.BenchmarkGapsII` | Four questions found by comparing the code with the law-and-economics literature. |
 | `Lex.BequestFinite` | The bequest economy of Article X8(2)–(3) with finitely many families, each giver counting its heir's share of its own tax. |
@@ -364,6 +366,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.CommonOrder` | When averaging risk from nature keeps a state-by-state verdict. |
 | `Lex.CommonOrderMix` | Under one common order, every mixture of laws is decided by a linear test. |
 | `Lex.CommonOrderNec` | The common order is necessary as well as sufficient, for beings of equal standing. |
+| `Lex.CommonSource` | A common source behind two checks: the procurement exception, moving control, copying and inspection. |
 | `Lex.CompelledDonation` | Compelled living donation judged as a standing regime under the hybrid order. |
 | `Lex.Composition` | Composition of articles: a frame rule for the veil, and where it fails. |
 | `Lex.Concentration` | Where the veil puts the cap on concentrated power. |
@@ -553,6 +556,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.JointWitnessIV` | One model of the whole, with merged copies acting. |
 | `Lex.JointWitnessV` | Limits of the joint model: risk from nature, premise C/L in its intermediate case, the certified office under premise UT, the order of decision. |
 | `Lex.JointWitnessVI` | The whole bundle on one model with risk from nature. |
+| `Lex.JudicialQueue` | The judicial queue: what a court's record and calendar tell a later rate setter. |
 | `Lex.Jurisdiction` | Jurisdiction. |
 | `Lex.K13Ident` | AI judges (Article K13): what blind re-decision identifies. |
 | `Lex.K56Liberty` | Does a liability rule curtail a liberty? |
@@ -659,6 +663,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.MinChoosersCore` | The attitude veil in the core's own terms. |
 | `Lex.MinPremises` | The fewest premises: merges and derivations of the residual world premises. |
 | `Lex.MinimaxRegret` | Minimax regret and the contract's rejection rule. |
+| `Lex.MissingRegister` | The missing register: what lists of entries can and cannot establish; displacement, deterrence, checks by lot, a grant limit. |
 | `Lex.MisuseConduct` | Misuse re-coded as conduct in the closed models of the catastrophe and long-run families. |
 | `Lex.MisuseConductAI` | The AIGovernance release model with misuse re-coded as conduct. |
 | `Lex.MisuseConductConc` | The concentration model with the abuse of power re-coded as the holder's conduct. |
@@ -728,6 +733,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.PremiseFactsII` | The named premises checked against evidence, second pass. |
 | `Lex.PremiseUT` | Premise UT (unreliable torture) and the ban on torture, derived. |
 | `Lex.PremisesDerived` | Proposed world premises, derived where possible. |
+| `Lex.PriceOfProof` | The price of proof: evidence that shares a source, common rules, the timing of draws, and paid records. |
 | `Lex.ProcedureContract` | The contract applied to procedures (step 6). |
 | `Lex.ProcedureContractCore` | The contract applied to procedures, on the core's own objects. |
 | `Lex.ProcedureError` | Procedure by error cost, judged as a regime. |
@@ -869,6 +875,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.Treaties` | The law of treaties, their enforcement, international organizations, the rank of treaties in a polity's law, immunities, and treaties that bind the future. |
 | `Lex.TwoLawDominance` | Three verdicts between two laws tried by derivation. |
 | `Lex.TwoRow` | When does step 6's majority hold between two laws? |
+| `Lex.UnappealedReview` | Decisions nobody appealed: what an assessment can learn, the timing of a public draw, and charges on established errors. |
 | `Lex.UnequalShifts` | Unequal shifts: transfers among beings of unequal chance or standing. |
 | `Lex.UniformHorizon` | The uniform horizon order: one horizon for every chooser, against the earlier order in which the horizon could depend on the chooser. |
 | `Lex.UnionJoinTable` | The truth table of Const. Art. 16(1): a join to a plural union over an objection. |
@@ -881,6 +888,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.VeilChoices` | Dignity apart from welfare, and incapacitation under criteria made after the act, put to the veil's test. |
 | `Lex.VeilRanked` | How far the veil reaches into the ranked rules (certified torture, private rescue, a judgment of doom), and the exposure cap, confinement, retreat and the duty to create. |
 | `Lex.VeilRobust` | Two stipulated parts of the axiom reduced by robustness. |
+| `Lex.VerifierChecks` | Who checks the checks: permitted responses, discretion, reversal records and guarantees under copying. |
 | `Lex.VertexSearch` | A finite search for the best common guarantee over every mixture of laws. |
 | `Lex.VertexSearchOrder` | The order of decision over every mixture of laws. |
 | `Lex.Viability` | Viability: service that must survive the work it creates, as the greatest fixed point of `Lex.Capacity`. |
@@ -905,15 +913,13 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WrongfulConvictions` | The least deterring fine where those who did not offend may also be convicted. |
 | `Lex.X29Cycle` | Transfers between bodies (Article X29(3)): the whole cycle on the deterministic extension. |
 
-## Release 21 (branch v2)
+## Release 22 (branch v2)
 
-Release 21 is a preview of v2, in progress, after release 20 on the same branch `v2`; `main` keeps release 19, the
-release the Zenodo record cites. It adds 11 modules to the 831 of release 20, and 24 of release 20's modules
-are changed; among them `Lex.Composition` again holds the declarations of release 19 that release 20 lacked. Nine
-modules named for a stage of the work are renamed for their subjects, as in releases 19 and 20:
-`Lex.Review4.Inheritance` → `Lex.InheritanceNotPareto`; `Lex.Review4.RestrictedTrial` → `Lex.RestrictedTrial`; `Lex.Review4.Threshold` → `Lex.ThresholdTies`; `Lex.Review5` → `Lex.PenalOrdersChildSupport`; `Lex.Review6` → `Lex.CivilExactConditions`; `Lex.Review7` → `Lex.DisclosureBoundedTransfers`; `Lex.Step1Rerun` → `Lex.Step1VeiledVerdicts`; `Lex.Step1RerunAW` → `Lex.Step1VeiledVerdictsAW`; `Lex.WorldPilot` → `Lex.WorldHeadlines`. Their namespaces are renamed with them, so their declarations carry the new
-names. No other module is removed. Comments and docstrings are removed from the Lean source, as before; each module's
-subject is in the table above. `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are unchanged.
+Release 22 is a preview of v2, in progress, after release 21 on the same branch `v2`; `main` keeps release 19, the
+release the Zenodo record cites. It adds 8 modules to the 842 of release 21: `Lex.BackupRenewal`, `Lex.BeforeReliance`, `Lex.CommonSource`, `Lex.JudicialQueue`, `Lex.MissingRegister`, `Lex.PriceOfProof`, `Lex.UnappealedReview`, `Lex.VerifierChecks`.
+None of release 21's modules is changed, removed or renamed; the modules renamed in releases 19 to 21 keep their
+public names. Comments and docstrings are removed from the Lean source, as before; each module's subject
+is in the table above. `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are unchanged.
 
 ## How it was made
 
@@ -922,14 +928,14 @@ a small world, built from the shared model builders, in which the premise fails 
 (for example `Litigation.premiseM_needed`, `Sanctions.equal_deterrence_needed`). Laws the derivation rejects are stated
 as theorems too (a law is not justified, or another is superior to it), and so are the places where the choosers split.
 
-The source release 21 was cut from (the same modules with their comments) was verified by the procedure of release
-19: each of its 842 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
+The source release 22 was cut from (the same modules with their comments) was verified by the procedure of release
+19: each of its 850 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
 `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe` and `set_option debug`, (ii) a compile with no error and
 no `sorry`, (iii) an axiom audit of every declaration (only `propext`, `Classical.choice` and `Quot.sound` admitted) and
 (iv) a kernel replay with `leanchecker`. The released files, comments removed, were then compiled on one Mac with no
 error, and every compiled declaration was compared with that of the verified source: the same names, kinds, statements
 and proofs, each module's copy of each declaration included. The axioms used are propext, Classical.choice, Quot.sound. The record is in
-`verification/` ("Release 21").
+`verification/` ("Release 22").
 
 ## Verify
 
