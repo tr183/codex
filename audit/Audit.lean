@@ -841,6 +841,7 @@ import Lex.WeightedSupermajority
 import Lex.WeightedVoting
 import Lex.WelfareExclusions
 import Lex.WelfareExclusionsII
+import Lex.WhoCounts
 import Lex.WithinRules
 import Lex.Witnesses
 import Lex.WitnessesA

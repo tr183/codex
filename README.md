@@ -51,9 +51,9 @@ A provision of the code has one of these statuses:
   choice within it is the legislature's.
 - NOT YET DERIVED: the derivation has not yet settled which of the above holds.
 
-The package has 850 modules in one library, `Lex` (303,038 lines of Lean; comments and docstrings are removed).
-Their source has 41,830 declarations, 27,350 of them `theorem` declarations, and keeps 843 deprecated aliases for
-names that moved between modules. Compiled, the modules hold 72,306 declarations, 48,779 of them theorems (counts of the kernel's
+The package has 851 modules in one library, `Lex` (303,192 lines of Lean; comments and docstrings are removed).
+Their source has 41,870 declarations, 27,375 of them `theorem` declarations, and keeps 843 deprecated aliases for
+names that moved between modules. Compiled, the modules hold 72,360 declarations, 48,818 of them theorems (counts of the kernel's
 constants, auxiliary ones included, measured by the axiom audit). The core is `Lex.Basic` (the sorts and the choosers), `Lex.Axioms` (the
 contract, the order of decision, and the lemmas the modules share), `Lex.Model` and `Lex.Worlds` (models and the shared
 model builders). `Lex.Derived` collects headline results, one theorem each citing the module theorem that proves it;
@@ -899,6 +899,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WeightedVoting` | Collective decisions with votes weighted by standing. |
 | `Lex.WelfareExclusions` | The three welfare exclusions of Const. Art. 1(4), and Art. 7(3), judged as regimes. |
 | `Lex.WelfareExclusionsII` | The welfare exclusions, second pass: the remainders as regimes. |
+| `Lex.WhoCounts` | Who counts the calls: group counts against a filed list, false clearance, single-error detection and the price of review. |
 | `Lex.WithinRules` | The derived principles for a law justified only within the ranked rules (Article 61(3)), and the guarantees of the ranked rules (Article 64(4)). |
 | `Lex.Witnesses` | Imports the five parts below: every headline theorem of `Lex.Derived` with hypotheses that can hold together is shown not to be vacuous. |
 | `Lex.WitnessesA` | Non-vacuity witnesses, first part: the principles, the cascade and the order of decision, votes and social choice, courts, civil and criminal law. |
@@ -913,11 +914,11 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WrongfulConvictions` | The least deterring fine where those who did not offend may also be convicted. |
 | `Lex.X29Cycle` | Transfers between bodies (Article X29(3)): the whole cycle on the deterministic extension. |
 
-## Release 22 (branch v2)
+## Release 23 (branch v2)
 
-Release 22 is a preview of v2, in progress, after release 21 on the same branch `v2`; `main` keeps release 19, the
-release the Zenodo record cites. It adds 8 modules to the 842 of release 21: `Lex.BackupRenewal`, `Lex.BeforeReliance`, `Lex.CommonSource`, `Lex.JudicialQueue`, `Lex.MissingRegister`, `Lex.PriceOfProof`, `Lex.UnappealedReview`, `Lex.VerifierChecks`.
-None of release 21's modules is changed, removed or renamed; the modules renamed in releases 19 to 21 keep their
+Release 23 is a preview of v2, in progress, after release 22 on the same branch `v2`; `main` keeps release 19, the
+release the Zenodo record cites. It adds one module to the 850 of release 22: `Lex.WhoCounts`.
+None of release 22's modules is changed, removed or renamed; the modules renamed in releases 19 to 21 keep their
 public names. Comments and docstrings are removed from the Lean source, as before; each module's subject
 is in the table above. `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are unchanged.
 
@@ -928,14 +929,14 @@ a small world, built from the shared model builders, in which the premise fails 
 (for example `Litigation.premiseM_needed`, `Sanctions.equal_deterrence_needed`). Laws the derivation rejects are stated
 as theorems too (a law is not justified, or another is superior to it), and so are the places where the choosers split.
 
-The source release 22 was cut from (the same modules with their comments) was verified by the procedure of release
-19: each of its 850 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
+The source release 23 was cut from (the same modules with their comments) was verified by the procedure of release
+19: each of its 851 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
 `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe` and `set_option debug`, (ii) a compile with no error and
 no `sorry`, (iii) an axiom audit of every declaration (only `propext`, `Classical.choice` and `Quot.sound` admitted) and
 (iv) a kernel replay with `leanchecker`. The released files, comments removed, were then compiled on one Mac with no
 error, and every compiled declaration was compared with that of the verified source: the same names, kinds, statements
 and proofs, each module's copy of each declaration included. The axioms used are propext, Classical.choice, Quot.sound. The record is in
-`verification/` ("Release 22").
+`verification/` ("Release 23").
 
 ## Verify
 
