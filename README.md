@@ -51,9 +51,9 @@ A provision of the code has one of these statuses:
   choice within it is the legislature's.
 - NOT YET DERIVED: the derivation has not yet settled which of the above holds.
 
-The package has 884 modules in one library, `Lex` (311,960 lines of Lean; comments and docstrings are removed).
-Their source has 42,910 declarations, 28,319 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
-names that moved between modules. Compiled, the modules hold 73,863 declarations, 50,035 of them theorems (counts of the kernel's
+The package has 893 modules in one library, `Lex` (314,952 lines of Lean; comments and docstrings are removed).
+Their source has 43,282 declarations, 28,592 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
+names that moved between modules. Compiled, the modules hold 74,534 declarations, 50,522 of them theorems (counts of the kernel's
 constants, auxiliary ones included, measured by the axiom audit). The core is `Lex.Basic` (the sorts and the choosers), `Lex.Axioms` (the
 contract, the order of decision, and the lemmas the modules share), `Lex.Model` and `Lex.Worlds` (models and the shared
 model builders). `Lex.Derived` collects headline results, one theorem each citing the module theorem that proves it;
@@ -160,6 +160,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.CascadeSplitsV` | The cascade run on cited splits (V). |
 | `Lex.CascadeSplitsVII` | The cascade run on four further split models. |
 | `Lex.CascadeSpread` | The spread model of `CounterMarket` (Article M55(2)) under the cascade. |
+| `Lex.CaseAnswers` | Ten files: the worst guarantee a permitted procedure leaves and when a procedure survives the contract; procurement, leniency, liability routes, delay, a finder's reward, panels. |
 | `Lex.CaseLot` | A lot for each case and one draw for all: what the contract can tell apart. |
 | `Lex.CaseLotTests` | Case lots and one draw for all, test by test. |
 | `Lex.CaseLotTestsAudit` | Axiom audit of `Lex.CaseLotTests`. |
@@ -464,8 +465,10 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.DisclosureBoundedTransfers` | Disclosure priced at the chance the discloser faces, and four results restated under transfers within reach. |
 | `Lex.Discover` | Discovering where an article fails: survivor sets and claim kinds. |
 | `Lex.DiscoverDemo` | Two synthetic demonstrations of a discovered failure. |
+| `Lex.DiscoveryGuards` | Guards for the exact search: an isolated admitted point, bounds that test nothing, ties at the least sufficient reduction, and counts. |
 | `Lex.Division` | When separately permitted choices compose: the finest independent division. |
 | `Lex.DoubleDistortion` | Redistribute through the tax system, not through legal rules (Kaplow and Shavell 1994), and where the veil agrees or differs. |
+| `Lex.DrawAudit` | What a draw decides: independent case lots, the defense at its threshold, a measure not in force, contracts with one or two states, splits. |
 | `Lex.DrawBandOrder` | The order of decision in the band of a measure on uncertain evidence. |
 | `Lex.DrawOrder` | The order of decision on a range of fair draws. |
 | `Lex.DrawRanges` | Permitted ranges of fair draws between two laws. |
@@ -494,6 +497,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.FederalCourts` | Levels of government in conflict, and courts of several levels, derived from the veil. |
 | `Lex.Finance` | Financial stability (laws against market failures). |
 | `Lex.FiscalFixedPoint` | The fiscal fixed point: existence for divisible marginal programmes, and the threshold counterexample. |
+| `Lex.FloorCases` | The floor in the cases of Articles 16(1), 19(2), 19(4) and 127(3): which end it keeps, bystanders, plans, the precision of a lottery. |
 | `Lex.FloorModels` | One floor for every admitted model: the veil over models fixes the floor's scope. |
 | `Lex.FloorScope` | The scope of the floor: who sets the level, which contract keeps a passer, plans across futures. |
 | `Lex.ForceDefence` | Force in defence, three questions the code left open. |
@@ -588,6 +592,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.LambdaSize` | The size of λ from its components, and λ as a fixed point of the Codex's own tax system. |
 | `Lex.LambdaTC` | Λ as transaction costs. |
 | `Lex.Leftovers` | Results left unproved or open elsewhere, proved or settled. |
+| `Lex.LeniencyOrder` | The first reporter's payment: which payments of the leniency range the order of decision keeps. |
 | `Lex.LiabilityPayer` | Liability and its payer, and who answers and who pays. |
 | `Lex.LifeMoments` | Life or moments: the unit of partition from AP's rationale. |
 | `Lex.LineAloneFloor` | The deprivation-line example at the sustainable floor. |
@@ -687,6 +692,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.MisuseConduct` | Misuse re-coded as conduct in the closed models of the catastrophe and long-run families. |
 | `Lex.MisuseConductAI` | The AIGovernance release model with misuse re-coded as conduct. |
 | `Lex.MisuseConductConc` | The concentration model with the abuse of power re-coded as the holder's conduct. |
+| `Lex.MixedOddsChecks` | Conduct that changes the odds of a valid claim, and who pays for a check. |
 | `Lex.Model` | A model of the axiom system. |
 | `Lex.ModelCertify` | The veil's test across admitted models of the world when no probability over them is agreed (Article 140(3)). |
 | `Lex.ModelFormerRules` | Step 6 with the three former priority rules, in the core's consistency model. |
@@ -814,6 +820,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.RetreatRegion` | The duty to retreat: the exact region in which every chooser agrees, unequal starting levels, and polities read through their members (Articles R25(4), I17(5)). |
 | `Lex.ReturnShares` | In what shares unneeded revenue is returned. |
 | `Lex.Reversals` | One permitted set read by several claims at once: the order of decision under any list of later tests. |
+| `Lex.ReversedLots` | Article 19(2) with the ranking reversed: which case lots survive the contract. |
 | `Lex.ReviewChain` | Review chains: how a later stage changes an earlier benefit. |
 | `Lex.ReviewGuarantee` | When a wider power of review lowers the guarantee, and what a reserve can restore. |
 | `Lex.ReviewInformation` | What a decision tells the level that reviews it (Article K1(5)). |
@@ -824,7 +831,9 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.Revision.TestPriority` | The exact theorem for the rule in force (the permitted laws are the winners of some priority order of the tests, ties kept) and the floor criterion. |
 | `Lex.Revision.TestPriorityCore` | The exact architecture theorem and the floor criterion for `StepsMin.orderMin` (the laws the contract does not reject, then dominance on the four tests). |
 | `Lex.Revision.Twins` | Twin laws (equal welfare for every being in every state) are beaten together or not at all, and justified together, under the rule across admitted models and under AP_G. |
+| `Lex.RobustJudgment` | A unique judgment without a unique law: robust conclusions across the kept laws and admitted findings. |
 | `Lex.Robustness` | Comparisons with a sure baseline, the limits of clean records, the largest objection and how error moves it, the scale of welfare, and ranges of weights. |
+| `Lex.RosterScope` | Who is counted, and where: rosters per pair of laws, current shares, branch weights, local vote weight, seatless lists. |
 | `Lex.RuleResidues` | With the deepest loss on its side a ranked ban is never beaten and only settles a split; a ranked rule set aside only in the cases in which it cannot be met; a limit on the menu is not a tie-break. |
 | `Lex.RulesAbove` | How far the rules once ranked above the contract (paternalism, torture, killing an innocent) and the domain limits can be minimised. |
 | `Lex.RulesPresumptions` | Rules, presumptions and forms judged as regimes. |
@@ -947,14 +956,14 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WrongfulConvictions` | The least deterring fine where those who did not offend may also be convicted. |
 | `Lex.X29Cycle` | Transfers between bodies (Article X29(3)): the whole cycle on the deterministic extension. |
 
-## Release 24 (branch v2)
+## Release 25 (branch v2)
 
-Release 24 is a preview of v2, in progress, after release 23 on the same branch `v2`; `main` keeps release 19, the
-release the Zenodo record cites. It adds 33 modules to the 851 of release 23: `Lex.BandFloor`, `Lex.CheckFunding`, `Lex.CheckFundingAPG`, `Lex.ClaimReadings`, `Lex.ConstRangesPairs`, `Lex.CopiesMaximin`, `Lex.CostlyTwoGroupOrder`, `Lex.CourtsRiskReadings`, `Lex.CrimPairs`, `Lex.CrossingDeprivation`, `Lex.CrossingLottery`, `Lex.DrawBandOrder`, `Lex.DurabilityFounding`, `Lex.EvidencePurchase`, `Lex.FloorModels`, `Lex.FloorScope`, `Lex.IntlDecisionOrder`, `Lex.JointChecks`, `Lex.MarketEndsDraws`, `Lex.MarketSplitFloor`, `Lex.NoSplit`, `Lex.PairSpecified`, `Lex.PanelsJoint`, `Lex.RegimeDraws`, `Lex.RegimeDraws2`, `Lex.ReturnShares`, `Lex.ReviewGuarantee`, `Lex.Shortfall`, `Lex.SupplyLimits`, `Lex.TaxMoneyPairs`, `Lex.TransferFamilies`, `Lex.UnequalRisks`, `Lex.VotesForReview`.
-Eight of them, named in the source for the stage of the work that produced them, are released under their subjects'
-names, as in releases 19 to 21: `Lex.CheckFunding`, `Lex.CheckFundingAPG`, `Lex.ConstRangesPairs`, `Lex.CostlyTwoGroupOrder`, `Lex.IntlDecisionOrder`, `Lex.MarketEndsDraws`, `Lex.MarketSplitFloor`, `Lex.TaxMoneyPairs`; their namespaces are renamed with them.
-None of release 23's modules is changed, removed or renamed; the modules renamed in releases 19 to 21 keep their
-public names. The count of theorems in the source now takes `lemma` declarations and theorems with an attribute too. Comments and docstrings are removed from the Lean source, as before; each module's subject
+Release 25 is a preview of v2, in progress, after release 24 on the same branch `v2`; `main` keeps release 19, the
+release the Zenodo record cites. It adds 9 modules to the 884 of release 24: `Lex.CaseAnswers`, `Lex.DiscoveryGuards`, `Lex.DrawAudit`, `Lex.FloorCases`, `Lex.LeniencyOrder`, `Lex.MixedOddsChecks`, `Lex.ReversedLots`, `Lex.RobustJudgment`, `Lex.RosterScope`.
+One of them, named in the source for the stage of the work that produced it, is released under its subject's name, as
+in releases 19 to 24: `Lex.FloorCases`; its namespace is renamed with it.
+None of release 24's modules is changed, removed or renamed; the modules renamed in releases 19 to 24 keep their
+public names. Comments and docstrings are removed from the Lean source, as before; each module's subject
 is in the table above. `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are unchanged.
 
 ## How it was made
@@ -964,14 +973,14 @@ a small world, built from the shared model builders, in which the premise fails 
 (for example `Litigation.premiseM_needed`, `Sanctions.equal_deterrence_needed`). Laws the derivation rejects are stated
 as theorems too (a law is not justified, or another is superior to it), and so are the places where the choosers split.
 
-The source release 24 was cut from (the same modules with their comments) was verified by the procedure of release
-19: each of its 884 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
+The source release 25 was cut from (the same modules with their comments) was verified by the procedure of release
+19: each of its 893 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
 `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe` and `set_option debug`, (ii) a compile with no error and
 no `sorry`, (iii) an axiom audit of every declaration (only `propext`, `Classical.choice` and `Quot.sound` admitted) and
 (iv) a kernel replay with `leanchecker`. The released files, comments removed, were then compiled on one Mac with no
 error, and every compiled declaration was compared with that of the verified source: the same names, kinds, statements
 and proofs, each module's copy of each declaration included. The axioms used are propext, Classical.choice, Quot.sound. The record is in
-`verification/` ("Release 24").
+`verification/` ("Release 25").
 
 ## Verify
 
