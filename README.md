@@ -51,9 +51,9 @@ A provision of the code has one of these statuses:
   choice within it is the legislature's.
 - NOT YET DERIVED: the derivation has not yet settled which of the above holds.
 
-The package has 893 modules in one library, `Lex` (314,952 lines of Lean; comments and docstrings are removed).
-Their source has 43,282 declarations, 28,592 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
-names that moved between modules. Compiled, the modules hold 74,534 declarations, 50,522 of them theorems (counts of the kernel's
+The package has 895 modules in one library, `Lex` (315,823 lines of Lean; comments and docstrings are removed).
+Their source has 43,363 declarations, 28,658 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
+names that moved between modules. Compiled, the modules hold 74,693 declarations, 50,647 of them theorems (counts of the kernel's
 constants, auxiliary ones included, measured by the axiom audit). The core is `Lex.Basic` (the sorts and the choosers), `Lex.Axioms` (the
 contract, the order of decision, and the lemmas the modules share), `Lex.Model` and `Lex.Worlds` (models and the shared
 model builders). `Lex.Derived` collects headline results, one theorem each citing the module theorem that proves it;
@@ -81,6 +81,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.APGRowsIntl` | The AP_G forms of the theorems cited by the DERIVED rows of the international chapter, those not in an earlier APGRows module. |
 | `Lex.APGRowsMarket` | The AP_G forms of the theorems cited by the DERIVED rows of the market-failures chapter, those not in an earlier APGRows module. |
 | `Lex.APGRowsTax` | The AP_G forms of the theorems cited by the DERIVED rows of the tax chapter, those not in an earlier APGRows module. |
+| `Lex.AbsentShareSplit` | The share of a producer that cannot pay or be found: a fixed split between the fund and the solvent producers against the two laws of Article V48(4). |
 | `Lex.AbstractPremises` | The narrow premises about the world reduced to more abstract ones. |
 | `Lex.Accountability` | How office-holders are held to account: elections, terms, removal, and emergency powers. |
 | `Lex.Adjudication` | Judges and courts as institutions, derived from the veil. |
@@ -782,6 +783,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.QuorumBloc` | The quorum, counted from blocking by absence, and a consistent model of attendance. |
 | `Lex.QuorumOperators` | A bottleneck operated by a quorum of independent operators. |
 | `Lex.QuorumSize` | What a higher quorum protects and what it costs: which quorums the contract keeps; a bench grows at most with the logarithm of the stake. |
+| `Lex.RangeInteriors` | Interiors of four printed ranges (K25(1), K56(1), M114(2), I2(7)) and of the durability band (0, 2/3]: which points the order of decision keeps. |
 | `Lex.RangesCivil` | Ranges and general cases for the Civil Code. |
 | `Lex.RangesThreshold` | The ends of the permitted range of a threshold on the chance of guilt, in the trial-rule model. |
 | `Lex.RankFree` | The contradictions the removal of the paternalism rank left open, derived without it. |
@@ -956,13 +958,13 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WrongfulConvictions` | The least deterring fine where those who did not offend may also be convicted. |
 | `Lex.X29Cycle` | Transfers between bodies (Article X29(3)): the whole cycle on the deterministic extension. |
 
-## Release 25 (branch v2)
+## Release 26 (branch v2)
 
-Release 25 is a preview of v2, in progress, after release 24 on the same branch `v2`; `main` keeps release 19, the
-release the Zenodo record cites. It adds 9 modules to the 884 of release 24: `Lex.CaseAnswers`, `Lex.DiscoveryGuards`, `Lex.DrawAudit`, `Lex.FloorCases`, `Lex.LeniencyOrder`, `Lex.MixedOddsChecks`, `Lex.ReversedLots`, `Lex.RobustJudgment`, `Lex.RosterScope`.
+Release 26 is a preview of v2, in progress, after release 25 on the same branch `v2`; `main` keeps release 19, the
+release the Zenodo record cites. It adds 2 modules to the 893 of release 25: `Lex.AbsentShareSplit`, `Lex.RangeInteriors`.
 One of them, named in the source for the stage of the work that produced it, is released under its subject's name, as
-in releases 19 to 24: `Lex.FloorCases`; its namespace is renamed with it.
-None of release 24's modules is changed, removed or renamed; the modules renamed in releases 19 to 24 keep their
+in releases 19 to 25: `Lex.AbsentShareSplit`; its namespace is renamed with it.
+None of release 25's modules is changed, removed or renamed; the modules renamed in releases 19 to 25 keep their
 public names. Comments and docstrings are removed from the Lean source, as before; each module's subject
 is in the table above. `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are unchanged.
 
@@ -973,14 +975,14 @@ a small world, built from the shared model builders, in which the premise fails 
 (for example `Litigation.premiseM_needed`, `Sanctions.equal_deterrence_needed`). Laws the derivation rejects are stated
 as theorems too (a law is not justified, or another is superior to it), and so are the places where the choosers split.
 
-The source release 25 was cut from (the same modules with their comments) was verified by the procedure of release
-19: each of its 893 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
+The source release 26 was cut from (the same modules with their comments) was verified by the procedure of release
+19: each of its 895 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
 `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe` and `set_option debug`, (ii) a compile with no error and
 no `sorry`, (iii) an axiom audit of every declaration (only `propext`, `Classical.choice` and `Quot.sound` admitted) and
 (iv) a kernel replay with `leanchecker`. The released files, comments removed, were then compiled on one Mac with no
 error, and every compiled declaration was compared with that of the verified source: the same names, kinds, statements
 and proofs, each module's copy of each declaration included. The axioms used are propext, Classical.choice, Quot.sound. The record is in
-`verification/` ("Release 25").
+`verification/` ("Release 26").
 
 ## Verify
 

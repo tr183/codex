@@ -47586,5 +47586,564 @@
     "secs": 8.2
    }
   ]
+ },
+ "release_20": {
+  "verdict": "compiled on one Mac, declarations identical to a fleet-verified source",
+  "lex_tree": "db2835fe2026564e70eea50abda6659e99960380",
+  "commit": "fec870fb79329035c1dffed7197e7a0bc728b4ed",
+  "replaces": "the tree of release 19 (the records above are those of the earlier trees)",
+  "unchanged_files": "lakefile.toml, lake-manifest.json and lean-toolchain, as in release 19",
+  "modules": 831,
+  "added": [
+   "Lex.APGAssoc",
+   "Lex.APGAssocEight",
+   "Lex.BINeutral",
+   "Lex.BIRole",
+   "Lex.BarInterval",
+   "Lex.Capacity",
+   "Lex.CascadeEqualityModel",
+   "Lex.CascadeFourModels",
+   "Lex.CascadeMerger",
+   "Lex.CascadePlain",
+   "Lex.CascadeRemedies",
+   "Lex.CascadeSplitsI",
+   "Lex.CascadeSplitsII",
+   "Lex.CascadeSplitsIII",
+   "Lex.CascadeSplitsIV",
+   "Lex.CascadeSplitsIb",
+   "Lex.CascadeSplitsV",
+   "Lex.CascadeSplitsVII",
+   "Lex.CascadeSpread",
+   "Lex.CaseLot",
+   "Lex.CaseLotTests",
+   "Lex.CaseLotTestsAudit",
+   "Lex.ChecksPerModel",
+   "Lex.ChooserBreadth",
+   "Lex.CoinRange",
+   "Lex.Commitment",
+   "Lex.CommitmentFamily",
+   "Lex.CommonOrder",
+   "Lex.CommonOrderMix",
+   "Lex.CommonOrderNec",
+   "Lex.ConflictGraph",
+   "Lex.CongruenceTests",
+   "Lex.CongruenceTestsAudit",
+   "Lex.CopiesCovering",
+   "Lex.CopyShares",
+   "Lex.CostlyDraw",
+   "Lex.CostlyTwoGroup",
+   "Lex.CoverageVertex",
+   "Lex.DelegationService",
+   "Lex.Disclosure",
+   "Lex.Discover",
+   "Lex.DiscoverDemo",
+   "Lex.Division",
+   "Lex.DrawOrder",
+   "Lex.DrawRanges",
+   "Lex.DrawStatewise",
+   "Lex.Durability",
+   "Lex.FundedAlternatives",
+   "Lex.GaarBand",
+   "Lex.GaarPlans",
+   "Lex.Guarantees",
+   "Lex.Hardness",
+   "Lex.Identify",
+   "Lex.IdentifyAudit",
+   "Lex.IdentifyCertificates",
+   "Lex.IdentifyCertificatesAudit",
+   "Lex.IdentifyPlans",
+   "Lex.IdentifyPlansAudit",
+   "Lex.Incentive",
+   "Lex.InfoGuarantee",
+   "Lex.Inquiry",
+   "Lex.JointFeas",
+   "Lex.K13Ident",
+   "Lex.LineAloneFloor",
+   "Lex.LineAloneFloorAudit",
+   "Lex.MenuModels",
+   "Lex.MenuRobust",
+   "Lex.MinimaxRegret",
+   "Lex.NeverCreatedLevel",
+   "Lex.OrderOnSplits",
+   "Lex.OrderWeights",
+   "Lex.OrdinalSuffering",
+   "Lex.PairModels",
+   "Lex.PairRule",
+   "Lex.Panels",
+   "Lex.PanelsGeneral",
+   "Lex.PermitOD",
+   "Lex.PublicCoinFixity",
+   "Lex.PublicCoinFixityAudit",
+   "Lex.PublicCoinLaw",
+   "Lex.PublicCoinLawAudit",
+   "Lex.PublicCoinLawT",
+   "Lex.PublicCoinLawTAudit",
+   "Lex.QuorumOperators",
+   "Lex.RangesCivil",
+   "Lex.RangesThreshold",
+   "Lex.ReadingsDerived",
+   "Lex.ReciprocalRoles",
+   "Lex.Repair",
+   "Lex.RepairGame",
+   "Lex.ResidenceCopies",
+   "Lex.Restriction",
+   "Lex.RestrictionExamples",
+   "Lex.ReviewChain",
+   "Lex.SettledReadings",
+   "Lex.Sources",
+   "Lex.SplitIdentify",
+   "Lex.Synthesis",
+   "Lex.ThresholdAtoms",
+   "Lex.ThresholdOD",
+   "Lex.ThresholdODAudit",
+   "Lex.ThresholdPolicies",
+   "Lex.UnionWageOrder",
+   "Lex.VertexSearch",
+   "Lex.VertexSearchOrder",
+   "Lex.WageDesign",
+   "Lex.WorstCorner",
+   "Lex.X29Cycle"
+  ],
+  "removed": [],
+  "renamed": [],
+  "changed": 48,
+  "source": {
+   "what": "the same modules with their comments and under their working names (16 with other names there)",
+   "verdict": "VERIFIED",
+   "modules": 831,
+   "procedure": "release 19's: scan, compile, axiom audit, leanchecker; each module once, on one Mac; negative controls caught on each Mac"
+  },
+  "release_build": {
+   "what": "comments and docstrings removed by a lexer (string literals recognised), 16 modules renamed",
+   "chip": "Apple M2 Ultra",
+   "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+   "errors": 0,
+   "sorry": 0
+  },
+  "comparison": {
+   "method": "every compiled declaration of the release against the verified source, by name (renamed modules' names mapped), kind, and a structural hash of its statement and of its proof or value",
+   "compared": 70571,
+   "differ": 0,
+   "only_old": 0,
+   "only_new": 0,
+   "note": "Two generated equation lemmas (`Contract.odTests.eq_1`, `MinCascade.undom.eq_1`), identical in statement and proof, are recorded under a different module in the two builds: such lemmas are made by whichever module first asks for them."
+  },
+  "axioms_used": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "declarations": 70736,
+  "by_kind": {
+   "theorem": 47617,
+   "def": 20879,
+   "ctor": 940,
+   "inductive": 647,
+   "rec": 647,
+   "opaque": 6
+  },
+  "theorems": 47617
+ },
+ "release_21": {
+  "verdict": "compiled on one Mac, declarations identical to a fleet-verified source",
+  "lex_tree": "ae6beb2fc0bbe4563bceda130096edabdde17c21",
+  "commit": "cc523c22b75816696da1d7ce2bf1d3a927562ea3",
+  "replaces": "the tree of release 20 (the records above are those of the earlier trees)",
+  "unchanged_files": "lakefile.toml, lake-manifest.json and lean-toolchain, as in release 20",
+  "modules": 842,
+  "added": [
+   "Lex.BurdenDraw",
+   "Lex.ConcessionAssurance",
+   "Lex.InstitutionChoice",
+   "Lex.NamedRival",
+   "Lex.OrdinalSufferingWitness",
+   "Lex.Recomparison",
+   "Lex.Reversals",
+   "Lex.ReviewInformation",
+   "Lex.ShortList",
+   "Lex.Sustainable",
+   "Lex.Viability"
+  ],
+  "removed": [],
+  "renamed": [
+   [
+    "Lex.Review6",
+    "Lex.CivilExactConditions"
+   ],
+   [
+    "Lex.Review7",
+    "Lex.DisclosureBoundedTransfers"
+   ],
+   [
+    "Lex.Review4.Inheritance",
+    "Lex.InheritanceNotPareto"
+   ],
+   [
+    "Lex.Review5",
+    "Lex.PenalOrdersChildSupport"
+   ],
+   [
+    "Lex.Review4.RestrictedTrial",
+    "Lex.RestrictedTrial"
+   ],
+   [
+    "Lex.Step1Rerun",
+    "Lex.Step1VeiledVerdicts"
+   ],
+   [
+    "Lex.Step1RerunAW",
+    "Lex.Step1VeiledVerdictsAW"
+   ],
+   [
+    "Lex.Review4.Threshold",
+    "Lex.ThresholdTies"
+   ],
+   [
+    "Lex.WorldPilot",
+    "Lex.WorldHeadlines"
+   ]
+  ],
+  "changed": 24,
+  "source": {
+   "what": "the same modules with their comments and under their working names (25 with other names there)",
+   "verdict": "VERIFIED",
+   "modules": 842,
+   "procedure": "release 19's: scan, compile, axiom audit, leanchecker; each module once, on one Mac; negative controls caught on each Mac"
+  },
+  "release_build": {
+   "what": "comments and docstrings removed by a lexer (string literals recognised), 25 modules renamed",
+   "chip": "Apple M2 Ultra",
+   "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+   "errors": 0,
+   "sorry": 0
+  },
+  "comparison": {
+   "method": "every compiled declaration of the release against the verified source, by name (renamed modules' names mapped), kind, and a structural hash of its statement and of its proof or value",
+   "compared": 71808,
+   "differ": 0,
+   "only_old": 0,
+   "only_new": 0,
+   "distinct": 71641
+  },
+  "axioms_used": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "declarations": 71808,
+  "by_kind": {
+   "theorem": 48422,
+   "def": 21140,
+   "ctor": 942,
+   "inductive": 649,
+   "rec": 649,
+   "opaque": 6
+  },
+  "theorems": 48422
+ },
+ "release_22": {
+  "verdict": "compiled on one Mac, declarations identical to a fleet-verified source",
+  "lex_tree": "3e064708e172512c2c697b3d42655c8b91a5a633",
+  "commit": "621e4f66e7fd8defeb7e910bc16e64699c44169d",
+  "replaces": "the tree of release 21 (the records above are those of the earlier trees)",
+  "unchanged_files": "lakefile.toml, lake-manifest.json and lean-toolchain, as in release 21",
+  "modules": 850,
+  "added": [
+   "Lex.BackupRenewal",
+   "Lex.BeforeReliance",
+   "Lex.CommonSource",
+   "Lex.JudicialQueue",
+   "Lex.MissingRegister",
+   "Lex.PriceOfProof",
+   "Lex.UnappealedReview",
+   "Lex.VerifierChecks"
+  ],
+  "removed": [],
+  "renamed": [],
+  "changed": 0,
+  "source": {
+   "what": "the same modules with their comments and under their working names (25 with other names there)",
+   "verdict": "VERIFIED",
+   "modules": 850,
+   "procedure": "release 19's: scan, compile, axiom audit, leanchecker; each module once, on one Mac; negative controls caught on each Mac"
+  },
+  "release_build": {
+   "what": "comments and docstrings removed by a lexer (string literals recognised), 25 modules renamed",
+   "chip": "Apple M2 Ultra",
+   "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+   "errors": 0,
+   "sorry": 0
+  },
+  "comparison": {
+   "method": "every compiled declaration of the release against the verified source, by name (renamed modules' names mapped), kind, and a structural hash of its statement and of its proof or value",
+   "compared": 72306,
+   "differ": 0,
+   "only_old": 0,
+   "only_new": 0,
+   "distinct": 72139
+  },
+  "axioms_used": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "declarations": 72306,
+  "by_kind": {
+   "theorem": 48779,
+   "def": 21278,
+   "ctor": 943,
+   "inductive": 650,
+   "rec": 650,
+   "opaque": 6
+  },
+  "theorems": 48779
+ },
+ "release_23": {
+  "verdict": "compiled on one Mac, declarations identical to a fleet-verified source",
+  "lex_tree": "c6beaecb8928fb32efe444b8c4df5899a224e82a",
+  "commit": "7cc19fabb6589f71a8dc692818b7fa52bdec673d",
+  "replaces": "the tree of release 22 (the records above are those of the earlier trees)",
+  "unchanged_files": "lakefile.toml, lake-manifest.json and lean-toolchain, as in release 22",
+  "modules": 851,
+  "added": [
+   "Lex.WhoCounts"
+  ],
+  "removed": [],
+  "renamed": [],
+  "changed": 0,
+  "source": {
+   "what": "the same modules with their comments and under their working names (25 with other names there)",
+   "verdict": "VERIFIED",
+   "modules": 851,
+   "procedure": "release 19's: scan, compile, axiom audit, leanchecker; each module once, on one Mac; negative controls caught on each Mac"
+  },
+  "release_build": {
+   "what": "comments and docstrings removed by a lexer (string literals recognised), 25 modules renamed",
+   "chip": "Apple M2 Ultra",
+   "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+   "errors": 0,
+   "sorry": 0
+  },
+  "comparison": {
+   "method": "every compiled declaration of the release against the verified source, by name (renamed modules' names mapped), kind, and a structural hash of its statement and of its proof or value",
+   "compared": 72360,
+   "differ": 0,
+   "only_old": 0,
+   "only_new": 0,
+   "distinct": 72193
+  },
+  "axioms_used": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "declarations": 72360,
+  "by_kind": {
+   "theorem": 48818,
+   "def": 21293,
+   "ctor": 943,
+   "inductive": 650,
+   "rec": 650,
+   "opaque": 6
+  },
+  "theorems": 48818
+ },
+ "release_24": {
+  "verdict": "compiled on one Mac, declarations identical to a fleet-verified source",
+  "lex_tree": "f36a9d72c1419655c82a748ea1765a4e14596acb",
+  "commit": "979e3b3ec28140d674cd97ac671a2c222a59faa8",
+  "replaces": "the tree of release 23 (the records above are those of the earlier trees)",
+  "unchanged_files": "lakefile.toml, lake-manifest.json and lean-toolchain, as in release 23",
+  "modules": 884,
+  "added": [
+   "Lex.BandFloor",
+   "Lex.CheckFunding",
+   "Lex.CheckFundingAPG",
+   "Lex.ClaimReadings",
+   "Lex.ConstRangesPairs",
+   "Lex.CopiesMaximin",
+   "Lex.CostlyTwoGroupOrder",
+   "Lex.CourtsRiskReadings",
+   "Lex.CrimPairs",
+   "Lex.CrossingDeprivation",
+   "Lex.CrossingLottery",
+   "Lex.DrawBandOrder",
+   "Lex.DurabilityFounding",
+   "Lex.EvidencePurchase",
+   "Lex.FloorModels",
+   "Lex.FloorScope",
+   "Lex.IntlDecisionOrder",
+   "Lex.JointChecks",
+   "Lex.MarketEndsDraws",
+   "Lex.MarketSplitFloor",
+   "Lex.NoSplit",
+   "Lex.PairSpecified",
+   "Lex.PanelsJoint",
+   "Lex.RegimeDraws",
+   "Lex.RegimeDraws2",
+   "Lex.ReturnShares",
+   "Lex.ReviewGuarantee",
+   "Lex.Shortfall",
+   "Lex.SupplyLimits",
+   "Lex.TaxMoneyPairs",
+   "Lex.TransferFamilies",
+   "Lex.UnequalRisks",
+   "Lex.VotesForReview"
+  ],
+  "removed": [],
+  "renamed": [],
+  "changed": 0,
+  "source": {
+   "what": "the same modules with their comments and under their working names (33 with other names there)",
+   "verdict": "VERIFIED",
+   "modules": 884,
+   "procedure": "release 19's: scan, compile, axiom audit, leanchecker; each module once, on one Mac; negative controls caught on each Mac"
+  },
+  "release_build": {
+   "what": "comments and docstrings removed by a lexer (string literals recognised), 33 modules renamed",
+   "chip": "Apple M2 Ultra",
+   "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+   "errors": 0,
+   "sorry": 0
+  },
+  "comparison": {
+   "method": "every compiled declaration of the release against the verified source, by name (renamed modules' names mapped), kind, and a structural hash of its statement and of its proof or value",
+   "compared": 73863,
+   "differ": 0,
+   "only_old": 0,
+   "only_new": 0,
+   "distinct": 73693
+  },
+  "axioms_used": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "declarations": 73863,
+  "by_kind": {
+   "theorem": 50035,
+   "def": 21564,
+   "ctor": 950,
+   "inductive": 654,
+   "rec": 654,
+   "opaque": 6
+  },
+  "theorems": 50035
+ },
+ "release_25": {
+  "verdict": "compiled on one Mac, declarations identical to a fleet-verified source",
+  "lex_tree": "98dd8b5574f2e7d10f69e755a096ae0418184355",
+  "commit": "87922ad13a9e44015aeef50b40b5ad94a4f2bcdd",
+  "replaces": "the tree of release 24 (the records above are those of the earlier trees)",
+  "unchanged_files": "lakefile.toml, lake-manifest.json and lean-toolchain, as in release 24",
+  "modules": 893,
+  "added": [
+   "Lex.CaseAnswers",
+   "Lex.DiscoveryGuards",
+   "Lex.DrawAudit",
+   "Lex.FloorCases",
+   "Lex.LeniencyOrder",
+   "Lex.MixedOddsChecks",
+   "Lex.ReversedLots",
+   "Lex.RobustJudgment",
+   "Lex.RosterScope"
+  ],
+  "removed": [],
+  "renamed": [],
+  "changed": 0,
+  "source": {
+   "what": "the same modules with their comments and under their working names (34 with other names there)",
+   "verdict": "VERIFIED",
+   "modules": 893,
+   "procedure": "release 19's: scan, compile, axiom audit, leanchecker; each module once, on one Mac; negative controls caught on each Mac"
+  },
+  "release_build": {
+   "what": "comments and docstrings removed by a lexer (string literals recognised), 34 modules renamed",
+   "chip": "Apple M2 Ultra",
+   "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+   "errors": 0,
+   "sorry": 0
+  },
+  "comparison": {
+   "method": "every compiled declaration of the release against the verified source, by name (renamed modules' names mapped), kind, and a structural hash of its statement and of its proof or value",
+   "compared": 74534,
+   "differ": 0,
+   "only_old": 0,
+   "only_new": 0,
+   "distinct": 74362
+  },
+  "axioms_used": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "declarations": 74534,
+  "by_kind": {
+   "theorem": 50522,
+   "def": 21732,
+   "ctor": 958,
+   "inductive": 658,
+   "rec": 658,
+   "opaque": 6
+  },
+  "theorems": 50522
+ },
+ "release_26": {
+  "verdict": "compiled on one Mac, declarations identical to a fleet-verified source",
+  "lex_tree": "39040de2e30d18ef1961b16a3f0b121956255dc5",
+  "parent": "87922ad13a9e44015aeef50b40b5ad94a4f2bcdd",
+  "replaces": "the tree of release 25 (the records above are those of the earlier trees)",
+  "unchanged_files": "lakefile.toml, lake-manifest.json and lean-toolchain, as in release 25",
+  "modules": 895,
+  "added": [
+   "Lex.AbsentShareSplit",
+   "Lex.RangeInteriors"
+  ],
+  "removed": [],
+  "renamed": [],
+  "changed": 0,
+  "source": {
+   "what": "the same modules with their comments and under their working names (35 with other names there)",
+   "verdict": "VERIFIED",
+   "modules": 895,
+   "procedure": "release 19's: scan, compile, axiom audit, leanchecker; each module once, on one Mac; negative controls caught on each Mac"
+  },
+  "release_build": {
+   "what": "comments and docstrings removed by a lexer (string literals recognised), 35 modules renamed",
+   "chip": "Apple M2 Ultra",
+   "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+   "errors": 0,
+   "sorry": 0
+  },
+  "comparison": {
+   "method": "every compiled declaration of the release against the verified source, by name (renamed modules' names mapped), kind, and a structural hash of its statement and of its proof or value",
+   "compared": 74693,
+   "differ": 0,
+   "only_old": 0,
+   "only_new": 0,
+   "distinct": 74521
+  },
+  "axioms_used": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "declarations": 74693,
+  "by_kind": {
+   "theorem": 50647,
+   "def": 21763,
+   "ctor": 959,
+   "inductive": 659,
+   "rec": 659,
+   "opaque": 6
+  },
+  "theorems": 50647
  }
 }
