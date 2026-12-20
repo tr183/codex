@@ -185,19 +185,19 @@ theorem share_beats_lot {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
       simp only [c]; nlinarith [mul_pos hu0 (mul_pos hp0 (by linarith : (0 : ℝ) < 1 - p))]
     nlinarith
 
-def kitRow : Row := ⟨10, 10, 4, 4⟩
+def exampleRow : Row := ⟨10, 10, 4, 4⟩
 
-theorem kit_headline :
-    Admission.Beats (Set.univ : Set Unit) (val (fun _ => kitRow) (1 / 2)) (val (fun _ => kitRow) 0) ∧
-      Admission.Beats (Set.univ : Set Unit) (val (fun _ => kitRow) (1 / 2)) (val (fun _ => kitRow) 1) :=
+theorem example_beats_both :
+    Admission.Beats (Set.univ : Set Unit) (val (fun _ => exampleRow) (1 / 2)) (val (fun _ => exampleRow) 0) ∧
+      Admission.Beats (Set.univ : Set Unit) (val (fun _ => exampleRow) (1 / 2)) (val (fun _ => exampleRow) 1) :=
   equal_cost_beats_both ⟨(), trivial⟩ (by norm_num) (by norm_num) (fun _ _ => rfl)
-    (fun _ _ => by norm_num [kitRow]) (fun _ _ => by norm_num [kitRow]) (fun _ _ => by norm_num [kitRow])
+    (fun _ _ => by norm_num [exampleRow]) (fun _ _ => by norm_num [exampleRow]) (fun _ _ => by norm_num [exampleRow])
 
-theorem kit_headline_levels :
-    at_ kitRow 0 = (10, 6) ∧ at_ kitRow 1 = (6, 10) ∧ at_ kitRow (1 / 2) = (8, 8) := by
-  refine ⟨?_, ?_, ?_⟩ <;> simp only [at_, kitRow, Prod.mk.injEq] <;> norm_num
+theorem example_levels :
+    at_ exampleRow 0 = (10, 6) ∧ at_ exampleRow 1 = (6, 10) ∧ at_ exampleRow (1 / 2) = (8, 8) := by
+  refine ⟨?_, ?_, ?_⟩ <;> simp only [at_, exampleRow, Prod.mk.injEq] <;> norm_num
 
-theorem kit_floor_row :
+theorem floor_example :
     Admission.Beats (Set.univ : Set Unit) (val (fun _ => (⟨12, 15, 5, 6⟩ : Row)) (3 / 10))
         (val (fun _ => (⟨12, 15, 5, 6⟩ : Row)) 0) ∧
       at_ ⟨12, 15, 5, 6⟩ (3 / 11) = (117 / 11, 117 / 11) ∧

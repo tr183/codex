@@ -51,9 +51,9 @@ A provision of the code has one of these statuses:
   choice within it is the legislature's.
 - NOT YET DERIVED: the derivation has not yet settled which of the above holds.
 
-The package has 895 modules in one library, `Lex` (315,823 lines of Lean; comments and docstrings are removed).
-Their source has 43,363 declarations, 28,658 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
-names that moved between modules. Compiled, the modules hold 74,693 declarations, 50,647 of them theorems (counts of the kernel's
+The package has 896 modules in one library, `Lex` (315,939 lines of Lean; comments and docstrings are removed).
+Their source has 43,373 declarations, 28,668 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
+names that moved between modules. Compiled, the modules hold 74,703 declarations, 50,657 of them theorems (counts of the kernel's
 constants, auxiliary ones included, measured by the axiom audit). The core is `Lex.Basic` (the sorts and the choosers), `Lex.Axioms` (the
 contract, the order of decision, and the lemmas the modules share), `Lex.Model` and `Lex.Worlds` (models and the shared
 model builders). `Lex.Derived` collects headline results, one theorem each citing the module theorem that proves it;
@@ -527,6 +527,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.HumanRights` | The constitution's rights for every being in every polity; review above the polity; exhaustion of local remedies as subsidiarity; derogation in emergencies, never from the rights ranked above the contract; individual complaint; refugees (non-refoulement a fortiori from the migration weighing, exclusion by conduct only, burden sharing by tradable quotas with transfers, displacement |
 | `Lex.HumaneLots` | Humane conditions as the rule (Article R17(3)) and lots under AP against Article R30(6). |
 | `Lex.HumansOnly` | The Codex restricted to humans is consistent and not vacuous; without animals standing drops out of every verdict; premise AW, animal protection through human concern. |
+| `Lex.HybridCharge` | The hybrid quota (a price ceiling and floor around the best price) against the pure charge, state by state: where each is ahead, and where neither is in every state (Article M13(3)). |
 | `Lex.HybridRisk` | The hybrid rule for risk. |
 | `Lex.IP` | Intellectual property (civil law). |
 | `Lex.IPII` | Intellectual property, second part. |
@@ -958,15 +959,16 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WrongfulConvictions` | The least deterring fine where those who did not offend may also be convicted. |
 | `Lex.X29Cycle` | Transfers between bodies (Article X29(3)): the whole cycle on the deterministic extension. |
 
-## Release 26 (branch v2)
+## Release 27 (branch v2)
 
-Release 26 is a preview of v2, in progress, after release 25 on the same branch `v2`; `main` keeps release 19, the
-release the Zenodo record cites. It adds 2 modules to the 893 of release 25: `Lex.AbsentShareSplit`, `Lex.RangeInteriors`.
-One of them, named in the source for the stage of the work that produced it, is released under its subject's name, as
-in releases 19 to 25: `Lex.AbsentShareSplit`; its namespace is renamed with it.
-None of release 25's modules is changed, removed or renamed; the modules renamed in releases 19 to 25 keep their
-public names. Comments and docstrings are removed from the Lean source, as before; each module's subject
-is in the table above. `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are unchanged.
+Release 27 is a preview of v2, in progress, after release 26 on the same branch `v2`; `main` keeps release 19, the
+release the Zenodo record cites. It adds 1 module to the 895 of release 26: `Lex.HybridCharge`.
+One module of release 26 is changed, `Lex.AbsentShareSplit`: four of its declarations are renamed for what they state
+(`kitRow` to `exampleRow`, `kit_headline` to `example_beats_both`, `kit_headline_levels` to `example_levels`, `kit_floor_row` to `floor_example`), with the same
+statements and proofs; nothing else in it changes. None of release 26's modules is removed or renamed; the modules
+renamed in releases 19 to 26 keep their public names. Comments and docstrings are removed from the Lean source, as
+before; each module's subject is in the table above. `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are
+unchanged.
 
 ## How it was made
 
@@ -975,14 +977,14 @@ a small world, built from the shared model builders, in which the premise fails 
 (for example `Litigation.premiseM_needed`, `Sanctions.equal_deterrence_needed`). Laws the derivation rejects are stated
 as theorems too (a law is not justified, or another is superior to it), and so are the places where the choosers split.
 
-The source release 26 was cut from (the same modules with their comments) was verified by the procedure of release
-19: each of its 895 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
+The source release 27 was cut from (the same modules with their comments) was verified by the procedure of release
+19: each of its 896 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
 `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe` and `set_option debug`, (ii) a compile with no error and
 no `sorry`, (iii) an axiom audit of every declaration (only `propext`, `Classical.choice` and `Quot.sound` admitted) and
 (iv) a kernel replay with `leanchecker`. The released files, comments removed, were then compiled on one Mac with no
 error, and every compiled declaration was compared with that of the verified source: the same names, kinds, statements
 and proofs, each module's copy of each declaration included. The axioms used are propext, Classical.choice, Quot.sound. The record is in
-`verification/` ("Release 26").
+`verification/` ("Release 27").
 
 ## Verify
 

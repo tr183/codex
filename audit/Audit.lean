@@ -469,6 +469,7 @@ import Lex.HumanOnlyVeil
 import Lex.HumanRights
 import Lex.HumaneLots
 import Lex.HumansOnly
+import Lex.HybridCharge
 import Lex.HybridRisk
 import Lex.IP
 import Lex.IPII
