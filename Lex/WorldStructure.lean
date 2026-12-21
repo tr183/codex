@@ -25,7 +25,7 @@ structure Params where
   dreadT : ℝ
 
   theta : ℝ
-  lam_lo : 11 / 10 ≤ lam
+  lam_lo : 103 / 100 ≤ lam
   lam_hi : lam ≤ 4
   kappa_lo : 1 ≤ kappa
   kappa_hi : kappa ≤ 5 / 2
@@ -338,7 +338,7 @@ theorem mass_CX (lam : ℝ) : Contract.mass (JointWitnessVI.CX lam) = 3 := by
   rw [← this]
   exact Finset.sum_congr rfl fun s _ => by ring
 
-noncomputable def paramsAt (lam : ℝ) (h1 : 11 / 10 ≤ lam) (h4 : lam ≤ 4) : Params where
+noncomputable def paramsAt (lam : ℝ) (h1 : 103 / 100 ≤ lam) (h4 : lam ≤ 4) : Params where
   lam := lam
   kappa := 3 / 2
   xi := 1 / 10
@@ -360,7 +360,7 @@ noncomputable def paramsAt (lam : ℝ) (h1 : 11 / 10 ≤ lam) (h4 : lam ≤ 4) :
 
 open JointWitnessIV in
 
-noncomputable def one (lam : ℝ) (h1 : 11 / 10 ≤ lam) (h4 : lam ≤ 4) : World where
+noncomputable def one (lam : ℝ) (h1 : 103 / 100 ≤ lam) (h4 : lam ≤ 4) : World where
   p := paramsAt lam h1 h4
   W := socWorldM
   C := JointWitnessVI.CX lam
@@ -428,10 +428,10 @@ noncomputable def one (lam : ℝ) (h1 : 11 / 10 ≤ lam) (h4 : lam ≤ 4) : Worl
 
 theorem nonempty : Nonempty World := ⟨one 2 (by norm_num) (by norm_num)⟩
 
-theorem exists_at {lam : ℝ} (h1 : 11 / 10 ≤ lam) (h4 : lam ≤ 4) : ∃ w : World, w.p.lam = lam :=
+theorem exists_at {lam : ℝ} (h1 : 103 / 100 ≤ lam) (h4 : lam ≤ 4) : ∃ w : World, w.p.lam = lam :=
   ⟨one lam h1 h4, rfl⟩
 
-theorem one_nontrivial {lam : ℝ} (h1 : 11 / 10 ≤ lam) (h4 : lam ≤ 4) :
+theorem one_nontrivial {lam : ℝ} (h1 : 103 / 100 ≤ lam) (h4 : lam ≤ 4) :
     (one lam h1 h4).classes.Nonempty ∧ (one lam h1 h4).torture.Nonempty ∧ (one lam h1 h4).footbridges.Nonempty ∧
       (one lam h1 h4).donations.Nonempty ∧ (one lam h1 h4).killings.Nonempty ∧ (one lam h1 h4).sales.Nonempty ∧
       ∃ a a' : (one lam h1 h4).W.Being, a ≠ a' ∧ (one lam h1 h4).W.lineage a = (one lam h1 h4).W.lineage a' :=
@@ -440,7 +440,7 @@ theorem one_nontrivial {lam : ℝ} (h1 : 11 / 10 ≤ lam) (h4 : lam ≤ 4) :
     let ⟨a, a', h, hl, _⟩ := (jointL_parts (JointWitnessVI.jointL_CX (lam := lam) (by linarith))).2.2.2.2.2.2.2
     ⟨a, a', h, hl⟩⟩
 
-theorem one_has_nature {lam : ℝ} (h1 : 11 / 10 ≤ lam) (h4 : lam ≤ 4) :
+theorem one_has_nature {lam : ℝ} (h1 : 103 / 100 ≤ lam) (h4 : lam ≤ 4) :
     ¬ APGRows.Sep (one lam h1 h4).C ∧
       ∃ f ∈ (one lam h1 h4).C.feasible, ∃ b, ¬ APCommonFactor.ConductOnly (one lam h1 h4).C ((one lam h1 h4).C.welfare f) b := by
   obtain ⟨-, -, hsep, ⟨f, hf, hn⟩, -⟩ := JointWitnessVI.ni_X (lam := lam) (by linarith)

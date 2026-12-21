@@ -37,7 +37,7 @@ theorem coverW_holds_iff (hL : 0 < L) : (∀ lam, Admitted lam → CoverW lam L 
   rw [e, holds_iff hL, lt_div_iff₀ hL]
   constructor <;> intro h <;> linarith
 
-theorem coverW_fails_iff (hL : 0 < L) : (∀ lam, Admitted lam → ¬ CoverW lam L D) ↔ D ≤ L / 10 := by
+theorem coverW_fails_iff (hL : 0 < L) : (∀ lam, Admitted lam → ¬ CoverW lam L D) ↔ D ≤ 3 * L / 100 := by
   have e : (∀ lam, Admitted lam → ¬ CoverW lam L D) ↔ (∀ lam, Admitted lam → ¬ Passes lam (D + L) L) :=
     forall_congr' fun lam => imp_congr_right fun h => not_congr (coverW_iff_passes (by linarith [h.1]))
   rw [e, fails_iff hL, div_le_iff₀ hL]

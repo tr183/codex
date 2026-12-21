@@ -20,40 +20,40 @@ open LambdaRatios
 
 variable {g L S : ℝ}
 
-theorem holds_eq_admitted (P : ℝ → Prop) : Holds (Icc (11 / 10) 4) P ↔ ∀ lam, Admitted lam → P lam := Iff.rfl
+theorem holds_eq_admitted (P : ℝ → Prop) : Holds (Icc (103 / 100) 4) P ↔ ∀ lam, Admitted lam → P lam := Iff.rfl
 
-theorem fails_eq_admitted (P : ℝ → Prop) : Fails (Icc (11 / 10) 4) P ↔ ∀ lam, Admitted lam → ¬ P lam := Iff.rfl
+theorem fails_eq_admitted (P : ℝ → Prop) : Fails (Icc (103 / 100) 4) P ↔ ∀ lam, Admitted lam → ¬ P lam := Iff.rfl
 
 theorem switches_eq_admitted (P : ℝ → Prop) :
-    Switches (Icc (11 / 10) 4) P ↔ (∃ lam, Admitted lam ∧ P lam) ∧ ∃ lam, Admitted lam ∧ ¬ P lam := by
+    Switches (Icc (103 / 100) 4) P ↔ (∃ lam, Admitted lam ∧ P lam) ∧ ∃ lam, Admitted lam ∧ ¬ P lam := by
   unfold Switches
   simp only [mem_Icc, Admitted]
 
-theorem lambda_holds (hL : 0 < L) : Holds (Icc (11 / 10) 4) (fun lam => Passes lam g L) ↔ 4 < g / L :=
+theorem lambda_holds (hL : 0 < L) : Holds (Icc (103 / 100) 4) (fun lam => Passes lam g L) ↔ 4 < g / L :=
   holds_Icc_iff (fun _ => passes_iff_lt_ratio hL) (by norm_num)
 
-theorem lambda_fails (hL : 0 < L) : Fails (Icc (11 / 10) 4) (fun lam => Passes lam g L) ↔ g / L ≤ 11 / 10 :=
+theorem lambda_fails (hL : 0 < L) : Fails (Icc (103 / 100) 4) (fun lam => Passes lam g L) ↔ g / L ≤ 103 / 100 :=
   fails_Icc_iff (fun _ => passes_iff_lt_ratio hL) (by norm_num)
 
 theorem lambda_switches (hL : 0 < L) :
-    Switches (Icc (11 / 10) 4) (fun lam => Passes lam g L) ↔ 11 / 10 < g / L ∧ g / L ≤ 4 :=
+    Switches (Icc (103 / 100) 4) (fun lam => Passes lam g L) ↔ 103 / 100 < g / L ∧ g / L ≤ 4 :=
   switches_Icc_iff (fun _ => passes_iff_lt_ratio hL) (by norm_num)
 
 theorem holds_iff_again (hL : 0 < L) : (∀ lam, Admitted lam → Passes lam g L) ↔ 4 < g / L :=
   (holds_eq_admitted _).symm.trans (lambda_holds hL)
 
-theorem fails_iff_again (hL : 0 < L) : (∀ lam, Admitted lam → ¬ Passes lam g L) ↔ g / L ≤ 11 / 10 :=
+theorem fails_iff_again (hL : 0 < L) : (∀ lam, Admitted lam → ¬ Passes lam g L) ↔ g / L ≤ 103 / 100 :=
   (fails_eq_admitted _).symm.trans (lambda_fails hL)
 
 theorem depends_iff_again (hL : 0 < L) :
     ((∃ lam, Admitted lam ∧ Passes lam g L) ∧ (∃ lam, Admitted lam ∧ ¬ Passes lam g L)) ↔
-      11 / 10 < g / L ∧ g / L ≤ 4 :=
+      103 / 100 < g / L ∧ g / L ≤ 4 :=
   (switches_eq_admitted _).symm.trans (lambda_switches hL)
 
 theorem lambda_total_status (hL : 0 < L) :
-    (Holds (Icc (11 / 10) 4) (fun lam => Passes lam (S + L) L) ↔ 4 < 1 + S / L) ∧
-      (Fails (Icc (11 / 10) 4) (fun lam => Passes lam (S + L) L) ↔ 1 + S / L ≤ 11 / 10) ∧
-      (Switches (Icc (11 / 10) 4) (fun lam => Passes lam (S + L) L) ↔ 11 / 10 < 1 + S / L ∧ 1 + S / L ≤ 4) :=
+    (Holds (Icc (103 / 100) 4) (fun lam => Passes lam (S + L) L) ↔ 4 < 1 + S / L) ∧
+      (Fails (Icc (103 / 100) 4) (fun lam => Passes lam (S + L) L) ↔ 1 + S / L ≤ 103 / 100) ∧
+      (Switches (Icc (103 / 100) 4) (fun lam => Passes lam (S + L) L) ↔ 103 / 100 < 1 + S / L ∧ 1 + S / L ≤ 4) :=
   ⟨holds_Icc_iff (fun _ => passes_total_iff hL) (by norm_num),
     fails_Icc_iff (fun _ => passes_total_iff hL) (by norm_num),
     switches_Icc_iff (fun _ => passes_total_iff hL) (by norm_num)⟩

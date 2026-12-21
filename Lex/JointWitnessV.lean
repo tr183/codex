@@ -563,7 +563,7 @@ end V10
 
 open Nature in
 
-theorem whole_consistentV (hlam1 : 11 / 10 ≤ lam) (hlam4 : lam ≤ 4) :
+theorem whole_consistentV (hlam1 : 103 / 100 ≤ lam) (hlam4 : lam ≤ 4) :
     type_of% (whole_consistentIV hlam1 hlam4) ∧
 
     ((.inl lStar : LawT) ∈ (CLM lam).OrderL (instM lam) 2 ((CLM lam).TRules permitsT) ∧

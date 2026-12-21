@@ -9,14 +9,14 @@ section Shapes
 theorem swap_holds_iff {G L : ℝ} (hL : 0 < L) : (∀ lam, Admitted lam → Passes lam G L) ↔ 4 * L < G := by
   rw [holds_iff hL, lt_div_iff₀ hL]
 
-theorem swap_fails_iff {G L : ℝ} (hL : 0 < L) : (∀ lam, Admitted lam → ¬ Passes lam G L) ↔ G ≤ 11 / 10 * L := by
+theorem swap_fails_iff {G L : ℝ} (hL : 0 < L) : (∀ lam, Admitted lam → ¬ Passes lam G L) ↔ G ≤ 103 / 100 * L := by
   rw [fails_iff hL, div_le_iff₀ hL]
 
 theorem rect_holds_iff {S T : ℝ} (hT : 0 < T) : (∀ lam, Admitted lam → Passes lam (S + T) T) ↔ 3 * T < S := by
   rw [swap_holds_iff hT]; constructor <;> intro h <;> linarith
 
 theorem rect_fails_iff {S T : ℝ} (hT : 0 < T) :
-    (∀ lam, Admitted lam → ¬ Passes lam (S + T) T) ↔ 10 * S ≤ T := by
+    (∀ lam, Admitted lam → ¬ Passes lam (S + T) T) ↔ 100 * S ≤ 3 * T := by
   rw [swap_fails_iff hT]; constructor <;> intro h <;> linarith
 
 theorem linear_move_iff {lam g l d : ℝ} (hd : 0 < d) : Passes lam (g * d) (l * d) ↔ lam * l < g := by
@@ -26,7 +26,7 @@ theorem linear_move_iff {lam g l d : ℝ} (hd : 0 < d) : Passes lam (g * d) (l *
   · intro h; nlinarith
 
 theorem harberger_fails_iff {q r t : ℝ} (hr : 0 < r) (ht : 0 < t) :
-    (∀ lam, Admitted lam → ¬ Passes lam (q * t ^ 2 + r * t) (r * t)) ↔ 10 * q * t ≤ r := by
+    (∀ lam, Admitted lam → ¬ Passes lam (q * t ^ 2 + r * t) (r * t)) ↔ 100 * q * t ≤ 3 * r := by
   rw [rect_fails_iff (mul_pos hr ht)]
   constructor
   · intro h; by_contra hc; push Not at hc; nlinarith
@@ -50,13 +50,13 @@ theorem selfFunded_holds_iff {S Dx e : ℝ} (hS : 0 ≤ S) (he : 0 ≤ e) :
       mul_nonneg (sub_nonneg.2 h2) he]
 
 theorem selfFunded_fails_iff {S Dx e : ℝ} (hS : 0 ≤ S) (he : 0 ≤ e) :
-    (∀ lam, Admitted lam → ¬ Passes lam (S + Dx) (lam * S + e)) ↔ S + Dx ≤ 11 / 10 * (11 / 10 * S + e) := by
+    (∀ lam, Admitted lam → ¬ Passes lam (S + Dx) (lam * S + e)) ↔ S + Dx ≤ 103 / 100 * (103 / 100 * S + e) := by
   constructor
-  · intro h; have := h (11 / 10) ⟨le_rfl, by norm_num⟩; unfold Passes at this; linarith
+  · intro h; have := h (103 / 100) ⟨le_rfl, by norm_num⟩; unfold Passes at this; linarith
   · intro h lam hl
     obtain ⟨h1, h2⟩ := hl
     unfold Passes
-    nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 h1) (by linarith : (0 : ℝ) ≤ lam + 11 / 10)) hS,
+    nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 h1) (by linarith : (0 : ℝ) ≤ lam + 103 / 100)) hS,
       mul_nonneg (sub_nonneg.2 h1) he]
 
 end Shapes
@@ -87,7 +87,7 @@ theorem ip_holds_iff {π d δ : ℝ} (hπ : 0 < π) (hδ : 0 < δ) :
   · intro h; nlinarith
 
 theorem ip_fails_iff {π d δ : ℝ} (hπ : 0 < π) (hδ : 0 < δ) :
-    (∀ lam, Admitted lam → ¬ Passes lam ((π + d) * δ) (π * δ)) ↔ 10 * d ≤ π := by
+    (∀ lam, Admitted lam → ¬ Passes lam ((π + d) * δ) (π * δ)) ↔ 100 * d ≤ 3 * π := by
   have e : (π + d) * δ = d * δ + π * δ := by ring
   rw [e, rect_fails_iff (mul_pos hπ hδ)]
   constructor
@@ -133,10 +133,10 @@ theorem ban_passes_iff {lam a h : ℝ} (hh : 0 < h) (ha : h < a) :
   · intro H; nlinarith
 
 theorem ban_fails_iff {a h : ℝ} (hh : 0 < h) (ha : h < a) :
-    (∀ lam, Admitted lam → ¬ Passes lam ((a - h) * (a + h) / 2) (h * (a - h))) ↔ 5 * a ≤ 6 * h := by
+    (∀ lam, Admitted lam → ¬ Passes lam ((a - h) * (a + h) / 2) (h * (a - h))) ↔ 50 * a ≤ 53 * h := by
   constructor
   · intro H
-    have := H (11 / 10) ⟨le_rfl, by norm_num⟩
+    have := H (103 / 100) ⟨le_rfl, by norm_num⟩
     rw [ban_passes_iff hh ha] at this; linarith
   · intro H lam hl
     rw [ban_passes_iff hh ha]

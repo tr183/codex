@@ -2,7 +2,7 @@ import Lex.Basic
 
 namespace Lex.JointTaxLabour
 
-def Admitted (lam : ℝ) : Prop := 11 / 10 ≤ lam ∧ lam ≤ 4
+def Admitted (lam : ℝ) : Prop := 103 / 100 ≤ lam ∧ lam ≤ 4
 
 noncomputable def net (G t r z : ℝ) : ℝ := (1 - t) * z + max (G - r * z) 0
 

@@ -112,7 +112,7 @@ theorem OneWork.longer_holds_iff {x : ℝ} (hπ : 0 < wk.prof) (hx : wk.least < 
 
 theorem OneWork.longer_fails_iff {x : ℝ} (hπ : 0 < wk.prof) (hx : wk.least < x) :
     (∀ lam, Admitted lam → ¬ CoverW lam (wk.prof * (x - wk.least)) (wk.dwl * (x - wk.least))) ↔
-      wk.dwl ≤ wk.prof / 10 := by
+      wk.dwl ≤ 3 * wk.prof / 100 := by
   have hd : 0 < x - wk.least := sub_pos.2 hx
   rw [coverW_fails_iff (mul_pos hπ hd)]
   constructor

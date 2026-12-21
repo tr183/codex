@@ -14,7 +14,7 @@ theorem wedge_ratio {A t : ℝ} (ht : 0 < t) (hA : t < A) :
   ring
 
 theorem wedge_fails_iff {A t : ℝ} (ht : 0 < t) (hA : t < A) :
-    (∀ lam, Admitted lam → ¬ Passes lam (A ^ 2 / 2 - (A - t) ^ 2 / 2) (t * (A - t))) ↔ t ≤ A / 6 := by
+    (∀ lam, Admitted lam → ¬ Passes lam (A ^ 2 / 2 - (A - t) ^ 2 / 2) (t * (A - t))) ↔ t ≤ 3 * A / 53 := by
   have hL : 0 < t * (A - t) := mul_pos ht (by linarith)
   rw [fails_iff hL, div_le_iff₀ hL]
   constructor <;> intro h <;> nlinarith
@@ -31,8 +31,8 @@ theorem useTax_split (a t : ℝ) :
 theorem effortTax_split (x t : ℝ) : x * (1 - t) ^ 2 / 2 + t * (1 - t) * x = x * (1 - t ^ 2) / 2 := by ring
 
 theorem effortTax_fails_iff {t : ℝ} (ht : 0 < t) (ht1 : t < 1) :
-    (∀ lam, Admitted lam → ¬ Passes lam (1 ^ 2 / 2 - (1 - t) ^ 2 / 2) (t * (1 - t))) ↔ t ≤ 1 / 6 :=
-  wedge_fails_iff ht ht1
+    (∀ lam, Admitted lam → ¬ Passes lam (1 ^ 2 / 2 - (1 - t) ^ 2 / 2) (t * (1 - t))) ↔ t ≤ 3 / 53 := by
+  rw [wedge_fails_iff ht ht1]; norm_num
 
 theorem excise_split (β h tp : ℝ) :
     (β - h) ^ 2 / 2 - (β - tp) ^ 2 / 2 = (tp - h) * (β - tp) + (tp - h) ^ 2 / 2 ∧
@@ -61,7 +61,7 @@ theorem duty_ratio {A t : ℝ} (ht : 0 < t) (hA : 3 * t < 2 * A) :
   rw [div_eq_div_iff h1 h2]; ring
 
 theorem duty_fails_iff {A t : ℝ} (ht : 0 < t) (hA : 3 * t < 2 * A) :
-    (∀ lam, Admitted lam → ¬ Passes lam (t * A - t ^ 2 / 2) (t * A - 3 * t ^ 2 / 2)) ↔ t ≤ 2 * A / 23 := by
+    (∀ lam, Admitted lam → ¬ Passes lam (t * A - t ^ 2 / 2) (t * A - 3 * t ^ 2 / 2)) ↔ t ≤ 6 * A / 209 := by
   have hL : 0 < t * A - 3 * t ^ 2 / 2 := by nlinarith
   rw [fails_iff hL, div_le_iff₀ hL]
   constructor
@@ -111,7 +111,7 @@ end MinWage
 section Pairs
 
 theorem deviation_fails_iff {d κ : ℝ} (hκ : κ < d) :
-    (∀ lam, Admitted lam → ¬ Passes lam d (d - κ)) ↔ κ ≤ d / 11 := by
+    (∀ lam, Admitted lam → ¬ Passes lam d (d - κ)) ↔ κ ≤ 3 * d / 103 := by
   have hL : 0 < d - κ := by linarith
   rw [fails_iff hL, div_le_iff₀ hL]
   constructor <;> intro h <;> linarith
@@ -123,7 +123,7 @@ theorem deviation_holds_iff {d κ : ℝ} (hκ : κ < d) :
   constructor <;> intro h <;> linarith
 
 theorem structuring_fails_iff {T k : ℝ} (hk : k < T) :
-    (∀ lam, Admitted lam → ¬ Passes lam T (T - k)) ↔ k ≤ T / 11 :=
+    (∀ lam, Admitted lam → ¬ Passes lam T (T - k)) ↔ k ≤ 3 * T / 103 :=
   deviation_fails_iff hk
 
 theorem forcedShare_passes_iff {F d lam : ℝ} (hF : 0 < F) : Passes lam (d + F) F ↔ lam < 1 + d / F :=

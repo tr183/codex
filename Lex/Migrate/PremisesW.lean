@@ -55,7 +55,7 @@ theorem coverV_holds_iff {D V : ℝ} (hDV : D < V) :
   rw [coverW_holds_iff (by linarith)]; constructor <;> intro h <;> linarith
 
 theorem coverV_fails_iff {D V : ℝ} (hDV : D < V) :
-    (∀ lam, Admitted lam → ¬ CoverW lam ((V - D) / 2) D) ↔ 21 * D ≤ V := by
+    (∀ lam, Admitted lam → ¬ CoverW lam ((V - D) / 2) D) ↔ 203 * D ≤ 3 * V := by
   rw [coverW_fails_iff (by linarith)]; constructor <;> intro h <;> linarith
 
 theorem loss_free {D L : ℝ} (hD : 0 < D) (hL : 0 ≤ L) :
@@ -91,7 +91,7 @@ theorem signs_holds_iff {gA gB : ℝ} (hA : 0 < gA) :
   rw [coverW_holds_iff hA]; constructor <;> intro h <;> linarith
 
 theorem signs_fails_iff {gA gB : ℝ} (hA : 0 < gA) :
-    (∀ lam, Admitted lam → ¬ CoverW lam gA (gB - gA)) ↔ gB ≤ 11 / 10 * gA := by
+    (∀ lam, Admitted lam → ¬ CoverW lam gA (gB - gA)) ↔ gB ≤ 103 / 100 * gA := by
   rw [coverW_fails_iff hA]; constructor <;> intro h <;> linarith
 
 theorem not_justified_of_redistribution_W (hT : CostlyTransfers C G lam) (hlam : 0 ≤ lam)

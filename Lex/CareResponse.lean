@@ -58,7 +58,7 @@ theorem wc_not_fails_all {D b s : ℝ} (hD : 0 < D) (hb0 : 0 ≤ b) (hb1 : b ≤
     ¬ ∀ lam, Admitted lam →
       ¬ Passes lam (saving D b (23 / 50) (89 / 100)) (injLoss D b (s * (1 - b) * D)) := by
   intro h
-  exact h (11 / 10) ⟨le_rfl, by norm_num⟩ (wc_passes_low hD hb0 hb1 hs0 hs (by norm_num))
+  exact h (103 / 100) ⟨le_rfl, by norm_num⟩ (wc_passes_low hD hb0 hb1 hs0 hs (by norm_num))
 
 theorem wc_holds_iff {D b s : ℝ} (hD : 0 < D) (hs0 : 0 ≤ s) :
     4 * injLoss D b (s * (1 - b) * D) < saving D b (23 / 50) (89 / 100) ↔

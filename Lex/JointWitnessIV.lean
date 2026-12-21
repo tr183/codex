@@ -340,7 +340,7 @@ abbrev ResidueM (lam : ℝ) : Prop :=
     (¬ (instM lam).toControl.Same ((instM lam).holder 0) ((instM lam).holder 1) ∧
       (∀ o : Fin 2, Contract.pBad (CLM lam) ((instM lam).holder o) / Contract.mass (CLM lam) = 1 / 3))
 
-theorem residue_M (hlam1 : 11 / 10 ≤ lam) (hlam4 : lam ≤ 4) : ResidueM lam := by
+theorem residue_M (hlam1 : 103 / 100 ≤ lam) (hlam4 : lam ≤ 4) : ResidueM lam := by
   have h1 : 1 ≤ lam := by linarith
   obtain ⟨-, -, ⟨hab, hocS⟩, ⟨-, hsR, hsI⟩, ⟨hdb, hdbS⟩, hhu, ⟨hawm, hawv⟩, ⟨hgt, hgt', hps, hps', hcr, hcr'⟩,
     ⟨hgr, hgr'⟩, ⟨hin, hinS, hnin⟩, ⟨hls, hlsP⟩, hband, -, hbd, -, -, -, -⟩ := JointWitnessIII.whole_consistent hlam1 hlam4
@@ -568,7 +568,7 @@ theorem numeric_M (hlam1 : 1 ≤ lam) (hlam4 : lam ≤ 4) :
 
 open APCommonFactor in
 
-theorem whole_consistentIV (hlam1 : 11 / 10 ≤ lam) (hlam4 : lam ≤ 4) :
+theorem whole_consistentIV (hlam1 : 103 / 100 ≤ lam) (hlam4 : lam ≤ 4) :
     JointL socWorldM (CLM lam) lam ∧
     ResidueM lam ∧
 

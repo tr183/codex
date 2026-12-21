@@ -33,7 +33,7 @@ theorem X43_2_converse {lT lN : C.Law} {m lam R c : ℝ} (hRS : Regressive C lN 
   have : 0 < κ T * (c - (lam - 1) * R) := mul_pos hT2 (by linarith)
   linarith
 
-theorem X43_2_band {lam R c : ℝ} (hlam : 11 / 10 ≤ lam) (hR : 0 ≤ R) (hc : c ≤ R / 10) :
+theorem X43_2_band {lam R c : ℝ} (hlam : 103 / 100 ≤ lam) (hR : 0 ≤ R) (hc : c ≤ 3 * R / 100) :
     c ≤ (lam - 1) * R := by
   nlinarith
 

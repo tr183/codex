@@ -36,7 +36,7 @@ theorem cover_of_le_one {lam M D : ℝ} (hlam : lam ≤ 1) (hD : 0 < D) : max (l
   General.CostlyCover.cover_of_le_one hlam hD
 
 theorem cover_band_iff {M D : ℝ} (hM : 0 ≤ M) :
-    (∀ lam : ℝ, 11 / 10 ≤ lam → lam ≤ 4 → max (lam - 1) 0 * M < D) ↔ 3 * M < D := by
+    (∀ lam : ℝ, 103 / 100 ≤ lam → lam ≤ 4 → max (lam - 1) 0 * M < D) ↔ 3 * M < D := by
   constructor
   · intro h
     have := h 4 (by norm_num) le_rfl

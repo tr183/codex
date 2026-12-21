@@ -14,7 +14,7 @@ theorem cover_iff_breakpoint {M d : ℝ} (hM : 0 < M) : (lam - 1) * M < d ↔ la
 theorem holds_on_band {M d : ℝ} (hM : 0 ≤ M) (hd : 3 * M < d) (hlam : lam ≤ 4) : (lam - 1) * M < d :=
   General.CostlyCover.holds_on_band hM hd hlam
 
-theorem fails_at {M d : ℝ} (hM : 0 ≤ M) (hd : d ≤ M / 10) (hlam : 11 / 10 ≤ lam) : ¬ (lam - 1) * M < d := by
+theorem fails_at {M d : ℝ} (hM : 0 ≤ M) (hd : d ≤ 3 * M / 100) (hlam : 103 / 100 ≤ lam) : ¬ (lam - 1) * M < d := by
   intro h
   nlinarith
 

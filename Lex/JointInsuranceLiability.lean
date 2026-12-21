@@ -2,7 +2,7 @@ import Lex.Basic
 
 namespace Lex.JointInsuranceLiability
 
-def Admitted (lam : ℝ) : Prop := 11 / 10 ≤ lam ∧ lam ≤ 4
+def Admitted (lam : ℝ) : Prop := 103 / 100 ≤ lam ∧ lam ≤ 4
 
 noncomputable def priv (a L κ f : ℝ) : ℝ := a * f - f ^ 2 / 2 - κ * L * f
 
@@ -79,9 +79,9 @@ theorem holds_all_iff {G Lo : ℝ} (hL : 0 ≤ Lo) : (∀ lam, Admitted lam → 
   · intro h; exact h 4 ⟨by norm_num, le_rfl⟩
   · intro h lam hl; unfold Passes; nlinarith [hl.2]
 
-theorem fails_all_iff {G Lo : ℝ} (hL : 0 ≤ Lo) : (∀ lam, Admitted lam → ¬ Passes lam G Lo) ↔ G ≤ 11 / 10 * Lo := by
+theorem fails_all_iff {G Lo : ℝ} (hL : 0 ≤ Lo) : (∀ lam, Admitted lam → ¬ Passes lam G Lo) ↔ G ≤ 103 / 100 * Lo := by
   constructor
-  · intro h; by_contra hc; exact h (11 / 10) ⟨le_rfl, by norm_num⟩ (by unfold Passes; linarith)
+  · intro h; by_contra hc; exact h (103 / 100) ⟨le_rfl, by norm_num⟩ (by unfold Passes; linarith)
   · intro h lam hl hp; unfold Passes at hp; nlinarith [hl.1]
 
 theorem central_holds_iff {D b E : ℝ} (hD : 0 < D) :
@@ -103,14 +103,14 @@ theorem central_never_holds {D b E : ℝ} (hD : 0 < D) (hb : b ≤ 1) (hE : 1075
     ¬ 4 * injLoss D b (E * D) < saving D b (23 / 50) (89 / 100) := by
   rw [central_holds_iff hD]; linarith
 
-theorem central_fails_all {D b E : ℝ} (hD : 0 < D) (hb0 : 0 ≤ b) (hb : b ≤ 1) (hE : 1 ≤ E) :
+theorem central_fails_all {D b E : ℝ} (hD : 0 < D) (hb0 : 0 ≤ b) (hb : b ≤ 1) (hE : 2631 / 2369 ≤ E) :
     ∀ lam, Admitted lam → ¬ Passes lam (saving D b (23 / 50) (89 / 100)) (injLoss D b (E * D)) := by
   have hL : 0 ≤ injLoss D b (E * D) := by unfold injLoss; nlinarith
   rw [fails_all_iff hL]
   unfold saving injLoss
-  have key : 11 / 10 * ((1 - b) * D + E * D) - (D / (23 / 50) - b * D / (89 / 100)) =
-      D * (11 / 10 * (1 - b + E) - 50 / 23 + 100 / 89 * b) := by ring
-  have h3 : 0 ≤ 11 / 10 * (1 - b + E) - 50 / 23 + 100 / 89 * b := by linarith
+  have key : 103 / 100 * ((1 - b) * D + E * D) - (D / (23 / 50) - b * D / (89 / 100)) =
+      D * (103 / 100 * (1 - b + E) - 50 / 23 + 100 / 89 * b) := by ring
+  have h3 : 0 ≤ 103 / 100 * (1 - b + E) - 50 / 23 + 100 / 89 * b := by linarith
   have := mul_nonneg hD.le h3
   linarith
 

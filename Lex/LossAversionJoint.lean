@@ -37,7 +37,7 @@ theorem jointL_anchored_LA (hlam : 1 < lam) (hκ : 1 ≤ κ) :
   · obtain ⟨l', -, hp⟩ := c50
     exact ⟨l', paretoBetter_ref hκ hp⟩
 
-theorem whole_consistentLA (hlam1 : 11 / 10 ≤ lam) (hlam4 : lam ≤ 4) (hκ1 : 1 ≤ κ) (hκ4 : κ ≤ 4) :
+theorem whole_consistentLA (hlam1 : 103 / 100 ≤ lam) (hlam4 : lam ≤ 4) (hκ1 : 1 ≤ κ) (hκ4 : κ ≤ 4) :
     type_of% (whole_consistentVI hlam1 hlam4) ∧
     (refDep (CX lam) ((CX lam).welfare (cX lam (.inl lStar))) κ hκ1).Justified (cX lam (.inl lStar)) ∧
     type_of% (jointL_anchored_LA (lam := lam) (by linarith) hκ1) ∧

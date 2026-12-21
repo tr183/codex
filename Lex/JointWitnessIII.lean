@@ -762,7 +762,7 @@ theorem numeric_premises (hlam1 : 1 ≤ lam) (hlam4 : lam ≤ 4) :
     refine ⟨R, (R.prior_allPrefer_iff hW).2 ?_, (R.after_allPrefer_iff hW).2 ?_⟩ <;>
       simp [R, FoundationsThree.Alter.prior, FoundationsThree.Alter.after]
 
-theorem whole_consistent (hlam1 : 11 / 10 ≤ lam) (hlam4 : lam ≤ 4) :
+theorem whole_consistent (hlam1 : 103 / 100 ≤ lam) (hlam4 : lam ≤ 4) :
 
     JointL socWorld (CL lam) lam ∧
 

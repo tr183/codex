@@ -9,7 +9,7 @@ open Contract
 
 section Breakpoint
 
-def Admitted (lam : ℝ) : Prop := 11 / 10 ≤ lam ∧ lam ≤ 4
+def Admitted (lam : ℝ) : Prop := 103 / 100 ≤ lam ∧ lam ≤ 4
 
 def Passes (lam g L : ℝ) : Prop := lam * L < g
 
@@ -29,22 +29,22 @@ theorem holds_iff (hL : 0 < L) : (∀ lam, Admitted lam → Passes lam g L) ↔ 
   · intro h; exact (passes_iff_lt_ratio hL).1 (h 4 ⟨by norm_num, le_rfl⟩)
   · intro h lam hl; exact (passes_iff_lt_ratio hL).2 (lt_of_le_of_lt hl.2 h)
 
-theorem fails_iff (hL : 0 < L) : (∀ lam, Admitted lam → ¬ Passes lam g L) ↔ g / L ≤ 11 / 10 := by
+theorem fails_iff (hL : 0 < L) : (∀ lam, Admitted lam → ¬ Passes lam g L) ↔ g / L ≤ 103 / 100 := by
   constructor
   · intro h; by_contra h'
-    exact h (11 / 10) ⟨le_rfl, by norm_num⟩ ((passes_iff_lt_ratio hL).2 (not_le.1 h'))
+    exact h (103 / 100) ⟨le_rfl, by norm_num⟩ ((passes_iff_lt_ratio hL).2 (not_le.1 h'))
   · intro h lam hl hp; have := (passes_iff_lt_ratio hL).1 hp; linarith [hl.1]
 
 theorem depends_iff (hL : 0 < L) :
     ((∃ lam, Admitted lam ∧ Passes lam g L) ∧ (∃ lam, Admitted lam ∧ ¬ Passes lam g L)) ↔
-      11 / 10 < g / L ∧ g / L ≤ 4 := by
+      103 / 100 < g / L ∧ g / L ≤ 4 := by
   constructor
   · rintro ⟨⟨l1, h1, p1⟩, ⟨l2, h2, p2⟩⟩
     have a := (passes_iff_lt_ratio hL).1 p1
     have b : g / L ≤ l2 := not_lt.1 fun h => p2 ((passes_iff_lt_ratio hL).2 h)
     exact ⟨by linarith [h1.1], by linarith [h2.2]⟩
   · rintro ⟨h1, h2⟩
-    exact ⟨⟨11 / 10, ⟨le_rfl, by norm_num⟩, (passes_iff_lt_ratio hL).2 h1⟩,
+    exact ⟨⟨103 / 100, ⟨le_rfl, by norm_num⟩, (passes_iff_lt_ratio hL).2 h1⟩,
       ⟨4, ⟨by norm_num, le_rfl⟩, fun hp => by have := (passes_iff_lt_ratio hL).1 hp; linarith⟩⟩
 
 theorem passes_of_no_loss (hg : 0 < g) : Passes lam g 0 := by unfold Passes; rw [mul_zero]; exact hg
@@ -233,7 +233,7 @@ theorem exit_holds_iff {g F x : ℝ} (hg1 : x - F < g) :
   rw [holds_iff hL, lt_div_iff₀ hL]; constructor <;> intro h <;> linarith
 
 theorem exit_fails_iff {g F x : ℝ} (hg1 : x - F < g) :
-    (∀ lam, Admitted lam → ¬ Passes lam (F - x) (g + F - x)) ↔ -((F - x) / 11) ≤ g := by
+    (∀ lam, Admitted lam → ¬ Passes lam (F - x) (g + F - x)) ↔ -(3 * (F - x) / 103) ≤ g := by
   have hL : 0 < g + F - x := by linarith
   rw [fails_iff hL, div_le_iff₀ hL]; constructor <;> intro h <;> linarith
 

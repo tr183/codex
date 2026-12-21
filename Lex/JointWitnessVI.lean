@@ -1417,7 +1417,7 @@ abbrev ResidueX (lam : ℝ) : Prop :=
     (¬ (instX lam).toControl.Same ((instX lam).holder (0 : Fin 2)) ((instX lam).holder (1 : Fin 2)) ∧
       (∀ o : Fin 2, Contract.pBad (CX lam) ((instX lam).holder o) / Contract.mass (CX lam) = 1 / 3))
 
-theorem residue_X (hlam1 : 11 / 10 ≤ lam) (hlam4 : lam ≤ 4) : ResidueX lam := by
+theorem residue_X (hlam1 : 103 / 100 ≤ lam) (hlam4 : lam ≤ 4) : ResidueX lam := by
   obtain ⟨⟨-, htS⟩, ⟨⟨s0, b0, ha⟩, hocS⟩, ⟨-, hsR, hsI⟩, ⟨hdb, hdbS⟩, hhu, ⟨hawm, -⟩, ⟨hgt, hgt', hps, hps', hcr, hcr'⟩,
     ⟨hgr, hgr'⟩, ⟨hin, hinS, hnin⟩, ⟨hls, hlsP⟩, hband, hbd, ⟨hns, hpb⟩⟩ := residue_M hlam1 hlam4
   have hawm' : ResidueRules.AWM (CX lam) (· = cX lam (bJ .awT)) := by
@@ -1485,7 +1485,7 @@ variable {lam : ℝ}
 
 open Classical in
 
-theorem whole_consistentVI (hlam1 : 11 / 10 ≤ lam) (hlam4 : lam ≤ 4) :
+theorem whole_consistentVI (hlam1 : 103 / 100 ≤ lam) (hlam4 : lam ≤ 4) :
     JointL socWorldM (CX lam) lam ∧
 
     (cX lam (.inl lStar) ∈ (CX lam).OrderL (instX lam) 2 ((CX lam).TRules permitsX) ∧

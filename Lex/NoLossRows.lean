@@ -41,18 +41,18 @@ theorem passes_scale {A : ℝ} (hA : 0 < A) : Passes lam (A * g) (A * L) ↔ Pas
 theorem holds_iff' (hL : 0 < L) : (∀ lam, Admitted lam → Passes lam g L) ↔ 4 * L < g := by
   rw [holds_iff hL, lt_div_iff₀ hL]
 
-theorem fails_iff' (hL : 0 < L) : (∀ lam, Admitted lam → ¬ Passes lam g L) ↔ g ≤ 11 / 10 * L := by
+theorem fails_iff' (hL : 0 < L) : (∀ lam, Admitted lam → ¬ Passes lam g L) ↔ g ≤ 103 / 100 * L := by
   rw [fails_iff hL, div_le_iff₀ hL]
 
 theorem depends_iff' (hL : 0 < L) :
     ((∃ lam, Admitted lam ∧ Passes lam g L) ∧ (∃ lam, Admitted lam ∧ ¬ Passes lam g L)) ↔
-      11 / 10 * L < g ∧ g ≤ 4 * L := by
+      103 / 100 * L < g ∧ g ≤ 4 * L := by
   rw [depends_iff hL, lt_div_iff₀ hL, div_le_iff₀ hL]
 
 theorem rect_holds_iff' (hL : 0 < L) : (∀ lam, Admitted lam → Passes lam (S + L) L) ↔ 3 * L < S := by
   rw [holds_iff' hL]; constructor <;> intro h <;> linarith
 
-theorem rect_fails_iff' (hL : 0 < L) : (∀ lam, Admitted lam → ¬ Passes lam (S + L) L) ↔ 10 * S ≤ L := by
+theorem rect_fails_iff' (hL : 0 < L) : (∀ lam, Admitted lam → ¬ Passes lam (S + L) L) ↔ 100 * S ≤ 3 * L := by
   rw [fails_iff' hL]; constructor <;> intro h <;> linarith
 
 end Forms
@@ -246,7 +246,7 @@ theorem fee_tillinghast_not_holds (hΔ : 0 ≤ Δ) : ¬ PassesP 4 (65 + 35) (65 
   unfold PassesP; intro h; linarith
 
 theorem fee_tillinghast_fails_iff (hΔ : 0 ≤ Δ) :
-    (∀ lam, Admitted lam → ¬ PassesP lam (65 + 35) (65 - 19 + Δ) 0) ↔ 494 / 11 ≤ Δ := by
+    (∀ lam, Admitted lam → ¬ PassesP lam (65 + 35) (65 - 19 + Δ) 0) ↔ 5262 / 103 ≤ Δ := by
   have hL : (0 : ℝ) < 65 - 19 + Δ - 0 := by linarith
   have e : ∀ lam, PassesP lam (65 + 35) (65 - 19 + Δ) 0 ↔ Passes lam (65 + 35) (65 - 19 + Δ - 0) :=
     fun _ => passesP_iff_passes
@@ -316,7 +316,7 @@ theorem m45_passes_iff (hL : 0 < L) : Passes lam (B + L) L ↔ lam < 1 + B / L :
 theorem m45_text_is_lambda_one : Passes 1 (B + L) L ↔ 0 < B := by
   unfold Passes; constructor <;> intro h <;> linarith
 
-theorem m45_positive_net_fails : ∀ lam, Admitted lam → ¬ Passes lam (1 + 10) 10 := by
+theorem m45_positive_net_fails : ∀ lam, Admitted lam → ¬ Passes lam (3 + 100) 100 := by
   intro lam hl h; unfold Passes at h; linarith [hl.1]
 
 theorem relief_holds {ι : Type*} {U : Finset ι} {v : ι → ℝ} {p s : ℝ} (hlam : 0 < lam) (hU : U.Nonempty)

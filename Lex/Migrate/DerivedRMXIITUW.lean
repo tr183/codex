@@ -26,7 +26,7 @@ theorem pigou_charge_not_justified_W (X : ExternalityMP C G) [Nonempty C.State] 
   charge_not_justified_W X hT hlam hf hL (by unfold tStar; convert hc using 2; ring)
 
 theorem charge_fails_near {a h t c : ℝ} (hc0 : 0 < c) (ht : t ≠ tStar a h) (hL : c * |t - tStar a h| ≤ L)
-    (hnear : |t - tStar a h| ≤ 4 * c / 5) :
+    (hnear : |t - tStar a h| ≤ 6 * c / 25) :
     ∀ lam, Admitted lam → ¬ CoverW lam L ((t - tStar a h) ^ 2 / 8) := by
   have hd : 0 < |t - tStar a h| := abs_pos.2 (sub_ne_zero.2 ht)
   have hLpos : 0 < L := lt_of_lt_of_le (mul_pos hc0 hd) hL
