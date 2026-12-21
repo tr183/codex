@@ -484,6 +484,8 @@ import Lex.GeneralTheorems
 import Lex.GlobalGoods
 import Lex.GradedCascade
 import Lex.GradedCascadeModels
+import Lex.GroupLift
+import Lex.GroupLiftMarkets
 import Lex.Guarantees
 import Lex.HPTwin
 import Lex.Hardness
@@ -672,6 +674,7 @@ import Lex.ModelCertify
 import Lex.ModelFormerRules
 import Lex.ModelPriors
 import Lex.MoneyCross
+import Lex.MonopolyOD
 import Lex.NIProjection
 import Lex.NIProjectionCases
 import Lex.NRSPremise
@@ -903,6 +906,7 @@ import Lex.TortureSanction
 import Lex.ToyGeneral
 import Lex.TradeII
 import Lex.TraitExchange
+import Lex.TraitOrder
 import Lex.TraitThreshold
 import Lex.TransferFamilies
 import Lex.TransitionCost

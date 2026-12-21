@@ -51,9 +51,9 @@ A provision of the code has one of these statuses:
   choice within it is the legislature's.
 - NOT YET DERIVED: the derivation has not yet settled which of the above holds.
 
-The package has 952 modules in one library, `Lex` (320,566 lines of Lean; comments and docstrings are removed).
-Their source has 43,833 declarations, 29,034 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
-names that moved between modules. Compiled, the modules hold 75,586 declarations, 51,366 of them theorems (counts of the kernel's
+The package has 956 modules in one library, `Lex` (322,116 lines of Lean; comments and docstrings are removed).
+Their source has 43,966 declarations, 29,147 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
+names that moved between modules. Compiled, the modules hold 75,808 declarations, 51,551 of them theorems (counts of the kernel's
 constants, auxiliary ones included, measured by the axiom audit). The core is `Lex.Basic` (the sorts and the choosers), `Lex.Axioms` (the
 contract, the order of decision, and the lemmas the modules share), `Lex.Model` and `Lex.Worlds` (models and the shared
 model builders). `Lex.Derived` collects headline results, one theorem each citing the module theorem that proves it;
@@ -542,6 +542,8 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.GlobalGoods` | Global public goods and their institutions. |
 | `Lex.GradedCascade` | The graded cascade: absolute grades make the order of decision choice-consistent. |
 | `Lex.GradedCascadeModels` | The graded cascade on the choice-consistency witnesses (M1, CE1, CE2, CE3, X3). |
+| `Lex.GroupLift` | Laws that bind several beings: when such a law passes or fails the freedom test, which frees one being at a time, though the law freeing all of them does better or worse (Article 63). |
+| `Lex.GroupLiftMarkets` | The freedom test for regulation, supervision, a ban on home instruction, a merger block and a minimum wage, each binding several beings, freed one at a time (Article 132; Articles M8, M24, M65, M117). |
 | `Lex.Guarantees` | Guarantees under the order of decision: four levels and the coverage theorem. |
 | `Lex.HPTwin` | The limit to human parties changes no verdict where every law it excludes has a twin with the same welfare that it keeps (Article 1(6) of the constitution). |
 | `Lex.Hardness` | How hard it is to check a guarantee against future entry: the finite gadgets. |
@@ -730,6 +732,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.ModelFormerRules` | Step 6 with the three former priority rules, in the core's consistency model. |
 | `Lex.ModelPriors` | Certified across unresolved models exactly when superior at every prior that gives each model some weight; what fails without that premise; a law beaten at every prior with no one law certified over it. |
 | `Lex.MoneyCross` | Two laws that move money and curtail nothing, the choosers split: every case of the suffering test decided. |
+| `Lex.MonopolyOD` | One regulated producer or many: the order of decision keeps the many producers alone at every floor (Articles 63, 72, M10). |
 | `Lex.NIProjection` | Premise NI replaced by a definition. |
 | `Lex.NIProjectionCases` | The decomposition of `Lex.NIProjection` applied to two verdicts of the bottleneck models under AP_G. |
 | `Lex.NRSPremise` | Can NRS be a premise of fact rather than an axiom? |
@@ -961,6 +964,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.ToyGeneral` | Toy-model verdicts as instances of general theorems. |
 | `Lex.TradeII` | The law of trade, standards, investment and money across borders, and the border adjustment of harm charges. |
 | `Lex.TraitExchange` | Whom the law space can exchange; a measure aimed by an informative trait can pass the equal-rights test, and the freedom test rejects it in the split region if one with the trait is bad with chance at most 1/2 (Article 8(3)). |
+| `Lex.TraitOrder` | A measure aimed at a trait, or none: what the order of decision keeps where the choosers split, and when a lot over the measure beats measuring everyone for certain (Article 63). |
 | `Lex.TraitThreshold` | Traits that carry information: the threshold in place of equal chance. |
 | `Lex.TransferFamilies` | Two families of laws on one menu: the order of decision reduces to two laws. |
 | `Lex.TransitionCost` | The cost of changing the law in force: when keeping it is superior to the change, and a case where the choosers split. |
@@ -1015,59 +1019,29 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WrongfulConvictions` | The least deterring fine where those who did not offend may also be convicted. |
 | `Lex.X29Cycle` | Transfers between bodies (Article X29(3)): the whole cycle on the deterministic extension. |
 
-## Release 29 (branch v2)
+## Release 30 (branch v2)
 
-Release 29 is a preview of v2, in progress, after release 28 on the same branch `v2`; `main` keeps release 19, the
-release the Zenodo record cites. It adds 2 modules to the 950 of release 28: `Lex.AlikeBite` and `Lex.TraitExchange`.
+Release 30 is a preview of v2, in progress, after release 29 on the same branch `v2`; `main` keeps release 19, the
+release the Zenodo record cites. It adds 4 modules to the 952 of release 29: `Lex.GroupLift`, `Lex.GroupLiftMarkets`,
+`Lex.MonopolyOD` and `Lex.TraitOrder`. No module of release 29 is changed, removed or renamed, and every compiled
+declaration of release 29 is in release 30 with the same statement and proof.
 
-The source of 124 modules of release 28 is changed, for two definitions the order of decision and the cascade read.
+1. Laws that bind several beings. The freedom test (`Contract.FreedomTest`) compares a law with the law that frees one
+being in one respect (`Contract.ExactLift`); for a cap, a ban or a duty on several beings, that is not the law freeing
+them all. `Lex.GroupLift` gives a contract in which a ban on two beings passes the test though the law freeing both
+has the larger expected total, and conditions under which such a law fails (for example where freeing all of them does
+not lower the expected total and the effects are separate or diminishing) or passes. `Lex.GroupLiftMarkets` restates,
+for the freeing of one being at a time, theorems on regulation, supervision, a ban on home instruction, a merger block
+and a minimum wage. The theorems they restate are kept: they assume that freeing any one being bound gives the law
+that frees everyone.
+2. One producer or many. `Lex.MonopolyOD`: in the natural-monopoly model the order of decision keeps the many
+producers alone, at every floor.
+3. A measure aimed at a trait. `Lex.TraitOrder`: what the order of decision keeps between the measure and no measure
+where the choosers split, and when a lot over the measure beats measuring every member for certain.
 
-1. Equal rights among the alike. Two beings are alike (`Contract.AlikeV`) when they have the same standing and the law
-space can exchange them: every feasible law has a feasible counterpart in which the two change places, power included.
-The relation does not depend on the law under test. Before, two beings were alike when they had the same standing and
-the same power under that law (`Contract.Alike`, kept as a definition), so a law could make two beings unlike by what
-it withheld from one of them.
-2. The freedom test. A curtailment is compared with its lift, the law that frees the being in that respect and makes
-every other provision the same (`Contract.ExactLift`). The order of decision (`Contract.OrderOfDecision`) no longer
-takes a lift function as an argument, and the structure `Liberties` has two more fields (`exact`,
-`feasible_of_exact`).
-
-Many theorems are restated with these definitions, and some take one more premise (for example that a law is its
-provisions, `Contract.ProvisionsComplete`); `Lex.AlikeBite` gives a law the first test rejects, and
-`Lex.TraitExchange` shows that a measure aimed by an informative trait can pass that test, and that the freedom test
-rejects it where the choosers split and one with the trait is bad with chance at most 1/2. Every declaration in
-release 28's source keeps its name.
-
-The changed modules are `Lex.AIGovernance`, `Lex.APBridge`, `Lex.AlikeSwap`, `Lex.ArchIILoose`, `Lex.Axioms`,
-`Lex.BoundedTransfersModel`, `Lex.Bridges`, `Lex.CascadeOrder`, `Lex.CascadePlain`, `Lex.CascadeSplitsIII`,
-`Lex.CascadeSplitsIV`, `Lex.CascadeSplitsVII`, `Lex.CaseLot`, `Lex.CaseLotTests`, `Lex.CharacterizationCore`,
-`Lex.CheckFunding`, `Lex.CheckFundingAPG`, `Lex.ChecksPerModel`, `Lex.ChoiceConsistency`,
-`Lex.ChoiceConsistencyModels`, `Lex.ChoicesSettled`, `Lex.Clauses.Civil_6`, `Lex.Clauses.Qual.Annex_02a`,
-`Lex.Clauses.Qual.Annex_06a`, `Lex.Clauses.Qual.Const_19`, `Lex.Clauses.Qual.Const_2`, `Lex.Clauses.Qual.Criminal_1`,
-`Lex.Clauses.Qual.Intl_1`, `Lex.Clauses.Qual.Intl_10`, `Lex.Clauses.Qual.Intl_3`, `Lex.Clauses.Qual.Market_11`,
-`Lex.Clauses.Qual.Market_23`, `Lex.Composition`, `Lex.CongruenceTests`, `Lex.ConstRangesPairs`, `Lex.ContractsII`,
-`Lex.CoreOD`, `Lex.CostlyDraw`, `Lex.CrimPairs`, `Lex.CrossingDeprivation`, `Lex.CrossingLottery`,
-`Lex.CurbFreerPasses`, `Lex.DeepSplitOrder`, `Lex.Defences`, `Lex.Derived`, `Lex.Discover`, `Lex.FloorScope`,
-`Lex.FoundationAxioms2`, `Lex.FourLimits`, `Lex.FreedomRowCases`, `Lex.GaarBand`, `Lex.GradedCascade`,
-`Lex.GradedCascadeModels`, `Lex.Guarantees`, `Lex.HumanRights`, `Lex.HumansOnly`, `Lex.Identify`, `Lex.InfoGuarantee`,
-`Lex.International`, `Lex.IntlDecisionOrder`, `Lex.Joint`, `Lex.JointAllIICore`, `Lex.JointSociety`,
-`Lex.JointWitnessII`, `Lex.JointWitnessIV`, `Lex.JointWitnessVI`, `Lex.KillingDeepSplit`, `Lex.LeniencyOrder`,
-`Lex.LineAloneFloor`, `Lex.Lineages`, `Lex.LongRun`, `Lex.MarketGaps`, `Lex.MenuModels`, `Lex.MinCascade`,
-`Lex.MinCascadeModels`, `Lex.MisuseConduct`, `Lex.MixedOddsChecks`, `Lex.Model`, `Lex.ModelFormerRules`,
-`Lex.MoneyCross`, `Lex.NYDConstMenu`, `Lex.NatureFreeOrder`, `Lex.NatureRiskTies`, `Lex.NoForceTie`, `Lex.NoSplit`,
-`Lex.NydFinal`, `Lex.ODOrderIdle`, `Lex.OrderOnSplits`, `Lex.OrdinalSuffering`, `Lex.OrdinalSufferingWitness`,
-`Lex.PairModels`, `Lex.PairResults`, `Lex.PairRule`, `Lex.PairSpecified`, `Lex.PermitOD`, `Lex.PlainIndifferent`,
-`Lex.Polities`, `Lex.PublicCoinLaw`, `Lex.RegressiveAPG`, `Lex.Restriction`, `Lex.SettledFamilies`,
-`Lex.SettledReadings`, `Lex.ShortList`, `Lex.SplitIdentify`, `Lex.Step1DefaultsA`, `Lex.Step1DefaultsB`,
-`Lex.Step1Veiled`, `Lex.StepOrder`, `Lex.StepsMin`, `Lex.Sustainable`, `Lex.TRulesCut`, `Lex.TaxMoneyPairs`,
-`Lex.ThresholdOD`, `Lex.TieBreaks`, `Lex.TraitThreshold`, `Lex.TransferFamilies`, `Lex.V156Gain`, `Lex.WithinRules`,
-`Lex.WitnessesA`, `Lex.WitnessesB`, `Lex.WitnessesC`, `Lex.WitnessesD`, `Lex.Worlds`, `Lex.X29Cycle`. In 8 further
-modules, whose source is unchanged, 15 theorems compile to other terms because they read a changed definition: 14
-proofs and one generated statement.
-
-None of release 28's modules is removed or renamed; the modules renamed in releases 19 to 26 keep their public names.
-Comments and docstrings are removed from the Lean source, as before; each module's subject is in the table above.
-`lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are unchanged.
+The modules renamed in releases 19 to 26 keep their public names. Comments and docstrings are removed from the Lean
+source, as before; each module's subject is in the table above. `lakefile.toml`, `lake-manifest.json` and
+`lean-toolchain` are unchanged.
 
 ## How it was made
 
@@ -1076,14 +1050,14 @@ a small world, built from the shared model builders, in which the premise fails 
 (for example `Litigation.premiseM_needed`, `Sanctions.equal_deterrence_needed`). Laws the derivation rejects are stated
 as theorems too (a law is not justified, or another is superior to it), and so are the places where the choosers split.
 
-The source release 29 was cut from (the same modules with their comments) was verified by the procedure of release
-19: each of its 952 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
+The source release 30 was cut from (the same modules with their comments) was verified by the procedure of release
+19: each of its 956 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
 `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe` and `set_option debug`, (ii) a compile with no error and
 no `sorry`, (iii) an axiom audit of every declaration (only `propext`, `Classical.choice` and `Quot.sound` admitted) and
 (iv) a kernel replay with `leanchecker`. The released files, comments removed, were then compiled on one Mac with no
 error, and every compiled declaration was compared with that of the verified source: the same names, kinds, statements
 and proofs, each module's copy of each declaration included. The axioms used are propext, Classical.choice, Quot.sound. The record is in
-`verification/` ("Release 29").
+`verification/` ("Release 30").
 
 ## Verify
 
