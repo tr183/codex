@@ -51,9 +51,9 @@ A provision of the code has one of these statuses:
   choice within it is the legislature's.
 - NOT YET DERIVED: the derivation has not yet settled which of the above holds.
 
-The package has 956 modules in one library, `Lex` (322,116 lines of Lean; comments and docstrings are removed).
-Their source has 43,966 declarations, 29,147 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
-names that moved between modules. Compiled, the modules hold 75,808 declarations, 51,551 of them theorems (counts of the kernel's
+The package has 962 modules in one library, `Lex` (324,020 lines of Lean; comments and docstrings are removed).
+Their source has 44,128 declarations, 29,281 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
+names that moved between modules. Compiled, the modules hold 76,059 declarations, 51,762 of them theorems (counts of the kernel's
 constants, auxiliary ones included, measured by the axiom audit). The core is `Lex.Basic` (the sorts and the choosers), `Lex.Axioms` (the
 contract, the order of decision, and the lemmas the modules share), `Lex.Model` and `Lex.Worlds` (models and the shared
 model builders). `Lex.Derived` collects headline results, one theorem each citing the module theorem that proves it;
@@ -482,6 +482,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.DerivedResidues` | Residues of stipulated choices that a proof removes. |
 | `Lex.DeterrenceMargin` | When a least sufficient fine exists, the margin it needs under uncertainty, when a schedule displaces offenders to worse acts, and the price of a corrupt concurrence. |
 | `Lex.Disclosure` | How much a remedy must reveal: the disclosure theorem. |
+| `Lex.DisclosureBar` | A bar on disclosing what one knows of another curtails the discloser: when it passes the freedom test, and what the order of decision keeps; an office's disclosure; the secrecy of tax returns (Articles 45(5), 49, V106(1), X41(4)). |
 | `Lex.DisclosureBoundedTransfers` | Disclosure priced at the chance the discloser faces, and four results restated under transfers within reach. |
 | `Lex.Discover` | Discovering where an article fails: survivor sets and claim kinds. |
 | `Lex.DiscoverDemo` | Two synthetic demonstrations of a discovered failure. |
@@ -504,6 +505,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.Employment` | Labour law. |
 | `Lex.Environment` | When the contract under the veil protects Earth's environment. |
 | `Lex.EpsMeasure` | Measuring ε: from the share of wrongful convictions to the deterrence factor. |
+| `Lex.EqualLevels` | The costly two-group menu, groups of any two sizes, where the two equalizing levels are equal or the restriction fails the freedom test: the laws the order of decision keeps (Chapter 5). |
 | `Lex.EqualRights` | P1 (equal rights) derived from the contract under the veil. |
 | `Lex.EqualRightsAPG` | The free fair draw under AP_G. |
 | `Lex.EqualityII` | Remedial and affirmative measures, indirect discrimination, accommodation, legal sex and sex-separated settings. |
@@ -906,6 +908,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.Shortfall` | Who bears the shortfall: pooled transfers, a prepaid inquiry, and related designs. |
 | `Lex.Simplicity` | Simplicity of the law, derived from the veil as a corollary of efficiency (P6). |
 | `Lex.SingletonsII` | Small singletons II. |
+| `Lex.SmallTable` | A contract built from a small table of welfare (five beings, three states), in which the examples of five other modules are stated. |
 | `Lex.SocialInsurance` | Social insurance, old-age provision and the safety net. |
 | `Lex.Sources` | Independent evidence when a source may be corrupted: the separation condition. |
 | `Lex.Space` | Resources, orbits, liability, planetary protection and colonies, derived from the veil. |
@@ -973,6 +976,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.Transport` | Carriage of goods and passengers, and maritime private law. |
 | `Lex.Treaties` | The law of treaties, their enforcement, international organizations, the rank of treaties in a polity's law, immunities, and treaties that bind the future. |
 | `Lex.TwoLawDominance` | Three verdicts between two laws tried by derivation. |
+| `Lex.TwoPositions` | Two laws that put a certain cost on one or the other of two sides alike in number: the cheaper is always justified, and when the costlier is justified beside it (Articles K78, 45(5)). |
 | `Lex.TwoRow` | When does step 6's majority hold between two laws? |
 | `Lex.UHFiniteLevels` | Axiom UH: the uniform and the pointwise horizon give one order on two laws with finitely many welfare levels. |
 | `Lex.UHRobust` | Axiom UH: the uniform horizon rejects exactly the laws rejected under both readings of the horizon. |
@@ -1005,6 +1009,8 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WelfareExclusions` | The three welfare exclusions of Const. Art. 1(4), and Art. 7(3), judged as regimes. |
 | `Lex.WelfareExclusionsII` | The welfare exclusions, second pass: the remainders as regimes. |
 | `Lex.WhoCounts` | Who counts the calls: group counts against a filed list, false clearance, single-error detection and the price of review. |
+| `Lex.WiderBan` | A ban on every participant in an act that takes several beings against the ban on one of them; and a ban on several beings that spares suffering (Articles 63, M8(6), M67(6)). |
+| `Lex.WithheldPower` | A withheld power, a void agreement and damages curtail no liberty; the full verdict of the order of decision on two laws the freedom and rights tests treat alike (Article 12(1)). |
 | `Lex.WithinRules` | The derived principles for a law justified only within the ranked rules (Article 61(3)), and the guarantees of the ranked rules (Article 64(4)). |
 | `Lex.Witnesses` | Imports the five parts below: every headline theorem of `Lex.Derived` with hypotheses that can hold together is shown not to be vacuous. |
 | `Lex.WitnessesA` | Non-vacuity witnesses, first part: the principles, the cascade and the order of decision, votes and social choice, courts, civil and criminal law. |
@@ -1019,25 +1025,27 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WrongfulConvictions` | The least deterring fine where those who did not offend may also be convicted. |
 | `Lex.X29Cycle` | Transfers between bodies (Article X29(3)): the whole cycle on the deterministic extension. |
 
-## Release 30 (branch v2)
+## Release 31 (branch v2)
 
-Release 30 is a preview of v2, in progress, after release 29 on the same branch `v2`; `main` keeps release 19, the
-release the Zenodo record cites. It adds 4 modules to the 952 of release 29: `Lex.GroupLift`, `Lex.GroupLiftMarkets`,
-`Lex.MonopolyOD` and `Lex.TraitOrder`. No module of release 29 is changed, removed or renamed, and every compiled
-declaration of release 29 is in release 30 with the same statement and proof.
+Release 31 is a preview of v2, in progress, after release 30 on the same branch `v2`; `main` keeps release 19, the
+release the Zenodo record cites. It adds 6 modules to the 956 of release 30: `Lex.DisclosureBar`, `Lex.EqualLevels`,
+`Lex.SmallTable`, `Lex.TwoPositions`, `Lex.WiderBan` and `Lex.WithheldPower`. No module of release 30 is changed,
+removed or renamed, and every compiled declaration of release 30 is in release 31 with the same statement and proof.
 
-1. Laws that bind several beings. The freedom test (`Contract.FreedomTest`) compares a law with the law that frees one
-being in one respect (`Contract.ExactLift`); for a cap, a ban or a duty on several beings, that is not the law freeing
-them all. `Lex.GroupLift` gives a contract in which a ban on two beings passes the test though the law freeing both
-has the larger expected total, and conditions under which such a law fails (for example where freeing all of them does
-not lower the expected total and the effects are separate or diminishing) or passes. `Lex.GroupLiftMarkets` restates,
-for the freeing of one being at a time, theorems on regulation, supervision, a ban on home instruction, a merger block
-and a minimum wage. The theorems they restate are kept: they assume that freeing any one being bound gives the law
-that frees everyone.
-2. One producer or many. `Lex.MonopolyOD`: in the natural-monopoly model the order of decision keeps the many
-producers alone, at every floor.
-3. A measure aimed at a trait. `Lex.TraitOrder`: what the order of decision keeps between the measure and no measure
-where the choosers split, and when a lot over the measure beats measuring every member for certain.
+1. Withheld powers. `Lex.WithheldPower`: a law that differs from another only in withholding a power, voiding an
+agreement or enforcing by damages leaves the same liberties, so the freedom test never weighs the one against the
+other; and what the order of decision keeps of two laws that the freedom and rights tests treat alike, where the
+choosers split.
+2. The costly two-group menu. `Lex.EqualLevels` adds, for groups of any two sizes, the case of equal equalizing levels
+and the case of a restriction that fails the freedom test, and gives contracts whose feasible laws are the menu.
+3. Disclosure. `Lex.DisclosureBar`: when a bar on disclosing what one knows of another passes the freedom test, and
+what the order of decision then keeps; an office's disclosure; the secrecy of tax returns.
+4. Acts that take several beings. `Lex.WiderBan`: where everyone fares and suffers alike under a ban on every
+participant and a ban on one, and the ban on one fails the freedom test, the order of decision keeps both bans or
+neither.
+5. Who bears the cost. `Lex.TwoPositions`: of two laws that put a certain cost on one or the other of two sides alike
+in number, the cheaper is always justified, and the condition under which the costlier is justified beside it.
+6. `Lex.SmallTable` builds, from a table of welfare, the contracts in which the examples of the other five are stated.
 
 The modules renamed in releases 19 to 26 keep their public names. Comments and docstrings are removed from the Lean
 source, as before; each module's subject is in the table above. `lakefile.toml`, `lake-manifest.json` and
@@ -1050,14 +1058,14 @@ a small world, built from the shared model builders, in which the premise fails 
 (for example `Litigation.premiseM_needed`, `Sanctions.equal_deterrence_needed`). Laws the derivation rejects are stated
 as theorems too (a law is not justified, or another is superior to it), and so are the places where the choosers split.
 
-The source release 30 was cut from (the same modules with their comments) was verified by the procedure of release
-19: each of its 956 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
+The source release 31 was cut from (the same modules with their comments) was verified by the procedure of release
+19: each of its 962 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
 `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe` and `set_option debug`, (ii) a compile with no error and
 no `sorry`, (iii) an axiom audit of every declaration (only `propext`, `Classical.choice` and `Quot.sound` admitted) and
 (iv) a kernel replay with `leanchecker`. The released files, comments removed, were then compiled on one Mac with no
 error, and every compiled declaration was compared with that of the verified source: the same names, kinds, statements
 and proofs, each module's copy of each declaration included. The axioms used are propext, Classical.choice, Quot.sound. The record is in
-`verification/` ("Release 30").
+`verification/` ("Release 31").
 
 ## Verify
 

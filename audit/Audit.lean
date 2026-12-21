@@ -424,6 +424,7 @@ import Lex.DerivedRMXII
 import Lex.DerivedResidues
 import Lex.DeterrenceMargin
 import Lex.Disclosure
+import Lex.DisclosureBar
 import Lex.DisclosureBoundedTransfers
 import Lex.Discover
 import Lex.DiscoverDemo
@@ -446,6 +447,7 @@ import Lex.Elections
 import Lex.Employment
 import Lex.Environment
 import Lex.EpsMeasure
+import Lex.EqualLevels
 import Lex.EqualRights
 import Lex.EqualRightsAPG
 import Lex.EqualityII
@@ -848,6 +850,7 @@ import Lex.ShortList
 import Lex.Shortfall
 import Lex.Simplicity
 import Lex.SingletonsII
+import Lex.SmallTable
 import Lex.SocialInsurance
 import Lex.Sources
 import Lex.Space
@@ -915,6 +918,7 @@ import Lex.TransplantOneOff
 import Lex.Transport
 import Lex.Treaties
 import Lex.TwoLawDominance
+import Lex.TwoPositions
 import Lex.TwoRow
 import Lex.UHFiniteLevels
 import Lex.UHRobust
@@ -947,6 +951,8 @@ import Lex.WeightedVoting
 import Lex.WelfareExclusions
 import Lex.WelfareExclusionsII
 import Lex.WhoCounts
+import Lex.WiderBan
+import Lex.WithheldPower
 import Lex.WithinRules
 import Lex.Witnesses
 import Lex.WitnessesA

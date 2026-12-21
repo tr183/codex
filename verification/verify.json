@@ -48406,5 +48406,61 @@
    "opaque": 6
   },
   "theorems": 51551
+ },
+ "release_31": {
+  "verdict": "compiled on one Mac, declarations identical to a fleet-verified source",
+  "lex_tree": "e440d98d759f387ff2832dfad9b6c363934510ad",
+  "parent": "bbb2c016618d46d7cf4de95491971f76bc91665e",
+  "replaces": "the tree of release 30 (the records above are those of the earlier trees)",
+  "unchanged_files": "lakefile.toml, lake-manifest.json and lean-toolchain, as in release 30",
+  "modules": 962,
+  "added": [
+   "Lex.DisclosureBar",
+   "Lex.EqualLevels",
+   "Lex.SmallTable",
+   "Lex.TwoPositions",
+   "Lex.WiderBan",
+   "Lex.WithheldPower"
+  ],
+  "removed": [],
+  "renamed": [],
+  "changed": 0,
+  "source": {
+   "what": "the same modules with their comments and under their working names (35 with other names there)",
+   "verdict": "VERIFIED",
+   "modules": 962,
+   "procedure": "release 19's: scan, compile, axiom audit, leanchecker; each module once, on one Mac; negative controls caught on each Mac"
+  },
+  "release_build": {
+   "what": "comments and docstrings removed by a lexer (string literals recognised), 35 modules renamed",
+   "chip": "Apple M2 Ultra",
+   "lean": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+   "errors": 0,
+   "sorry": 0
+  },
+  "comparison": {
+   "method": "every compiled declaration of the release against the verified source, by name (renamed modules' names mapped), kind, and a structural hash of its statement and of its proof or value",
+   "compared": 76059,
+   "differ": 0,
+   "only_old": 0,
+   "only_new": 0,
+   "distinct": 75881
+  },
+  "axioms_used": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "declarations": 76059,
+  "by_kind": {
+   "theorem": 51762,
+   "def": 21976,
+   "ctor": 973,
+   "inductive": 671,
+   "rec": 671,
+   "opaque": 6
+  },
+  "theorems": 51762
  }
 }
