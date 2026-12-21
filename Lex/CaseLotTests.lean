@@ -526,6 +526,26 @@ theorem weighedFreedomStrict_congr {compt : C.State → W.Being → Prop} {lift 
     WeighedFreedomStrict C compt lift l ↔ WeighedFreedomStrict C compt lift l' := by
   simp only [WeighedFreedomStrict, hfree, hfeas, hv, hj]
 
+theorem freedomTest_congr {compt : C.State → W.Being → Prop} {l l' : C.Law}
+    (hfree : ∀ b x, C.free l b x ↔ C.free l' b x)
+    (hex : ∀ b x, ¬ C.free l b x →
+      ((∃ k ∈ C.feasible, ExactLift C l b x k) ↔ (∃ k ∈ C.feasible, ExactLift C l' b x k)))
+    (hv : ∀ T, C.value T id l = C.value T id l')
+    (hj : ∀ b x, ¬ C.free l b x → ∀ k ∈ C.feasible, ExactLift C l b x k → ∀ k' ∈ C.feasible,
+      ExactLift C l' b x k' → ∀ T, valueP C T id (judged C compt l k b) = valueP C T id (judged C compt l' k' b)) :
+    FreedomTest C compt l ↔ FreedomTest C compt l' := by
+  constructor
+  · intro h b x hx k' hk' he'
+    have hx0 : ¬ C.free l b x := fun h0 => hx ((hfree b x).1 h0)
+    obtain ⟨k, hk, he⟩ := (hex b x hx0).2 ⟨k', hk', he'⟩
+    refine (h b x hx0 k hk he).mono fun T hT => ?_
+    rw [← hj b x hx0 k hk he k' hk' he' T, ← hv T]; exact hT
+  · intro h b x hx k hk he
+    have hx1 : ¬ C.free l' b x := fun h0 => hx ((hfree b x).2 h0)
+    obtain ⟨k', hk', he'⟩ := (hex b x hx).1 ⟨k, hk, he⟩
+    refine (h b x hx1 k' hk' he').mono fun T hT => ?_
+    rw [hj b x hx k hk he k' hk' he' T, hv T]; exact hT
+
 theorem judged_holder_lot {b : W.Being} {β : C.State → S0} {t : ℝ} {σ : C.State → Bool} (hσ : CaseLot.FairLot C β t σ)
     {compt : C.State → W.Being → Prop} {cb : S0 → Prop} (hc : ∀ s, compt s b ↔ cb (β s))
     {X Y X2 Y2 : S0 → ℝ} {l l2 : C.Law}
@@ -556,9 +576,9 @@ section Rights
 
 variable {W : World} {C : Contract W}
 
-theorem rightsTest_congr {l l' : C.Law} (hh : ∀ b r, C.holds l b r ↔ C.holds l' b r)
-    (ha : ∀ b b', Alike C l b b' ↔ Alike C l' b b') : RightsTest C l ↔ RightsTest C l' := by
-  simp only [RightsTest, EqualRightsAmong, ha, hh]
+theorem rightsTest_congr {l l' : C.Law} (hh : ∀ b r, C.holds l b r ↔ C.holds l' b r) :
+    RightsTest C l ↔ RightsTest C l' := by
+  simp only [RightsTest, EqualRightsAmong, hh]
 
 end Rights
 

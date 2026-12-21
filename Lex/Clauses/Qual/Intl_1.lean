@@ -171,7 +171,7 @@ def I65_2f (C : Contract W) : Prop :=
     (∀ (holder : C.Office → W.Being) (l l' : C.Law) (R : Checks.Remedy C holder l l'), R.Progressive → R.Worth →
       C.Superior l' l) ∧
     (∀ (I : Institutions C) (t : ℝ) (lE lU : C.Law), Contract.stepChecks C I {l | C.Justified l} = {lE, lU} →
-      Contract.EqualRightsAmong C (Contract.Alike C lE) lE → ¬ Contract.EqualRightsAmong C (Contract.Alike C lU) lU → C.Cascade I t = {lE})
+      Contract.EqualRightsAmong C (Contract.AlikeV C) lE → ¬ Contract.EqualRightsAmong C (Contract.AlikeV C) lU → C.Cascade I t = {lE})
 
 theorem I65_2f_iff (C : Contract W) : I65_2f C ↔ True :=
   iff_true_intro ⟨fun _ _ _ _ ha hU => SettledFamilies.not_checkedC_of_common_control ha hU,

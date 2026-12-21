@@ -84,7 +84,7 @@ theorem plain_cascade_eq_floor {C : Contract W} (hP : Plain C) (I : Institutions
   rw [filterOr_eq_self (fun a ha b hb => iff_of_true (h0 a ha) (h0 b hb)),
     filterOr_eq_self (fun a _ b _ => iff_of_true (hP.wfs _ _ a) (hP.wfs _ _ b)),
     filterOr_eq_self (fun a ha b hb => hP.checkedC_iff I.holder I.toControl ha hb),
-    filterOr_eq_self (P := fun l => EqualRightsAmong C (Alike C l) l)
+    filterOr_eq_self (P := fun l => EqualRightsAmong C (AlikeV C) l)
       (fun a _ b _ => iff_of_true (hP.rights a) (hP.rights b))]
 
 section Support
@@ -164,7 +164,7 @@ theorem spread_dom (hj : (econS Bool Set.univ w).Justified false ∧ (econS Bool
   · exact spread_vp_true hw
   · exact hP.wfs _ _ true
   · exact justified_checkedWorth hj.2
-  · exact hP.rights true
+  · exact equalRights_of_holds (hP.holds true) _
   · exact hfl hPa
 
 end Spread

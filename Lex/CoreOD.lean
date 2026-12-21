@@ -62,7 +62,7 @@ abbrev sufferingG (cap : W.Being → Prop) (S : Set C.Law) : C.Law → Prop := S
 
 noncomputable abbrev orderG (cap : W.Being → Prop) (compt : C.State → W.Being → Prop)
     (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) : Set C.Law :=
-  OrderOfDecision C (C.apgProfile cap) (JG C cap) compt lift t
+  OrderOfDecision C (C.apgProfile cap) (JG C cap) compt t
 
 variable {C}
 
@@ -139,16 +139,16 @@ theorem JG_of_sep (hs : C.Separating) (cap : W.Being → Prop) : JG C cap = Step
   Set.ext fun _ => Contract.justifiedAPG_iff_of_sep (C := C) hs cap
 
 theorem orderG_bot (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    orderG C (fun _ => False) compt lift t = OrderOfDecision C id (StepOrder.J C) compt lift t := by
+    orderG C (fun _ => False) compt lift t = OrderOfDecision C id (StepOrder.J C) compt t := by
   have e : C.apgProfile (fun _ => False) = id := funext apgProfile_bot
-  show OrderOfDecision C (C.apgProfile (fun _ => False)) (JG C (fun _ => False)) compt lift t = _
+  show OrderOfDecision C (C.apgProfile (fun _ => False)) (JG C (fun _ => False)) compt t = _
   rw [e, JG_bot]
 
 theorem orderG_of_sep (hs : C.Separating) (cap : W.Being → Prop) (compt : C.State → W.Being → Prop)
     (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    orderG C cap compt lift t = OrderOfDecision C id (StepOrder.J C) compt lift t := by
+    orderG C cap compt lift t = OrderOfDecision C id (StepOrder.J C) compt t := by
   have e : C.apgProfile cap = id := funext (apgProfile_of_sep hs cap)
-  show OrderOfDecision C (C.apgProfile cap) (JG C cap) compt lift t = _
+  show OrderOfDecision C (C.apgProfile cap) (JG C cap) compt t = _
   rw [e, JG_of_sep hs cap]
 
 theorem sufferingG_of_sep (hs : C.Separating) (cap : W.Being → Prop) (S : Set C.Law) :
@@ -188,25 +188,25 @@ theorem undom_ofFn_eq_undominated {α : Type*} {n : ℕ} (t : Fin n → α → P
 variable {W : World} (C : Contract W)
 
 def odT (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) : Fin 4 → C.Law → Prop :=
-  ![SufferingTest C A S, WeighedFreedomStrict C compt lift, RightsTest C, Floor C t]
+    (t : ℝ) : Fin 4 → C.Law → Prop :=
+  ![SufferingTest C A S, FreedomTest C compt, RightsTest C, Floor C t]
 
 theorem odTests_eq_ofFn (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    odTests C A S compt lift t = List.ofFn (odT C A S compt lift t) := by
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    odTests C A S compt t = List.ofFn (odT C A S compt t) := by
   simp [odTests, odT, List.ofFn_succ]
 
 theorem orderOfDecision_eq_iUnion_run (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    OrderOfDecision C A S compt lift t =
-      ⋃ σ : Equiv.Perm (Fin 4), Characterization.runG S (List.ofFn (odT C A S compt lift t ∘ σ)) := by
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    OrderOfDecision C A S compt t =
+      ⋃ σ : Equiv.Perm (Fin 4), Characterization.runG S (List.ofFn (odT C A S compt t ∘ σ)) := by
   rw [OrderOfDecision, odTests_eq_ofFn, undom_ofFn_eq_undominated, ArchitectureAxioms.undominated_eq_iUnion_perm]
 
 theorem orderG_eq_iUnion_run (cap : W.Being → Prop) (compt : C.State → W.Being → Prop)
     (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
     orderG C cap compt lift t = ⋃ σ : Equiv.Perm (Fin 4),
-      Characterization.runG (JG C cap) (List.ofFn (odT C (C.apgProfile cap) (JG C cap) compt lift t ∘ σ)) :=
-  orderOfDecision_eq_iUnion_run C _ _ compt lift t
+      Characterization.runG (JG C cap) (List.ofFn (odT C (C.apgProfile cap) (JG C cap) compt t ∘ σ)) :=
+  orderOfDecision_eq_iUnion_run C _ _ compt t
 
 end Bridge
 
@@ -243,11 +243,11 @@ theorem checkedBy_of_mem {Rej : C.Law → C.Law → Prop} {holder : C.Office →
 variable (C)
 
 theorem deletion_eq (Rej : C.Law → C.Law → Prop) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (holder : C.Office → W.Being)
+    (compt : C.State → W.Being → Prop) (holder : C.Office → W.Being)
     (K : Control C) (t : ℝ) :
-    undom [SufferingTest C A (JBy C Rej), WeighedFreedomStrict C compt lift, CheckedBy C Rej holder K, RightsTest C,
-      Floor C t] (JBy C Rej) = OrderOfDecision C A (JBy C Rej) compt lift t :=
-  StepsMin.undom_erase_const [SufferingTest C A (JBy C Rej), WeighedFreedomStrict C compt lift]
+    undom [SufferingTest C A (JBy C Rej), FreedomTest C compt, CheckedBy C Rej holder K, RightsTest C,
+      Floor C t] (JBy C Rej) = OrderOfDecision C A (JBy C Rej) compt t :=
+  StepsMin.undom_erase_const [SufferingTest C A (JBy C Rej), FreedomTest C compt]
     [RightsTest C, Floor C t] (CheckedBy C Rej holder K)
     fun _ ha _ hb => iff_of_true (checkedBy_of_mem ha) (checkedBy_of_mem hb)
 
@@ -282,17 +282,17 @@ variable (C)
 
 theorem deletionG (cap : W.Being → Prop) (compt : C.State → W.Being → Prop)
     (lift : C.Law → W.Being → W.Liberty → C.Law) (holder : C.Office → W.Being) (K : Control C) (t : ℝ) :
-    undom [sufferingG C cap (JG C cap), WeighedFreedomStrict C compt lift, CheckedBy C (C.SuperiorAPG cap) holder K,
+    undom [sufferingG C cap (JG C cap), FreedomTest C compt, CheckedBy C (C.SuperiorAPG cap) holder K,
       RightsTest C, Floor C t] (JG C cap) = orderG C cap compt lift t :=
-  deletion_eq C (C.SuperiorAPG cap) (C.apgProfile cap) compt lift holder K t
+  deletion_eq C (C.SuperiorAPG cap) (C.apgProfile cap) compt holder K t
 
 theorem deletionAcross {Θ : Type*} (M : Finset Θ) (p : Θ → C.State → ℝ)
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law) (holder : C.Office → W.Being) (K : Control C) (t : ℝ) :
-    undom [SufferingTest C A (JBy C (AdmittedPriors.Beats C M p)), WeighedFreedomStrict C compt lift,
+    (holder : C.Office → W.Being) (K : Control C) (t : ℝ) :
+    undom [SufferingTest C A (JBy C (AdmittedPriors.Beats C M p)), FreedomTest C compt,
       CheckedBy C (AdmittedPriors.Beats C M p) holder K, RightsTest C, Floor C t] (JBy C (AdmittedPriors.Beats C M p)) =
-      OrderOfDecision C A (JBy C (AdmittedPriors.Beats C M p)) compt lift t :=
-  deletion_eq C _ A compt lift holder K t
+      OrderOfDecision C A (JBy C (AdmittedPriors.Beats C M p)) compt t :=
+  deletion_eq C _ A compt holder K t
 
 end Deletion
 
@@ -446,22 +446,21 @@ theorem floor_all (l : Fin 3) : Floor TC (-1) l := by
   · rw [welfare_inr]
     fin_cases l <;> fin_cases x <;> norm_num
 
-theorem free_all (compt : (TC).State → (world spec.kind).Being → Prop)
-    (lift : (TC).Law → (world spec.kind).Being → (world spec.kind).Liberty → (TC).Law) (l : Fin 3) :
-    WeighedFreedomStrict TC compt lift l :=
-  weighedFreedomStrict_of_free fun _ _ => trivial
+theorem free_all (compt : (TC).State → (world spec.kind).Being → Prop) (l : Fin 3) :
+    FreedomTest TC compt l :=
+  freedomTest_of_free _ fun _ _ => trivial
 
-theorem rights_all (l : Fin 3) : RightsTest TC l := StepsMin.rights_of_holds fun _ _ => trivial
+theorem rights_all (l : Fin 3) : RightsTest TC l :=
+  rightsTest_of_same_holds _ fun _ _ _ _ _ => iff_of_true trivial trivial
 
-theorem step1_needed (compt : (TC).State → (world spec.kind).Being → Prop)
-    (lift : (TC).Law → (world spec.kind).Being → (world spec.kind).Liberty → (TC).Law) :
-    OrderOfDecision TC id (StepOrder.J TC) compt lift (-1) = {1} ∧
-      (0 : Fin 3) ∈ undom [WeighedFreedomStrict TC compt lift, RightsTest TC, Floor TC (-1)] (StepOrder.J TC) := by
-  have hall : ∀ l, ∀ P ∈ [WeighedFreedomStrict TC compt lift, RightsTest TC, Floor TC (-1)], P l := by
+theorem step1_needed (compt : (TC).State → (world spec.kind).Being → Prop) :
+    OrderOfDecision TC id (StepOrder.J TC) compt (-1) = {1} ∧
+      (0 : Fin 3) ∈ undom [FreedomTest TC compt, RightsTest TC, Floor TC (-1)] (StepOrder.J TC) := by
+  have hall : ∀ l, ∀ P ∈ [FreedomTest TC compt, RightsTest TC, Floor TC (-1)], P l := by
     intro l P hP
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl | rfl
-    · exact free_all compt lift l
+    · exact free_all compt l
     · exact rights_all l
     · exact floor_all l
   refine ⟨Set.Subset.antisymm (fun l hl => ?_) fun l hl => ?_, ⟨justified_all 0, fun b _ =>
@@ -472,7 +471,7 @@ theorem step1_needed (compt : (TC).State → (world spec.kind).Being → Prop)
     · simp only [odTests, List.mem_cons, List.not_mem_nil, or_false] at hP
       rcases hP with rfl | rfl | rfl | rfl
       · rw [J_eq]; exact (passes_iff 1).2 rfl
-      · exact free_all compt lift 1
+      · exact free_all compt 1
       · exact rights_all 1
       · exact floor_all 1
     · rw [J_eq]; exact (passes_iff 1).2 rfl
@@ -482,7 +481,7 @@ theorem step1_needed (compt : (TC).State → (world spec.kind).Being → Prop)
     simp only [odTests, List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl | rfl | rfl
     · rw [J_eq]; exact (passes_iff 1).2 rfl
-    · exact free_all compt lift 1
+    · exact free_all compt 1
     · exact rights_all 1
     · exact floor_all 1
 
@@ -490,7 +489,7 @@ theorem step1_needed_G (cap : (world spec.kind).Being → Prop) (compt : (TC).St
     (lift : (TC).Law → (world spec.kind).Being → (world spec.kind).Liberty → (TC).Law) :
     orderG TC cap compt lift (-1) = {1} := by
   rw [orderG_of_sep (small_sep spec)]
-  exact (step1_needed compt lift).1
+  exact (step1_needed compt).1
 
 end Three
 
@@ -519,34 +518,70 @@ theorem su_all (A : ((IC).State → (world Indivisible.cap).Being → ℝ) → (
     (S : Set Indivisible.Law) (l : Indivisible.Law) : SufferingTest IC A S l :=
   sufferingTest_of_const fun _ _ => rfl
 
+def mir : Indivisible.Law → Indivisible.Law
+  | .u => .u'
+  | .u' => .u
+  | .n => .n
+  | .lot => .lot
+
+theorem mir_mir (l : Indivisible.Law) : mir (mir l) = l := by cases l <;> rfl
+
+open Classical in
+
+def swap01 : SwapOf IC 0 1 where
+  act := Function.Involutive.toPerm mir mir_mir
+  τ := Equiv.swap 0 1
+  prob_τ _ := rfl
+  capable_σ r := by show (r = 0 ∧ ((0 : Fin 4) = 0 ∨ (0 : Fin 4) = 1)) ↔ (r = 0 ∧ ((1 : Fin 4) = 0 ∨ (1 : Fin 4) = 1)); simp
+  feasible_act _ := Iff.rfl
+  welfare_act l s c := by
+    show Indivisible.w (mir l) _ c - 0 = Indivisible.w l s _ - 0
+    cases l <;> fin_cases s <;> fin_cases c <;> simp [mir, Indivisible.w, Equiv.swap_apply_def]
+  suffering_act _ _ _ := rfl
+  holds_act l c r := by
+    show Indivisible.H (mir l) c r ↔ Indivisible.H l _ r
+    cases l <;> fin_cases c <;> simp [mir, Indivisible.H, Equiv.swap_apply_def]
+  power_act _ _ _ _ := rfl
+
+theorem alike01 : AlikeV IC 0 1 := ⟨by show chanceW 0 = chanceW 1; simp [chanceW], ⟨swap01⟩⟩
+
+theorem tfV (compt : (IC).State → (world Indivisible.cap).Being → Prop) (l : Indivisible.Law) :
+    FreedomTest IC compt l :=
+  freedomTest_of_free _ fun _ _ => trivial
+
+theorem rights_lotV : RightsTest IC .lot := fun _ _ _ hb hb' _ => iff_of_true hb.2 hb'.2
+
+theorem not_rights_uV : ¬ RightsTest IC .u :=
+  not_rightsTest_of_alike IC (r := 0) alike01 ⟨rfl, Or.inl rfl⟩ ⟨rfl, Or.inr rfl⟩ rfl
+    (by show ¬ ((1 : Fin 4) = 0); decide)
+
 theorem step4_needed_of
     (A : ((IC).State → (world Indivisible.cap).Being → ℝ) → (IC).State → (world Indivisible.cap).Being → ℝ)
     (compt : (IC).State → (world Indivisible.cap).Being → Prop)
-    (lift : (IC).Law → (world Indivisible.cap).Being → (world Indivisible.cap).Liberty → (IC).Law) (t : ℝ) :
-    Indivisible.Law.u ∈ undom [SufferingTest IC A (StepOrder.J IC), WeighedFreedomStrict IC compt lift, Floor IC t] (StepOrder.J IC) ∧
-      Indivisible.Law.u ∉ OrderOfDecision IC A (StepOrder.J IC) compt lift t := by
+    (t : ℝ) :
+    Indivisible.Law.u ∈ undom [SufferingTest IC A (StepOrder.J IC), FreedomTest IC compt, Floor IC t] (StepOrder.J IC) ∧
+      Indivisible.Law.u ∉ OrderOfDecision IC A (StepOrder.J IC) compt t := by
   refine ⟨⟨Indivisible.justified_u, fun b _ => StepsMin.not_dom_of_all fun P hP hPb => ?_⟩, fun h => ?_⟩
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl | rfl
     · exact su_all A _ _
-    · exact StepsMin.Ind.tf compt lift _
+    · exact tfV compt _
     · exact (StepsMin.Ind.floor_iff t _).2 ((StepsMin.Ind.floor_iff t b).1 hPb)
   · refine h.2 .lot Indivisible.justified_lot ⟨fun P hP hPu => ?_, RightsTest IC,
-      List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)), StepsMin.Ind.rights_lot,
-      StepsMin.Ind.not_rights_u⟩
+      List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)), rights_lotV, not_rights_uV⟩
     simp only [odTests, List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl | rfl | rfl
     · exact su_all A _ _
-    · exact StepsMin.Ind.tf compt lift _
-    · exact StepsMin.Ind.rights_lot
+    · exact tfV compt _
+    · exact rights_lotV
     · exact (StepsMin.Ind.floor_iff t _).2 ((StepsMin.Ind.floor_iff t _).1 hPu)
 
 theorem step4_needed_bot (compt : (IC).State → (world Indivisible.cap).Being → Prop)
     (lift : (IC).Law → (world Indivisible.cap).Being → (world Indivisible.cap).Liberty → (IC).Law) (t : ℝ) :
     Indivisible.Law.u ∈ undom [sufferingG IC (fun _ => False) (JG IC (fun _ => False)),
-        WeighedFreedomStrict IC compt lift, Floor IC t] (JG IC (fun _ => False)) ∧
+        FreedomTest IC compt, Floor IC t] (JG IC (fun _ => False)) ∧
       Indivisible.Law.u ∉ orderG IC (fun _ => False) compt lift t := by
-  have h := step4_needed_of ((IC).apgProfile (fun _ => False)) compt lift t
+  have h := step4_needed_of ((IC).apgProfile (fun _ => False)) compt t
   rw [← JG_bot] at h
   exact h
 
@@ -563,10 +598,10 @@ theorem sep : (IC).Separating := by
 theorem step4_needed_sep (cap : (world Indivisible.cap).Being → Prop)
     (compt : (IC).State → (world Indivisible.cap).Being → Prop)
     (lift : (IC).Law → (world Indivisible.cap).Being → (world Indivisible.cap).Liberty → (IC).Law) (t : ℝ) :
-    Indivisible.Law.u ∈ undom [sufferingG IC cap (JG IC cap), WeighedFreedomStrict IC compt lift, Floor IC t]
+    Indivisible.Law.u ∈ undom [sufferingG IC cap (JG IC cap), FreedomTest IC compt, Floor IC t]
         (JG IC cap) ∧
       Indivisible.Law.u ∉ orderG IC cap compt lift t := by
-  have h := step4_needed_of ((IC).apgProfile cap) compt lift t
+  have h := step4_needed_of ((IC).apgProfile cap) compt t
   rw [← JG_of_sep sep cap] at h
   exact h
 

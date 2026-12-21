@@ -345,16 +345,16 @@ section Step4
 variable {W : World} {C : Contract W}
 
 theorem targeting_unequal {lT : C.Law} {r : W.Right} {b b' : W.Being} (hb : W.capable b r) (hb' : W.capable b' r)
-    (hal : Contract.Alike C lT b b') (hn : ¬ C.holds lT b r) (hy : C.holds lT b' r) :
-    ¬ Contract.EqualRightsAmong C (Contract.Alike C lT) lT :=
+    (hal : Contract.AlikeV C b b') (hn : ¬ C.holds lT b r) (hy : C.holds lT b' r) :
+    ¬ Contract.EqualRightsAmong C (Contract.AlikeV C) lT :=
   fun h => hn ((h r b b' hb hb' hal).2 hy)
 
 theorem step4_keeps_blind {I : Institutions C} {S : Set C.Law} {lB lT : C.Law}
-    (hB : lB ∈ Contract.stepChecks C I S) (hBeq : Contract.EqualRightsAmong C (Contract.Alike C lB) lB)
-    (hTeq : ¬ Contract.EqualRightsAmong C (Contract.Alike C lT) lT) :
+    (hB : lB ∈ Contract.stepChecks C I S) (hBeq : Contract.EqualRightsAmong C (Contract.AlikeV C) lB)
+    (hTeq : ¬ Contract.EqualRightsAmong C (Contract.AlikeV C) lT) :
     lB ∈ Contract.stepRights C I S ∧ lT ∉ Contract.stepRights C I S :=
-  ⟨Contract.mem_filterOr (P := fun l => Contract.EqualRightsAmong C (Contract.Alike C l) l) hB hBeq,
-    fun h => hTeq (Contract.filterOr_of_exists (P := fun l => Contract.EqualRightsAmong C (Contract.Alike C l) l)
+  ⟨Contract.mem_filterOr (P := fun l => Contract.EqualRightsAmong C (Contract.AlikeV C) l) hB hBeq,
+    fun h => hTeq (Contract.filterOr_of_exists (P := fun l => Contract.EqualRightsAmong C (Contract.AlikeV C) l)
       ⟨lB, hB, hBeq⟩ h)⟩
 
 def Reduces (C : Contract W) (lT lB : C.Law) (K : Case) : Prop :=
@@ -386,8 +386,8 @@ theorem superior_blind_of {lT lB : C.Law} {K : Case} (hR : Reduces C lT lB K)
 theorem targeting_kept_only_if_every_chooser {I : Institutions C} {lT lB : C.Law} {K : Case}
     (hR : Reduces C lT lB K) (hBf : lB ∈ C.feasible) (honly : ∀ l' ∈ C.feasible, C.Superior l' lB → l' = lT)
     (hpass : C.Justified lB → lB ∈ Contract.stepChecks C I {l | C.Justified l})
-    (hBeq : Contract.EqualRightsAmong C (Contract.Alike C lB) lB)
-    (hTeq : ¬ Contract.EqualRightsAmong C (Contract.Alike C lT) lT)
+    (hBeq : Contract.EqualRightsAmong C (Contract.AlikeV C) lB)
+    (hTeq : ¬ Contract.EqualRightsAmong C (Contract.AlikeV C) lT)
     (hT : lT ∈ Contract.stepRights C I {l | C.Justified l}) :
     1 - K.p = 0 ∨ (K.c ≤ K.H ∧ (1 - K.p) * K.c ≤ K.p * K.d * K.H) := by
   have hnj : ¬ C.Justified lB := fun hj => (step4_keeps_blind (hpass hj) hBeq hTeq).2 hT

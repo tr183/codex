@@ -487,7 +487,7 @@ theorem superiorP_of_goods_cdf {g d : C.Law → C.State → W.Being → ℝ} {σ
   simp only [valueP_eq, ea, eb]
   exact (goods_strict_iff h1 ⟨hD.anti, hD.zero⟩ strictMono_id).2 ⟨x, y, hxy, hσ, h2⟩
 
-variable {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ} {a b : C.Law}
+variable {compt : C.State → W.Being → Prop} {t : ℝ} {a b : C.Law}
 
 theorem not_superiorP_self (w : C.State → W.Being → ℝ) : ¬ SuperiorP C w w := by
   rintro ⟨-, φ, -, h⟩
@@ -524,11 +524,11 @@ theorem suff_both_of_neither (hab : ¬ SuperiorP C (negS C a) (negS C b))
 
 theorem plain_neither (hfa : ∀ x y, C.free a x y) (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ RightsTest C b)
     (hab : ¬ SuperiorP C (negS C a) (negS C b)) (hba : ¬ SuperiorP C (negS C b) (negS C a)) :
-    ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a, b}) ∧
-      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a}) := by
+    ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a, b}) ∧
+      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a}) := by
   obtain ⟨sa, sb⟩ := suff_both_of_neither hab hba
-  have fa := PairModels.freedom_free compt lift hfa
-  have fb := PairModels.freedom_free compt lift hfb
+  have fa := PairModels.freedom_free compt (fun l _ _ => l) hfa
+  have fb := PairModels.freedom_free compt (fun l _ _ => l) hfb
   refine ⟨fun hfl => PairModels.od_tie fun P hP => ?_, fun h1 h2 => PairModels.od_left ⟨fun P hP hPb => ?_,
     Floor C t, (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl))), h1, h2⟩⟩
   · rcases (PairModels.mem_odTests C).1 hP with rfl | rfl | rfl | rfl
@@ -544,11 +544,11 @@ theorem plain_neither (hfa : ∀ x y, C.free a x y) (hfb : ∀ x y, C.free b x y
 
 theorem plain_sup (hfa : ∀ x y, C.free a x y) (hR : RightsTest C a ↔ RightsTest C b)
     (hS : SuperiorP C (negS C a) (negS C b)) (hx : ¬ PrefersP C (C.welfare b) (C.welfare a)) :
-    ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
+    ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a}) ∧
+      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {a, b}) := by
   have sa : SufferingTest C id {a, b} a := suff_pass_pref hS.1
   have sb : ¬ SufferingTest C id {a, b} b := suff_fail_sup hS hx
-  have fa := PairModels.freedom_free compt lift hfa
+  have fa := PairModels.freedom_free compt (fun l _ _ => l) hfa
   refine ⟨fun hfl => PairModels.od_left ⟨fun P hP hPb => ?_, _, (PairModels.mem_odTests C).2 (Or.inl rfl), sa, sb⟩,
     fun h1 h2 => PairModels.od_conflict ((PairModels.mem_odTests C).2 (Or.inl rfl))
       ((PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl)))) sa sb h1 h2⟩
@@ -560,20 +560,20 @@ theorem plain_sup (hfa : ∀ x y, C.free a x y) (hR : RightsTest C a ↔ RightsT
     · exact h
     · exact absurd hPb h
 
-theorem curb_neither_free {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : lift a p x = b)
+theorem curb_neither_free {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : ExactLift C a p x b)
     (hf : b ∈ C.feasible) (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ RightsTest C b)
     (hab : ¬ SuperiorP C (negS C a) (negS C b)) (hba : ¬ SuperiorP C (negS C b) (negS C a))
     (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b) :
-    ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt lift t = {b}) ∧
-      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
+    ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt t = {b}) ∧
+      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a, b}) := by
   obtain ⟨sa, sb⟩ := suff_both_of_neither hab hba
-  have fa : ¬ WeighedFreedomStrict C compt lift a := PairModels.freedom_fail hx hl hf hu
-  have fb := PairModels.freedom_free compt lift hfb
+  have fa : ¬ FreedomTest C compt a := PairModels.freedom_fail hx hl hf hu
+  have fb := PairModels.freedom_free compt (fun l _ _ => l) hfb
   have hS : ({a, b} : Set C.Law) = {b, a} := Set.pair_comm a b
   refine ⟨fun hfl => ?_, fun h1 h2 => PairModels.od_conflict
       ((PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl))))
       ((PairModels.mem_odTests C).2 (Or.inr (Or.inl rfl))) h1 h2 fb fa⟩
-  have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt lift t, P a → P b := by
+  have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt t, P a → P b := by
     intro P hP hPa
     rcases (PairModels.mem_odTests C).1 hP with rfl | rfl | rfl | rfl
     · exact sb
@@ -585,17 +585,18 @@ theorem curb_neither_free {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (
   rw [hS] at key ⊢
   exact PairModels.od_left ⟨key, _, (PairModels.mem_odTests C).2 (Or.inr (Or.inl rfl)), fb, fa⟩
 
-theorem curb_neither_util (hl : ∀ p x, ¬ C.free a p x → lift a p x ∈ C.feasible → lift a p x = b)
+theorem curb_neither_util (hl : ∀ p x, ¬ C.free a p x → ExactLift C a p x b)
+    (hf : b ∈ C.feasible) (hP : ProvisionsComplete C)
     (hh : ∀ p x, ¬ C.free a p x → ∀ s, C.welfare a s p ≤ C.welfare b s p)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id b < C.value T id a) (hfb : ∀ x y, C.free b x y)
     (hR : RightsTest C a ↔ RightsTest C b)
     (hab : ¬ SuperiorP C (negS C a) (negS C b)) (hba : ¬ SuperiorP C (negS C b) (negS C a)) :
-    ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a, b}) ∧
-      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {b}) := by
+    ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a, b}) ∧
+      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a}) ∧
+      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {b}) := by
   obtain ⟨sa, sb⟩ := suff_both_of_neither hab hba
-  have fa : WeighedFreedomStrict C compt lift a := PairModels.freedom_pass hl hh hu
-  have fb := PairModels.freedom_free compt lift hfb
+  have fa : FreedomTest C compt a := PairModels.freedom_pass hl hf hP hh hu
+  have fb := PairModels.freedom_free compt (fun l _ _ => l) hfb
   have hS : ({a, b} : Set C.Law) = {b, a} := Set.pair_comm a b
   refine ⟨fun hfl => PairModels.od_tie fun P hP => ?_, fun h1 h2 => PairModels.od_left ⟨fun P hP hPb => ?_,
     Floor C t, (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl))), h1, h2⟩, fun h1 h2 => ?_⟩
@@ -609,7 +610,7 @@ theorem curb_neither_util (hl : ∀ p x, ¬ C.free a p x → lift a p x ∈ C.fe
     · exact fa
     · exact hR.2 hPb
     · exact h1
-  · have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt lift t, P a → P b := by
+  · have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt t, P a → P b := by
       intro P hP hPa
       rcases (PairModels.mem_odTests C).1 hP with rfl | rfl | rfl | rfl
       · exact sb
@@ -619,24 +620,25 @@ theorem curb_neither_util (hl : ∀ p x, ¬ C.free a p x → lift a p x ∈ C.fe
     rw [hS] at key ⊢
     exact PairModels.od_left ⟨key, Floor C t, (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl))), h1, h2⟩
 
-theorem curb_protect_conflict_sup {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : lift a p x = b)
+theorem curb_protect_conflict_sup {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : ExactLift C a p x b)
     (hf : b ∈ C.feasible) (hfb : ∀ x y, C.free b x y) (hS : SuperiorP C (negS C a) (negS C b))
     (hnx : ¬ PrefersP C (C.welfare b) (C.welfare a))
     (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b) :
-    OrderOfDecision C id {a, b} compt lift t = {a, b} :=
+    OrderOfDecision C id {a, b} compt t = {a, b} :=
   PairModels.od_conflict ((PairModels.mem_odTests C).2 (Or.inl rfl)) ((PairModels.mem_odTests C).2 (Or.inr (Or.inl rfl)))
-    (suff_pass_pref hS.1) (suff_fail_sup hS hnx) (PairModels.freedom_free compt lift hfb)
+    (suff_pass_pref hS.1) (suff_fail_sup hS hnx) (PairModels.freedom_free compt (fun l _ _ => l) hfb)
     (PairModels.freedom_fail hx hl hf hu)
 
-theorem curb_protect_util_sup (hl : ∀ p x, ¬ C.free a p x → lift a p x ∈ C.feasible → lift a p x = b)
+theorem curb_protect_util_sup (hl : ∀ p x, ¬ C.free a p x → ExactLift C a p x b)
+    (hf : b ∈ C.feasible) (hP : ProvisionsComplete C)
     (hh : ∀ p x, ¬ C.free a p x → ∀ s, C.welfare a s p ≤ C.welfare b s p)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id b < C.value T id a) (hR : RightsTest C a ↔ RightsTest C b)
     (hS : SuperiorP C (negS C a) (negS C b)) :
-    ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
+    ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a}) ∧
+      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {a, b}) := by
   have sa : SufferingTest C id {a, b} a := suff_pass_pref hS.1
   have sb : ¬ SufferingTest C id {a, b} b := suff_fail_sup hS (PairModels.not_excused_of_util hu)
-  have fa : WeighedFreedomStrict C compt lift a := PairModels.freedom_pass hl hh hu
+  have fa : FreedomTest C compt a := PairModels.freedom_pass hl hf hP hh hu
   refine ⟨fun hfl => PairModels.od_left ⟨fun P hP hPb => ?_, _, (PairModels.mem_odTests C).2 (Or.inl rfl), sa, sb⟩,
     fun h1 h2 => PairModels.od_conflict ((PairModels.mem_odTests C).2 (Or.inl rfl))
       ((PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl)))) sa sb h1 h2⟩
@@ -650,16 +652,16 @@ theorem curb_protect_util_sup (hl : ∀ p x, ¬ C.free a p x → lift a p x ∈ 
 
 theorem curb_harm_sup (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ RightsTest C b)
     (hS : SuperiorP C (negS C b) (negS C a)) (hnx : ¬ PrefersP C (C.welfare a) (C.welfare b)) :
-    ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt lift t = {b}) ∧
-      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
+    ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt t = {b}) ∧
+      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a, b}) := by
   have hS' : ({a, b} : Set C.Law) = {b, a} := Set.pair_comm a b
   have sb : SufferingTest C id {a, b} b := by rw [hS']; exact suff_pass_pref hS.1
   have sa : ¬ SufferingTest C id {a, b} a := by rw [hS']; exact suff_fail_sup hS hnx
-  have fb := PairModels.freedom_free compt lift hfb
+  have fb := PairModels.freedom_free compt (fun l _ _ => l) hfb
   refine ⟨fun hfl => ?_, fun h1 h2 => PairModels.od_conflict
       ((PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl))))
       ((PairModels.mem_odTests C).2 (Or.inl rfl)) h1 h2 sb sa⟩
-  have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt lift t, P a → P b := by
+  have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt t, P a → P b := by
     intro P hP hPa
     rcases (PairModels.mem_odTests C).1 hP with rfl | rfl | rfl | rfl
     · exact absurd hPa sa
@@ -673,25 +675,25 @@ theorem curb_harm_sup (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ Rig
   rw [hS'] at key ⊢
   exact PairModels.od_left ⟨key, _, (PairModels.mem_odTests C).2 (Or.inl rfl), sb', sa'⟩
 
-theorem curb_protect_excused {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : lift a p x = b)
+theorem curb_protect_excused {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : ExactLift C a p x b)
     (hf : b ∈ C.feasible) (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ RightsTest C b)
     (hS : SuperiorP C (negS C a) (negS C b)) (hex : PrefersP C (C.welfare b) (C.welfare a))
     (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b) :
-    ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt lift t = {b}) ∧
-      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
+    ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt t = {b}) ∧
+      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a, b}) := by
   have sa : SufferingTest C id {a, b} a := suff_pass_pref hS.1
   have sb : SufferingTest C id {a, b} b := by
     intro l' hl' hsup
     rcases hl' with rfl | hl'
     · exact hex
     · rw [Set.mem_singleton_iff.1 hl'] at hsup; exact absurd hsup (not_superiorP_self _)
-  have fa : ¬ WeighedFreedomStrict C compt lift a := PairModels.freedom_fail hx hl hf hu
-  have fb := PairModels.freedom_free compt lift hfb
+  have fa : ¬ FreedomTest C compt a := PairModels.freedom_fail hx hl hf hu
+  have fb := PairModels.freedom_free compt (fun l _ _ => l) hfb
   have hS' : ({a, b} : Set C.Law) = {b, a} := Set.pair_comm a b
   refine ⟨fun hfl => ?_, fun h1 h2 => PairModels.od_conflict
       ((PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl))))
       ((PairModels.mem_odTests C).2 (Or.inr (Or.inl rfl))) h1 h2 fb fa⟩
-  have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt lift t, P a → P b := by
+  have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt t, P a → P b := by
     intro P hP hPa
     rcases (PairModels.mem_odTests C).1 hP with rfl | rfl | rfl | rfl
     · exact sb
@@ -724,20 +726,21 @@ theorem suff_both_of_tie_apg {cap : W.Being → Prop}
     · exact hba
     · rw [Set.mem_singleton_iff.1 hl']; exact APCommonFactor.prefersF_refl _
 
-theorem two_completions (hl : ∀ p x, ¬ C.free a p x → lift a p x ∈ C.feasible → lift a p x = b)
+theorem two_completions (hl : ∀ p x, ¬ C.free a p x → ExactLift C a p x b)
+    (hf : b ∈ C.feasible) (hP : ProvisionsComplete C)
     (hh : ∀ p x, ¬ C.free a p x → ∀ s, C.welfare a s p ≤ C.welfare b s p)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id b < C.value T id a) (hfb : ∀ x y, C.free b x y)
     (hR : RightsTest C a ↔ RightsTest C b) (htb : Floor C t b) :
     (negS C a = negS C b →
-      (Floor C t a → OrderOfDecision C id {a, b} compt lift t = {a, b}) ∧
-      (¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {b})) ∧
+      (Floor C t a → OrderOfDecision C id {a, b} compt t = {a, b}) ∧
+      (¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {b})) ∧
     ((∀ s x, C.suffering a s x ≤ C.suffering b s x) → (∃ s x, C.suffering a s x < C.suffering b s x) →
-      (Floor C t a → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-      (¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {a, b})) := by
+      (Floor C t a → OrderOfDecision C id {a, b} compt t = {a}) ∧
+      (¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {a, b})) := by
   refine ⟨fun hs => ?_, fun hle hlt => ?_⟩
-  · obtain ⟨h1, -, h3⟩ := PairModels.curb_eq_util (compt := compt) (t := t) hl hh hu hfb hR hs
+  · obtain ⟨h1, -, h3⟩ := PairModels.curb_eq_util (compt := compt) (t := t) hl hf hP hh hu hfb hR hs
     exact ⟨fun ha => h1 (iff_of_true ha htb), fun ha => h3 htb ha⟩
-  · obtain ⟨h1, h2⟩ := PairModels.curb_protect_util (compt := compt) (t := t) hl hh hu hR hle hlt
+  · obtain ⟨h1, h2⟩ := PairModels.curb_protect_util (compt := compt) (t := t) hl hf hP hh hu hR hle hlt
     exact ⟨fun ha => h1 (Or.inl ha), fun ha => h2 htb ha⟩
 
 theorem i13_example :

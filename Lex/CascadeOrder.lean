@@ -88,50 +88,50 @@ theorem not_conflict_of_both {S : Set C.Law} {P Q : C.Law → Prop} (h : ∃ l �
 
 def tests (C : Contract W) (I : Institutions C) (t : ℝ) : List (C.Law → Prop) :=
   [VeiledProtects C, WeighedFreedomStrict C I.competent I.lift, CheckedC C I.holder I.toControl,
-    fun l => EqualRightsAmong C (Alike C l) l, Floor C t]
+    fun l => EqualRightsAmong C (AlikeV C) l, Floor C t]
 
 theorem stepFloor_eq_run (I : Institutions C) (t : ℝ) (S : Set C.Law) : stepFloor C I t S = run C S (tests C I t) :=
   rfl
 
 theorem swap12_iff (I : Institutions C) (t : ℝ) (V : Finset W.Being) (S : Set C.Law) :
     six C V (run C S [WeighedFreedomStrict C I.competent I.lift, VeiledProtects C, CheckedC C I.holder I.toControl,
-        fun l => EqualRightsAmong C (Alike C l) l, Floor C t]) = six C V (stepFloor C I t S) ↔
+        fun l => EqualRightsAmong C (AlikeV C) l, Floor C t]) = six C V (stepFloor C I t S) ↔
       ¬ Conflict S (WeighedFreedomStrict C I.competent I.lift) (VeiledProtects C) :=
-  run_six_swap_iff V S [] [CheckedC C I.holder I.toControl, fun l => EqualRightsAmong C (Alike C l) l, Floor C t]
+  run_six_swap_iff V S [] [CheckedC C I.holder I.toControl, fun l => EqualRightsAmong C (AlikeV C) l, Floor C t]
     (WeighedFreedomStrict C I.competent I.lift) (VeiledProtects C)
 
 theorem swap23_iff (I : Institutions C) (t : ℝ) (V : Finset W.Being) (S : Set C.Law) :
     six C V (stepFloor C I t S) = six C V (run C S [VeiledProtects C, CheckedC C I.holder I.toControl,
-        WeighedFreedomStrict C I.competent I.lift, fun l => EqualRightsAmong C (Alike C l) l, Floor C t]) ↔
+        WeighedFreedomStrict C I.competent I.lift, fun l => EqualRightsAmong C (AlikeV C) l, Floor C t]) ↔
       ¬ Conflict (stepSuffering C S) (WeighedFreedomStrict C I.competent I.lift) (CheckedC C I.holder I.toControl) :=
-  run_six_swap_iff V S [VeiledProtects C] [fun l => EqualRightsAmong C (Alike C l) l, Floor C t]
+  run_six_swap_iff V S [VeiledProtects C] [fun l => EqualRightsAmong C (AlikeV C) l, Floor C t]
     (WeighedFreedomStrict C I.competent I.lift) (CheckedC C I.holder I.toControl)
 
 theorem swap34_iff (I : Institutions C) (t : ℝ) (V : Finset W.Being) (S : Set C.Law) :
     six C V (stepFloor C I t S) = six C V (run C S [VeiledProtects C, WeighedFreedomStrict C I.competent I.lift,
-        fun l => EqualRightsAmong C (Alike C l) l, CheckedC C I.holder I.toControl, Floor C t]) ↔
-      ¬ Conflict (stepFreedom C I S) (CheckedC C I.holder I.toControl) (fun l => EqualRightsAmong C (Alike C l) l) :=
+        fun l => EqualRightsAmong C (AlikeV C) l, CheckedC C I.holder I.toControl, Floor C t]) ↔
+      ¬ Conflict (stepFreedom C I S) (CheckedC C I.holder I.toControl) (fun l => EqualRightsAmong C (AlikeV C) l) :=
   run_six_swap_iff V S [VeiledProtects C, WeighedFreedomStrict C I.competent I.lift] [Floor C t]
-    (CheckedC C I.holder I.toControl) (fun l => EqualRightsAmong C (Alike C l) l)
+    (CheckedC C I.holder I.toControl) (fun l => EqualRightsAmong C (AlikeV C) l)
 
 theorem swap45_iff (I : Institutions C) (t : ℝ) (V : Finset W.Being) (S : Set C.Law) :
     six C V (stepFloor C I t S) = six C V (run C S [VeiledProtects C, WeighedFreedomStrict C I.competent I.lift,
-        CheckedC C I.holder I.toControl, Floor C t, fun l => EqualRightsAmong C (Alike C l) l]) ↔
-      ¬ Conflict (stepChecks C I S) (fun l => EqualRightsAmong C (Alike C l) l) (Floor C t) :=
+        CheckedC C I.holder I.toControl, Floor C t, fun l => EqualRightsAmong C (AlikeV C) l]) ↔
+      ¬ Conflict (stepChecks C I S) (fun l => EqualRightsAmong C (AlikeV C) l) (Floor C t) :=
   run_six_swap_iff V S [VeiledProtects C, WeighedFreedomStrict C I.competent I.lift,
-    CheckedC C I.holder I.toControl] [] (fun l => EqualRightsAmong C (Alike C l) l) (Floor C t)
+    CheckedC C I.holder I.toControl] [] (fun l => EqualRightsAmong C (AlikeV C) l) (Floor C t)
 
 theorem swap23_of_checkPremise (I : Institutions C) (P : Checks.CheckPremiseC C I.holder I.toControl) (t : ℝ)
     (V : Finset W.Being) {S : Set C.Law} (hS : S ⊆ J C) :
     six C V (stepFloor C I t S) = six C V (run C S [VeiledProtects C, CheckedC C I.holder I.toControl,
-        WeighedFreedomStrict C I.competent I.lift, fun l => EqualRightsAmong C (Alike C l) l, Floor C t]) :=
+        WeighedFreedomStrict C I.competent I.lift, fun l => EqualRightsAmong C (AlikeV C) l, Floor C t]) :=
   (swap23_iff I t V S).2 ((not_conflict_of_all (fun _ hl => Checks.justified_checkedC
     (hS ((filterOr_subset _ _) hl)) P) _).2)
 
 theorem swap34_of_checkPremise (I : Institutions C) (P : Checks.CheckPremiseC C I.holder I.toControl) (t : ℝ)
     (V : Finset W.Being) {S : Set C.Law} (hS : S ⊆ J C) :
     six C V (stepFloor C I t S) = six C V (run C S [VeiledProtects C, WeighedFreedomStrict C I.competent I.lift,
-        fun l => EqualRightsAmong C (Alike C l) l, CheckedC C I.holder I.toControl, Floor C t]) :=
+        fun l => EqualRightsAmong C (AlikeV C) l, CheckedC C I.holder I.toControl, Floor C t]) :=
   (swap34_iff I t V S).2 ((not_conflict_of_all (fun _ hl => Checks.justified_checkedC
     (hS ((filterOr_subset _ _) ((filterOr_subset _ _) hl))) P) _).1)
 

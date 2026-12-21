@@ -255,6 +255,10 @@ theorem floor_pStar : C₅.Floor 2 pStar := fun s b => by
 noncomputable def instF : Institutions C₅ where
   lift p b x := (instS.lift p.1 b x, p.2)
   isLift := ⟨fun p b x => instS.isLift.1 p.1 b x, fun p b x => instS.isLift.2 p.1 b x⟩
+  exact p b x hx hf := by
+    have h := instS.exact p.1 b x hx hf.1
+    exact ⟨h.frees, h.free_else, h.holds_eq, h.checks_eq, h.needs_eq, h.assigned_eq, h.inForce_eq⟩
+  feasible_of_exact _ _ _ hp _ _ _ _ := hp
   competent _ _ := True
   holder := instS.holder
   holder_actor := instS.holder_actor

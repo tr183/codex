@@ -314,7 +314,7 @@ def CheckedCH (C : Contract W) (cap : W.Being → Prop) (holder : C.Office → W
 
 def stepsAfterH (C : Contract W) (cap : W.Being → Prop) (I : Institutions C) (t : ℝ) (S1 : Set C.Law) : Set C.Law :=
   filterOr C (filterOr C (filterOr C (filterOr C S1 (WeighedFreedomStrictH C cap I.competent I.lift))
-    (CheckedCH C cap I.holder I.toControl)) (fun l => EqualRightsAmong C (Alike C l) l)) (Floor C t)
+    (CheckedCH C cap I.holder I.toControl)) (fun l => EqualRightsAmong C (AlikeV C) l)) (Floor C t)
 
 def CascadeV (C : Contract W) (cap : W.Being → Prop) (I : Institutions C) (t : ℝ) : Set C.Law :=
   stepsAfterH C cap I t (filterOr C {l | JustifiedH C cap l} (VeiledProtectsH C cap))
@@ -391,7 +391,7 @@ theorem checkedCH_iff (hP : ∑ s ∈ C.states, C.prob s = 1) (B : Bridge C cap)
 
 def stepsAfterP (C : Contract W) (I : Institutions C) (t : ℝ) (S1 : Set C.Law) : Set C.Law :=
   filterOr C (filterOr C (filterOr C (filterOr C S1 (WeighedFreedomStrict C I.competent I.lift))
-    (CheckedC C I.holder I.toControl)) (fun l => EqualRightsAmong C (Alike C l) l)) (Floor C t)
+    (CheckedC C I.holder I.toControl)) (fun l => EqualRightsAmong C (AlikeV C) l)) (Floor C t)
 
 theorem stepFloor_eq (I : Institutions C) (t : ℝ) (S : Set C.Law) :
     stepFloor C I t S = stepsAfterP C I t (filterOr C S (Contract.VeiledProtects C)) := rfl

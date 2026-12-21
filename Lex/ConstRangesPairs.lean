@@ -12,14 +12,13 @@ variable {W : World} {C : Contract W}
 section Range
 
 variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {compt : C.State → W.Being → Prop}
-  {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ}
+  {t : ℝ}
 
 theorem menu_at_sustainable {S : Set C.Law} (ht : Sustainable.SustainableOn C S t)
     (hs : ∀ a ∈ S, ∀ b ∈ S, negS C a = negS C b) (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
-    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r)
-    (hp : ∀ a ∈ S, ∀ b ∈ S, ∀ s dm x, C.power a s dm (.inl x) = C.power b s dm (.inl x)) :
-    OrderOfDecision C A S compt lift t = {l | l ∈ S ∧ Floor C t l} := by
-  rw [MenuModels.menu_floor_only_of hs hfree hh hp]
+    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    OrderOfDecision C A S compt t = {l | l ∈ S ∧ Floor C t l} := by
+  rw [MenuModels.menu_floor_only_of hs hfree hh]
   obtain ⟨l₀, hl₀, hf₀⟩ := ht.1
   ext l
   simp only [step, Set.mem_ofPred_eq]
@@ -32,10 +31,9 @@ theorem menu_at_sustainable {S : Set C.Law} (ht : Sustainable.SustainableOn C S 
 
 theorem menu_all_iff {S : Set C.Law} (ht : Sustainable.SustainableOn C S t)
     (hs : ∀ a ∈ S, ∀ b ∈ S, negS C a = negS C b) (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
-    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r)
-    (hp : ∀ a ∈ S, ∀ b ∈ S, ∀ s dm x, C.power a s dm (.inl x) = C.power b s dm (.inl x)) :
-    OrderOfDecision C A S compt lift t = S ↔ ∀ l ∈ S, Floor C t l := by
-  rw [menu_at_sustainable ht hs hfree hh hp]
+    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    OrderOfDecision C A S compt t = S ↔ ∀ l ∈ S, Floor C t l := by
+  rw [menu_at_sustainable ht hs hfree hh]
   constructor
   · intro h l hl
     have : l ∈ {l | l ∈ S ∧ Floor C t l} := by rw [h]; exact hl
@@ -47,11 +45,9 @@ theorem menu_all_iff {S : Set C.Law} (ht : Sustainable.SustainableOn C S t)
 theorem range_at_sustainable (hfin : C.feasible.Finite) (ht : Sustainable.SustainableLevel C t)
     (hs : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, negS C a = negS C b)
     (hfree : ∀ l ∈ {k | C.Justified k}, ∀ x y, C.free l x y)
-    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r)
-    (hp : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ s dm x,
-      C.power a s dm (.inl x) = C.power b s dm (.inl x)) :
-    OrderOfDecision C A {k | C.Justified k} compt lift t = {l | C.Justified l ∧ Floor C t l} := by
-  rw [MenuModels.menu_floor_only_of hs hfree hh hp]
+    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    OrderOfDecision C A {k | C.Justified k} compt t = {l | C.Justified l ∧ Floor C t l} := by
+  rw [MenuModels.menu_floor_only_of hs hfree hh]
   obtain ⟨l₀, hj₀, hf₀⟩ := Sustainable.exists_justified_floor hfin ht.1
   ext l
   simp only [step, Set.mem_ofPred_eq]
@@ -66,22 +62,18 @@ theorem range_kept_highest (hfin : C.feasible.Finite) (ht : Sustainable.Sustaina
     (hs : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, negS C a = negS C b)
     (hfree : ∀ l ∈ {k | C.Justified k}, ∀ x y, C.free l x y)
     (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r)
-    (hp : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ s dm x,
-      C.power a s dm (.inl x) = C.power b s dm (.inl x))
-    {l : C.Law} (hl : l ∈ OrderOfDecision C A {k | C.Justified k} compt lift t) :
+    {l : C.Law} (hl : l ∈ OrderOfDecision C A {k | C.Justified k} compt t) :
     ∀ l' ∈ C.feasible, ∀ t', Floor C t' l' → Floor C t' l := by
-  rw [range_at_sustainable hfin ht hs hfree hh hp] at hl
+  rw [range_at_sustainable hfin ht hs hfree hh] at hl
   exact ht.highest hl.2
 
 theorem range_all_iff (hfin : C.feasible.Finite) (ht : Sustainable.SustainableLevel C t)
     (hs : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, negS C a = negS C b)
     (hfree : ∀ l ∈ {k | C.Justified k}, ∀ x y, C.free l x y)
-    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r)
-    (hp : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ s dm x,
-      C.power a s dm (.inl x) = C.power b s dm (.inl x)) :
-    OrderOfDecision C A {k | C.Justified k} compt lift t = {k | C.Justified k} ↔
+    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    OrderOfDecision C A {k | C.Justified k} compt t = {k | C.Justified k} ↔
       ∀ l, C.Justified l → Floor C t l := by
-  rw [range_at_sustainable hfin ht hs hfree hh hp]
+  rw [range_at_sustainable hfin ht hs hfree hh]
   constructor
   · intro h l hl
     have : l ∈ {l | C.Justified l ∧ Floor C t l} := by rw [h]; exact hl
@@ -94,11 +86,9 @@ theorem range_drops_lower (hfin : C.feasible.Finite) (ht : Sustainable.Sustainab
     (hs : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, negS C a = negS C b)
     (hfree : ∀ l ∈ {k | C.Justified k}, ∀ x y, C.free l x y)
     (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r)
-    (hp : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ s dm x,
-      C.power a s dm (.inl x) = C.power b s dm (.inl x))
     {l : C.Law} {s : C.State} {x : W.Being} (hlow : C.welfare l s x < t) :
-    l ∉ OrderOfDecision C A {k | C.Justified k} compt lift t := by
-  rw [range_at_sustainable hfin ht hs hfree hh hp]
+    l ∉ OrderOfDecision C A {k | C.Justified k} compt t := by
+  rw [range_at_sustainable hfin ht hs hfree hh]
   exact fun h => absurd (h.2 s x) (not_le.2 hlow)
 
 theorem range_money_above {g d : C.Law → C.State → W.Being → ℝ} {σ : ℝ → ℝ} {θ : ℝ}
@@ -107,19 +97,17 @@ theorem range_money_above {g d : C.Law → C.State → W.Being → ℝ} {σ : �
     (hg : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ s x,
       g a s x = g b s x ∨ (θ ≤ g a s x ∧ θ ≤ g b s x))
     (hfree : ∀ l ∈ {k | C.Justified k}, ∀ x y, C.free l x y)
-    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r)
-    (hp : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ s dm x,
-      C.power a s dm (.inl x) = C.power b s dm (.inl x)) :
-    OrderOfDecision C A {k | C.Justified k} compt lift t = {l | C.Justified l ∧ Floor C t l} :=
+    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    OrderOfDecision C A {k | C.Justified k} compt t = {l | C.Justified l ∧ Floor C t l} :=
   range_at_sustainable hfin ht (fun a ha b hb => PairModels.dep_negS_eq hD (hd a ha b hb) (hg a ha b hb))
-    hfree hh hp
+    hfree hh
 
 end Range
 
 section Pair
 
 variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {compt : C.State → W.Being → Prop}
-  {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ}
+  {t : ℝ}
 
 theorem superiorP_irrefl (w : C.State → W.Being → ℝ) : ¬ SuperiorP C w w := by
   rintro ⟨-, φ, -, h⟩
@@ -155,17 +143,16 @@ theorem suff_pair_neither {a b : C.Law} (hab : ¬ SuperiorP C (A (negS C a)) (A 
   rwa [Set.pair_comm] at this
 
 theorem curb_pair_kept {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x)
-    (hl : lift a p x = b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
+    (hl : ExactLift C a p x b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b)
-    (hh : ∀ x r, C.holds a x r ↔ C.holds b x r)
-    (hp : ∀ s dm x, C.power a s dm (.inl x) = C.power b s dm (.inl x)) :
-    OrderOfDecision C A {a, b} compt lift t =
+    (hh : ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    OrderOfDecision C A {a, b} compt t =
       {l | l = b ∨ (l = a ∧ ((SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b) ∨
         (Floor C t a ∧ ¬ Floor C t b)))} := by
-  have fa : ¬ WeighedFreedomStrict C compt lift a := PairModels.freedom_fail hx hl hfb hu
-  have fb : WeighedFreedomStrict C compt lift b := PairModels.freedom_free compt lift hfree
-  have hr : RightsTest C a ↔ RightsTest C b := PairModels.rights_iff_of_same hh hp
-  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (WeighedFreedomStrict C compt lift) (RightsTest C)
+  have fa : ¬ FreedomTest C compt a := PairModels.freedom_fail hx hl hfb hu
+  have fb : FreedomTest C compt b := freedomTest_of_free C hfree
+  have hr : RightsTest C a ↔ RightsTest C b := PairModels.rights_iff_of_same hh
+  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTest C)
     (Floor C t) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   ext l
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, MenuModels.Outdoes]
@@ -194,14 +181,13 @@ theorem curb_pair_kept {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W.Libert
         · exact h2 (hfl h1)
 
 theorem curb_pair_sustainable {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x)
-    (hl : lift a p x = b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
+    (hl : ExactLift C a p x b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b)
     (hh : ∀ x r, C.holds a x r ↔ C.holds b x r)
-    (hp : ∀ s dm x, C.power a s dm (.inl x) = C.power b s dm (.inl x))
     {ma mb : ℝ} (hfa : ∀ t, Floor C t a ↔ t ≤ ma) (hfb' : ∀ t, Floor C t b ↔ t ≤ mb) :
-    a ∈ OrderOfDecision C A {a, b} compt lift (max ma mb) ↔
+    a ∈ OrderOfDecision C A {a, b} compt (max ma mb) ↔
       ((SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b) ∨ mb < ma) := by
-  rw [curb_pair_kept hne hx hl hfb hfree hu hh hp]
+  rw [curb_pair_kept hne hx hl hfb hfree hu hh]
   simp only [Set.mem_ofPred_eq, hfa, hfb']
   constructor
   · rintro (h | ⟨-, h | ⟨-, h2⟩⟩)
@@ -213,14 +199,13 @@ theorem curb_pair_sustainable {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W
     · exact Or.inr ⟨trivial, Or.inr ⟨max_le le_rfl h.le,
         fun h' => absurd (le_trans (le_max_left _ _) h') (not_le.2 h)⟩⟩
 
-theorem free_pair_kept {a b : C.Law} (fa : WeighedFreedomStrict C compt lift a)
-    (fb : WeighedFreedomStrict C compt lift b) (hh : ∀ x r, C.holds a x r ↔ C.holds b x r)
-    (hp : ∀ s dm x, C.power a s dm (.inl x) = C.power b s dm (.inl x)) :
-    a ∈ OrderOfDecision C A {a, b} compt lift t ↔
+theorem free_pair_kept {a b : C.Law} (fa : FreedomTest C compt a)
+    (fb : FreedomTest C compt b) (hh : ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    a ∈ OrderOfDecision C A {a, b} compt t ↔
       ¬ ((SufferingTest C A {a, b} a → SufferingTest C A {a, b} b) ∧ (Floor C t a → Floor C t b) ∧
         ((SufferingTest C A {a, b} b ∧ ¬ SufferingTest C A {a, b} a) ∨ (Floor C t b ∧ ¬ Floor C t a))) := by
-  have hr : RightsTest C a ↔ RightsTest C b := PairModels.rights_iff_of_same hh hp
-  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (WeighedFreedomStrict C compt lift) (RightsTest C)
+  have hr : RightsTest C a ↔ RightsTest C b := PairModels.rights_iff_of_same hh
+  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTest C)
     (Floor C t) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, MenuModels.Outdoes, true_or, true_and]
   constructor
@@ -305,18 +290,15 @@ end Draws
 section Division
 
 variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {compt : C.State → W.Being → Prop}
-  {lift : C.Law → W.Being → W.Liberty → C.Law}
 
 theorem division_equal_alone [Nonempty C.State] {L : ℝ → C.Law} {a d : W.Being} {u e : ℝ}
     (h : CopiesPair.Division C L a d u u e) (he : 0 < e)
     (hrest : ∀ x, e / 2 ≤ x → x ≤ e → ∀ s b, b ≠ a → b ≠ d → u + e / 2 ≤ C.welfare (L x) s b)
     (hs : ∀ l ∈ L '' Set.Icc (e / 2) e, ∀ l' ∈ L '' Set.Icc (e / 2) e, negS C l = negS C l')
     (hfree : ∀ l ∈ L '' Set.Icc (e / 2) e, ∀ x y, C.free l x y)
-    (hh : ∀ l ∈ L '' Set.Icc (e / 2) e, ∀ l' ∈ L '' Set.Icc (e / 2) e, ∀ x r, C.holds l x r ↔ C.holds l' x r)
-    (hp : ∀ l ∈ L '' Set.Icc (e / 2) e, ∀ l' ∈ L '' Set.Icc (e / 2) e, ∀ s dm x,
-      C.power l s dm (.inl x) = C.power l' s dm (.inl x)) :
+    (hh : ∀ l ∈ L '' Set.Icc (e / 2) e, ∀ l' ∈ L '' Set.Icc (e / 2) e, ∀ x r, C.holds l x r ↔ C.holds l' x r) :
     Sustainable.SustainableOn C (L '' Set.Icc (e / 2) e) (u + e / 2) ∧
-      OrderOfDecision C A (L '' Set.Icc (e / 2) e) compt lift (u + e / 2) = {L (e / 2)} := by
+      OrderOfDecision C A (L '' Set.Icc (e / 2) e) compt (u + e / 2) = {L (e / 2)} := by
   obtain ⟨s₀⟩ := (inferInstance : Nonempty C.State)
   have floor_iff : ∀ x, e / 2 ≤ x → x ≤ e → (Floor C (u + e / 2) (L x) ↔ x = e / 2) := by
     intro x h1 h2
@@ -338,7 +320,7 @@ theorem division_equal_alone [Nonempty C.State] {L : ℝ → C.Law} {a d : W.Bei
     rw [h.d_gets x (by linarith) h2 s₀] at this
     linarith
   refine ⟨hS, ?_⟩
-  rw [menu_at_sustainable hS hs hfree hh hp]
+  rw [menu_at_sustainable hS hs hfree hh]
   ext l
   simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor

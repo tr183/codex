@@ -390,6 +390,12 @@ theorem le_liberty (l : LawS) (s : Fin 3) (c : ℕ × Fin 3) :
     subst h
     exact le_rfl
 
+theorem linS_zero_false {b c : ℕ × Fin 3} (hc : linS c = (0, false)) (hb : linS b = (0, false)) : c = b := by
+  obtain ⟨n, i⟩ := b
+  obtain ⟨m, j⟩ := c
+  simp only [linS, Prod.mk.injEq, decide_eq_false_iff_not, not_not] at hb hc
+  rw [hb.1, hb.2, hc.1, hc.2]
+
 def ownerS : socWorld.Being ⊕ socWorld.Entity → socWorld.Being
   | .inl b => if b = (3, 0) then (0, 0) else b
   | .inr _ => (0, 0)
@@ -397,6 +403,14 @@ def ownerS : socWorld.Being ⊕ socWorld.Entity → socWorld.Being
 noncomputable def instS : Institutions C₁ where
   lift l _ _ := {l with liberty := true}
   isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
+  exact l b x hx _ := by
+    have hb : linS b = (0, false) := by by_contra h; exact hx (Or.inr h)
+    exact { frees := Or.inl rfl
+            free_else := fun c _ hc => iff_of_true (Or.inl rfl)
+              (Or.inr fun e => hc ⟨linS_zero_false e hb, Subsingleton.elim _ _⟩)
+            holds_eq := fun _ _ => Iff.rfl, checks_eq := fun _ _ => Iff.rfl, needs_eq := fun _ => rfl
+            assigned_eq := fun _ => rfl, inForce_eq := fun _ => Iff.rfl }
+  feasible_of_exact _ _ _ hl _ _ _ _ := hl
   competent _ _ := True
   holder o := (o.val, 0)
   holder_actor _ := rfl

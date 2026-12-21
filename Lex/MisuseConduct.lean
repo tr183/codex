@@ -199,7 +199,7 @@ theorem dying_model_misuse (t : ℝ) :
     · exact fun hs => (Contract.vSuperior_irrefl _ hs).elim
   have hout : false ∉ Contract.Cascade CDm IDm t :=
     prohibition_out_of_cascade ZDm IDm t hV hP (by norm_num) hQ hQm (b := (0, 0)) (x := ()) (by simp) rfl
-      (Set.mem_univ _) ⟨true, Contract.mem_cascadeSuffering hboth.2 (Or.inl hprot), fun _ _ h => absurd rfl h⟩
+      (Set.mem_univ _) ⟨true, Contract.mem_cascadeSuffering hboth.2 (Or.inl hprot), fun _ _ h => absurd (Or.inl rfl) h⟩
   refine ⟨fun hR => ?_, continues_endless 0 (by norm_num) aftDm,
     verification_util_better ZDm hV hP (by norm_num) hQ hQm,
     prohibition_not_superior ZDm hV hP (by norm_num) hQ hQm,

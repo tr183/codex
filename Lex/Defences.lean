@@ -604,7 +604,7 @@ theorem rules_override_veil :
       lB ∉ Contract.PaternalismRules C I.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) ∧
       ∀ t, Contract.Order C I t (fun _ _ _ => False) (fun _ _ _ => False) = {lR} := by
   let C := mk3 (kd := kd) (hna := hna) Unit Bool Unit wK1 (fun _ _ _ => ()) frK
-  let L : Liberties C := Worlds.mk3LibT (fun _ => Or.inl rfl) (fun _ _ => True)
+  let L : Liberties C := Worlds.mk3LibT (fun _ => Or.inl rfl) (Worlds.curtailsOne 0) (fun _ _ => True)
   let I : Institutions C := Worlds.mk3Inst L
   have hx : ¬ C.free false 0 () := by
     show ¬ frK false 0
@@ -680,7 +680,7 @@ theorem no_soft_measures :
       BadMinority C ∧ ¬ C.free lB b x ∧ ¬ Lineages.ProtectsNoOne C L.competent lB (L.lift lB b x) b ∧
       lB ∈ Contract.PaternalismRules C L (fun _ _ _ => False) (fun _ _ _ => False) := by
   let C := mk3 (kd := kd) (hna := hna) Bool Bool Unit wK3 (fun _ _ _ => ()) frK
-  let L : Liberties C := Worlds.mk3LibT (fun _ => Or.inl rfl) comptK3
+  let L : Liberties C := Worlds.mk3LibT (fun _ => Or.inl rfl) (Worlds.curtailsOne 0) comptK3
   have hx : ¬ C.free false 0 () := by
     show ¬ frK false 0
     simp [frK]

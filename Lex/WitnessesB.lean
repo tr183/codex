@@ -171,7 +171,7 @@ theorem pass_D : ∃ l' ∈ Contract.cascadeSuffering CD, Contract.WeighedFreedo
     · exact Contract.not_vSuperior_of_id (fun _ _ => by simp only []; ring)
         (verification_util_better ZD hV hP (by norm_num) (Q := 1 / 2) (fun _ => le_rfl) (by norm_num))
     · exact Contract.vSuperior_irrefl _
-  exact ⟨true, Contract.mem_cascadeSuffering hboth.2 (Or.inl hprot), fun _ _ h => absurd rfl h⟩
+  exact ⟨true, Contract.mem_cascadeSuffering hboth.2 (Or.inl hprot), fun _ _ h => absurd (Or.inl rfl) h⟩
 
 theorem longrun_prohibition_out_of_cascade_nonvacuous :
     Leaky ZD true 1 0 ∧ Sure CD false (1 / 4) ∧ (0 : ℝ) ≤ 1 ∧ (∀ n, ZD.q n ≤ 1 / 2) ∧
@@ -336,16 +336,17 @@ theorem order_of_decision_rules_nonvacuous : Model.contract.feasible.Finite ∧ 
   ⟨Set.finite_univ, ⟨true, Set.mem_univ _⟩⟩
 
 theorem order_rule_dominated_nonvacuous :
-    ∀ l ∈ Model.contract.ruleBase [], l ∉ ({true} : Set Bool) →
-      ∃ l' ∈ Model.contract.ruleBase [], l' ∈ ({true} : Set Bool) ∧ Model.contract.Superior l' l := by
+    ∀ l ∈ Model.contract.ruleBase [], l ∉ ({some true} : Set (Option Bool)) →
+      ∃ l' ∈ Model.contract.ruleBase [], l' ∈ ({some true} : Set (Option Bool)) ∧ Model.contract.Superior l' l := by
   intro l _ hl
-  have : l = false := by cases l <;> simp_all
-  subst this
-  exact ⟨true, Set.mem_univ _, rfl, Contract.superior_of_paretoBetter Model.true_paretoBetter_false⟩
+  rcases l with _ | _ | _
+  · exact ⟨some true, Set.mem_univ _, rfl, Contract.superior_of_paretoBetter Model.true_paretoBetter_none⟩
+  · exact ⟨some true, Set.mem_univ _, rfl, Contract.superior_of_paretoBetter Model.true_paretoBetter_false⟩
+  · exact absurd (Set.mem_singleton _) hl
 
 theorem void_whatever_majority_nonvacuous :
-    true ∈ Joint.contract.feasible ∧ (∀ R ∈ [({true} : Set Bool)], true ∈ R) ∧
-      Joint.contract.ParetoBetter true false :=
+    Joint.gd ∈ Joint.contract.feasible ∧ (∀ R ∈ [({Joint.gd} : Set Joint.LawJ)], Joint.gd ∈ R) ∧
+      Joint.contract.ParetoBetter Joint.gd Joint.bd :=
   ⟨Set.mem_univ _, by simp, Joint.true_paretoBetter_false⟩
 
 theorem model_orderL_nonvacuous : ¬ (fun _ : Bool => False) true ∧ ¬ (fun _ : Bool => False) true :=
@@ -442,6 +443,14 @@ noncomputable abbrev CCur : Contract (Worlds.pers 2 (fun _ => .human) (fun _ => 
 noncomputable def ICur : Institutions CCur where
   lift _ _ _ := true
   isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
+  exact l b x hx _ := by
+    have hb : b = 0 := by by_contra h; exact hx (Or.inr h)
+    subst hb
+    exact { frees := Or.inl rfl
+            free_else := fun c _ hc => iff_of_true (Or.inl rfl) (Or.inr fun e => hc ⟨e, Subsingleton.elim _ _⟩)
+            holds_eq := fun _ _ => Iff.rfl, checks_eq := fun _ _ => Iff.rfl, needs_eq := fun _ => rfl
+            assigned_eq := fun _ => rfl, inForce_eq := fun _ => Iff.rfl }
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   competent _ _ := True
   holder _ := 0
   holder_actor _ := trivial

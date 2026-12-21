@@ -134,7 +134,7 @@ structure StepsOk (C : Contract W) (I : Institutions C) (t : ℝ) (S : Set C.Law
   suffering : StepOk S (VeiledProtects C) l
   freedom : StepOk S (WeighedFreedomStrict C I.competent I.lift) l
   checks : StepOk S (CheckedC C I.holder I.toControl) l
-  rights : StepOk S (fun l => EqualRightsAmong C (Alike C l) l) l
+  rights : StepOk S (fun l => EqualRightsAmong C (AlikeV C) l) l
   floor : StepOk S (Floor C t) l
 
 theorem mem_filterOr_of_ok {S S' : Set C.Law} (hS' : S' ⊆ S) {P : C.Law → Prop} {l : C.Law} (hl : l ∈ S')
@@ -170,11 +170,11 @@ theorem stepFloor_eq_of_const {I : Institutions C} {t : ℝ} {S : Set C.Law}
     (h0 : ∀ l ∈ S, ∀ l' ∈ S, VeiledProtects C l → VeiledProtects C l')
     (h1 : ∀ l ∈ S, ∀ l' ∈ S, WeighedFreedomStrict C I.competent I.lift l → WeighedFreedomStrict C I.competent I.lift l')
     (h2 : ∀ l ∈ S, ∀ l' ∈ S, CheckedC C I.holder I.toControl l → CheckedC C I.holder I.toControl l')
-    (h3 : ∀ l ∈ S, ∀ l' ∈ S, EqualRightsAmong C (Alike C l) l → EqualRightsAmong C (Alike C l') l')
+    (h3 : ∀ l ∈ S, ∀ l' ∈ S, EqualRightsAmong C (AlikeV C) l → EqualRightsAmong C (AlikeV C) l')
     (h4 : ∀ l ∈ S, ∀ l' ∈ S, Floor C t l → Floor C t l') : stepFloor C I t S = S := by
   unfold stepFloor stepRights stepChecks stepFreedom stepSuffering
   rw [ChecksOrder.filterOr_eq_of_const h0, ChecksOrder.filterOr_eq_of_const h1, ChecksOrder.filterOr_eq_of_const h2,
-    ChecksOrder.filterOr_eq_of_const (P := fun l => EqualRightsAmong C (Alike C l) l) h3,
+    ChecksOrder.filterOr_eq_of_const (P := fun l => EqualRightsAmong C (AlikeV C) l) h3,
     ChecksOrder.filterOr_eq_of_const h4]
 
 theorem cascade_eq_of_const {I : Institutions C} {t : ℝ}
@@ -184,7 +184,7 @@ theorem cascade_eq_of_const {I : Institutions C} {t : ℝ}
     (h2 : ∀ l l', C.Justified l → C.Justified l' →
       CheckedC C I.holder I.toControl l → CheckedC C I.holder I.toControl l')
     (h3 : ∀ l l', C.Justified l → C.Justified l' →
-      EqualRightsAmong C (Alike C l) l → EqualRightsAmong C (Alike C l') l')
+      EqualRightsAmong C (AlikeV C) l → EqualRightsAmong C (AlikeV C) l')
     (h4 : ∀ l l', C.Justified l → C.Justified l' → Floor C t l → Floor C t l') :
     Cascade C I t = {l | C.Justified l} :=
   stepFloor_eq_of_const (fun l hl l' hl' => h0 l l' hl hl') (fun l hl l' hl' => h1 l l' hl hl')

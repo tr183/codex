@@ -388,7 +388,7 @@ theorem stepChecks_relabel (hS : ∀ l, ρ.act l ∈ S ↔ l ∈ S) (l : C.Law) 
 
 theorem stepRights_relabelI (hS : ∀ l, ρ.act l ∈ S ↔ l ∈ S) (l : C.Law) :
     ρ.act l ∈ stepRights C I S ↔ l ∈ stepRights C I S :=
-  FoundationAxioms2.stepRights_relabel ρ.toRelabel I S (stepChecks_relabel ρ hS) l
+  FoundationAxioms2.stepRights_relabel ρ.toRelabel ρ.feasible_act I S (stepChecks_relabel ρ hS) l
 
 theorem stepFloor_relabel (t : ℝ) (hS : ∀ l, ρ.act l ∈ S ↔ l ∈ S) (l : C.Law) :
     ρ.act l ∈ stepFloor C I t S ↔ l ∈ stepFloor C I t S :=

@@ -120,7 +120,7 @@ noncomputable abbrev cB (P : Finset (Fin 3)) (k : Fin 3) : Contract (pers 3 kd h
   mk3 (kd := kd) (hna := hna) Unit Bool Unit (wB P) (fun _ _ _ => ()) (frB k)
 
 noncomputable abbrev instB (P : Finset (Fin 3)) (k : Fin 3) : Institutions (cB (kd := kd) (hna := hna) P k) :=
-  mk3Inst (mk3LibT (fr := frB k) (fun _ => Or.inl rfl) (fun _ _ => True))
+  mk3Inst (mk3LibT (fr := frB k) (fun _ => Or.inl rfl) (curtailsOne k) (fun _ _ => True))
 
 theorem sum_yB : ∑ s : Fin 3 × Unit, yB s = 3 := by
   simp [Fintype.sum_prod_type, Fin.sum_univ_three, yB]
@@ -480,6 +480,17 @@ noncomputable def instE : Institutions cE where
       · simp only [hl, ite_false]
         exact h
   competent _ _ := True
+  exact l b x hx _ := by
+    have hl : l = .school := by by_contra h; exact hx (Or.inl h)
+    have hb : b = 0 := by by_contra h; exact hx (Or.inr h)
+    subst hl hb
+    refine ⟨?_, fun c y hc => ?_, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ => rfl, fun _ => rfl,
+      fun _ => Iff.rfl⟩
+    · show frE (if LS.school = .school then .exam else .school) 0 x
+      simp [frE]
+    · have hc0 : c ≠ 0 := fun e => hc ⟨e, Subsingleton.elim _ _⟩
+      exact iff_of_true (Or.inr hc0) (Or.inr hc0)
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   holder _ := 0
   holder_actor _ := by decide
   move l _ _ := l
@@ -586,7 +597,7 @@ def frMg (l : Bool) (b : Fin 3) : Prop := l = true ∨ b ≠ 1
 noncomputable abbrev cM : Contract (pers 3 kd hna) := mk3 (kd := kd) (hna := hna) Unit Bool Unit wMg (fun _ _ _ => ()) frMg
 
 noncomputable abbrev instM : Institutions (cM (kd := kd) (hna := hna)) :=
-  mk3Inst (mk3LibT (fr := frMg) (fun _ => Or.inl rfl) (fun _ _ => True))
+  mk3Inst (mk3LibT (fr := frMg) (fun _ => Or.inl rfl) (curtailsOne 1) (fun _ _ => True))
 
 theorem surplusM (l : Bool) :
     Contract.Surplus (cM (kd := kd) (hna := hna)) univ (fun _ => 0) l (if l then 5 else 4) := by
@@ -647,7 +658,7 @@ def frW (l : Bool) (b : Fin 3) : Prop := l = true ∨ b ≠ 0
 noncomputable abbrev cW : Contract (pers 3 kd hna) := mk3 (kd := kd) (hna := hna) Unit Bool Unit wW (fun _ _ _ => ()) frW
 
 noncomputable abbrev instW : Institutions (cW (kd := kd) (hna := hna)) :=
-  mk3Inst (mk3LibT (fr := frW) (fun _ => Or.inl rfl) (fun _ _ => True))
+  mk3Inst (mk3LibT (fr := frW) (fun _ => Or.inl rfl) (curtailsOne 0) (fun _ _ => True))
 
 theorem surplusW (l : Bool) :
     Contract.Surplus (cW (kd := kd) (hna := hna)) univ (fun _ => 0) l (if l then 6 else 15 / 2) := by

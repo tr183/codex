@@ -44,9 +44,9 @@ theorem sum_deter {f : ℝ} (hf : d ≤ f) (φ : ℝ → ℝ) :
   simp
   ring
 
-theorem freedom_all (compt : Fin 3 × Bool → Fin 3 → Prop) (lift : ℝ → Fin 3 → Unit → ℝ) (f : ℝ) :
-    WeighedFreedomStrict (cL (kd := kd) (hna := hna) u h d l) compt lift f :=
-  Contract.weighedFreedomStrict_of_free (C := cL (kd := kd) (hna := hna) u h d l) (l := f) fun _ _ => trivial
+theorem freedom_all (compt : Fin 3 × Bool → Fin 3 → Prop) (f : ℝ) :
+    FreedomTest (cL (kd := kd) (hna := hna) u h d l) compt f :=
+  Contract.freedomTest_of_free (cL (kd := kd) (hna := hna) u h d l) (l := f) fun _ _ => trivial
 
 theorem rights_all (f : ℝ) : RightsTest (cL (kd := kd) (hna := hna) u h d l) f :=
   PairModels.rights_all (C := cL (kd := kd) (hna := hna) u h d l) (l := f) fun _ _ => trivial
@@ -54,21 +54,21 @@ theorem rights_all (f : ℝ) : RightsTest (cL (kd := kd) (hna := hna) u h d l) f
 variable {W : World} {C : Contract W}
 
 theorem not_dom_of_all {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law}
-    {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ} {a : C.Law}
-    (ha : ∀ P ∈ odTests C A S compt lift t, P a) (b : C.Law) : ¬ Dom (odTests C A S compt lift t) a b :=
+    {compt : C.State → W.Being → Prop} {t : ℝ} {a : C.Law}
+    (ha : ∀ P ∈ odTests C A S compt t, P a) (b : C.Law) : ¬ Dom (odTests C A S compt t) a b :=
   fun ⟨_, P, hP, _, hn⟩ => hn (ha P hP)
 
 theorem dom_of_all {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law}
-    {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ} {a b : C.Law}
-    (hb : ∀ P ∈ odTests C A S compt lift t, P b) {P : C.Law → Prop} (hP : P ∈ odTests C A S compt lift t)
-    (ha : ¬ P a) : Dom (odTests C A S compt lift t) a b :=
+    {compt : C.State → W.Being → Prop} {t : ℝ} {a b : C.Law}
+    (hb : ∀ P ∈ odTests C A S compt t, P b) {P : C.Law → Prop} (hP : P ∈ odTests C A S compt t)
+    (ha : ¬ P a) : Dom (odTests C A S compt t) a b :=
   ⟨fun Q hQ _ => hb Q hQ, P, hP, hb P hP, ha⟩
 
 theorem dom_iff_suff {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law}
-    {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ}
-    (hfr : ∀ l, WeighedFreedomStrict C compt lift l) (hr : ∀ l, RightsTest C l)
+    {compt : C.State → W.Being → Prop} {t : ℝ}
+    (hfr : ∀ l, FreedomTest C compt l) (hr : ∀ l, RightsTest C l)
     (hfl : ∀ a ∈ S, ∀ b ∈ S, (Floor C t a ↔ Floor C t b)) {a b : C.Law} (ha : a ∈ S) (hb : b ∈ S) :
-    Dom (odTests C A S compt lift t) a b ↔ (SufferingTest C A S b ∧ ¬ SufferingTest C A S a) := by
+    Dom (odTests C A S compt t) a b ↔ (SufferingTest C A S b ∧ ¬ SufferingTest C A S a) := by
   constructor
   · rintro ⟨h1, P, hP, hPb, hPa⟩
     rcases (PairModels.mem_odTests C).1 hP with rfl | rfl | rfl | rfl
@@ -85,12 +85,12 @@ theorem dom_iff_suff {A : (C.State → W.Being → ℝ) → C.State → W.Being 
     · exact (hfl a ha b hb).1 hPa
 
 theorem od_of_suff {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law}
-    {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ}
-    (hfr : ∀ l, WeighedFreedomStrict C compt lift l) (hr : ∀ l, RightsTest C l)
+    {compt : C.State → W.Being → Prop} {t : ℝ}
+    (hfr : ∀ l, FreedomTest C compt l) (hr : ∀ l, RightsTest C l)
     (hfl : ∀ a ∈ S, ∀ b ∈ S, (Floor C t a ↔ Floor C t b)) (a : C.Law) :
-    a ∈ OrderOfDecision C A S compt lift t ↔
+    a ∈ OrderOfDecision C A S compt t ↔
       a ∈ S ∧ (SufferingTest C A S a ∨ ∀ b ∈ S, ¬ SufferingTest C A S b) := by
-  rw [Contract.mem_orderOfDecision_iff]
+  show _ ∈ S ∧ (∀ b ∈ S, ¬ Dom _ _ b) ↔ _
   constructor
   · rintro ⟨ha, hnd⟩
     refine ⟨ha, ?_⟩
@@ -164,21 +164,20 @@ theorem sustainable_deter (hh : 0 < h) (hex : ∃ f ∈ S, d ≤ f) :
   · rw [wL_deter (not_lt.1 hf)] at this; exact this
 
 theorem od_deter (hh : 0 < h) (hex : ∃ f ∈ S, d ≤ f) (compt : Fin 3 × Bool → Fin 3 → Prop)
-    (lift : ℝ → Fin 3 → Unit → ℝ) {t : ℝ}
-    (ht : Sustainable.SustainableOn (cL (kd := kd) (hna := hna) u h d l) S t) :
-    OrderOfDecision (cL (kd := kd) (hna := hna) u h d l) id S compt lift t = {f | f ∈ S ∧ d ≤ f} := by
+    {t : ℝ} (ht : Sustainable.SustainableOn (cL (kd := kd) (hna := hna) u h d l) S t) :
+    OrderOfDecision (cL (kd := kd) (hna := hna) u h d l) id S compt t = {f | f ∈ S ∧ d ≤ f} := by
   have ht0 : t = 0 := ht.unique (sustainable_deter hh hex)
   subst ht0
   obtain ⟨f₀, h₀, hd₀⟩ := hex
-  have hall : ∀ f, d ≤ f → ∀ P ∈ odTests (cL (kd := kd) (hna := hna) u h d l) id S compt lift 0, P f := by
+  have hall : ∀ f, d ≤ f → ∀ P ∈ odTests (cL (kd := kd) (hna := hna) u h d l) id S compt 0, P f := by
     intro f hf P hP
     rcases (PairModels.mem_odTests _).1 hP with rfl | rfl | rfl | rfl
     · exact suff_deter hf
-    · exact freedom_all compt lift f
+    · exact freedom_all compt f
     · exact rights_all f
     · exact floor_deter hf
   ext f
-  rw [Contract.mem_orderOfDecision_iff]
+  show _ ∈ S ∧ (∀ b ∈ S, ¬ Dom _ _ b) ↔ _
   constructor
   · rintro ⟨hf, hnd⟩
     refine ⟨hf, ?_⟩
@@ -243,14 +242,14 @@ theorem suff_iff_committed (hS : ∀ f ∈ S, f < d) {f : ℝ} (hf : f ∈ S) :
 
 theorem od_committed_pass (hS : ∀ f ∈ S, f < d) (hl : ∀ f ∈ S, f ≤ l)
     (hP : ∃ f ∈ S, f ≤ u ∨ ∀ f' ∈ S, f ≤ f') (compt : Fin 3 × Bool → Fin 3 → Prop)
-    (lift : ℝ → Fin 3 → Unit → ℝ) (t : ℝ) :
-    OrderOfDecision (cL (kd := kd) (hna := hna) u h d l) id S compt lift t =
+    (t : ℝ) :
+    OrderOfDecision (cL (kd := kd) (hna := hna) u h d l) id S compt t =
       {f | f ∈ S ∧ (f ≤ u ∨ ∀ f' ∈ S, f ≤ f')} := by
   have hfl : ∀ a ∈ S, ∀ b ∈ S, (Floor (cL (kd := kd) (hna := hna) u h d l) t a ↔
       Floor (cL (kd := kd) (hna := hna) u h d l) t b) := fun a ha b hb => by
     rw [floor_committed_iff (hS a ha) (hl a ha), floor_committed_iff (hS b hb) (hl b hb)]
   ext f
-  rw [od_of_suff (freedom_all compt lift) rights_all hfl]
+  rw [od_of_suff (freedom_all compt) rights_all hfl]
   obtain ⟨f₀, h₀, hp₀⟩ := hP
   constructor
   · rintro ⟨hf, hs | hs⟩
@@ -261,13 +260,13 @@ theorem od_committed_pass (hS : ∀ f ∈ S, f < d) (hl : ∀ f ∈ S, f ≤ l)
 
 theorem od_committed_none (hS : ∀ f ∈ S, f < d) (hl : ∀ f ∈ S, f ≤ l)
     (hN : ∀ f ∈ S, u < f ∧ ∃ f' ∈ S, f' < f) (compt : Fin 3 × Bool → Fin 3 → Prop)
-    (lift : ℝ → Fin 3 → Unit → ℝ) (t : ℝ) :
-    OrderOfDecision (cL (kd := kd) (hna := hna) u h d l) id S compt lift t = S := by
+    (t : ℝ) :
+    OrderOfDecision (cL (kd := kd) (hna := hna) u h d l) id S compt t = S := by
   have hfl : ∀ a ∈ S, ∀ b ∈ S, (Floor (cL (kd := kd) (hna := hna) u h d l) t a ↔
       Floor (cL (kd := kd) (hna := hna) u h d l) t b) := fun a ha b hb => by
     rw [floor_committed_iff (hS a ha) (hl a ha), floor_committed_iff (hS b hb) (hl b hb)]
   ext f
-  rw [od_of_suff (freedom_all compt lift) rights_all hfl]
+  rw [od_of_suff (freedom_all compt) rights_all hfl]
   refine ⟨fun h => h.1, fun hf => ⟨hf, Or.inr fun b hb hs => ?_⟩⟩
   obtain ⟨hu, f', hf', hlt⟩ := hN b hb
   rcases (suff_iff_committed hS hb).1 hs with h1 | h1
@@ -288,12 +287,12 @@ def lenRange (q S₀ l : ℝ) : Set ℝ := {f | 0 ≤ f ∧ 2 * (q * S₀) - l <
 
 open Classical in
 
-theorem r22_od {q S₀ g : ℝ} (hh : 0 < h) (compt : Fin 3 × Bool → Fin 3 → Prop) (lift : ℝ → Fin 3 → Unit → ℝ)
+theorem r22_od {q S₀ g : ℝ} (hh : 0 < h) (compt : Fin 3 × Bool → Fin 3 → Prop)
     {t : ℝ} (ht : Sustainable.SustainableOn (cL (kd := kd) (hna := hna) g h (2 * g - l) l) (lenRange q S₀ l) t) :
-    OrderOfDecision (cL (kd := kd) (hna := hna) g h (2 * g - l) l) id (lenRange q S₀ l) compt lift t =
+    OrderOfDecision (cL (kd := kd) (hna := hna) g h (2 * g - l) l) id (lenRange q S₀ l) compt t =
       if ∃ f ∈ lenRange q S₀ l, 2 * g - l ≤ f then {f | f ∈ lenRange q S₀ l ∧ 2 * g - l ≤ f} else lenRange q S₀ l := by
   split_ifs with hex
-  · exact od_deter hh hex compt lift ht
+  · exact od_deter hh hex compt ht
   · push Not at hex
     have hl : ∀ f ∈ lenRange q S₀ l, f ≤ l := fun f hf => by
       obtain ⟨_, h1, h2⟩ := hf; linarith
@@ -305,7 +304,7 @@ theorem r22_od {q S₀ g : ℝ} (hh : 0 < h) (compt : Fin 3 × Bool → Fin 3 �
         by_cases hgl : g ≤ l
         · linarith
         · linarith)⟩
-    rw [od_committed_pass hex hl hP compt lift t]
+    rw [od_committed_pass hex hl hP compt t]
     ext f
     refine ⟨fun h => h.1, fun hf => ⟨hf, Or.inl ?_⟩⟩
     have := hex f hf
@@ -317,14 +316,14 @@ theorem r22_od {q S₀ g : ℝ} (hh : 0 < h) (compt : Fin 3 × Bool → Fin 3 �
 open Classical in
 
 theorem r22_od_nogain {q S₀ : ℝ} (hqS : 0 < q * S₀) (hS : ∀ f ∈ lenRange q S₀ l, f < d)
-    (compt : Fin 3 × Bool → Fin 3 → Prop) (lift : ℝ → Fin 3 → Unit → ℝ) (t : ℝ) :
-    OrderOfDecision (cL (kd := kd) (hna := hna) 0 h d l) id (lenRange q S₀ l) compt lift t =
+    (compt : Fin 3 × Bool → Fin 3 → Prop) (t : ℝ) :
+    OrderOfDecision (cL (kd := kd) (hna := hna) 0 h d l) id (lenRange q S₀ l) compt t =
       if 2 * (q * S₀) < l then {0} else lenRange q S₀ l := by
   have hl : ∀ f ∈ lenRange q S₀ l, f ≤ l := fun f hf => by
     obtain ⟨_, h1, h2⟩ := hf; linarith
   split_ifs with hlt
   · have h0 : (0 : ℝ) ∈ lenRange q S₀ l := ⟨le_rfl, by linarith, hqS⟩
-    rw [od_committed_pass hS hl ⟨0, h0, Or.inl le_rfl⟩ compt lift t]
+    rw [od_committed_pass hS hl ⟨0, h0, Or.inl le_rfl⟩ compt t]
     ext f
     simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
     constructor
@@ -334,17 +333,17 @@ theorem r22_od_nogain {q S₀ : ℝ} (hqS : 0 < q * S₀) (hS : ∀ f ∈ lenRan
     · rintro rfl
       exact ⟨h0, Or.inl le_rfl⟩
   · push Not at hlt
-    refine od_committed_none hS hl (fun f hf => ?_) compt lift t
+    refine od_committed_none hS hl (fun f hf => ?_) compt t
     obtain ⟨h0, h1, h2⟩ := hf
     refine ⟨by linarith, (2 * (q * S₀) - l + f) / 2, ⟨by linarith, by linarith, by linarith⟩, by linarith⟩
 
-theorem record_kept (compt : Fin 3 × Bool → Fin 3 → Prop) (lift : ℝ → Fin 3 → Unit → ℝ) {t : ℝ}
+theorem record_kept (compt : Fin 3 × Bool → Fin 3 → Prop) {t : ℝ}
     (ht : Sustainable.SustainableOn (cL (kd := kd) (hna := hna) 6 1 (2 * 6 - 9) 9) (lenRange (1 / 2) 10 9) t) :
-    OrderOfDecision (cL (kd := kd) (hna := hna) 6 1 (2 * 6 - 9) 9) id (lenRange (1 / 2) 10 9) compt lift t =
+    OrderOfDecision (cL (kd := kd) (hna := hna) 6 1 (2 * 6 - 9) 9) id (lenRange (1 / 2) 10 9) compt t =
       {f | 3 ≤ f ∧ f < 5} := by
   have hx : ∃ f ∈ lenRange (1 / 2) 10 9, 2 * 6 - 9 ≤ f :=
     ⟨4, ⟨by norm_num, by norm_num, by norm_num⟩, by norm_num⟩
-  rw [r22_od one_pos compt lift ht]
+  rw [r22_od one_pos compt ht]
   simp only [hx, ↓reduceIte]
   ext f
   simp only [lenRange, Set.mem_ofPred_eq]

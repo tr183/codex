@@ -65,8 +65,8 @@ theorem M66_6f_iff {I : Institutions C} {t : ℝ} {lK lF : C.Law} {b : W.Being} 
 def M66_6s (I : Institutions C) (t : ℝ) (lE : C.Law) : Prop := KeptAlone I t lE
 
 theorem M66_6s_iff {I : Institutions C} {t : ℝ} {lE lU : C.Law}
-    (h3 : stepChecks C I {l | C.Justified l} = {lE, lU}) (hE : EqualRightsAmong C (Alike C lE) lE)
-    (hU : ¬ EqualRightsAmong C (Alike C lU) lU) : M66_6s I t lE ↔ True :=
+    (h3 : stepChecks C I {l | C.Justified l} = {lE, lU}) (hE : EqualRightsAmong C (AlikeV C) lE)
+    (hU : ¬ EqualRightsAmong C (AlikeV C) lU) : M66_6s I t lE ↔ True :=
   iff_true_intro (SettledFamilies.rights_settles h3 hE hU)
 
 def M67_4 (I : Institutions C) (t : ℝ) (lI : C.Law) : Prop := KeptAlone I t lI

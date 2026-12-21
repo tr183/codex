@@ -27,6 +27,8 @@ noncomputable abbrev mkSpec (n : ℕ) (g s : Fin n → B → ℝ) (hg : ∀ l x,
 noncomputable def instS (S : Spec B) : Institutions (contract S) where
   lift l _ _ := l
   isLift := ⟨fun _ _ _ => trivial, fun _ _ _ _ _ _ => trivial⟩
+  exact _ _ _ hx _ := absurd trivial hx
+  feasible_of_exact _ _ _ _ hx := absurd trivial hx
   competent _ _ := True
   holder _ := .inl 0
   holder_actor _ := by simp [kindX]

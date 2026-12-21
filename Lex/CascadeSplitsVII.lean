@@ -180,7 +180,7 @@ theorem conS_undom (I : Institutions conS) (t : ℝ) :
     · exact conS_vp_false
     · exact plain.wfs _ _ _
     · exact justified_checkedWorth jf
-    · exact plain.rights _
+    · exact equalRights_of_holds (plain.holds _) _
     · exact (conS_floor_false t).2 (le_trans ((conS_floor_true t).1 hPt) (by norm_num))
   · rintro ⟨h, -⟩
     exact conS_not_vp_true (h _ (by simp [TieBreaks.tests]) conS_vp_false)

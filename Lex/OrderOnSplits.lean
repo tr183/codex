@@ -21,11 +21,11 @@ theorem sufferingTest_of_negS_eq (C : Contract W) (A : (C.State → W.Being → 
   exact absurd hsup (not_superiorP_self C _)
 
 theorem orderOfDecision_of_floor_tie (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (S : Set C.Law) (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ)
-    (h3 : ∀ l ∈ S, SufferingTest C A S l ∧ WeighedFreedomStrict C compt lift l ∧ RightsTest C l)
+    (S : Set C.Law) (compt : C.State → W.Being → Prop) (t : ℝ)
+    (h3 : ∀ l ∈ S, SufferingTest C A S l ∧ FreedomTest C compt l ∧ RightsTest C l)
     (hfl : ∀ a ∈ S, ∀ b ∈ S, (Floor C t a ↔ Floor C t b)) :
-    OrderOfDecision C A S compt lift t = S := by
-  refine PermitOD.orderOfDecision_eq_of_tie C A S compt lift t fun P hP a ha b hb => ?_
+    OrderOfDecision C A S compt t = S := by
+  refine PermitOD.orderOfDecision_eq_of_tie C A S compt t fun P hP a ha b hb => ?_
   obtain ⟨a1, a2, a3⟩ := h3 a ha
   obtain ⟨b1, b2, b3⟩ := h3 b hb
   simp only [odTests, List.mem_cons, List.mem_nil_iff, or_false] at hP
@@ -36,14 +36,14 @@ theorem orderOfDecision_of_floor_tie (C : Contract W) (A : (C.State → W.Being 
   · exact hfl a ha b hb
 
 theorem orderOfDecision_of_floor_alone (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) {a b : C.Law}
+    (compt : C.State → W.Being → Prop) (t : ℝ) {a b : C.Law}
     (h3 : ∀ l ∈ ({a, b} : Set C.Law),
-      SufferingTest C A {a, b} l ∧ WeighedFreedomStrict C compt lift l ∧ RightsTest C l)
+      SufferingTest C A {a, b} l ∧ FreedomTest C compt l ∧ RightsTest C l)
     (ha : Floor C t a) (hb : ¬ Floor C t b) :
-    OrderOfDecision C A {a, b} compt lift t = {a} := by
+    OrderOfDecision C A {a, b} compt t = {a} := by
   have ma : a ∈ ({a, b} : Set C.Law) := Or.inl rfl
   have mb : b ∈ ({a, b} : Set C.Law) := Or.inr rfl
-  have pass : ∀ P ∈ odTests C A {a, b} compt lift t, P a := by
+  have pass : ∀ P ∈ odTests C A {a, b} compt t, P a := by
     intro P hP
     obtain ⟨a1, a2, a3⟩ := h3 a ma
     simp only [odTests, List.mem_cons, List.mem_nil_iff, or_false] at hP
@@ -86,20 +86,20 @@ theorem uninsurable_floor (l : Bool) (t : ℝ) : Floor cU t l ↔ t ≤ 0 := by
   · intro h s b
     exact h.trans (wU_nonneg l s b)
 
-theorem uninsurable_three (compt : cU.State → sw.Being → Prop) (lift : cU.Law → sw.Being → sw.Liberty → cU.Law)
+theorem uninsurable_three (compt : cU.State → sw.Being → Prop)
     (A : (cU.State → sw.Being → ℝ) → cU.State → sw.Being → ℝ) (l : Bool) :
-    SufferingTest cU A ({true, false} : Set Bool) l ∧ WeighedFreedomStrict cU compt lift l ∧ RightsTest cU l := by
-  refine ⟨sufferingTest_of_negS_eq cU A fun l' _ => ?_, weighedFreedomStrict_of_free (C := cU) (fun _ _ => trivial),
+    SufferingTest cU A ({true, false} : Set Bool) l ∧ FreedomTest cU compt l ∧ RightsTest cU l := by
+  refine ⟨sufferingTest_of_negS_eq cU A fun l' _ => ?_, freedomTest_of_free cU (fun _ _ => trivial),
     fun _ _ _ _ _ _ => Iff.rfl⟩
   funext s b
   show -max (-(wU l' s b)) 0 = -max (-(wU l s b)) 0
   rw [max_eq_right (by linarith [wU_nonneg l' s b]), max_eq_right (by linarith [wU_nonneg l s b])]
 
 theorem uninsurable_order (A : (cU.State → sw.Being → ℝ) → cU.State → sw.Being → ℝ)
-    (compt : cU.State → sw.Being → Prop) (lift : cU.Law → sw.Being → sw.Liberty → cU.Law) (t : ℝ) :
-    OrderOfDecision cU A {l | cU.Justified l} compt lift t = ({true, false} : Set Bool) := by
+    (compt : cU.State → sw.Being → Prop) (t : ℝ) :
+    OrderOfDecision cU A {l | cU.Justified l} compt t = ({true, false} : Set Bool) := by
   rw [uninsurable_J]
-  exact orderOfDecision_of_floor_tie cU A _ compt lift t (fun l _ => uninsurable_three compt lift A l)
+  exact orderOfDecision_of_floor_tie cU A _ compt t (fun l _ => uninsurable_three compt A l)
     fun a _ b _ => by rw [uninsurable_floor, uninsurable_floor]
 
 end Uninsurable
@@ -131,19 +131,19 @@ theorem support_floor1 (t : ℝ) : Floor supportC t 1 ↔ t ≤ -1 := by
     unfold supportσ; split_ifs <;> norm_num at * <;> linarith
 
 theorem support_three (compt : supportC.State → world.Being → Prop)
-    (lift : supportC.Law → world.Being → world.Liberty → supportC.Law) {l : Fin 2}
+    {l : Fin 2}
     (hl : l ∈ ({1, 0} : Set (Fin 2))) :
-    SufferingTest supportC id ({1, 0} : Set (Fin 2)) l ∧ WeighedFreedomStrict supportC compt lift l ∧
+    SufferingTest supportC id ({1, 0} : Set (Fin 2)) l ∧ FreedomTest supportC compt l ∧
       RightsTest supportC l := by
   have hj : supportC.Justified l := by rw [← support_J] at hl; exact hl
   exact ⟨PermitOD.sufferingTest_of_welfare_neg supportC (fun _ _ _ => rfl) fun l' _ => hj.2 l' (Set.mem_univ _),
-    weighedFreedomStrict_of_free (C := supportC) (fun _ _ => trivial), fun _ _ _ _ _ _ => Iff.rfl⟩
+    freedomTest_of_free supportC (fun _ _ => trivial), fun _ _ _ _ _ _ => Iff.rfl⟩
 
 theorem support_order_low (compt : supportC.State → world.Being → Prop)
-    (lift : supportC.Law → world.Being → world.Liberty → supportC.Law) {t : ℝ} (ht : t ≤ -2) :
-    OrderOfDecision supportC id {l | supportC.Justified l} compt lift t = ({1, 0} : Set (Fin 2)) := by
+    {t : ℝ} (ht : t ≤ -2) :
+    OrderOfDecision supportC id {l | supportC.Justified l} compt t = ({1, 0} : Set (Fin 2)) := by
   rw [support_J]
-  refine orderOfDecision_of_floor_tie supportC id _ compt lift t (fun l hl => support_three compt lift hl)
+  refine orderOfDecision_of_floor_tie supportC id _ compt t (fun l hl => support_three compt hl)
     fun a ha b hb => ?_
   have hall : ∀ l ∈ ({1, 0} : Set (Fin 2)), Floor supportC t l := by
     rintro l (rfl | hl)
@@ -152,10 +152,10 @@ theorem support_order_low (compt : supportC.State → world.Being → Prop)
   exact iff_of_true (hall a ha) (hall b hb)
 
 theorem support_order_high (compt : supportC.State → world.Being → Prop)
-    (lift : supportC.Law → world.Being → world.Liberty → supportC.Law) {t : ℝ} (ht : -1 < t) :
-    OrderOfDecision supportC id {l | supportC.Justified l} compt lift t = ({1, 0} : Set (Fin 2)) := by
+    {t : ℝ} (ht : -1 < t) :
+    OrderOfDecision supportC id {l | supportC.Justified l} compt t = ({1, 0} : Set (Fin 2)) := by
   rw [support_J]
-  refine orderOfDecision_of_floor_tie supportC id _ compt lift t (fun l hl => support_three compt lift hl)
+  refine orderOfDecision_of_floor_tie supportC id _ compt t (fun l hl => support_three compt hl)
     fun a ha b hb => ?_
   have hnone : ∀ l ∈ ({1, 0} : Set (Fin 2)), ¬ Floor supportC t l := by
     rintro l (rfl | hl)
@@ -164,10 +164,10 @@ theorem support_order_high (compt : supportC.State → world.Being → Prop)
   exact iff_of_false (hnone a ha) (hnone b hb)
 
 theorem support_order_band (compt : supportC.State → world.Being → Prop)
-    (lift : supportC.Law → world.Being → world.Liberty → supportC.Law) {t : ℝ} (h1 : -2 < t) (h2 : t ≤ -1) :
-    OrderOfDecision supportC id {l | supportC.Justified l} compt lift t = ({1} : Set (Fin 2)) := by
+    {t : ℝ} (h1 : -2 < t) (h2 : t ≤ -1) :
+    OrderOfDecision supportC id {l | supportC.Justified l} compt t = ({1} : Set (Fin 2)) := by
   rw [support_J]
-  exact orderOfDecision_of_floor_alone supportC id compt lift t (fun l hl => support_three compt lift hl)
+  exact orderOfDecision_of_floor_alone supportC id compt t (fun l hl => support_three compt hl)
     ((support_floor1 t).2 h2) (by rw [support_floor0]; linarith)
 
 end Support
@@ -202,20 +202,20 @@ theorem heir_floor_false (t : ℝ) : Floor cD t false ↔ t ≤ 0 := by
   · intro h s b
     exact h.trans (wD_nonneg false s b)
 
-theorem heir_three (compt : cD.State → sw.Being → Prop) (lift : cD.Law → sw.Being → sw.Liberty → cD.Law)
+theorem heir_three (compt : cD.State → sw.Being → Prop)
     (A : (cD.State → sw.Being → ℝ) → cD.State → sw.Being → ℝ) (l : Bool) :
-    SufferingTest cD A ({true, false} : Set Bool) l ∧ WeighedFreedomStrict cD compt lift l ∧ RightsTest cD l := by
-  refine ⟨sufferingTest_of_negS_eq cD A fun l' _ => ?_, weighedFreedomStrict_of_free (C := cD) (fun _ _ => trivial),
+    SufferingTest cD A ({true, false} : Set Bool) l ∧ FreedomTest cD compt l ∧ RightsTest cD l := by
+  refine ⟨sufferingTest_of_negS_eq cD A fun l' _ => ?_, freedomTest_of_free cD (fun _ _ => trivial),
     fun _ _ _ _ _ _ => Iff.rfl⟩
   funext s b
   show -max (-(wD l' s b)) 0 = -max (-(wD l s b)) 0
   rw [max_eq_right (by linarith [wD_nonneg l' s b]), max_eq_right (by linarith [wD_nonneg l s b])]
 
 theorem heir_order_low (A : (cD.State → sw.Being → ℝ) → cD.State → sw.Being → ℝ)
-    (compt : cD.State → sw.Being → Prop) (lift : cD.Law → sw.Being → sw.Liberty → cD.Law) {t : ℝ} (ht : t ≤ 0) :
-    OrderOfDecision cD A {l | cD.Justified l} compt lift t = ({true, false} : Set Bool) := by
+    (compt : cD.State → sw.Being → Prop) {t : ℝ} (ht : t ≤ 0) :
+    OrderOfDecision cD A {l | cD.Justified l} compt t = ({true, false} : Set Bool) := by
   rw [heir_J]
-  refine orderOfDecision_of_floor_tie cD A _ compt lift t (fun l _ => heir_three compt lift A l) fun a _ b _ => ?_
+  refine orderOfDecision_of_floor_tie cD A _ compt t (fun l _ => heir_three compt A l) fun a _ b _ => ?_
   have hall : ∀ l, Floor cD t l := by
     intro l; cases l
     · exact (heir_floor_false t).2 ht
@@ -223,10 +223,10 @@ theorem heir_order_low (A : (cD.State → sw.Being → ℝ) → cD.State → sw.
   exact iff_of_true (hall a) (hall b)
 
 theorem heir_order_high (A : (cD.State → sw.Being → ℝ) → cD.State → sw.Being → ℝ)
-    (compt : cD.State → sw.Being → Prop) (lift : cD.Law → sw.Being → sw.Liberty → cD.Law) {t : ℝ} (ht : 5 < t) :
-    OrderOfDecision cD A {l | cD.Justified l} compt lift t = ({true, false} : Set Bool) := by
+    (compt : cD.State → sw.Being → Prop) {t : ℝ} (ht : 5 < t) :
+    OrderOfDecision cD A {l | cD.Justified l} compt t = ({true, false} : Set Bool) := by
   rw [heir_J]
-  refine orderOfDecision_of_floor_tie cD A _ compt lift t (fun l _ => heir_three compt lift A l) fun a _ b _ => ?_
+  refine orderOfDecision_of_floor_tie cD A _ compt t (fun l _ => heir_three compt A l) fun a _ b _ => ?_
   have hnone : ∀ l, ¬ Floor cD t l := by
     intro l; cases l
     · rw [heir_floor_false]; linarith
@@ -234,11 +234,11 @@ theorem heir_order_high (A : (cD.State → sw.Being → ℝ) → cD.State → sw
   exact iff_of_false (hnone a) (hnone b)
 
 theorem heir_order_band (A : (cD.State → sw.Being → ℝ) → cD.State → sw.Being → ℝ)
-    (compt : cD.State → sw.Being → Prop) (lift : cD.Law → sw.Being → sw.Liberty → cD.Law) {t : ℝ} (h1 : 0 < t)
+    (compt : cD.State → sw.Being → Prop) {t : ℝ} (h1 : 0 < t)
     (h2 : t ≤ 5) :
-    OrderOfDecision cD A {l | cD.Justified l} compt lift t = ({true} : Set Bool) := by
+    OrderOfDecision cD A {l | cD.Justified l} compt t = ({true} : Set Bool) := by
   rw [heir_J]
-  exact orderOfDecision_of_floor_alone cD A compt lift t (fun l _ => heir_three compt lift A l)
+  exact orderOfDecision_of_floor_alone cD A compt t (fun l _ => heir_three compt A l)
     ((heir_floor_true t).2 h2) (by rw [heir_floor_false]; linarith)
 
 end Heir

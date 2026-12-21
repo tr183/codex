@@ -72,13 +72,12 @@ theorem exitCharge_curtails_nothing (hR : K56Liberty.ForbidReading C fun l => (p
   curtails_nothing_of prov hR fun b x => by rw [hl]; exact id
 
 theorem exitCharge_step2_const (hR : K56Liberty.ForbidReading C fun l => (prov l).forbids) {S : Set C.Law}
-    (hS : ∀ l ∈ S, prov l = noProvision ∨ ∃ k, prov l = exitCharge k) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law) :
-    ∀ a ∈ S, ∀ b ∈ S, (Contract.WeighedFreedomStrict C compt lift a ↔ Contract.WeighedFreedomStrict C compt lift b) := by
-  refine K56Liberty.step2_const_of_forbidsNothing (forbids := fun l => (prov l).forbids) hR (fun l hl b x => ?_) compt
-    lift
-  show ¬ (prov l).forbids b x
-  rcases hS l hl with h | ⟨k, h⟩ <;> rw [h] <;> exact id
+    (hS : ∀ l ∈ S, prov l = noProvision ∨ ∃ k, prov l = exitCharge k) (compt : C.State → W.Being → Prop) :
+    ∀ a ∈ S, ∀ b ∈ S, (Contract.FreedomTest C compt a ↔ Contract.FreedomTest C compt b) := by
+  have hp : ∀ l ∈ S, Contract.FreedomTest C compt l := fun l hl =>
+    Contract.freedomTest_of_free C (curtails_nothing_of prov hR fun b x => by
+      rcases hS l hl with h | ⟨k, h⟩ <;> rw [h] <;> exact id)
+  exact fun a ha b hb => iff_of_true (hp a ha) (hp b hb)
 
 end Liberty
 
@@ -153,12 +152,11 @@ theorem rights_const_of_general {S : Set C.Law} (hS : ∀ l ∈ S, General C l) 
   fun a ha b hb => iff_of_true (rightsTest_of_general (hS a ha)) (rightsTest_of_general (hS b hb))
 
 theorem rights_drops_out {S : Set C.Law} (hS : ∀ l ∈ S, General C l)
-    (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    Contract.OrderOfDecision C A S compt lift t =
-      MinCascade.undom [Contract.SufferingTest C A S, Contract.WeighedFreedomStrict C compt lift, Contract.Floor C t] S := by
+    (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop) (t : ℝ) :
+    Contract.OrderOfDecision C A S compt t =
+      MinCascade.undom [Contract.SufferingTest C A S, Contract.FreedomTest C compt, Contract.Floor C t] S := by
   unfold Contract.OrderOfDecision Contract.odTests
-  have h := StepsMin.undom_erase_const [Contract.SufferingTest C A S, Contract.WeighedFreedomStrict C compt lift]
+  have h := StepsMin.undom_erase_const [Contract.SufferingTest C A S, Contract.FreedomTest C compt]
     [Contract.Floor C t] (Contract.RightsTest C) (S := S) (rights_const_of_general hS)
   simpa using h
 

@@ -122,8 +122,8 @@ theorem M118_4s_iff {I : Institutions C} {t : ℝ} {lK lF : C.Law} {b : W.Being}
 def M118_4a (I : Institutions C) (t : ℝ) (lE : C.Law) : Prop := KeptAlone I t lE
 
 theorem M118_4a_iff {I : Institutions C} {t : ℝ} {lE lU : C.Law}
-    (h3 : stepChecks C I {l | C.Justified l} = {lE, lU}) (hE : EqualRightsAmong C (Alike C lE) lE)
-    (hU : ¬ EqualRightsAmong C (Alike C lU) lU) : M118_4a I t lE ↔ True :=
+    (h3 : stepChecks C I {l | C.Justified l} = {lE, lU}) (hE : EqualRightsAmong C (AlikeV C) lE)
+    (hU : ¬ EqualRightsAmong C (AlikeV C) lU) : M118_4a I t lE ↔ True :=
   iff_true_intro (SettledFamilies.rights_settles h3 hE hU)
 
 end M118

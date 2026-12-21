@@ -91,26 +91,26 @@ theorem exists_justified_floor (hfin : C.feasible.Finite) {t : ℝ} (h : ∃ l �
   exact ⟨l, Contract.justified_of_floor (C := C) hl, hl.2.1⟩
 
 theorem od_floor_mem (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) {S : Set C.Law} (hS : S.Finite)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) {t : ℝ}
-    (h : ∃ l ∈ S, Floor C t l) : ∃ l ∈ C.OrderOfDecision A S compt lift t, Floor C t l :=
+    (compt : C.State → W.Being → Prop) {t : ℝ}
+    (h : ∃ l ∈ S, Floor C t l) : ∃ l ∈ C.OrderOfDecision A S compt t, Floor C t l :=
   exists_undom_of_test (P := Floor C t) (by simp [odTests]) hS h
 
 theorem od_permits_highest_guarantee (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (hfin : C.feasible.Finite)
+    (compt : C.State → W.Being → Prop) (hfin : C.feasible.Finite)
     {t : ℝ} (ht : SustainableLevel C t) :
-    ∃ l ∈ C.OrderOfDecision A {k | C.Justified k} compt lift t,
+    ∃ l ∈ C.OrderOfDecision A {k | C.Justified k} compt t,
       Floor C t l ∧ ∀ l' ∈ C.feasible, ∀ t', Floor C t' l' → Floor C t' l := by
   obtain ⟨l₀, hj₀, hf₀⟩ := exists_justified_floor hfin ht.1
   have hJfin : {k | C.Justified k}.Finite := hfin.subset fun k hk => hk.1
-  obtain ⟨l, hl, hfl⟩ := od_floor_mem A hJfin compt lift ⟨l₀, hj₀, hf₀⟩
+  obtain ⟨l, hl, hfl⟩ := od_floor_mem A hJfin compt ⟨l₀, hj₀, hf₀⟩
   exact ⟨l, hl, hfl, ht.highest hfl⟩
 
 theorem od_pair_at_sustainable (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) {t : ℝ} {a b : C.Law}
+    (compt : C.State → W.Being → Prop) {t : ℝ} {a b : C.Law}
     (hb : Floor C t b) (ha : ¬ Floor C t a) :
-    b ∈ C.OrderOfDecision A {a, b} compt lift t ∧
-      (a ∈ C.OrderOfDecision A {a, b} compt lift t ↔
-        ∃ Q ∈ C.odTests A {a, b} compt lift t, Q a ∧ ¬ Q b) :=
+    b ∈ C.OrderOfDecision A {a, b} compt t ∧
+      (a ∈ C.OrderOfDecision A {a, b} compt t ↔
+        ∃ Q ∈ C.odTests A {a, b} compt t, Q a ∧ ¬ Q b) :=
   pair_band_at_sustainable (P := Floor C t) (by simp [odTests]) hb ha
 
 theorem cascade_pair_band_at_sustainable (hP : CascadePlain.Plain C) (I : Institutions C) {a b : C.Law}

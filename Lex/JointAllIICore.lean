@@ -9,6 +9,14 @@ open JointSociety
 noncomputable def instT : Institutions C₃ where
   lift x _ _ := mapT (fun l => {l with liberty := true}) x
   isLift := ⟨fun x _ _ => Or.inl (by simp), fun x _ _ _ _ _ => Or.inl (by simp)⟩
+  exact x b y hx _ := by
+    have hb : linS b = (0, false) := by by_contra h; exact hx (Or.inr h)
+    exact { frees := Or.inl (by simp)
+            free_else := fun c _ hc => iff_of_true (Or.inl (by simp))
+              (Or.inr fun e => hc ⟨linS_zero_false e hb, Subsingleton.elim _ _⟩)
+            holds_eq := fun _ _ => by simp, checks_eq := fun _ _ => by simp, needs_eq := fun _ => by simp
+            assigned_eq := fun _ => by simp, inForce_eq := fun _ => by simp }
+  feasible_of_exact _ _ _ hx _ _ _ _ := FeasT.mapT (keepsD_liberty true) hx
   competent _ _ := True
   holder o := (o.val, 0)
   holder_actor _ := rfl

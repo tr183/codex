@@ -230,43 +230,43 @@ namespace Contract
 
 variable {W : World} (C : Contract W)
 variable (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (J : Set C.Law)
-  (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ)
+  (compt : C.State → W.Being → Prop) (t : ℝ)
 
-def ODRequired (Q : C.Law → Prop) : Prop := Discover.Required (C.OrderOfDecision A J compt lift t) Q
+def ODRequired (Q : C.Law → Prop) : Prop := Discover.Required (C.OrderOfDecision A J compt t) Q
 
-def ODPermitted (Q : C.Law → Prop) : Prop := Discover.Permitted (C.OrderOfDecision A J compt lift t) Q
+def ODPermitted (Q : C.Law → Prop) : Prop := Discover.Permitted (C.OrderOfDecision A J compt t) Q
 
-def ODProhibited (Q : C.Law → Prop) : Prop := Discover.Prohibited (C.OrderOfDecision A J compt lift t) Q
+def ODProhibited (Q : C.Law → Prop) : Prop := Discover.Prohibited (C.OrderOfDecision A J compt t) Q
 
 def ODExactRange {β : Type*} (π : C.Law → β) (R : Set β) : Prop :=
-  Discover.ExactRange (C.OrderOfDecision A J compt lift t) π R
+  Discover.ExactRange (C.OrderOfDecision A J compt t) π R
 
-variable {C A J compt lift t}
+variable {C A J compt t}
 
 theorem not_odRequired_of_violator {Q : C.Law → Prop} {l : C.Law}
-    (hl : l ∈ C.OrderOfDecision A J compt lift t) (hq : ¬ Q l) : ¬ C.ODRequired A J compt lift t Q :=
+    (hl : l ∈ C.OrderOfDecision A J compt t) (hq : ¬ Q l) : ¬ C.ODRequired A J compt t Q :=
   Discover.not_required_of_violator hl hq
 
 theorem not_odProhibited_of_witness {Q : C.Law → Prop} {l : C.Law}
-    (hl : l ∈ C.OrderOfDecision A J compt lift t) (hq : Q l) : ¬ C.ODProhibited A J compt lift t Q :=
+    (hl : l ∈ C.OrderOfDecision A J compt t) (hq : Q l) : ¬ C.ODProhibited A J compt t Q :=
   Discover.not_prohibited_of_witness hl hq
 
 theorem not_odExactRange_of_outside {β : Type*} {π : C.Law → β} {R : Set β} {l : C.Law}
-    (hl : l ∈ C.OrderOfDecision A J compt lift t) (h : π l ∉ R) : ¬ C.ODExactRange A J compt lift t π R :=
+    (hl : l ∈ C.OrderOfDecision A J compt t) (h : π l ∉ R) : ¬ C.ODExactRange A J compt t π R :=
   Discover.not_exactRange_of_outside hl h
 
 theorem not_odExactRange_of_unattained {β : Type*} {π : C.Law → β} {R : Set β} {r : β} (hr : r ∈ R)
-    (h : ∀ l ∈ C.OrderOfDecision A J compt lift t, π l ≠ r) : ¬ C.ODExactRange A J compt lift t π R :=
+    (h : ∀ l ∈ C.OrderOfDecision A J compt t, π l ≠ r) : ¬ C.ODExactRange A J compt t π R :=
   Discover.not_exactRange_of_unattained hr h
 
 theorem orderOfDecision_eq_of_const
-    (h : ∀ P ∈ C.odTests A J compt lift t, ∀ a ∈ J, ∀ b ∈ J, (P a ↔ P b)) :
-    C.OrderOfDecision A J compt lift t = J :=
+    (h : ∀ P ∈ C.odTests A J compt t, ∀ a ∈ J, ∀ b ∈ J, (P a ↔ P b)) :
+    C.OrderOfDecision A J compt t = J :=
   Discover.undom_eq_of_const h
 
 theorem orderOfDecision_eq_suffering
-    (h : ∀ P ∈ [WeighedFreedomStrict C compt lift, RightsTest C, Floor C t], ∀ a ∈ J, ∀ b ∈ J, (P a ↔ P b)) :
-    C.OrderOfDecision A J compt lift t =
+    (h : ∀ P ∈ [FreedomTest C compt, RightsTest C, Floor C t], ∀ a ∈ J, ∀ b ∈ J, (P a ↔ P b)) :
+    C.OrderOfDecision A J compt t =
       {a | a ∈ J ∧ (C.SufferingTest A J a ∨ ∀ b ∈ J, ¬ C.SufferingTest A J b)} :=
   Discover.undom_cons_of_const h
 

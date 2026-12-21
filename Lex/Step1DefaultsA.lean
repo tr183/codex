@@ -26,7 +26,7 @@ theorem cascade_step1_idle {I : Institutions C} {t : ℝ}
     (h : ∀ l l' : C.Law, ∀ s b, C.suffering l s b = C.suffering l' s b) :
     C.Cascade I t = filterOr C (filterOr C (filterOr C (filterOr C {l | C.Justified l}
       (WeighedFreedomStrict C I.competent I.lift)) (CheckedC C I.holder I.toControl))
-      (fun l => EqualRightsAmong C (Alike C l) l)) (Floor C t) := by
+      (fun l => EqualRightsAmong C (AlikeV C) l)) (Floor C t) := by
   simp only [Contract.Cascade, Contract.cascadeFloor, Contract.stepFloor, Contract.stepRights, Contract.stepChecks,
     Contract.stepFreedom]
   rw [step1_idle_of_same h]
@@ -554,7 +554,7 @@ theorem C37_C40_C136_C138_C140_idle {W : World} {C : Contract W} {I : Institutio
     (h : ∀ l l' : C.Law, ∀ s b, C.suffering l s b = C.suffering l' s b) :
     C.Cascade I t = filterOr C (filterOr C (filterOr C (filterOr C {l | C.Justified l}
       (WeighedFreedomStrict C I.competent I.lift)) (CheckedC C I.holder I.toControl))
-      (fun l => EqualRightsAmong C (Alike C l) l)) (Floor C t) :=
+      (fun l => EqualRightsAmong C (AlikeV C) l)) (Floor C t) :=
   cascade_step1_idle h
 
 end Const

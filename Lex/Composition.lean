@@ -993,10 +993,10 @@ section Bridge
 variable {W : World} (C : Contract W)
 
 theorem orderOfDecision_tied (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ)
-    (hF : ∀ a ∈ S, ∀ b ∈ S, C.WeighedFreedomStrict compt lift a → C.WeighedFreedomStrict compt lift b)
+    (compt : C.State → W.Being → Prop) (t : ℝ)
+    (hF : ∀ a ∈ S, ∀ b ∈ S, C.FreedomTest compt a → C.FreedomTest compt b)
     (hR : ∀ a ∈ S, ∀ b ∈ S, C.RightsTest a → C.RightsTest b) :
-    C.OrderOfDecision A S compt lift t = MinCascade.undom [C.SufferingTest A S, C.Floor t] S := by
+    C.OrderOfDecision A S compt t = MinCascade.undom [C.SufferingTest A S, C.Floor t] S := by
   ext a
   simp only [Contract.OrderOfDecision, MinCascade.undom, MinCascade.Dom, Contract.odTests, Set.mem_ofPred_eq,
     List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, exists_eq_or_imp, exists_eq_left]
@@ -1026,13 +1026,13 @@ theorem sufferingTest_iff (rej : C.Law → C.Law → Prop) (A : (C.State → W.B
 
 theorem orderOfDecision_eq_perm [DecidableEq C.Law] (rej : C.Law → C.Law → Prop)
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) (N : Finset C.Law)
+    (t : ℝ) (N : Finset C.Law)
     (hF : ∀ a ∈ (odTests C rej A t).J N, ∀ b ∈ (odTests C rej A t).J N,
-      C.WeighedFreedomStrict compt lift a → C.WeighedFreedomStrict compt lift b)
+      C.FreedomTest compt a → C.FreedomTest compt b)
     (hR : ∀ a ∈ (odTests C rej A t).J N, ∀ b ∈ (odTests C rej A t).J N, C.RightsTest a → C.RightsTest b) :
-    C.OrderOfDecision A (↑((odTests C rej A t).J N) : Set C.Law) compt lift t =
+    C.OrderOfDecision A (↑((odTests C rej A t).J N) : Set C.Law) compt t =
       ↑((odTests C rej A t).Perm N) := by
-  rw [orderOfDecision_tied C A _ compt lift t (fun a ha b hb => hF a ha b hb) (fun a ha b hb => hR a ha b hb)]
+  rw [orderOfDecision_tied C A _ compt t (fun a ha b hb => hF a ha b hb) (fun a ha b hb => hR a ha b hb)]
   ext a
   simp only [MinCascade.undom, MinCascade.Dom, Set.mem_ofPred_eq, List.mem_cons, List.not_mem_nil, or_false,
     forall_eq_or_imp, forall_eq, exists_eq_or_imp, exists_eq_left, Finset.mem_coe, Tests.Perm, Tests.mem_PermOf,

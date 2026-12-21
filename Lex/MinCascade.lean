@@ -341,12 +341,12 @@ theorem checkedC_iff_worth {holder : C.Office → W.Being} {K : Control C} {l : 
   exact ⟨fun hc => ⟨fun o _ => hc.1 o, fun a _ hc' => hc.2 a hc'⟩,
     fun hc => ⟨fun o => hc.1 o (ho o), fun a hc' => hc.2 a (ha a) hc'⟩⟩
 
-theorem step4_idle (hp : ∀ l, EqualRights.PremiseAmong C (Alike C l)) :
-    ∀ S ⊆ J C, filterOr C S (fun l => EqualRightsAmong C (Alike C l) l) = S :=
-  fun _ hS => filterOr_idle fun l hl => EqualRights.equalRightsAmong (hS hl) (hp l)
+theorem step4_idle (hp : EqualRights.PremiseAmong C (AlikeV C)) :
+    ∀ S ⊆ J C, filterOr C S (fun l => EqualRightsAmong C (AlikeV C) l) = S :=
+  fun _ hS => filterOr_idle fun l hl => EqualRights.equalRightsAmong (hS hl) hp
 
 theorem stepFloor_reduced (I : Institutions C) (t : ℝ) (P3 : Checks.CheckPremiseC C I.holder I.toControl)
-    (P4 : ∀ l, EqualRights.PremiseAmong C (Alike C l)) :
+    (P4 : EqualRights.PremiseAmong C (AlikeV C)) :
     stepFloor C I t (J C) = filterOr C (stepFreedom C I (J C)) (Floor C t) := by
   have hF : stepFreedom C I (J C) ⊆ J C := fun l hl => filterOr_subset _ _ (filterOr_subset _ _ hl)
   have h3 : stepChecks C I (J C) = stepFreedom C I (J C) := step3_idle P3 _ hF
@@ -358,7 +358,7 @@ theorem stepFloor_reduced (I : Institutions C) (t : ℝ) (P3 : Checks.CheckPremi
   rw [h4]
 
 theorem stepFloor_reduced_const (I : Institutions C) (t : ℝ) (P3 : Checks.CheckPremiseC C I.holder I.toControl)
-    (P4 : ∀ l, EqualRights.PremiseAmong C (Alike C l)) (c : ℝ)
+    (P4 : EqualRights.PremiseAmong C (AlikeV C)) (c : ℝ)
     (h : ∀ l s b, C.welfare l s b = c - C.suffering l s b) :
     stepFloor C I t (J C) =
       filterOr C (filterOr C (J C) (WeighedFreedomStrict C I.competent I.lift)) (Floor C t) := by

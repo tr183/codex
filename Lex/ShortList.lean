@@ -243,9 +243,9 @@ variable {W : World} (C : Contract W)
 def SuffAtt (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (l' l : C.Law) : Prop :=
   SuperiorP C (A (negS C l')) (A (negS C l)) ∧ ¬ ExcusedV C A l l'
 
-def odLocal (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
+def odLocal (compt : C.State → W.Being → Prop) (t : ℝ) :
     Fin 3 → C.Law → Prop :=
-  ![WeighedFreedomStrict C compt lift, RightsTest C, Floor C t]
+  ![FreedomTest C compt, RightsTest C, Floor C t]
 
 theorem sufferingTest_iff (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law) (l : C.Law) :
     SufferingTest C A S l ↔ ShortList.PassS (SuffAtt C A) S l := by
@@ -257,8 +257,8 @@ theorem sufferingTest_iff (A : (C.State → W.Being → ℝ) → C.State → W.B
     exact Classical.byContradiction fun hn => h z hz ⟨hsup, hn⟩
 
 theorem odTests_eq (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    C.odTests A S compt lift t = ShortList.tests (SuffAtt C A) (odLocal C compt lift t) S := by
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    C.odTests A S compt t = ShortList.tests (SuffAtt C A) (odLocal C compt t) S := by
   have hs : SufferingTest C A S = ShortList.PassS (SuffAtt C A) S :=
     funext fun l => propext (sufferingTest_iff C A S l)
   unfold odTests ShortList.tests odLocal
@@ -266,8 +266,8 @@ theorem odTests_eq (A : (C.State → W.Being → ℝ) → C.State → W.Being �
   rfl
 
 theorem orderOfDecision_eq_perm (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    C.OrderOfDecision A S compt lift t = ShortList.Perm (SuffAtt C A) (odLocal C compt lift t) S := by
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    C.OrderOfDecision A S compt t = ShortList.Perm (SuffAtt C A) (odLocal C compt t) S := by
   unfold OrderOfDecision ShortList.Perm
   rw [odTests_eq]
 
@@ -276,11 +276,11 @@ theorem sufferingTest_anti (A : (C.State → W.Being → ℝ) → C.State → W.
   fun l' hl' hsup => hl l' (h hl') hsup
 
 theorem orderOfDecision_restrict (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) {D S : Set C.Law}
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) (hDS : D ⊆ S)
+    (compt : C.State → W.Being → Prop) (t : ℝ) (hDS : D ⊆ S)
     (hS : ∀ l ∈ D, ¬ SufferingTest C A S l → ∃ l' ∈ D, SuffAtt C A l' l)
-    (hX : ∀ l ∈ D, l ∉ C.OrderOfDecision A S compt lift t →
-      ∃ l' ∈ D, Dom (C.odTests A S compt lift t) l l') :
-    C.OrderOfDecision A D compt lift t = C.OrderOfDecision A S compt lift t ∩ D := by
+    (hX : ∀ l ∈ D, l ∉ C.OrderOfDecision A S compt t →
+      ∃ l' ∈ D, Dom (C.odTests A S compt t) l l') :
+    C.OrderOfDecision A D compt t = C.OrderOfDecision A S compt t ∩ D := by
   rw [orderOfDecision_eq_perm, orderOfDecision_eq_perm]
   refine ShortList.perm_restrict hDS (fun l hl hn => hS l hl fun h => hn ((sufferingTest_iff C A S l).1 h))
     (fun l hl hn => ?_)
@@ -291,8 +291,8 @@ theorem orderOfDecision_restrict (A : (C.State → W.Being → ℝ) → C.State 
   exact hd
 
 theorem orderOfDecision_nonempty (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) {S : Set C.Law}
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) (hne : S.Nonempty) :
-    (C.OrderOfDecision A S compt lift t).Nonempty :=
+    (compt : C.State → W.Being → Prop) (t : ℝ) (hne : S.Nonempty) :
+    (C.OrderOfDecision A S compt t).Nonempty :=
   ShortList.undom_nonempty _ hne
 
 end Lex.Contract

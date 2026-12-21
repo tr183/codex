@@ -27,16 +27,16 @@ theorem exists_suff_pass (A : (C.State → W.Being → ℝ) → C.State → W.Be
 section Menu
 
 variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law}
-  {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ}
+  {compt : C.State → W.Being → Prop} {t : ℝ}
 
 theorem menu_plain_iff (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
     (hR : ∀ a ∈ S, ∀ b ∈ S, (RightsTest C a ↔ RightsTest C b)) (l : C.Law) :
-    l ∈ OrderOfDecision C A S compt lift t ↔
+    l ∈ OrderOfDecision C A S compt t ↔
       l ∈ S ∧ ((SufferingTest C A S l ∧ Floor C t l) ∨
         ((¬ ∃ m ∈ S, SufferingTest C A S m ∧ Floor C t m) ∧
           (SufferingTest C A S l ∨ Floor C t l ∨ ¬ ∃ m ∈ S, SufferingTest C A S m ∨ Floor C t m))) := by
   rw [MenuModels.od_eq_of_results (SufferingTest C A S) (fun _ => True) (RightsTest C) (Floor C t)
-    (fun _ _ => Iff.rfl) (fun l hl => iff_true_intro (PairModels.freedom_free compt lift (hfree l hl)))
+    (fun _ _ => Iff.rfl) (fun l hl => iff_true_intro (freedomTest_of_free (compt := compt) C (hfree l hl)))
     (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   simp only [Set.mem_ofPred_eq, Set.mem_ofPred_eq]
   set s := SufferingTest C A S
@@ -92,9 +92,9 @@ theorem menu_plain_iff (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
 theorem menu_plain_finite (hS : S.Finite) (hne : S.Nonempty) (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
     (hR : ∀ a ∈ S, ∀ b ∈ S, (RightsTest C a ↔ RightsTest C b)) :
     ((∃ m ∈ S, SufferingTest C A S m ∧ Floor C t m) →
-        OrderOfDecision C A S compt lift t = {l | l ∈ S ∧ SufferingTest C A S l ∧ Floor C t l}) ∧
+        OrderOfDecision C A S compt t = {l | l ∈ S ∧ SufferingTest C A S l ∧ Floor C t l}) ∧
       ((¬ ∃ m ∈ S, SufferingTest C A S m ∧ Floor C t m) →
-        OrderOfDecision C A S compt lift t = {l | l ∈ S ∧ (SufferingTest C A S l ∨ Floor C t l)}) := by
+        OrderOfDecision C A S compt t = {l | l ∈ S ∧ (SufferingTest C A S l ∨ Floor C t l)}) := by
   obtain ⟨m₀, hm₀, hs₀⟩ := exists_suff_pass A hS hne
   have hsome : ∃ m ∈ S, SufferingTest C A S m ∨ Floor C t m := ⟨m₀, hm₀, Or.inl hs₀⟩
   refine ⟨fun htop => ?_, fun hno => ?_⟩
@@ -126,29 +126,29 @@ end Menu
 
 section Pair
 
-variable {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ} {a b : C.Law}
+variable {compt : C.State → W.Being → Prop} {t : ℝ} {a b : C.Law}
 
-private theorem odt_suff : SufferingTest C id {a, b} ∈ odTests C id ({a, b} : Set C.Law) compt lift t :=
+private theorem odt_suff : SufferingTest C id {a, b} ∈ odTests C id ({a, b} : Set C.Law) compt t :=
   (PairModels.mem_odTests C).2 (Or.inl rfl)
 
-private theorem odt_free : WeighedFreedomStrict C compt lift ∈ odTests C id ({a, b} : Set C.Law) compt lift t :=
+private theorem odt_free : FreedomTest C compt ∈ odTests C id ({a, b} : Set C.Law) compt t :=
   (PairModels.mem_odTests C).2 (Or.inr (Or.inl rfl))
 
-private theorem odt_floor : Floor C t ∈ odTests C id ({a, b} : Set C.Law) compt lift t :=
+private theorem odt_floor : Floor C t ∈ odTests C id ({a, b} : Set C.Law) compt t :=
   (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl)))
 
-private theorem od_right {P₀ : C.Law → Prop} (hP₀ : P₀ ∈ odTests C id ({a, b} : Set C.Law) compt lift t)
-    (hb : P₀ b) (ha : ¬ P₀ a) (key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt lift t, P a → P b) :
-    OrderOfDecision C id {a, b} compt lift t = {b} := by
+private theorem od_right {P₀ : C.Law → Prop} (hP₀ : P₀ ∈ odTests C id ({a, b} : Set C.Law) compt t)
+    (hb : P₀ b) (ha : ¬ P₀ a) (key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt t, P a → P b) :
+    OrderOfDecision C id {a, b} compt t = {b} := by
   have hS : ({a, b} : Set C.Law) = {b, a} := Set.pair_comm a b
   rw [hS] at key hP₀ ⊢
   exact PairModels.od_left ⟨key, P₀, hP₀, hb, ha⟩
 
 theorem cross_a_sup_pass (hR : RightsTest C a ↔ RightsTest C b)
     (hS : SuperiorP C (negS C a) (negS C b)) (hx : ¬ PrefersP C (C.welfare b) (C.welfare a))
-    (hF : WeighedFreedomStrict C compt lift a) :
-    ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
+    (hF : FreedomTest C compt a) :
+    ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a}) ∧
+      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {a, b}) := by
   have sa : SufferingTest C id {a, b} a := OrdinalSuffering.suff_pass_pref hS.1
   have sb : ¬ SufferingTest C id {a, b} b := OrdinalSuffering.suff_fail_sup hS hx
   refine ⟨fun hfl => PairModels.od_left ⟨fun P hP hPb => ?_, _, odt_suff, sa, sb⟩,
@@ -161,17 +161,17 @@ theorem cross_a_sup_pass (hR : RightsTest C a ↔ RightsTest C b)
     · exact h
     · exact absurd hPb h
 
-theorem cross_a_sup_fail (hFb : WeighedFreedomStrict C compt lift b)
+theorem cross_a_sup_fail (hFb : FreedomTest C compt b)
     (hS : SuperiorP C (negS C a) (negS C b)) (hx : ¬ PrefersP C (C.welfare b) (C.welfare a))
-    (hF : ¬ WeighedFreedomStrict C compt lift a) :
-    OrderOfDecision C id {a, b} compt lift t = {a, b} :=
+    (hF : ¬ FreedomTest C compt a) :
+    OrderOfDecision C id {a, b} compt t = {a, b} :=
   PairModels.od_conflict odt_suff odt_free (OrdinalSuffering.suff_pass_pref hS.1)
     (OrdinalSuffering.suff_fail_sup hS hx) hFb hF
 
-theorem cross_b_sup (hFb : WeighedFreedomStrict C compt lift b) (hR : RightsTest C a ↔ RightsTest C b)
+theorem cross_b_sup (hFb : FreedomTest C compt b) (hR : RightsTest C a ↔ RightsTest C b)
     (hS : SuperiorP C (negS C b) (negS C a)) (hy : ¬ PrefersP C (C.welfare a) (C.welfare b)) :
-    ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt lift t = {b}) ∧
-      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
+    ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt t = {b}) ∧
+      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a, b}) := by
   have hS' : ({a, b} : Set C.Law) = {b, a} := Set.pair_comm a b
   have sb : SufferingTest C id {a, b} b := by rw [hS']; exact OrdinalSuffering.suff_pass_pref hS.1
   have sa : ¬ SufferingTest C id {a, b} a := by rw [hS']; exact OrdinalSuffering.suff_fail_sup hS hy
@@ -186,12 +186,12 @@ theorem cross_b_sup (hFb : WeighedFreedomStrict C compt lift b) (hR : RightsTest
     · exact h
     · exact absurd hPa h
 
-theorem cross_neither_pass (hFb : WeighedFreedomStrict C compt lift b) (hR : RightsTest C a ↔ RightsTest C b)
+theorem cross_neither_pass (hFb : FreedomTest C compt b) (hR : RightsTest C a ↔ RightsTest C b)
     (hab : ¬ SuperiorP C (negS C a) (negS C b)) (hba : ¬ SuperiorP C (negS C b) (negS C a))
-    (hF : WeighedFreedomStrict C compt lift a) :
-    ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a, b}) ∧
-      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {b}) := by
+    (hF : FreedomTest C compt a) :
+    ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a, b}) ∧
+      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a}) ∧
+      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {b}) := by
   obtain ⟨sa, sb⟩ := OrdinalSuffering.suff_both_of_neither (C := C) hab hba
   have fb := hFb
   refine ⟨fun hfl => PairModels.od_tie fun P hP => ?_,
@@ -213,11 +213,11 @@ theorem cross_neither_pass (hFb : WeighedFreedomStrict C compt lift b) (hR : Rig
     · exact hR.1 hPa
     · exact absurd hPa h2
 
-theorem cross_neither_fail (hFb : WeighedFreedomStrict C compt lift b) (hR : RightsTest C a ↔ RightsTest C b)
+theorem cross_neither_fail (hFb : FreedomTest C compt b) (hR : RightsTest C a ↔ RightsTest C b)
     (hab : ¬ SuperiorP C (negS C a) (negS C b)) (hba : ¬ SuperiorP C (negS C b) (negS C a))
-    (hF : ¬ WeighedFreedomStrict C compt lift a) :
-    ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt lift t = {b}) ∧
-      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
+    (hF : ¬ FreedomTest C compt a) :
+    ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt t = {b}) ∧
+      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a, b}) := by
   obtain ⟨-, sb⟩ := OrdinalSuffering.suff_both_of_neither (C := C) hab hba
   have fb := hFb
   refine ⟨fun hfl => od_right odt_free fb hF fun P hP hPa => ?_,
@@ -242,21 +242,21 @@ theorem cross_trichotomy :
 
 open Classical in
 
-theorem cross_cases (hFb : WeighedFreedomStrict C compt lift b) (hR : RightsTest C a ↔ RightsTest C b)
+theorem cross_cases (hFb : FreedomTest C compt b) (hR : RightsTest C a ↔ RightsTest C b)
     (hx : ¬ PrefersP C (C.welfare b) (C.welfare a)) (hy : ¬ PrefersP C (C.welfare a) (C.welfare b)) :
-    OrderOfDecision C id {a, b} compt lift t =
+    OrderOfDecision C id {a, b} compt t =
       if SuperiorP C (negS C a) (negS C b) then
-        (if WeighedFreedomStrict C compt lift a then
+        (if FreedomTest C compt a then
           (if Floor C t b ∧ ¬ Floor C t a then {a, b} else {a}) else {a, b})
       else if SuperiorP C (negS C b) (negS C a) then
         (if Floor C t a ∧ ¬ Floor C t b then {a, b} else {b})
-      else if WeighedFreedomStrict C compt lift a then
+      else if FreedomTest C compt a then
         (if Floor C t a ∧ ¬ Floor C t b then {a} else if Floor C t b ∧ ¬ Floor C t a then {b} else {a, b})
       else (if Floor C t a ∧ ¬ Floor C t b then {a, b} else {b}) := by
   classical
   by_cases hab : SuperiorP C (negS C a) (negS C b)
   · rw [ite_eq_left hab]
-    by_cases hF : WeighedFreedomStrict C compt lift a
+    by_cases hF : FreedomTest C compt a
     · rw [ite_eq_left hF]
       have h := cross_a_sup_pass (t := t) hR hab hx hF
       by_cases hc : Floor C t b ∧ ¬ Floor C t a
@@ -277,7 +277,7 @@ theorem cross_cases (hFb : WeighedFreedomStrict C compt lift b) (hR : RightsTest
                       · exact Or.inl hb
                       · exact Or.inr fun ha => hc ⟨ha, hb⟩)
     · rw [ite_eq_right hba]
-      by_cases hF : WeighedFreedomStrict C compt lift a
+      by_cases hF : FreedomTest C compt a
       · rw [ite_eq_left hF]
         have h := cross_neither_pass (t := t) hFb hR hab hba hF
         by_cases h1 : Floor C t a ∧ ¬ Floor C t b
@@ -298,10 +298,10 @@ theorem cross_cases (hFb : WeighedFreedomStrict C compt lift b) (hR : RightsTest
 
 open Classical in
 
-theorem plain_cross_pass (hFa : WeighedFreedomStrict C compt lift a) (hFb : WeighedFreedomStrict C compt lift b)
+theorem plain_cross_pass (hFa : FreedomTest C compt a) (hFb : FreedomTest C compt b)
     (hR : RightsTest C a ↔ RightsTest C b)
     (hx : ¬ PrefersP C (C.welfare b) (C.welfare a)) (hy : ¬ PrefersP C (C.welfare a) (C.welfare b)) :
-    OrderOfDecision C id {a, b} compt lift t =
+    OrderOfDecision C id {a, b} compt t =
       if SuperiorP C (negS C a) (negS C b) then
         (if Floor C t b ∧ ¬ Floor C t a then {a, b} else {a})
       else if SuperiorP C (negS C b) (negS C a) then
@@ -315,14 +315,14 @@ open Classical in
 
 theorem plain_cross (hfa : ∀ x y, C.free a x y) (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ RightsTest C b)
     (hx : ¬ PrefersP C (C.welfare b) (C.welfare a)) (hy : ¬ PrefersP C (C.welfare a) (C.welfare b)) :
-    OrderOfDecision C id {a, b} compt lift t =
+    OrderOfDecision C id {a, b} compt t =
       if SuperiorP C (negS C a) (negS C b) then
         (if Floor C t b ∧ ¬ Floor C t a then {a, b} else {a})
       else if SuperiorP C (negS C b) (negS C a) then
         (if Floor C t a ∧ ¬ Floor C t b then {a, b} else {b})
       else
         (if Floor C t a ∧ ¬ Floor C t b then {a} else if Floor C t b ∧ ¬ Floor C t a then {b} else {a, b}) :=
-  plain_cross_pass (PairModels.freedom_free compt lift hfa) (PairModels.freedom_free compt lift hfb) hR hx hy
+  plain_cross_pass (freedomTest_of_free (compt := compt) C hfa) (freedomTest_of_free (compt := compt) C hfb) hR hx hy
 
 theorem suff_pair_iff :
     SufferingTest C id {a, b} a ↔
@@ -336,13 +336,13 @@ theorem suff_pair_iff :
     · rw [Set.mem_singleton_iff.1 hl'] at hS ⊢
       exact h hS
 
-theorem rights_cases (hFa : WeighedFreedomStrict C compt lift a) (hRa : RightsTest C a) (hRb : ¬ RightsTest C b)
+theorem rights_cases (hFa : FreedomTest C compt a) (hRa : RightsTest C a) (hRb : ¬ RightsTest C b)
     (hy : ¬ PrefersP C (C.welfare a) (C.welfare b)) :
     ((¬ SuperiorP C (negS C b) (negS C a) ∧ (Floor C t a ∨ ¬ Floor C t b)) →
-        OrderOfDecision C id {a, b} compt lift t = {a}) ∧
+        OrderOfDecision C id {a, b} compt t = {a}) ∧
       ((SuperiorP C (negS C b) (negS C a) ∨ (Floor C t b ∧ ¬ Floor C t a)) →
-        OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
-  have odt_rights : RightsTest C ∈ odTests C id ({a, b} : Set C.Law) compt lift t :=
+        OrderOfDecision C id {a, b} compt t = {a, b}) := by
+  have odt_rights : RightsTest C ∈ odTests C id ({a, b} : Set C.Law) compt t :=
     (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inl rfl)))
   refine ⟨fun ⟨hns, hfl⟩ => PairModels.od_left ⟨fun P hP hPb => ?_, _, odt_rights, hRa, hRb⟩, fun h => ?_⟩
   · rcases (PairModels.mem_odTests C).1 hP with rfl | rfl | rfl | rfl

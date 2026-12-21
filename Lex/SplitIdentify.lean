@@ -24,48 +24,48 @@ theorem not_both_meet (hS : Sustainable C t) (hb : b ∈ C.feasible)
     (hgap : ∀ t', Floor C t' a → ∃ t'' > t', Floor C t'' b) : ¬ (Floor C t a ∧ Floor C t b) :=
   fun h => ban_below_floor hS hb hgap h.1
 
-variable {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law}
+variable {compt : C.State → W.Being → Prop}
 
-theorem goods_kept (hl : ∀ p x, ¬ C.free a p x → lift a p x ∈ C.feasible → lift a p x = b)
+theorem goods_kept (hl : ∀ p x, ¬ C.free a p x → ExactLift C a p x b) (hP : ProvisionsComplete C)
     (hh : ∀ p x, ¬ C.free a p x → ∀ s, C.welfare a s p ≤ C.welfare b s p)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id b < C.value T id a) (hfb : ∀ x y, C.free b x y)
     (hR : RightsTest C a ↔ RightsTest C b) (hs : negS C a = negS C b)
     (hS : Sustainable C t) (hb : b ∈ C.feasible) (hgap : ∀ t', Floor C t' a → ∃ t'' > t', Floor C t'' b) :
-    (Floor C t b → OrderOfDecision C id {a, b} compt lift t = {b}) ∧
-      (¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
+    (Floor C t b → OrderOfDecision C id {a, b} compt t = {b}) ∧
+      (¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a, b}) := by
   have na := ban_below_floor hS hb hgap
-  obtain ⟨h1, -, h3⟩ := PairModels.curb_eq_util (compt := compt) (t := t) hl hh hu hfb hR hs
+  obtain ⟨h1, -, h3⟩ := PairModels.curb_eq_util (compt := compt) (t := t) (hl := hl) (hf := hb) (hP := hP) hh hu hfb hR hs
   exact ⟨fun h => h3 h na, fun h => h1 (iff_of_false na h)⟩
 
-theorem strict_kept (hl : ∀ p x, ¬ C.free a p x → lift a p x ∈ C.feasible → lift a p x = b)
+theorem strict_kept (hl : ∀ p x, ¬ C.free a p x → ExactLift C a p x b) (hP : ProvisionsComplete C)
     (hh : ∀ p x, ¬ C.free a p x → ∀ s, C.welfare a s p ≤ C.welfare b s p)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id b < C.value T id a)
     (hR : RightsTest C a ↔ RightsTest C b)
     (hle : ∀ s x, C.suffering a s x ≤ C.suffering b s x) (hlt : ∃ s x, C.suffering a s x < C.suffering b s x)
     (hS : Sustainable C t) (hb : b ∈ C.feasible) (hgap : ∀ t', Floor C t' a → ∃ t'' > t', Floor C t'' b) :
-    (Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a, b}) ∧
-      (¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a}) := by
+    (Floor C t b → OrderOfDecision C id {a, b} compt t = {a, b}) ∧
+      (¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a}) := by
   have na := ban_below_floor hS hb hgap
-  obtain ⟨h1, h2⟩ := PairModels.curb_protect_util (compt := compt) (t := t) hl hh hu hR hle hlt
+  obtain ⟨h1, h2⟩ := PairModels.curb_protect_util (compt := compt) (t := t) (hl := hl) (hf := hb) (hP := hP) hh hu hR hle hlt
   exact ⟨fun h => h2 h na, fun h => h1 (Or.inr h)⟩
 
-theorem act_kept_goods {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : lift a p x = b)
+theorem act_kept_goods {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : ExactLift C a p x b)
     (hf : b ∈ C.feasible) (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ RightsTest C b)
     (hs : negS C a = negS C b) (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b) :
-    b ∈ OrderOfDecision C id {a, b} compt lift t := by
-  obtain ⟨h1, h2⟩ := PairModels.curb_eq_free (compt := compt) (t := t) hx hl hf hfb hR hs hu
+    b ∈ OrderOfDecision C id {a, b} compt t := by
+  obtain ⟨h1, h2⟩ := PairModels.curb_eq_free (compt := compt) (t := t) (hl := hl) (hf := hf) hx hfb hR hs hu
   by_cases hfa : Floor C t a
   · by_cases hfb' : Floor C t b
     · rw [h1 (Or.inl hfb')]; exact rfl
     · rw [h2 hfa hfb']; exact Or.inr rfl
   · rw [h1 (Or.inr hfa)]; exact rfl
 
-theorem act_kept_strict {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : lift a p x = b)
+theorem act_kept_strict {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : ExactLift C a p x b)
     (hf : b ∈ C.feasible) (hfb : ∀ x y, C.free b x y) (hle : ∀ s x, C.suffering a s x ≤ C.suffering b s x)
     (hlt : ∃ s x, C.suffering a s x < C.suffering b s x) (hnx : ¬ PrefersP C (C.welfare b) (C.welfare a))
     (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b) :
-    b ∈ OrderOfDecision C id {a, b} compt lift t := by
-  rw [PairModels.curb_protect_conflict (compt := compt) (t := t) hx hl hf hfb hle hlt hnx hu]
+    b ∈ OrderOfDecision C id {a, b} compt t := by
+  rw [PairModels.curb_protect_conflict (compt := compt) (t := t) (hl := hl) (hf := hf) hx hfb hle hlt hnx hu]
   exact Or.inr rfl
 
 end Contract
@@ -97,7 +97,7 @@ def kept : Completion → Set Law2
 section Bridge
 
 variable {W : World} {C : Contract W} {a b : C.Law} {t : ℝ}
-  {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law}
+  {compt : C.State → W.Being → Prop}
 
 def name (a b : C.Law) : Law2 → C.Law
   | .ban => a
@@ -111,7 +111,7 @@ theorem image_act (a b : C.Law) : name a b '' {Law2.act} = {b} := by rw [Set.ima
 theorem image_ban (a b : C.Law) : name a b '' {Law2.ban} = {a} := by rw [Set.image_singleton]; rfl
 
 theorem od_eq_kept (ω : Completion)
-    (hl : ∀ p x, ¬ C.free a p x → lift a p x ∈ C.feasible → lift a p x = b)
+    (hl : ∀ p x, ¬ C.free a p x → ExactLift C a p x b) (hP : ProvisionsComplete C)
     (hh : ∀ p x, ¬ C.free a p x → ∀ s, C.welfare a s p ≤ C.welfare b s p)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id b < C.value T id a) (hfb : ∀ x y, C.free b x y)
     (hR : RightsTest C a ↔ RightsTest C b)
@@ -119,14 +119,14 @@ theorem od_eq_kept (ω : Completion)
         (∃ s x, C.suffering a s x < C.suffering b s x) else negS C a = negS C b)
     (hfloor : Floor C t b ↔ ω.2 = false)
     (hS : Sustainable C t) (hb : b ∈ C.feasible) (hgap : ∀ t', Floor C t' a → ∃ t'' > t', Floor C t'' b) :
-    OrderOfDecision C id {a, b} compt lift t = name a b '' kept ω := by
+    OrderOfDecision C id {a, b} compt t = name a b '' kept ω := by
   obtain ⟨l, f⟩ := ω
   cases l <;> cases f <;> simp only [ite_true, ite_false, Bool.false_eq_true] at hread hfloor
-  · rw [(goods_kept hl hh hu hfb hR hread hS hb hgap).1 (by simpa using hfloor)]; exact (image_act a b).symm
-  · rw [(goods_kept hl hh hu hfb hR hread hS hb hgap).2 (by simpa using hfloor)]
+  · rw [(goods_kept hl hP hh hu hfb hR hread hS hb hgap).1 (by simpa using hfloor)]; exact (image_act a b).symm
+  · rw [(goods_kept hl hP hh hu hfb hR hread hS hb hgap).2 (by simpa using hfloor)]
     exact (image_pair a b).symm
-  · rw [(strict_kept hl hh hu hR hread.1 hread.2 hS hb hgap).1 (by simpa using hfloor)]; exact (image_pair a b).symm
-  · rw [(strict_kept hl hh hu hR hread.1 hread.2 hS hb hgap).2 (by simpa using hfloor)]
+  · rw [(strict_kept hl hP hh hu hR hread.1 hread.2 hS hb hgap).1 (by simpa using hfloor)]; exact (image_pair a b).symm
+  · rw [(strict_kept hl hP hh hu hR hread.1 hread.2 hS hb hgap).2 (by simpa using hfloor)]
     exact (image_ban a b).symm
 
 end Bridge

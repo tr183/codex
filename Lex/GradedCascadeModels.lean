@@ -23,7 +23,7 @@ theorem checked_none (M : Set (Fin n)) (l : Fin n) :
   exact ho (Control.same_refl _ _)
 
 theorem er_all (l : Fin n) :
-    EqualRightsAmong (contract (mkSpec n g s hg hs cap hcap)) (Alike (contract (mkSpec n g s hg hs cap hcap)) l) l :=
+    EqualRightsAmong (contract (mkSpec n g s hg hs cap hcap)) (AlikeV (contract (mkSpec n g s hg hs cap hcap))) l :=
   fun _ _ _ _ _ _ => Iff.rfl
 
 theorem floor_all {t : ℝ} (ht : ∀ l x, t ≤ g l x - s l x) (ht0 : t ≤ 0) (l : Fin n) :

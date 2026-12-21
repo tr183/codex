@@ -71,9 +71,8 @@ theorem sustainable_one (σ : ℝ → ℝ) (hσ : σ = σflat ∨ σ = σlin) :
     · simp only [goodsL] at h0 h1; norm_num at h0 h1
       linarith [le_min h0 h1, hm.2.1]
 
-theorem od_keeps_A (σ : ℝ → ℝ) (hσ : σ = σflat ∨ σ = σlin) {compt : Fin 2 → Fin 2 → Prop}
-    {lift : Bool → Fin 2 → Unit → Bool} :
-    OrderOfDecision (lineC σ (sched_nonneg hσ)) id {A, B} compt lift 1 = {A} := by
+theorem od_keeps_A (σ : ℝ → ℝ) (hσ : σ = σflat ∨ σ = σlin) {compt : Fin 2 → Fin 2 → Prop} :
+    OrderOfDecision (lineC σ (sched_nonneg hσ)) id {A, B} compt 1 = {A} := by
   have hm := floor_separates σ hσ
   have fA : Floor (lineC σ (sched_nonneg hσ)) 1 A := by
     refine (floorL_iff _ _).2 ?_

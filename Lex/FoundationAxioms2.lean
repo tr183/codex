@@ -510,27 +510,81 @@ theorem alike_relabel (l : C.Law) (b b' : W.Being) :
   unfold Contract.Alike
   simp only [ρ.chance_σ, ρ.power_act]
 
-theorem equalRights_relabel (l : C.Law) :
-    Contract.EqualRightsAmong C (Contract.Alike C (ρ.act l)) (ρ.act l) ↔
-      Contract.EqualRightsAmong C (Contract.Alike C l) l := by
+def Relabel.symm : Relabel C where
+  σ := ρ.σ.symm
+  act := ρ.act.symm
+  chance_σ b := by simpa using (ρ.chance_σ (ρ.σ.symm b)).symm
+  capable_σ b r := by simpa using (ρ.capable_σ (ρ.σ.symm b) r).symm
+  welfare_act l s b := by simpa using (ρ.welfare_act (ρ.act.symm l) s (ρ.σ.symm b)).symm
+  suffering_act l s b := by simpa using (ρ.suffering_act (ρ.act.symm l) s (ρ.σ.symm b)).symm
+  holds_act l b r := by simpa using (ρ.holds_act (ρ.act.symm l) (ρ.σ.symm b) r).symm
+  power_act l s d b := by simpa using (ρ.power_act (ρ.act.symm l) s d (ρ.σ.symm b)).symm
+
+open Classical in
+
+def swapOf_relabel (hfeas : ∀ l, ρ.act l ∈ C.feasible ↔ l ∈ C.feasible) {b b' : W.Being}
+    (sw : Contract.SwapOf C b b') : Contract.SwapOf C (ρ.σ b) (ρ.σ b') where
+  act := ρ.act.trans (sw.act.trans ρ.act.symm)
+  τ := sw.τ
+  prob_τ := sw.prob_τ
+  capable_σ r := by rw [ρ.capable_σ, ρ.capable_σ]; exact sw.capable_σ r
+  feasible_act l := by
+    simp only [Equiv.trans_apply]
+    rw [← hfeas, Equiv.apply_symm_apply, sw.feasible_act, hfeas]
+  welfare_act l st c :=
+    calc C.welfare (ρ.act.symm (sw.act (ρ.act l))) (sw.τ st) c
+        = C.welfare (sw.act (ρ.act l)) (sw.τ st) (ρ.σ.symm c) := ρ.symm.welfare_act _ _ _
+      _ = C.welfare (ρ.act l) st (Equiv.swap b b' (ρ.σ.symm c)) := sw.welfare_act _ _ _
+      _ = C.welfare l st (ρ.σ (Equiv.swap b b' (ρ.σ.symm c))) := ρ.welfare_act _ _ _
+      _ = _ := by rw [Equiv.swap_apply_apply]; rfl
+  suffering_act l st c :=
+    calc C.suffering (ρ.act.symm (sw.act (ρ.act l))) (sw.τ st) c
+        = C.suffering (sw.act (ρ.act l)) (sw.τ st) (ρ.σ.symm c) := ρ.symm.suffering_act _ _ _
+      _ = C.suffering (ρ.act l) st (Equiv.swap b b' (ρ.σ.symm c)) := sw.suffering_act _ _ _
+      _ = C.suffering l st (ρ.σ (Equiv.swap b b' (ρ.σ.symm c))) := ρ.suffering_act _ _ _
+      _ = _ := by rw [Equiv.swap_apply_apply]; rfl
+  holds_act l c r :=
+    calc C.holds (ρ.act.symm (sw.act (ρ.act l))) c r
+        ↔ C.holds (sw.act (ρ.act l)) (ρ.σ.symm c) r := ρ.symm.holds_act _ _ _
+      _ ↔ C.holds (ρ.act l) (Equiv.swap b b' (ρ.σ.symm c)) r := sw.holds_act _ _ _
+      _ ↔ C.holds l (ρ.σ (Equiv.swap b b' (ρ.σ.symm c))) r := ρ.holds_act _ _ _
+      _ ↔ _ := by rw [Equiv.swap_apply_apply]; rfl
+  power_act l st d c :=
+    calc C.power (ρ.act.symm (sw.act (ρ.act l))) (sw.τ st) d (.inl c)
+        = C.power (sw.act (ρ.act l)) (sw.τ st) d (.inl (ρ.σ.symm c)) := ρ.symm.power_act _ _ _ _
+      _ = C.power (ρ.act l) st d (.inl (Equiv.swap b b' (ρ.σ.symm c))) := sw.power_act _ _ _ _
+      _ = C.power l st d (.inl (ρ.σ (Equiv.swap b b' (ρ.σ.symm c)))) := ρ.power_act _ _ _ _
+      _ = _ := by rw [Equiv.swap_apply_apply]; rfl
+
+theorem alikeV_relabel (hfeas : ∀ l, ρ.act l ∈ C.feasible ↔ l ∈ C.feasible) {b b' : W.Being}
+    (h : Contract.AlikeV C b b') : Contract.AlikeV C (ρ.σ b) (ρ.σ b') :=
+  ⟨by rw [ρ.chance_σ, ρ.chance_σ]; exact h.1, ⟨swapOf_relabel ρ hfeas h.2.some⟩⟩
+
+theorem alikeV_relabel_symm (hfeas : ∀ l, ρ.act l ∈ C.feasible ↔ l ∈ C.feasible) {b b' : W.Being}
+    (h : Contract.AlikeV C b b') : Contract.AlikeV C (ρ.σ.symm b) (ρ.σ.symm b') :=
+  alikeV_relabel ρ.symm (fun l => by rw [← hfeas]; simp [Relabel.symm]) h
+
+theorem equalRights_relabel (hfeas : ∀ l, ρ.act l ∈ C.feasible ↔ l ∈ C.feasible) (l : C.Law) :
+    Contract.EqualRightsAmong C (Contract.AlikeV C) (ρ.act l) ↔
+      Contract.EqualRightsAmong C (Contract.AlikeV C) l := by
   constructor
   · intro h r b b' hb hb' hal
     have := h r (ρ.σ.symm b) (ρ.σ.symm b') ((ρ.capable_σ _ r).1 (by simpa using hb))
-      ((ρ.capable_σ _ r).1 (by simpa using hb')) ((alike_relabel ρ l _ _).2 (by simpa using hal))
+      ((ρ.capable_σ _ r).1 (by simpa using hb')) (alikeV_relabel_symm ρ hfeas hal)
     simpa [ρ.holds_act] using this
   · intro h r b b' hb hb' hal
     rw [ρ.holds_act, ρ.holds_act]
-    exact h r (ρ.σ b) (ρ.σ b') ((ρ.capable_σ b r).2 hb) ((ρ.capable_σ b' r).2 hb') ((alike_relabel ρ l b b').1 hal)
+    exact h r (ρ.σ b) (ρ.σ b') ((ρ.capable_σ b r).2 hb) ((ρ.capable_σ b' r).2 hb') (alikeV_relabel ρ hfeas hal)
 
 theorem mem_filterOr_relabel {S : Set C.Law} {P : C.Law → Prop} (hS : ∀ l, ρ.act l ∈ S ↔ l ∈ S)
     (hP : ∀ l, P (ρ.act l) ↔ P l) (l : C.Law) :
     ρ.act l ∈ Contract.filterOr C S P ↔ l ∈ Contract.filterOr C S P := by
   simp only [Contract.filterOr, Set.mem_ofPred_eq, hS, hP]
 
-theorem stepRights_relabel (I : Institutions C) (S : Set C.Law)
+theorem stepRights_relabel (hfeas : ∀ l, ρ.act l ∈ C.feasible ↔ l ∈ C.feasible) (I : Institutions C) (S : Set C.Law)
     (hS : ∀ l, ρ.act l ∈ Contract.stepChecks C I S ↔ l ∈ Contract.stepChecks C I S) (l : C.Law) :
     ρ.act l ∈ Contract.stepRights C I S ↔ l ∈ Contract.stepRights C I S :=
-  mem_filterOr_relabel ρ hS (fun l => equalRights_relabel ρ l) l
+  mem_filterOr_relabel ρ hS (fun l => equalRights_relabel ρ hfeas l) l
 
 theorem expWelfare_relabel (l : C.Law) (b : W.Being) : C.expWelfare (ρ.act l) b = C.expWelfare l (ρ.σ b) := by
   unfold Contract.expWelfare
@@ -553,21 +607,24 @@ theorem mirrors_of_swap {b b' : W.Being} (hσ : ρ.σ = Equiv.swap b b') (l : C.
 open Pointwise
 
 theorem stepRights_smul {G : Type*} [Group G] [MulAction G C.Law] (rel : G → Relabel C)
-    (hrel : ∀ g l, (rel g).act l = g • l) (I : Institutions C) (S : Set C.Law)
+    (hrel : ∀ g l, (rel g).act l = g • l) (hfeas : ∀ g l, (rel g).act l ∈ C.feasible ↔ l ∈ C.feasible)
+    (I : Institutions C) (S : Set C.Law)
     (hS : ∀ g l, (rel g).act l ∈ Contract.stepChecks C I S ↔ l ∈ Contract.stepChecks C I S) (g : G) :
     g • Contract.stepRights C I S = Contract.stepRights C I S := by
   ext l
-  rw [Set.mem_smul_set_iff_inv_smul_mem, ← hrel, stepRights_relabel (rel g⁻¹) I S (hS g⁻¹)]
+  rw [Set.mem_smul_set_iff_inv_smul_mem, ← hrel, stepRights_relabel (rel g⁻¹) (hfeas g⁻¹) I S (hS g⁻¹)]
 
 theorem step4_pick_fixed {G : Type*} [Group G] [MulAction G C.Law] (rel : G → Relabel C)
-    (hrel : ∀ g l, (rel g).act l = g • l) (I : Institutions C) (S : Set C.Law)
+    (hrel : ∀ g l, (rel g).act l = g • l) (hfeas : ∀ g l, (rel g).act l ∈ C.feasible ↔ l ∈ C.feasible)
+    (I : Institutions C) (S : Set C.Law)
     (hS : ∀ g l, (rel g).act l ∈ Contract.stepChecks C I S ↔ l ∈ Contract.stepChecks C I S)
     (f : Set C.Law → C.Law) (hf : ∀ (g : G) (T : Set C.Law), f (g • T) = g • f T) (g : G) :
     g • f (Contract.stepRights C I S) = f (Contract.stepRights C I S) :=
-  FoundationAxioms.symmetric_pick_fixed f hf (stepRights_smul rel hrel I S hS g)
+  FoundationAxioms.symmetric_pick_fixed f hf (stepRights_smul rel hrel hfeas I S hS g)
 
 theorem step4_draw_uniform {G : Type*} [Group G] [MulAction G C.Law] (rel : G → Relabel C)
-    (hrel : ∀ g l, (rel g).act l = g • l) (I : Institutions C) (S : Set C.Law)
+    (hrel : ∀ g l, (rel g).act l = g • l) (hfeas : ∀ g l, (rel g).act l ∈ C.feasible ↔ l ∈ C.feasible)
+    (I : Institutions C) (S : Set C.Law)
     (hS : ∀ g l, (rel g).act l ∈ Contract.stepChecks C I S ↔ l ∈ Contract.stepChecks C I S)
     (μ : Set C.Law → C.Law → ℝ) (hμ : ∀ (g : G) (T : Set C.Law) (l : C.Law), μ (g • T) (g • l) = μ T l)
     (l0 : C.Law) [Fintype (MulAction.orbit G l0)]
@@ -576,7 +633,7 @@ theorem step4_draw_uniform {G : Type*} [Group G] [MulAction G C.Law] (rel : G �
     μ (Contract.stepRights C I S) l = 1 / Fintype.card (MulAction.orbit G l0) :=
   FoundationAxioms.symmetric_draw_uniform (G := G) (α := MulAction.orbit G l0)
     (fun T a => μ T a.1) (fun g T a => by rw [MulAction.orbit.coe_smul]; exact hμ g T a.1)
-    (stepRights_smul rel hrel I S hS) hsum ⟨l, hl⟩
+    (stepRights_smul rel hrel hfeas I S hS) hsum ⟨l, hl⟩
 
 end Relabelling
 

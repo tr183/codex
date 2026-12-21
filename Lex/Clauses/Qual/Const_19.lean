@@ -89,8 +89,8 @@ variable {W : World}
 
 def C53 (C : Contract W) : Prop :=
   ∀ (I : Institutions C) (S : Set C.Law) (lB lT : C.Law), lB ∈ Contract.stepChecks C I S →
-    Contract.EqualRightsAmong C (Contract.Alike C lB) lB →
-    ¬ Contract.EqualRightsAmong C (Contract.Alike C lT) lT →
+    Contract.EqualRightsAmong C (Contract.AlikeV C) lB →
+    ¬ Contract.EqualRightsAmong C (Contract.AlikeV C) lT →
     lB ∈ Contract.stepRights C I S ∧ lT ∉ Contract.stepRights C I S
 
 theorem C53_iff (C : Contract W) : C53 C ↔ True :=

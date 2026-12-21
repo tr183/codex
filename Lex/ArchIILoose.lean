@@ -36,11 +36,18 @@ noncomputable abbrev spec (g h : ℝ) (hg : 0 ≤ g) (hh : 0 ≤ h) : Spec (Fin 
 variable {g h : ℝ} (hg : 0 ≤ g) (hh : 0 ≤ h)
 
 noncomputable abbrev soc : Contract (world (spec g h hg hh).kind) :=
-  { contract (spec g h hg hh) with free := fun l _ _ => l = false }
+  { contract (spec g h hg hh) with free := fun l c _ => l = false ∨ c ≠ .inr 0 }
 
 noncomputable def inst : Institutions (soc hg hh) where
   lift _ _ _ := false
-  isLift := ⟨fun _ _ _ => rfl, fun _ _ _ _ _ _ => rfl⟩
+  isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
+  exact l b x hx _ := by
+    cases l
+    · exact absurd (Or.inl rfl) hx
+    · obtain rfl : b = .inr 0 := by by_contra h; exact hx (Or.inr h)
+      exact ⟨Or.inl rfl, fun c y h => iff_of_true (Or.inl rfl) (Or.inr fun e => h ⟨e, Subsingleton.elim _ _⟩),
+        fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ => rfl, fun _ => rfl, fun _ => Iff.rfl⟩
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   competent _ _ := True
   holder _ := .inl 0
   holder_actor _ := by simp [kindX]
@@ -102,7 +109,7 @@ theorem union_not_veiled (hh' : 0 < h) : ¬ VeiledProtects (soc hg hh) false :=
     (s := 0) (x := .inr 1) (by simp; exact hh') (fun h => h)
 
 theorem union_passes2 : WeighedFreedomStrict (soc hg hh) (inst hg hh).competent (inst hg hh).lift false :=
-  weighedFreedomStrict_of_free fun _ _ => rfl
+  weighedFreedomStrict_of_free fun _ _ => Or.inl rfl
 
 theorem bar_fails2 (hle : h ≤ 2 * g) :
     ¬ WeighedFreedomStrict (soc hg hh) (inst hg hh).competent (inst hg hh).lift true := by
@@ -168,11 +175,18 @@ open Step1DefaultsA.Prot
 variable {d c : ℝ} (hd : 0 ≤ d) (hc : 0 ≤ c)
 
 noncomputable abbrev soc : Contract (world (spec .human d c hd hc).kind) :=
-  { contract (spec .human d c hd hc) with free := fun l _ _ => l = false }
+  { contract (spec .human d c hd hc) with free := fun l c _ => l = false ∨ c ≠ .inr 1 }
 
 noncomputable def inst : Institutions (soc hd hc) where
   lift _ _ _ := false
-  isLift := ⟨fun _ _ _ => rfl, fun _ _ _ _ _ _ => rfl⟩
+  isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
+  exact l b x hx _ := by
+    cases l
+    · exact absurd (Or.inl rfl) hx
+    · obtain rfl : b = .inr 1 := by by_contra h; exact hx (Or.inr h)
+      exact ⟨Or.inl rfl, fun c y h => iff_of_true (Or.inl rfl) (Or.inr fun e => h ⟨e, Subsingleton.elim _ _⟩),
+        fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ => rfl, fun _ => rfl, fun _ => Iff.rfl⟩
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   competent _ _ := True
   holder _ := .inl 0
   holder_actor _ := by simp [kindX]
@@ -190,6 +204,8 @@ noncomputable abbrev soc0 : Contract (world (spec .human d c hd hc).kind) := con
 noncomputable def inst0 : Institutions (soc0 hd hc) where
   lift l _ _ := l
   isLift := ⟨fun _ _ _ => trivial, fun _ _ _ _ _ _ => trivial⟩
+  exact _ _ _ hx _ := absurd trivial hx
+  feasible_of_exact _ _ _ _ hx := absurd trivial hx
   competent _ _ := True
   holder _ := .inl 0
   holder_actor _ := by simp [kindX]
@@ -232,7 +248,7 @@ theorem free_not_floor (hcd : c < d) : ¬ Floor (soc hd hc) 0 false := by
   linarith
 
 theorem free_passes2 : WeighedFreedomStrict (soc hd hc) (inst hd hc).competent (inst hd hc).lift false :=
-  weighedFreedomStrict_of_free fun _ _ => rfl
+  weighedFreedomStrict_of_free fun _ _ => Or.inl rfl
 
 theorem prot_fails2 (hle : d ≤ 2 * c) :
     ¬ WeighedFreedomStrict (soc hd hc) (inst hd hc).competent (inst hd hc).lift true := by

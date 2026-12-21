@@ -31,9 +31,9 @@ theorem crossing_both_removed {Ps : List (α → Prop)} {S : Set α} {a b c : α
 
 theorem _root_.Lex.Contract.mem_orderOfDecision_iff {W : World} (C : Contract W)
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) (l : C.Law) :
-    l ∈ C.OrderOfDecision A S compt lift t ↔
-      l ∈ S ∧ ∀ l' ∈ S, ¬ Dom (C.odTests A S compt lift t) l l' := Iff.rfl
+    (compt : C.State → W.Being → Prop) (t : ℝ) (l : C.Law) :
+    l ∈ C.OrderOfDecision A S compt t ↔
+      l ∈ S ∧ ∀ l' ∈ S, ¬ Dom (C.odTests A S compt t) l l' := Iff.rfl
 
 def tests (pr : α → Finset (Fin 4)) : List (α → Prop) := List.ofFn fun i : Fin 4 => fun a => i ∈ pr a
 

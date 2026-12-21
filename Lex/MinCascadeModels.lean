@@ -94,11 +94,18 @@ noncomputable abbrev spec : Spec (Fin 2) where
   budget _ _ := by simp
 
 noncomputable abbrev soc : Contract (world spec.kind) :=
-  { contract spec with free := fun l _ _ => l = false }
+  { contract spec with free := fun l c _ => l = false ∨ c ≠ .inr 0 }
 
 noncomputable def inst : Institutions soc where
   lift _ _ _ := false
-  isLift := ⟨fun _ _ _ => rfl, fun _ _ _ _ _ _ => rfl⟩
+  isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
+  exact l b x hx _ := by
+    cases l
+    · exact absurd (Or.inl rfl) hx
+    · obtain rfl : b = .inr 0 := by by_contra h; exact hx (Or.inr h)
+      exact ⟨Or.inl rfl, fun c y h => iff_of_true (Or.inl rfl) (Or.inr fun e => h ⟨e, Subsingleton.elim _ _⟩),
+        fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ => rfl, fun _ => rfl, fun _ => Iff.rfl⟩
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   competent _ _ := True
   holder _ := .inl 0
   holder_actor _ := by simp [kindX]
@@ -130,7 +137,20 @@ theorem true_fails : ¬ WeighedFreedomStrict soc inst.competent inst.lift true :
   not_wfs_of_tie (b := .inr 0) (x := ()) (by simp) (Set.mem_univ _) welfare_eq.symm
 
 theorem false_passes : WeighedFreedomStrict soc inst.competent inst.lift false :=
-  weighedFreedomStrict_of_free fun _ _ => rfl
+  weighedFreedomStrict_of_free fun _ _ => Or.inl rfl
+
+theorem provisionsComplete : ProvisionsComplete soc := fun l₁ _ l₂ _ _ => by
+  cases l₁ <;> cases l₂
+  · rfl
+  · exact welfare_eq.symm
+  · exact welfare_eq
+  · rfl
+
+theorem true_fails_test : ¬ FreedomTest soc inst.competent true := fun h =>
+  true_fails ((weighedFreedomStrict_lift_iff soc inst.toLiberties provisionsComplete (Set.mem_univ _)).2 h)
+
+theorem false_passes_test : FreedomTest soc inst.competent false :=
+  freedomTest_of_free _ fun _ _ => Or.inl rfl
 
 theorem twin2_step2 : filterOr soc (J soc) (WeighedFreedomStrict soc inst.competent inst.lift) = {false} := by
   rw [J_eq]
@@ -199,11 +219,18 @@ noncomputable abbrev spec : Spec (Fin 2) where
   budget l _ := by cases l <;> norm_num [Fin.sum_univ_two]
 
 noncomputable abbrev soc : Contract (world spec.kind) :=
-  { contract spec with free := fun l _ _ => l = false }
+  { contract spec with free := fun l c _ => l = false ∨ c ≠ .inr 0 }
 
 noncomputable def inst : Institutions soc where
   lift _ _ _ := false
-  isLift := ⟨fun _ _ _ => rfl, fun _ _ _ _ _ _ => rfl⟩
+  isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
+  exact l b x hx _ := by
+    cases l
+    · exact absurd (Or.inl rfl) hx
+    · obtain rfl : b = .inr 0 := by by_contra h; exact hx (Or.inr h)
+      exact ⟨Or.inl rfl, fun c y h => iff_of_true (Or.inl rfl) (Or.inr fun e => h ⟨e, Subsingleton.elim _ _⟩),
+        fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ => rfl, fun _ => rfl, fun _ => Iff.rfl⟩
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   competent _ _ := True
   holder _ := .inl 0
   holder_actor _ := by simp [kindX]
@@ -241,7 +268,7 @@ theorem curt_fails2 : ¬ WeighedFreedomStrict soc inst.competent inst.lift true 
   norm_num [Suffering.val, Fin.sum_univ_two]
 
 theorem free_passes2 : WeighedFreedomStrict soc inst.competent inst.lift false :=
-  weighedFreedomStrict_of_free fun _ _ => rfl
+  weighedFreedomStrict_of_free fun _ _ => Or.inl rfl
 
 theorem curt_floor : Floor soc 0 true := by
   intro s b

@@ -431,19 +431,19 @@ namespace Contract
 variable {W : World} (C : Contract W)
 
 def odQ (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) : Fin 3 → C.Law → Prop :=
-  ![SufferingTest C A S, WeighedFreedomStrict C compt lift, RightsTest C]
+    (compt : C.State → W.Being → Prop) : Fin 3 → C.Law → Prop :=
+  ![SufferingTest C A S, FreedomTest C compt, RightsTest C]
 
 theorem orderOfDecision_eq (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    OrderOfDecision C A S compt lift t = Guarantees.Perm (odQ C A S compt lift) (Floor C) S t := rfl
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    OrderOfDecision C A S compt t = Guarantees.Perm (odQ C A S compt) (Floor C) S t := rfl
 
 theorem coverage_order (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    (∀ l ∈ OrderOfDecision C A S compt lift t, Floor C t l) ↔
-      ∀ B, Guarantees.MaxComb (odQ C A S compt lift) S B →
-        ∃ l ∈ Guarantees.group (odQ C A S compt lift) S B, Floor C t l :=
-  Guarantees.coverage (C.odQ A S compt lift) (C.Floor t) S
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    (∀ l ∈ OrderOfDecision C A S compt t, Floor C t l) ↔
+      ∀ B, Guarantees.MaxComb (odQ C A S compt) S B →
+        ∃ l ∈ Guarantees.group (odQ C A S compt) S B, Floor C t l :=
+  Guarantees.coverage (C.odQ A S compt) (C.Floor t) S
 
 noncomputable def guarantee (l : C.Law) : ℝ := ⨅ p : C.State × W.Being, C.welfare l p.1 p.2
 
@@ -460,14 +460,14 @@ theorem setup_order [Nonempty C.State] [Nonempty W.Being] (S : Set C.Law)
   ⟨fun l hl t => C.floor_iff_guarantee (hb l hl) t, hne, hA, hB⟩
 
 theorem levels_order (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S M : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law)
+    (compt : C.State → W.Being → Prop)
     (hs : Guarantees.Setup C.guarantee (Floor C) S) (hSM : S ⊆ M) (hM : BddAbove (C.guarantee '' M)) (t : ℝ) :
-    Guarantees.Wv C.guarantee (odQ C A S compt lift) (Floor C) S t ≤ Guarantees.Fv C.guarantee (odQ C A S compt lift) S ∧
-      Guarantees.Fv C.guarantee (odQ C A S compt lift) S ≤ Guarantees.best C.guarantee S ∧
+    Guarantees.Wv C.guarantee (odQ C A S compt) (Floor C) S t ≤ Guarantees.Fv C.guarantee (odQ C A S compt) S ∧
+      Guarantees.Fv C.guarantee (odQ C A S compt) S ≤ Guarantees.best C.guarantee S ∧
       Guarantees.best C.guarantee S ≤ Guarantees.best C.guarantee M ∧
-      sSup (Set.range (Guarantees.Wv C.guarantee (odQ C A S compt lift) (Floor C) S)) =
-        Guarantees.Fv C.guarantee (odQ C A S compt lift) S :=
-  let hc := Guarantees.chain (Q := C.odQ A S compt lift) hs hSM hM t
+      sSup (Set.range (Guarantees.Wv C.guarantee (odQ C A S compt) (Floor C) S)) =
+        Guarantees.Fv C.guarantee (odQ C A S compt) S :=
+  let hc := Guarantees.chain (Q := C.odQ A S compt) hs hSM hM t
   ⟨hc.1, hc.2.1, hc.2.2, Guarantees.sSup_W hs⟩
 
 end Contract

@@ -231,6 +231,13 @@ theorem equalRightsAlike_congr {l l' : C.Law} (hh : ∀ b r, C.holds l b r ↔ C
     C.EqualRightsAmong (C.Alike l) l ↔ C.EqualRightsAmong (C.Alike l') l' := by
   simp only [Contract.EqualRightsAmong, Contract.Alike, hp, hh]
 
+theorem rightsAmong_congr {l l' : C.Law} (hh : ∀ b r, C.holds l b r ↔ C.holds l' b r)
+    (alike : W.Being → W.Being → Prop) : C.EqualRightsAmong alike l ↔ C.EqualRightsAmong alike l' := by
+  simp only [Contract.EqualRightsAmong, hh]
+
+theorem rightsTest_of_lots {l l' : C.Law} (hh : ∀ b r, C.holds l b r ↔ C.holds l' b r) :
+    RightsTest C l ↔ RightsTest C l' := rightsAmong_congr hh _
+
 theorem consentExcused_congr {l l' : C.Law} (hs : ∀ s b, C.suffering l s b = C.suffering l' s b)
     (hc : ∀ s b, C.consents l s b ↔ C.consents l' s b) (m : C.Law) :
     (C.ConsentExcused l m ↔ C.ConsentExcused l' m) ∧ (C.ConsentExcused m l ↔ C.ConsentExcused m l') := by

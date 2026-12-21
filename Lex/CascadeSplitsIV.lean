@@ -27,7 +27,7 @@ theorem cascade_eq_floor_of_plain (hP : Plain C) (I : Institutions C) (t : ℝ)
   unfold stepRights stepChecks stepFreedom stepSuffering
   rw [all h0, all fun l _ => hP.wfs _ _ l,
     filterOr_eq_self fun a ha b hb => hP.checkedC_iff I.holder I.toControl ha hb,
-    all (P := fun l => EqualRightsAmong C (Alike C l) l) fun l _ => hP.rights l]
+    all (P := fun l => EqualRightsAmong C (AlikeV C) l) fun l _ => hP.rights l]
 
 end Generic
 

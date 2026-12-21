@@ -171,33 +171,33 @@ theorem free_all (l : Bool) (x : Fin 3) (y : Unit) : (cB (kd := kd) (hna := hna)
 
 theorem holds_all (l : Bool) (x : Fin 3) (r : Unit) : (cB (kd := kd) (hna := hna) S w U).holds l x r := trivial
 
-theorem freedom_rule (compt : Fin 3 × Unit → Fin 3 → Prop) (lift : Bool → Fin 3 → Unit → Bool) :
-    WeighedFreedomStrict (cB (kd := kd) (hna := hna) S w U) compt lift true :=
-  Contract.weighedFreedomStrict_of_free (C := cB (kd := kd) (hna := hna) S w U) (l := true) fun _ _ => trivial
+theorem freedom_rule (compt : Fin 3 × Unit → Fin 3 → Prop) :
+    FreedomTest (cB (kd := kd) (hna := hna) S w U) compt true :=
+  Contract.freedomTest_of_free (cB (kd := kd) (hna := hna) S w U) (l := true) fun _ _ => trivial
 
 theorem rights_rule : RightsTest (cB (kd := kd) (hna := hna) S w U) true :=
   PairModels.rights_all (C := cB (kd := kd) (hna := hna) S w U) (l := true) fun _ _ => trivial
 
 theorem od_eq (hw : 0 ≤ w) (hwU : w < U) (hUS : U < S) (compt : Fin 3 × Unit → Fin 3 → Prop)
-    (lift : Bool → Fin 3 → Unit → Bool) (t : ℝ) :
-    OrderOfDecision (cB (kd := kd) (hna := hna) S w U) id ({true, false} : Set Bool) compt lift t = {true} := by
+    (t : ℝ) :
+    OrderOfDecision (cB (kd := kd) (hna := hna) S w U) id ({true, false} : Set Bool) compt t = {true} := by
   have hU : 0 ≤ U := by linarith
   have hwS : w < S := by linarith
   have hmem : SufferingTest (cB (kd := kd) (hna := hna) S w U) id ({true, false} : Set Bool) ∈
-      odTests (cB (kd := kd) (hna := hna) S w U) id ({true, false} : Set Bool) compt lift t :=
+      odTests (cB (kd := kd) (hna := hna) S w U) id ({true, false} : Set Bool) compt t :=
     (PairModels.mem_odTests _).2 (Or.inl rfl)
-  have hd : Dom (odTests (cB (kd := kd) (hna := hna) S w U) id ({true, false} : Set Bool) compt lift t) false true := by
+  have hd : Dom (odTests (cB (kd := kd) (hna := hna) S w U) id ({true, false} : Set Bool) compt t) false true := by
     refine ⟨fun P hP hPb => ?_, _, hmem, suffering_rule hU hUS hwS, not_suffering_specific hU hUS hwS⟩
     rcases (PairModels.mem_odTests _).1 hP with rfl | rfl | rfl | rfl
     · exact absurd hPb (not_suffering_specific hU hUS hwS)
-    · exact freedom_rule compt lift
+    · exact freedom_rule compt
     · exact rights_rule
     · exact floor_mono hU hUS.le t hPb
   exact PairModels.od_left hd
 
 theorem rule_mem_od (hw : 0 ≤ w) (hwU : w < U) (hUS : U < S) (compt : Fin 3 × Unit → Fin 3 → Prop)
-    (lift : Bool → Fin 3 → Unit → Bool) (t : ℝ) :
-    true ∈ OrderOfDecision (cB (kd := kd) (hna := hna) S w U) id ({true, false} : Set Bool) compt lift t := by
+    (t : ℝ) :
+    true ∈ OrderOfDecision (cB (kd := kd) (hna := hna) S w U) id ({true, false} : Set Bool) compt t := by
   rw [od_eq hw hwU hUS]; rfl
 
 theorem record_band (hU : 0 ≤ U) :

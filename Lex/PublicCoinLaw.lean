@@ -186,15 +186,16 @@ theorem floor_publicCoin (C : Contract W) (P : C.Law → C.Law → Prop) (hP : S
 
 theorem rights_publicCoin (C : Contract W) (P : C.Law → C.Law → Prop) (hP : SameProv C P)
     (f : (coinExt C P hP).Law)
+    (hal : ∀ b b', Contract.AlikeV (coinExt C P hP) b b' → Contract.AlikeV C b b')
     (h : Contract.RightsTest C (f.1 0) ∨ (FixesProv C.holds P ∧ Contract.RightsTest C (f.1 1))) :
     Contract.RightsTest (coinExt C P hP) f := by
-  intro r b b' hb hb' hal
-  obtain ⟨hc, hp⟩ := hal
+  intro r b b' hb hb' ha
+  have ha' := hal b b' ha
   rcases h with h | ⟨hfix, h⟩
-  · exact h r b b' hb hb' ⟨hc, fun s d => hp (s, 0) d⟩
+  · exact h r b b' hb hb' ha'
   · have e : C.holds (f.1 0) = C.holds (f.1 1) := hfix _ _ f.2
     show C.holds (f.1 0) b r ↔ C.holds (f.1 0) b' r
     rw [e]
-    exact h r b b' hb hb' ⟨hc, fun s d => hp (s, 1) d⟩
+    exact h r b b' hb hb' ha'
 
 end Lex.PublicCoinLaw

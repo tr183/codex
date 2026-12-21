@@ -186,8 +186,8 @@ def R32_4 (capacity c : C.Law) : Prop := Picks capacity c
 
 theorem R32_4_iff {I : Institutions C} {t : ℝ} {capacity age : C.Law}
     (h3 : Contract.stepChecks C I {l | C.Justified l} = {capacity, age})
-    (hE : Contract.EqualRightsAmong C (Contract.Alike C capacity) capacity)
-    (hU : ¬ Contract.EqualRightsAmong C (Contract.Alike C age) age)
+    (hE : Contract.EqualRightsAmong C (Contract.AlikeV C) capacity)
+    (hU : ¬ Contract.EqualRightsAmong C (Contract.AlikeV C) age)
     (c : C.Law) : R32_4 capacity c ↔ c ∈ C.Cascade I t :=
   picks_iff_cascade (Step1DefaultsB.R32_4_capacity h3 hE hU) c
 

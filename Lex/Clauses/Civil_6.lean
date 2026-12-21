@@ -420,7 +420,7 @@ open Contract in
 
 def V139_5 (C : Contract W) : Prop :=
   ∀ (I : Institutions C) (t : ℝ) (lE lU : C.Law), stepChecks C I {l | C.Justified l} = {lE, lU} →
-    EqualRightsAmong C (Alike C lE) lE → ¬ EqualRightsAmong C (Alike C lU) lU → C.Cascade I t = {lE}
+    EqualRightsAmong C (AlikeV C) lE → ¬ EqualRightsAmong C (AlikeV C) lU → C.Cascade I t = {lE}
 
 theorem V139_5_iff (C : Contract W) : V139_5 C ↔ True :=
   iff_true_intro fun _ _ _ _ h3 hE hU => SettledFamilies.rights_settles h3 hE hU

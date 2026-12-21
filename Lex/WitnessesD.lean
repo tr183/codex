@@ -304,7 +304,7 @@ theorem ban_not_in_orderL_nonvacuous :
 theorem health_vaccination_nonvacuous :
     ∃ (W : World) (C : Contract W) (l l' : C.Law) (b : W.Being) (t : ℝ),
       (∀ s c, t ≤ C.welfare l s c) ∧ ∃ s c, c ≠ b ∧ C.welfare l' s c < t :=
-  ⟨_, Joint.contract, true, false, 1, 1, fun s c => (Joint.welfare_true s c).ge,
+  ⟨_, Joint.contract, Joint.gd, Joint.bd, 1, 1, fun s c => (Joint.welfare_true s c).ge,
     ⟨0, 0, by decide, by rw [Joint.welfare_false_zero]; norm_num⟩⟩
 
 theorem captured_rejected_nonvacuous :

@@ -414,9 +414,9 @@ theorem unchecked_not_justifiedAPG_of_support (R : EventRemedy C l l') (hf : l' 
 theorem unchecked_not_keptAPG_of_support (R : EventRemedy C l l') (hf : l' ∈ C.feasible)
     (hp : R.Progressive) (hw : R.Worth) (hstop : StopsByConduct R) (hsupp : ChargeByConduct cap R)
     {S : Set C.Law} (hS : ∀ m ∈ S, C.JustifiedAPG cap m) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    l ∉ OrderOfDecision C A S compt lift t :=
-  unchecked_not_keptAPG_of_progressiveAPG R hf (progressiveAPG_of_support R hp hstop hsupp) hw hS A compt lift t
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    l ∉ OrderOfDecision C A S compt t :=
+  unchecked_not_keptAPG_of_progressiveAPG R hf (progressiveAPG_of_support R hp hstop hsupp) hw hS A compt t
 
 end Support
 

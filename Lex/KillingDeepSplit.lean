@@ -12,7 +12,7 @@ noncomputable def wKill (D h : ℝ) (l : Bool) (_ : Fin 3 × Unit) (b : Fin 3) :
   if l then (if b = 2 then -h else 0) else (if b = 2 then 0 else -D)
 
 noncomputable abbrev killC (D h : ℝ) : Contract (Worlds.pers 3 kd hna) :=
-  mk3 (kd := kd) (hna := hna) Unit Bool Unit (wKill D h) (fun _ _ _ => ()) (fun l _ => l = true)
+  mk3 (kd := kd) (hna := hna) Unit Bool Unit (wKill D h) (fun _ _ _ => ()) (fun l b => l = true ∨ b ≠ 0)
 
 theorem killing_banded {D h : ℝ} (hD : 0 < D) (h1 : D < h) :
     Banded (killC (kd := kd) (hna := hna) D h) true false (-D) 0 := by
@@ -38,16 +38,27 @@ theorem killing_net_pos {D h : ℝ} (h2 : h < 2 * D) :
     norm_num
     linarith
 
+theorem killing_exactLift (D h : ℝ) :
+    ExactLift (killC (kd := kd) (hna := hna) D h) false 0 () true where
+  frees := Or.inl rfl
+  free_else c y hc := by
+    have hc0 : c ≠ 0 := fun e => hc ⟨e, rfl⟩
+    change (true = true ∨ c ≠ 0) ↔ (false = true ∨ c ≠ 0)
+    exact iff_of_true (Or.inl rfl) (Or.inr hc0)
+  holds_eq _ _ := Iff.rfl
+  checks_eq _ _ := Iff.rfl
+  needs_eq _ := rfl
+  assigned_eq _ := rfl
+  inForce_eq _ := Iff.rfl
+
 theorem killing_kept_both {D h : ℝ} (hD : 0 < D) (h1 : D < h) (h2 : h < 2 * D)
-    {compt : (killC (kd := kd) (hna := hna) D h).State → (Worlds.pers 3 kd hna).Being → Prop}
-    {lift : (killC (kd := kd) (hna := hna) D h).Law → (Worlds.pers 3 kd hna).Being →
-      (Worlds.pers 3 kd hna).Liberty → (killC (kd := kd) (hna := hna) D h).Law}
-    (hl : lift false 0 () = true) :
-    OrderOfDecision (killC (kd := kd) (hna := hna) D h) id {false, true} compt lift (-D) = {false, true} := by
+    {compt : (killC (kd := kd) (hna := hna) D h).State → (Worlds.pers 3 kd hna).Being → Prop} :
+    OrderOfDecision (killC (kd := kd) (hna := hna) D h) id {false, true} compt (-D) = {false, true} := by
   have hx : ¬ (killC (kd := kd) (hna := hna) D h).free false 0 () := by
-    change ¬ (false = true); decide
+    change ¬ (false = true ∨ (0 : Fin 3) ≠ 0); simp
   have hfb : ∀ x y, (killC (kd := kd) (hna := hna) D h).free true x y := fun _ _ => by
-    change true = true; rfl
+    change true = true ∨ _; exact Or.inl rfl
+  have hl := killing_exactLift (kd := kd) (hna := hna) D h
   have hR : RightsTest (killC (kd := kd) (hna := hna) D h) false ↔
       RightsTest (killC (kd := kd) (hna := hna) D h) true :=
     ⟨fun _ _ _ _ _ _ _ => Iff.rfl, fun _ _ _ _ _ _ _ => Iff.rfl⟩

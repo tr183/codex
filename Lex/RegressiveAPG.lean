@@ -17,9 +17,9 @@ theorem cm_separating {hH : 0 ≤ H} {hc : 0 ≤ c} {r : Bool} : (cm H c hH hc r
 
 theorem regressive_od_APG (hH : 0 ≤ H) (hc : 0 ≤ c) (cap : world.Being → Prop)
     {compt : (cm H c hH hc true).State → world.Being → Prop}
-    {lift : (cm H c hH hc true).Law → world.Being → world.Liberty → (cm H c hH hc true).Law} (hc0 : 0 < c) :
+    (hc0 : 0 < c) :
     OrderOfDecision (cm H c hH hc true) ((cm H c hH hc true).apgProfile cap)
-      {(false, false), (true, true)} compt lift (1 - H) = {(false, false)} := by
+      {(false, false), (true, true)} compt (1 - H) = {(false, false)} := by
   have hA : (cm H c hH hc true).apgProfile cap = id :=
     funext (CoreOD.apgProfile_of_sep cm_separating cap)
   rw [hA]

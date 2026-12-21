@@ -48,15 +48,15 @@ end Generic
 
 variable {W : World} (C : Contract W)
 
-def rights (l : C.Law) : Prop := EqualRightsAmong C (Alike C l) l
+def rights (l : C.Law) : Prop := EqualRightsAmong C (AlikeV C) l
 
 def tests5 (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law)
     (holder : C.Office → W.Being) (K : Control C) (t : ℝ) : List (C.Law → Prop) :=
-  [VeiledProtects C, WeighedFreedomStrict C compt lift, CheckedWorth C holder K, rights C, Floor C t]
+  [VeiledProtects C, FreedomTest C compt, CheckedWorth C holder K, rights C, Floor C t]
 
 def tests4 (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
     List (C.Law → Prop) :=
-  [VeiledProtects C, WeighedFreedomStrict C compt lift, rights C, Floor C t]
+  [VeiledProtects C, FreedomTest C compt, rights C, Floor C t]
 
 def orderAsStated (rules : List (Set C.Law)) (compt : C.State → W.Being → Prop)
     (lift : C.Law → W.Being → W.Liberty → C.Law) (holder : C.Office → W.Being) (K : Control C) (t : ℝ) :
@@ -75,15 +75,15 @@ theorem orderAsStated_eq_orderMin (compt : C.State → W.Being → Prop) (lift :
     orderAsStated C [] compt lift holder K t = orderMin C compt lift t := by
   unfold orderAsStated orderMin tests5 tests4
   rw [first_superfluous]
-  exact undom_erase_const [VeiledProtects C, WeighedFreedomStrict C compt lift] [rights C, Floor C t]
+  exact undom_erase_const [VeiledProtects C, FreedomTest C compt] [rights C, Floor C t]
     (CheckedWorth C holder K) fun a ha b hb => iff_of_true (justified_checkedWorth ha) (justified_checkedWorth hb)
 
-theorem step4_superfluous_of_premise (hp : ∀ l, EqualRights.PremiseAmong C (Alike C l))
+theorem step4_superfluous_of_premise (hp : EqualRights.PremiseAmong C (AlikeV C))
     (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    orderMin C compt lift t = undom [VeiledProtects C, WeighedFreedomStrict C compt lift, Floor C t] (J C) := by
+    orderMin C compt lift t = undom [VeiledProtects C, FreedomTest C compt, Floor C t] (J C) := by
   unfold orderMin tests4
-  exact undom_erase_const [VeiledProtects C, WeighedFreedomStrict C compt lift] [Floor C t] (rights C)
-    fun a ha b hb => iff_of_true (EqualRights.equalRightsAmong ha (hp a)) (EqualRights.equalRightsAmong hb (hp b))
+  exact undom_erase_const [VeiledProtects C, FreedomTest C compt] [Floor C t] (rights C)
+    fun a ha b hb => iff_of_true (EqualRights.equalRightsAmong ha hp) (EqualRights.equalRightsAmong hb hp)
 
 theorem step6_removes_nothing {Prof : Type*} (p0 : Prof) (compt : C.State → W.Being → Prop)
     (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) {l : C.Law} (hl : l ∈ orderMin C compt lift t) :
@@ -125,8 +125,8 @@ theorem su (l : Indivisible.Law) : VeiledProtects IC l :=
 
 theorem tf (compt : (IC).State → (world Indivisible.cap).Being → Prop)
     (lift : (IC).Law → (world Indivisible.cap).Being → (world Indivisible.cap).Liberty → (IC).Law) (l : Indivisible.Law) :
-    WeighedFreedomStrict IC compt lift l :=
-  weighedFreedomStrict_of_free fun _ _ => trivial
+    FreedomTest IC compt l :=
+  freedomTest_of_free _ fun _ _ => trivial
 
 theorem floor_iff (t : ℝ) (l : Indivisible.Law) : Floor IC t l ↔ t ≤ 0 := by
   constructor
@@ -145,10 +145,30 @@ theorem rights_lot : rights IC .lot := fun _ _ _ hb hb' _ => iff_of_true hb.2 hb
 
 theorem rights_n : rights IC .n := fun _ _ _ _ _ _ => ⟨fun h => False.elim h, fun h => False.elim h⟩
 
+open Classical in
+
+noncomputable def swap01 : SwapOf IC 0 1 where
+  act := Equiv.mk (fun l => match l with | .u => .u' | .u' => .u | l => l)
+    (fun l => match l with | .u => .u' | .u' => .u | l => l)
+    (fun l => by cases l <;> rfl) (fun l => by cases l <;> rfl)
+  τ := Equiv.swap 0 1
+  prob_τ _ := rfl
+  capable_σ _ := by simp [Indivisible.cap]
+  feasible_act _ := by simp
+  welfare_act l s c := by
+    show Indivisible.w _ _ c - 0 = Indivisible.w l s _ - 0
+    cases l <;> fin_cases s <;> fin_cases c <;> simp [Indivisible.w, Equiv.swap_apply_def]
+  suffering_act _ _ _ := rfl
+  holds_act l c r := by
+    show Indivisible.H _ c r ↔ Indivisible.H l _ r
+    cases l <;> fin_cases c <;> simp [Indivisible.H, Equiv.swap_apply_def]
+  power_act _ _ _ _ := rfl
+
+theorem alikeV01 : AlikeV IC 0 1 := ⟨by show chanceW 0 = chanceW 1; simp [chanceW], ⟨swap01⟩⟩
+
 theorem not_rights_u : ¬ rights IC .u := by
   intro h
-  have alike : Alike IC .u 0 1 := ⟨by show chanceW 0 = chanceW 1; simp [chanceW], fun _ _ => rfl⟩
-  have := h 0 0 1 ⟨rfl, Or.inl rfl⟩ ⟨rfl, Or.inr rfl⟩ alike
+  have := h 0 0 1 ⟨rfl, Or.inl rfl⟩ ⟨rfl, Or.inr rfl⟩ alikeV01
   change ((0 : Fin 4) = 0 ↔ (1 : Fin 4) = 0) at this
   simp at this
 
@@ -176,7 +196,7 @@ theorem second_needed (compt : (IC).State → (world Indivisible.cap).Being → 
 
 theorem step4_needed (compt : (IC).State → (world Indivisible.cap).Being → Prop)
     (lift : (IC).Law → (world Indivisible.cap).Being → (world Indivisible.cap).Liberty → (IC).Law) (t : ℝ) :
-    Indivisible.Law.u ∈ undom [VeiledProtects IC, WeighedFreedomStrict IC compt lift, Floor IC t] (J IC) ∧
+    Indivisible.Law.u ∈ undom [VeiledProtects IC, FreedomTest IC compt, Floor IC t] (J IC) ∧
       Indivisible.Law.u ∉ orderMin IC compt lift t := by
   refine ⟨⟨Indivisible.justified_u, fun b _ => not_dom_of_all fun P hP hPb => ?_⟩, fun h => ?_⟩
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hP
@@ -270,11 +290,11 @@ theorem step2_needed (t : ℝ) :
       true ∈ undom [VeiledProtects soc, rights soc, Floor soc t] (J soc) := by
   refine ⟨fun h => ?_, ⟨justified_all true, fun b _ => not_dom_of_all fun P hP hPb => ?_⟩⟩
   · refine h.2 false (justified_all false) ⟨fun P hP hPt => ?_, _,
-      List.mem_cons_of_mem _ (List.mem_cons_self ..), false_passes, true_fails⟩
+      List.mem_cons_of_mem _ (List.mem_cons_self ..), false_passes_test, true_fails_test⟩
     simp only [tests4, List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl | rfl | rfl
     · exact su_all false
-    · exact false_passes
+    · exact false_passes_test
     · exact rights_all false
     · exact (floor_iff t).1 hPt
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hP
@@ -306,8 +326,8 @@ open MinCascadeModels.Twin1
 
 theorem tf_all (compt : (contract spec).State → (world spec.kind).Being → Prop)
     (lift : (contract spec).Law → (world spec.kind).Being → (world spec.kind).Liberty → (contract spec).Law)
-    (l : Bool) : WeighedFreedomStrict (contract spec) compt lift l :=
-  weighedFreedomStrict_of_free fun _ _ => trivial
+    (l : Bool) : FreedomTest (contract spec) compt l :=
+  freedomTest_of_free _ fun _ _ => trivial
 
 theorem rights_all (l : Bool) : rights (contract spec) l := rights_of_holds fun _ _ => trivial
 
@@ -324,7 +344,7 @@ theorem protectsOr_false : Step1Goods.ProtectsOr (contract spec) false := by
 theorem preference_excuse_needed (compt : (contract spec).State → (world spec.kind).Being → Prop)
     (lift : (contract spec).Law → (world spec.kind).Being → (world spec.kind).Liberty → (contract spec).Law)
     (t : ℝ) :
-    false ∈ undom [Step1Goods.ProtectsOr (contract spec), WeighedFreedomStrict (contract spec) compt lift,
+    false ∈ undom [Step1Goods.ProtectsOr (contract spec), FreedomTest (contract spec) compt,
       rights (contract spec), Floor (contract spec) t] (J (contract spec)) ∧
       false ∉ orderMin (contract spec) compt lift t := by
   refine ⟨⟨justified_all false, fun b _ => not_dom_of_all fun P hP hPb => ?_⟩, fun h => ?_⟩
@@ -383,8 +403,8 @@ theorem floor_iff_c (t : ℝ) : Floor csoc t false ↔ Floor csoc t true := floo
 theorem consent_clause_needed (compt : csoc.State → (world spec.kind).Being → Prop)
     (lift : csoc.Law → (world spec.kind).Being → (world spec.kind).Liberty → csoc.Law) (t : ℝ) :
     false ∈ orderMin csoc compt lift t ∧
-      false ∉ undom [VLottery csoc, WeighedFreedomStrict csoc compt lift, rights csoc, Floor csoc t] (J csoc) := by
-  have tf : ∀ l, WeighedFreedomStrict csoc compt lift l := fun _ => weighedFreedomStrict_of_free fun _ _ => trivial
+      false ∉ undom [VLottery csoc, FreedomTest csoc compt, rights csoc, Floor csoc t] (J csoc) := by
+  have tf : ∀ l, FreedomTest csoc compt l := fun _ => freedomTest_of_free _ fun _ _ => trivial
   have rr : ∀ l, rights csoc l := fun _ => rights_of_holds fun _ _ => trivial
   refine ⟨⟨justified_c false, fun b _ => not_dom_of_all fun P hP hPb => ?_⟩, fun h => ?_⟩
   · simp only [tests4, List.mem_cons, List.not_mem_nil, or_false] at hP

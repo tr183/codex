@@ -102,14 +102,14 @@ theorem unchecked_not_justified (R : ChecksOrder.EventRemedy C l l') (hf : l' �
 theorem unchecked_not_kept (R : ChecksOrder.EventRemedy C l l') (hf : l' ∈ C.feasible) (hp : R.Progressive)
     (hw : R.Worth) {S : Set C.Law} (hS : ∀ m ∈ S, C.Justified m)
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) : l ∉ OrderOfDecision C A S compt lift t :=
+    (t : ℝ) : l ∉ OrderOfDecision C A S compt t :=
   fun h => unchecked_not_justified R hf hp hw (hS l h.1)
 
 theorem unchecked_not_kept_remedy {holder : C.Office → W.Being} (R : Checks.Remedy C holder l l')
     (hf : l' ∈ C.feasible) (hp : R.Progressive) (hw : R.Worth) {S : Set C.Law} (hS : ∀ m ∈ S, C.Justified m)
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) : l ∉ OrderOfDecision C A S compt lift t :=
-  unchecked_not_kept R.toEvent hf (R.toEvent_progressive hp) ((R.toEvent_worth).2 hw) hS A compt lift t
+    (t : ℝ) : l ∉ OrderOfDecision C A S compt t :=
+  unchecked_not_kept R.toEvent hf (R.toEvent_progressive hp) ((R.toEvent_worth).2 hw) hS A compt t
 
 end General
 
@@ -315,8 +315,8 @@ theorem justified_iff (hc0 : 0 < c) (hc2 : c ≤ 1 / 2) (h4 : 4 * c < H) (L : La
 theorem od_justified (hc0 : 0 < c) (hc2 : c ≤ 1 / 2) (h4 : 4 * c < H)
     (A : ((cmI H c hH hc).State → world.Being → ℝ) → (cmI H c hH hc).State → world.Being → ℝ)
     (compt : (cmI H c hH hc).State → world.Being → Prop)
-    (lift : (cmI H c hH hc).Law → world.Being → world.Liberty → (cmI H c hH hc).Law) (t : ℝ) :
-    OrderOfDecision (cmI H c hH hc) A {L | (cmI H c hH hc).Justified L} compt lift t = {rev} := by
+    (t : ℝ) :
+    OrderOfDecision (cmI H c hH hc) A {L | (cmI H c hH hc).Justified L} compt t = {rev} := by
   have : {L | (cmI H c hH hc).Justified L} = ({rev} : Set LawI) := by
     ext L; simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]; exact justified_iff hc0 hc2 h4 L
   rw [this]
@@ -371,16 +371,15 @@ theorem rev_suffering_superior (hc0 : 0 < c) (h4 : 4 * c < H) (r : Bool) :
     nlinarith
 
 theorem od_menu3 (hc0 : 0 < c) (hc2 : c ≤ 1 / 2) (h4 : 4 * c < H) (r : Bool)
-    {compt : (cmI H c hH hc).State → world.Being → Prop}
-    {lift : (cmI H c hH hc).Law → world.Being → world.Liberty → (cmI H c hH hc).Law} :
-    OrderOfDecision (cmI H c hH hc) id {unchecked r, prot, rev} compt lift (1 - H) = {rev} := by
+    {compt : (cmI H c hH hc).State → world.Being → Prop} :
+    OrderOfDecision (cmI H c hH hc) id {unchecked r, prot, rev} compt (1 - H) = {rev} := by
   have hsuff : SufferingTest (cmI H c hH hc) id {unchecked r, prot, rev} rev :=
     fun l' _ _ => prefersP_of_prefers (prefers_rev hc2 h4.le l')
   refine undom_eq_singleton _ _ rev (by simp) ?_ ?_
   · intro P hP
     rcases (PairModels.mem_odTests _).1 hP with rfl | rfl | rfl | rfl
     · exact hsuff
-    · exact PairModels.freedom_free compt lift fun _ _ => trivial
+    · exact freedomTest_of_free (compt := compt) _ fun _ _ => trivial
     · exact PairModels.rights_all fun _ _ => trivial
     · exact rev_floor hc2
   · intro b hb hne

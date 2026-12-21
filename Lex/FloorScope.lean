@@ -55,11 +55,11 @@ theorem undom_pair_of_alike {α : Type*} {Ps : List (α → Prop)} {a b : α} (h
   refine ⟨fun hx => hx.1, fun hx => ⟨hx, fun y hy ⟨_, Q, hQ, hQy, hQx⟩ => hQx ((key x hx y hy Q hQ).2 hQy)⟩⟩
 
 theorem od_pair_both_of_alike (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) {t : ℝ} {a b : C.Law}
+    (compt : C.State → W.Being → Prop) {t : ℝ} {a b : C.Law}
     (hS : SufferingTest C A {a, b} a ↔ SufferingTest C A {a, b} b)
-    (hF : WeighedFreedomStrict C compt lift a ↔ WeighedFreedomStrict C compt lift b)
+    (hF : FreedomTest C compt a ↔ FreedomTest C compt b)
     (hR : RightsTest C a ↔ RightsTest C b) (hfl : Floor C t a ↔ Floor C t b) :
-    C.OrderOfDecision A {a, b} compt lift t = {a, b} := by
+    C.OrderOfDecision A {a, b} compt t = {a, b} := by
   apply undom_pair_of_alike
   intro Q hQ
   simp only [odTests, List.mem_cons, List.not_mem_nil, or_false] at hQ
@@ -70,13 +70,13 @@ theorem od_pair_both_of_alike (A : (C.State → W.Being → ℝ) → C.State →
   · exact hfl
 
 theorem od_pair_both_of_bystander (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) {a b : C.Law} {c e z : ℝ}
+    (compt : C.State → W.Being → Prop) {a b : C.Law} {c e z : ℝ}
     (hce : c ≤ e) (hz : z ≤ c) (ha : ∀ t, Floor C t a ↔ t ≤ min c z) (hb : ∀ t, Floor C t b ↔ t ≤ min e z)
     (hS : SufferingTest C A {a, b} a ↔ SufferingTest C A {a, b} b)
-    (hF : WeighedFreedomStrict C compt lift a ↔ WeighedFreedomStrict C compt lift b)
+    (hF : FreedomTest C compt a ↔ FreedomTest C compt b)
     (hR : RightsTest C a ↔ RightsTest C b) (t : ℝ) :
-    C.OrderOfDecision A {a, b} compt lift t = {a, b} :=
-  od_pair_both_of_alike A compt lift hS hF hR (floor_alike_of_low hce hz ha hb t)
+    C.OrderOfDecision A {a, b} compt t = {a, b} :=
+  od_pair_both_of_alike A compt hS hF hR (floor_alike_of_low hce hz ha hb t)
 
 theorem bystander_separates {a b : C.Law} {c e z : ℝ} (hce : c < e) (hz : c < z)
     (ha : ∀ t, Floor C t a ↔ t ≤ min c z) (hb : ∀ t, Floor C t b ↔ t ≤ min e z) :
@@ -120,8 +120,8 @@ theorem exists_undom_of_test_any {α : Type*} {Ps : List (α → Prop)} {P : α 
 variable {W : World} {C : Contract W}
 
 theorem od_floor_iff (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    (∃ l ∈ C.OrderOfDecision A S compt lift t, Floor C t l) ↔ ∃ l ∈ S, Floor C t l := by
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    (∃ l ∈ C.OrderOfDecision A S compt t, Floor C t l) ↔ ∃ l ∈ S, Floor C t l := by
   constructor
   · rintro ⟨l, hl, hf⟩; exact ⟨l, hl.1, hf⟩
   · exact exists_undom_of_test_any (P := Floor C t) (by simp [odTests])

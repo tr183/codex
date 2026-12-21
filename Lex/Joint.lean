@@ -44,10 +44,20 @@ abbrev world : World where
   finite_lineage := fun L => (Set.finite_singleton L).subset fun _ h => h
   lineage_single := fun _ _ h _ => h
 
-def sufferingJ (l : Bool) (b : ℕ) : ℝ := if l = false ∧ b = 0 then 1 else 0
+abbrev LawJ := Bool × Bool
+
+abbrev gd : LawJ := (true, true)
+
+abbrev bd : LawJ := (false, false)
+
+noncomputable def sufferingJ (l : LawJ) (b : ℕ) : ℝ :=
+  if b = 0 then (if l.1 = true then 0 else 2 / 3) + (if l.2 = true then 0 else 1 / 3) else 0
+
+theorem sufferingJ_nonneg (l : LawJ) (b : ℕ) : 0 ≤ sufferingJ l b := by
+  unfold sufferingJ; split_ifs <;> norm_num
 
 noncomputable abbrev contract : Contract world :=
-  Assemble.assemble Bool Set.univ
+  Assemble.assemble LawJ Set.univ
     { State := Fin 2, states := Finset.univ, bad := fun s b => b % 2 = s.val
       some_bad := fun s => ⟨s.val, Nat.mod_eq_of_lt s.isLt⟩
       some_good := fun s => by
@@ -65,7 +75,7 @@ noncomputable abbrev contract : Contract world :=
     { welfare := fun l _ b => 1 - sufferingJ l b, suffering := fun l _ b => sufferingJ l b
       share := fun _ _ _ => 0, good := fun _ _ e => e, env := fun _ _ _ _ => 1, use := fun _ _ _ _ => 0
       regen := fun _ x => x
-      suffering_nonneg := fun l _ b => by unfold sufferingJ; split_ifs <;> norm_num
+      suffering_nonneg := fun l _ b => sufferingJ_nonneg l b
       suffering_sentient := fun l _ b hb => by
         have hb0 : b ≠ 0 := by
           rintro rfl
@@ -75,56 +85,84 @@ noncomputable abbrev contract : Contract world :=
       good_mono_env := fun _ _ _ _ h => h, env_nonneg := fun _ _ _ _ => zero_le_one
       env_step := fun _ _ _ _ => by norm_num, regen_mono := fun _ _ _ h => h
       budget := fun _ _ _ _ _ _ => by simp }
-    (N := { holds := fun l b _ => l = true ∨ b ≠ 0, free := fun l b _ => l = true ∨ b ≠ 0
-            inForce := fun _ _ => True, without := fun l _ => !l
+    (N := { holds := fun l b _ => l.1 = true ∨ b ≠ 0, free := fun l b _ => l.2 = true ∨ b ≠ 0
+            inForce := fun _ _ => True, without := fun l _ => (!l.1, l.2)
             without_feasible := fun _ _ _ _ => Set.mem_univ _, Office := Fin 2, coercive := fun _ => True
             checks := fun _ o' o => o' ≠ o, Level := Fin 2, smaller := fun j k => j < k
-            assigned := fun l _ => if l = true then 0 else 1
+            assigned := fun l _ => if l.1 = true then 0 else 1
             smaller_scope := fun _ _ _ => subset_rfl, smaller_irrefl := fun j => lt_irrefl j })
 
 noncomputable def inst : Institutions contract where
   owner h := Sum.elim id (fun _ => 0) h
   owner_member _ := by simp
-  lift _ _ _ := true
+  lift l _ _ := (l.1, true)
   isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
+  exact l b x hx _ := by
+    have hb : b = 0 := by by_contra h; exact hx (Or.inr h)
+    subst hb
+    exact { frees := Or.inl rfl
+            free_else := fun c _ hc => iff_of_true (Or.inl rfl) (Or.inr fun e => hc ⟨e, Subsingleton.elim _ _⟩)
+            holds_eq := fun _ _ => Iff.rfl, checks_eq := fun _ _ => Iff.rfl, needs_eq := fun _ => rfl
+            assigned_eq := fun _ => rfl, inForce_eq := fun _ => Iff.rfl }
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   competent _ _ := True
   holder o := o.val
   holder_actor _ := trivial
-  move _ _ j := decide (j = 0)
+  move l _ j := (decide (j = 0), l.2)
   move_assigned _ _ j := by fin_cases j <;> simp [contract]
   can _ _ := True
   seat _ := .earth
-  Ann := Bool
+  Ann := LawJ
   ann l := l
 
-theorem welfare_true (s : Fin 2) (b : ℕ) : contract.welfare true s b = 1 := by
+theorem welfare_true (s : Fin 2) (b : ℕ) : contract.welfare gd s b = 1 := by
   simp [sufferingJ]
 
-theorem welfare_false_zero (s : Fin 2) : contract.welfare false s 0 = 0 := by
-  simp [sufferingJ]
+theorem welfare_false_zero (s : Fin 2) : contract.welfare bd s 0 = 0 := by
+  show (1 : ℝ) - sufferingJ bd 0 = 0
+  norm_num [sufferingJ]
 
-theorem le_true (l : Bool) (s : Fin 2) (b : ℕ) : contract.welfare l s b ≤ contract.welfare true s b := by
+theorem le_true (l : LawJ) (s : Fin 2) (b : ℕ) : contract.welfare l s b ≤ contract.welfare gd s b := by
   rw [welfare_true]
   show 1 - sufferingJ l b ≤ 1
-  unfold sufferingJ; split_ifs <;> norm_num
+  linarith [sufferingJ_nonneg l b]
 
-theorem true_paretoBetter_false : contract.ParetoBetter true false :=
-  ⟨le_true false, 0, 0, by rw [welfare_false_zero, welfare_true]; norm_num⟩
+theorem le_local (c : Bool) (s : Fin 2) (b : ℕ) :
+    contract.welfare (false, c) s b ≤ contract.welfare (true, c) s b := by
+  show 1 - sufferingJ (false, c) b ≤ 1 - sufferingJ (true, c) b
+  unfold sufferingJ; split_ifs <;> simp_all <;> norm_num
 
-theorem justified_true : contract.Justified true :=
+theorem local_paretoBetter (c : Bool) : contract.ParetoBetter (true, c) (false, c) :=
+  ⟨le_local c, (0 : Fin 2), (0 : ℕ), by
+    show 1 - sufferingJ (false, c) 0 < 1 - sufferingJ (true, c) 0
+    cases c <;> norm_num [sufferingJ]⟩
+
+theorem le_lift (l : LawJ) (s : Fin 2) (b : ℕ) : contract.welfare l s b ≤ contract.welfare (l.1, true) s b := by
+  show 1 - sufferingJ l b ≤ 1 - sufferingJ (l.1, true) b
+  unfold sufferingJ; split_ifs <;> simp_all <;> norm_num
+
+theorem lift_paretoBetter : contract.ParetoBetter (false, true) bd :=
+  ⟨le_lift bd, (0 : Fin 2), (0 : ℕ), by
+    show 1 - sufferingJ bd 0 < 1 - sufferingJ (false, true) 0
+    norm_num [sufferingJ]⟩
+
+theorem true_paretoBetter_false : contract.ParetoBetter gd bd :=
+  ⟨le_true bd, 0, 0, by rw [welfare_false_zero, welfare_true]; norm_num⟩
+
+theorem justified_true : contract.Justified gd :=
   ⟨Set.mem_univ _, fun l _ => Contract.not_superior_of_le (le_true l)⟩
 
-theorem not_justified_false : ¬ contract.Justified false :=
-  fun h => h.2 true (Set.mem_univ _) (Contract.superior_of_paretoBetter true_paretoBetter_false)
+theorem not_justified_false : ¬ contract.Justified bd :=
+  fun h => h.2 gd (Set.mem_univ _) (Contract.superior_of_paretoBetter true_paretoBetter_false)
 
-theorem victim {l : Bool} {s : Fin 2} {b : ℕ} (h : 0 < contract.suffering l s b) : b = 0 := by
+theorem victim {l : LawJ} {s : Fin 2} {b : ℕ} (h : 0 < contract.suffering l s b) : b = 0 := by
   by_contra hb
   have : contract.suffering l s b = 0 := by simp [sufferingJ, hb]
   linarith
 
-theorem move_zero (l : Bool) (t : Unit) : inst.move l t 0 = true := by simp [inst]
+theorem move_zero (l : LawJ) (t : Unit) : inst.move l t 0 = (true, l.2) := by simp [inst]
 
-theorem move_one (l : Bool) (t : Unit) : inst.move l t 1 = false := by simp [inst]
+theorem move_one (l : LawJ) (t : Unit) : inst.move l t 1 = (false, l.2) := by simp [inst]
 
 theorem smaller_eq {j k : Fin 2} (h : j < k) : j = 0 ∧ k = 1 := by
   fin_cases j <;> fin_cases k <;> first | exact ⟨rfl, rfl⟩ | exact absurd h (by decide)
@@ -134,34 +172,38 @@ theorem capable_all (j : Fin 2) (t : Unit) : Contract.Capable contract inst.move
   obtain ⟨rfl, rfl⟩ := smaller_eq (show j < k from hjk)
   show contract.Prefers (inst.move l t 0) (inst.move l t 1)
   rw [move_zero, move_one]
-  exact Contract.prefers_of_le (le_true false)
+  exact Contract.prefers_of_le (le_local l.2)
 
-theorem checks_all (l : Bool) (o : Fin 2) :
+theorem checks_all (l : LawJ) (o : Fin 2) :
     ∃ o', inst.holder o' ≠ inst.holder o ∧ contract.checks l o' o := by
   fin_cases o
   · exact ⟨1, by simp [inst], by simp⟩
   · exact ⟨0, by simp [inst], by simp⟩
 
 theorem nonRival (r : Unit) : EqualRights.NonRival contract r := ⟨fun l _ b _ hn => by
-  have hn' : ¬ (l = true ∨ b ≠ 0) := hn
-  have hl : l = false := by
-    cases l with
+  have hn' : ¬ (l.1 = true ∨ b ≠ 0) := hn
+  obtain ⟨g, c⟩ := l
+  have hl : g = false := by
+    cases g with
     | false => rfl
     | true => exact absurd (Or.inl rfl) hn'
   have hb : b = 0 := by
     by_contra h
     exact hn' (Or.inr h)
   subst hl hb
-  exact ⟨true, Set.mem_univ _, fun s c _ => le_true false s c, fun s => le_true false s 0, 0,
-    by rw [welfare_false_zero, welfare_true]; norm_num⟩⟩
+  refine ⟨(true, c), Set.mem_univ _, fun s x _ => le_local c s x, fun s => le_local c s 0, 0, ?_⟩
+  show 1 - sufferingJ (false, c) 0 < 1 - sufferingJ (true, c) 0
+  cases c <;> norm_num [sufferingJ]⟩
 
 theorem premiseAmong (alike : ℕ → ℕ → Prop) : EqualRights.PremiseAmong contract alike :=
   ⟨fun r => Or.inl (nonRival r)⟩
 
 theorem measuresMatter : Proportionality.MeasuresMatter contract :=
   ⟨fun l m _ hi => by
-    have h : contract.welfare (!l) 0 0 = contract.welfare l 0 0 := hi 0 0
-    cases l <;> simp [sufferingJ] at h⟩
+    have h : contract.welfare (!l.1, l.2) 0 0 = contract.welfare l 0 0 := hi 0 0
+    obtain ⟨g, c⟩ := l
+    change 1 - sufferingJ (!g, c) 0 = 1 - sufferingJ (g, c) 0 at h
+    cases g <;> cases c <;> norm_num [sufferingJ] at h⟩
 
 theorem checkPremiseH : Checks.CheckPremiseH contract inst.holder where
   holder_actor _ := trivial
@@ -171,14 +213,14 @@ theorem checkPremiseH : Checks.CheckPremiseH contract inst.holder where
 theorem reassign : Subsidiarity.Reassign contract inst.move inst.can where
   feasible _ _ _ _ _ := Set.mem_univ _
   assigned l t j := inst.move_assigned l t j
-  self l t s b := by cases l <;> simp [inst, contract]
+  self l t s b := by rcases l with ⟨_ | _, _ | _⟩ <;> simp [inst, contract]
   twice _ _ _ _ _ _ := rfl
 
 theorem devolution : Subsidiarity.DevolutionC contract inst.move inst.can :=
   ⟨fun l _ t j k hjk _ _ => by
     obtain ⟨rfl, rfl⟩ := smaller_eq (show j < k from hjk)
     rw [move_zero, move_one]
-    exact (Contract.superior_of_paretoBetter true_paretoBetter_false).2⟩
+    exact (Contract.superior_of_paretoBetter (local_paretoBetter l.2)).2⟩
 
 theorem unable : Subsidiarity.UnableC contract inst.move inst.can :=
   ⟨fun _ _ t hn => absurd (capable_all _ t) hn⟩
@@ -191,7 +233,7 @@ theorem triage : Suffering.Triage contract where
   suffering_first := Suffering.sufferingFirst_of_goods_const 1 fun _ _ _ _ => rfl
 
 theorem sovereign : Freedom.Sovereign contract inst.competent inst.lift :=
-  ⟨fun l b _ s _ _ _ _ => le_true l s b⟩
+  ⟨fun l b _ s _ _ _ _ => le_lift l s b⟩
 
 theorem oneEarth : Environment.OneEarth contract where
   gen_bijective := ⟨fun _ _ h => h, fun n => ⟨n, rfl⟩⟩
@@ -212,7 +254,7 @@ theorem mattersEnough : Environment.MattersEnough contract 1 1 1 1 1 where
         linarith }
   margin := by norm_num
 
-theorem premisesV2 (l : Bool) : Derived.PremisesV2 contract inst l where
+theorem premisesV2 (l : LawJ) : Derived.PremisesV2 contract inst l where
   equal_rights := premiseAmong _
   measures_matter := measuresMatter
   checks := checkPremiseH
@@ -222,51 +264,51 @@ theorem premisesV2 (l : Bool) : Derived.PremisesV2 contract inst l where
   triage := triage
   sovereign := sovereign
   one_earth := oneEarth
-  environment := ⟨1, 1, 1, 1, 1, presentEnv, mattersEnough, true, Set.mem_univ _,
+  environment := ⟨1, 1, 1, 1, 1, presentEnv, mattersEnough, gd, Set.mem_univ _,
     fun s b => (welfare_true s b).ge⟩
 
 theorem premisesV2_consistent :
     ∃ (W : World) (C : Contract W) (I : Institutions C) (l : C.Law), C.Justified l ∧ Derived.PremisesV2 C I l :=
-  ⟨world, contract, inst, true, justified_true, premisesV2 true⟩
+  ⟨world, contract, inst, gd, justified_true, premisesV2 gd⟩
 
 theorem principlesV2_joint :
     ∃ (W : World) (C : Contract W) (I : Institutions C) (l : C.Law),
       C.Justified l ∧ Derived.PremisesV2 C I l ∧ PrinciplesV2 C I l :=
-  ⟨world, contract, inst, true, justified_true, premisesV2 true,
-    Derived.justified_principlesV2 inst justified_true (premisesV2 true)⟩
+  ⟨world, contract, inst, gd, justified_true, premisesV2 gd,
+    Derived.justified_principlesV2 inst justified_true (premisesV2 gd)⟩
 
 theorem bad_law_breaks :
-    ¬ contract.Justified false ∧ ¬ contract.EqualRightsAmong (contract.Alike false) false ∧
-      ¬ contract.ProportionateV false ∧ ¬ contract.SubsidiaryCapable inst.move inst.can false ∧
-      ¬ contract.ProtectsExAnte false ∧ ¬ contract.ExAnteFreedom inst.competent inst.lift false := by
+    ¬ contract.Justified bd ∧ ¬ contract.EqualRightsAmong (contract.Alike bd) bd ∧
+      ¬ contract.ProportionateV bd ∧ ¬ contract.SubsidiaryCapable inst.move inst.can bd ∧
+      ¬ contract.ProtectsExAnte bd ∧ ¬ contract.ExAnteFreedom inst.competent inst.lift bd := by
   refine ⟨not_justified_false, ?_, ?_, ?_, ?_, ?_⟩
   · intro h
-    have halike : contract.Alike false 0 1 := ⟨rfl, fun _ _ => rfl⟩
+    have halike : contract.Alike bd 0 1 := ⟨rfl, fun _ _ => rfl⟩
     have h01 := (h () 0 1 trivial trivial halike).2 (Or.inr (by decide))
     rcases h01 with h0 | h0
     · exact Bool.false_ne_true h0
     · exact h0 rfl
   · intro h
     obtain ⟨⟨s, b, hb⟩, -, -⟩ := h () trivial
-    exact absurd hb (not_lt.2 (le_true false s b))
+    exact absurd hb (not_lt.2 (le_local false s b))
   · intro h
-    have h1 := (h ()).2 0 (show (0 : Fin 2) < contract.assigned false () by simp)
+    have h1 := (h ()).2 0 (show (0 : Fin 2) < contract.assigned bd () by simp)
     exact h1 (capable_all 0 ())
   · intro h
-    rcases h 0 0 true (Set.mem_univ _) (by simp [sufferingJ]) with hc | hw | ⟨b', -, hb'⟩
+    rcases h 0 0 gd (Set.mem_univ _) (by norm_num [sufferingJ]) with hc | hw | ⟨b', -, hb'⟩
     · exact hc
     · norm_num [Contract.expWelfare, Fin.sum_univ_two, sufferingJ] at hw
     · norm_num [Contract.expSuffering, Fin.sum_univ_two, sufferingJ] at hb'
   · intro h
     refine h 0 () (by simp) (Set.mem_univ _) ?_
-    have e : contract.judged inst.competent false (inst.lift false 0 ()) 0 = contract.welfare true := by
+    have e : contract.judged inst.competent bd (inst.lift bd 0 ()) 0 = contract.welfare (false, true) := by
       funext s c
       simp only [Contract.judged]
       split_ifs
-      · exact max_eq_left (le_true false s c)
+      · exact max_eq_left (le_lift bd s c)
       · rfl
     rw [e]
-    exact Contract.superior_of_paretoBetter true_paretoBetter_false
+    exact Contract.superior_of_paretoBetter lift_paretoBetter
 
 theorem covers : kindJ 0 = .human ∧ kindJ 1 = .ai ∧ substrateJ 1 = .robot ∧ kindJ 2 = .merged ∧
     substrateJ 2 = .cyber := by
@@ -579,6 +621,14 @@ noncomputable abbrev contractV : Contract animalWorld :=
 noncomputable def instV : Institutions contractV where
   lift l _ _ := {l with liberty := true}
   isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
+  exact l b x hx _ := by
+    have hb : b = (0, false) := by by_contra h; exact hx (Or.inr h)
+    subst hb
+    exact { frees := Or.inl rfl
+            free_else := fun c _ hc => iff_of_true (Or.inl rfl) (Or.inr fun e => hc ⟨e, Subsingleton.elim _ _⟩)
+            holds_eq := fun _ _ => Iff.rfl, checks_eq := fun _ _ => Iff.rfl, needs_eq := fun _ => rfl
+            assigned_eq := fun _ => rfl, inForce_eq := fun _ => Iff.rfl }
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   competent _ _ := True
   holder o := (o.val, false)
   holder_actor _ := rfl

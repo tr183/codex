@@ -91,8 +91,8 @@ theorem stepsAfter_floor {lF lN : C.Law}
       (¬ WeighedFreedomStrictH C cap I.competent I.lift lF ∧ ¬ WeighedFreedomStrictH C cap I.competent I.lift lN))
     (h3 : (CheckedCH C cap I.holder I.toControl lF ∧ CheckedCH C cap I.holder I.toControl lN) ∨
       (¬ CheckedCH C cap I.holder I.toControl lF ∧ ¬ CheckedCH C cap I.holder I.toControl lN))
-    (h4 : (EqualRightsAmong C (Alike C lF) lF ∧ EqualRightsAmong C (Alike C lN) lN) ∨
-      (¬ EqualRightsAmong C (Alike C lF) lF ∧ ¬ EqualRightsAmong C (Alike C lN) lN))
+    (h4 : (EqualRightsAmong C (AlikeV C) lF ∧ EqualRightsAmong C (AlikeV C) lN) ∨
+      (¬ EqualRightsAmong C (AlikeV C) lF ∧ ¬ EqualRightsAmong C (AlikeV C) lN))
     (hF : Floor C t lF) (hN : ¬ Floor C t lN) :
     stepsAfterH C cap I t {lF, lN} = {lF} := by
   unfold stepsAfterH
@@ -103,8 +103,8 @@ theorem stepsAfter_idle {l l' : C.Law}
       (¬ WeighedFreedomStrictH C cap I.competent I.lift l ∧ ¬ WeighedFreedomStrictH C cap I.competent I.lift l'))
     (h3 : (CheckedCH C cap I.holder I.toControl l ∧ CheckedCH C cap I.holder I.toControl l') ∨
       (¬ CheckedCH C cap I.holder I.toControl l ∧ ¬ CheckedCH C cap I.holder I.toControl l'))
-    (h4 : (EqualRightsAmong C (Alike C l) l ∧ EqualRightsAmong C (Alike C l') l') ∨
-      (¬ EqualRightsAmong C (Alike C l) l ∧ ¬ EqualRightsAmong C (Alike C l') l'))
+    (h4 : (EqualRightsAmong C (AlikeV C) l ∧ EqualRightsAmong C (AlikeV C) l') ∨
+      (¬ EqualRightsAmong C (AlikeV C) l ∧ ¬ EqualRightsAmong C (AlikeV C) l'))
     (h5 : (Floor C t l ∧ Floor C t l') ∨ (¬ Floor C t l ∧ ¬ Floor C t l')) :
     stepsAfterH C cap I t {l, l'} = {l, l'} := by
   unfold stepsAfterH
@@ -125,8 +125,8 @@ theorem cascadeG_floor {lF lN : C.Law} (hJ : {l | JustifiedF C cap (kG C) l} = {
       (¬ WeighedFreedomStrictH C cap I.competent I.lift lF ∧ ¬ WeighedFreedomStrictH C cap I.competent I.lift lN))
     (h3 : (CheckedCH C cap I.holder I.toControl lF ∧ CheckedCH C cap I.holder I.toControl lN) ∨
       (¬ CheckedCH C cap I.holder I.toControl lF ∧ ¬ CheckedCH C cap I.holder I.toControl lN))
-    (h4 : (EqualRightsAmong C (Alike C lF) lF ∧ EqualRightsAmong C (Alike C lN) lN) ∨
-      (¬ EqualRightsAmong C (Alike C lF) lF ∧ ¬ EqualRightsAmong C (Alike C lN) lN))
+    (h4 : (EqualRightsAmong C (AlikeV C) lF ∧ EqualRightsAmong C (AlikeV C) lN) ∨
+      (¬ EqualRightsAmong C (AlikeV C) lF ∧ ¬ EqualRightsAmong C (AlikeV C) lN))
     (hF : Floor C t lF) (hN : ¬ Floor C t lN) :
     CascadeG C cap I t = {lF} := by
   unfold CascadeG

@@ -26,7 +26,7 @@ def stepVeiled (S : Set C.Law) : Set C.Law := filterOr C S (VeiledProtects C)
 
 def stepsAfter (I : Institutions C) (t : ℝ) (S1 : Set C.Law) : Set C.Law :=
   filterOr C (filterOr C (filterOr C (filterOr C S1 (WeighedFreedomStrict C I.competent I.lift))
-    (CheckedC C I.holder I.toControl)) (fun l => EqualRightsAmong C (Alike C l) l)) (Floor C t)
+    (CheckedC C I.holder I.toControl)) (fun l => EqualRightsAmong C (AlikeV C) l)) (Floor C t)
 
 def CascadeV (I : Institutions C) (t : ℝ) : Set C.Law := stepsAfter C I t (stepVeiled C {l | C.Justified l})
 
@@ -401,7 +401,7 @@ theorem stepsAfter_spec (S : Spec B) (t : ℝ) (X : Set S.Law) (hfl : ∀ l ∈ 
     rintro ⟨l, -, hc⟩
     obtain ⟨o', ho, -⟩ := hc.1 ()
     exact ho (Control.same_refl _ _)
-  have h4 : filterOr (contract S) X (fun l => EqualRightsAmong (contract S) (Alike (contract S) l) l) = X :=
+  have h4 : filterOr (contract S) X (fun l => EqualRightsAmong (contract S) (AlikeV (contract S)) l) = X :=
     StepOrder.filterOr_idle fun l _ => fun _ _ _ _ _ _ => Iff.rfl
   unfold stepsAfter
   rw [h2, h3, h4]

@@ -57,7 +57,7 @@ theorem wfs (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being →
     WeighedFreedomStrict C compt lift l :=
   weighedFreedomStrict_of_free fun b x => hP.free l b x
 
-theorem rights (l : C.Law) : EqualRightsAmong C (Alike C l) l :=
+theorem rights (l : C.Law) : EqualRightsAmong C (AlikeV C) l :=
   equalRights_of_holds (hP.holds l) _
 
 theorem checkedC_iff (holder : C.Office → W.Being) (K : Control C) {l l' : C.Law} (hl : C.Justified l)
@@ -78,7 +78,7 @@ theorem stepRights_pair (I : Institutions C) {a b : C.Law} (hJ : {k | C.Justifie
   rw [hJ, filterOr_eq_self (pair_iff h0),
     filterOr_eq_self (pair_iff (iff_of_true (hP.wfs _ _ a) (hP.wfs _ _ b))),
     filterOr_eq_self (pair_iff (hP.checkedC_iff I.holder I.toControl ja jb)),
-    filterOr_eq_self (P := fun l => EqualRightsAmong C (Alike C l) l) (pair_iff (iff_of_true (hP.rights a) (hP.rights b)))]
+    filterOr_eq_self (P := fun l => EqualRightsAmong C (AlikeV C) l) (pair_iff (iff_of_true (hP.rights a) (hP.rights b)))]
 
 theorem cascade_pair_tie (I : Institutions C) (t : ℝ) {a b : C.Law} (hJ : {k | C.Justified k} = {a, b})
     (h0 : VeiledProtects C a ↔ VeiledProtects C b) (h4 : Floor C t a ↔ Floor C t b) : C.Cascade I t = {a, b} := by
@@ -118,7 +118,7 @@ theorem tests_iff (I : Institutions C) (t : ℝ) {a b : C.Law} (ja : C.Justified
   · exact h0
   · exact iff_of_true (hP.wfs _ _ a) (hP.wfs _ _ b)
   · exact iff_of_true (justified_checkedWorth ja) (justified_checkedWorth jb)
-  · exact iff_of_true (hP.rights a) (hP.rights b)
+  · exact iff_of_true (equalRights_of_holds (hP.holds a) _) (equalRights_of_holds (hP.holds b) _)
   · exact h4
 
 theorem undom_pair_tie (I : Institutions C) (t : ℝ) {a b : C.Law} (ja : C.Justified a) (jb : C.Justified b)
@@ -136,7 +136,7 @@ theorem undom_pair_floor (I : Institutions C) (t : ℝ) {a b : C.Law} (ja : C.Ju
     · exact h0
     · exact iff_of_true (hP.wfs _ _ a) (hP.wfs _ _ b)
     · exact iff_of_true (justified_checkedWorth ja) (justified_checkedWorth jb)
-    · exact iff_of_true (hP.rights a) (hP.rights b)
+    · exact iff_of_true (equalRights_of_holds (hP.holds a) _) (equalRights_of_holds (hP.holds b) _)
     · exact absurd rfl hne
   have hmem : Floor C t ∈ TieBreaks.tests C I t := by simp [TieBreaks.tests]
   have dom : Dom (TieBreaks.tests C I t) a b := by

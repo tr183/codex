@@ -358,6 +358,16 @@ def oLib (compt : Fin 3 → B → Prop) : Liberties cO where
   lift _ _ _ := true
   isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
   competent := compt
+  exact l b x hx _ :=
+    { frees := Or.inl rfl
+      free_else := fun c y hc => iff_of_true (Or.inl rfl)
+        (Or.inr fun e => hx (Or.inr fun e' => hc ⟨e.trans e'.symm, Subsingleton.elim _ _⟩))
+      holds_eq := fun _ _ => Iff.rfl
+      checks_eq := fun _ _ => Iff.rfl
+      needs_eq := fun _ => rfl
+      assigned_eq := fun _ => rfl
+      inForce_eq := fun _ => Iff.rfl }
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
 
 def noSur : Bool → B → Unit → Prop := fun _ _ _ => False
 

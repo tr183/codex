@@ -5,13 +5,13 @@ namespace Lex.Witnesses
 open Finset
 
 theorem p1_equalRights_nonvacuous :
-    ∃ (W : World) (C : Contract W) (l : C.Law), C.Justified l ∧ EqualRights.PremiseAmong C (C.Alike l) :=
+    ∃ (W : World) (C : Contract W) (l : C.Law), C.Justified l ∧ EqualRights.PremiseAmong C C.AlikeV :=
   ⟨_, Joint.V3.contractV, Joint.V3.lStar, Joint.V3.justified_star, Joint.V3.premisesV3.equal_rights⟩
 
 theorem p3_checks_nonvacuous :
     ∃ (W : World) (C : Contract W) (I : Institutions C) (l : C.Law),
       C.Justified l ∧ Checks.CheckPremiseH C I.holder :=
-  ⟨_, Joint.contract, Joint.inst, true, Joint.justified_true, Joint.checkPremiseH⟩
+  ⟨_, Joint.contract, Joint.inst, Joint.gd, Joint.justified_true, Joint.checkPremiseH⟩
 
 theorem p4_subsidiarity_nonvacuous :
     ∃ (W : World) (C : Contract W) (I : Institutions C) (l : C.Law), C.Justified l ∧
@@ -25,21 +25,21 @@ theorem p5_weak_nonvacuous : ∃ (W : World) (C : Contract W) (l : C.Law), C.Jus
 
 theorem p5_triage_nonvacuous :
     ∃ (W : World) (C : Contract W) (l : C.Law), C.Justified l ∧ Suffering.Triage C :=
-  ⟨_, Joint.contract, true, Joint.justified_true, Joint.triage⟩
+  ⟨_, Joint.contract, Joint.gd, Joint.justified_true, Joint.triage⟩
 
 theorem p5_maximin_nonvacuous :
     ∃ (W : World) (C : Contract W) (l : C.Law), Suffering.MaxFloor C l ∧ Suffering.SufferingFirst C ∧
       Suffering.FloorAttained C ∧ Suffering.Stateless C ∧ Suffering.OneVictim C := by
-  refine ⟨_, Joint.contract, true, ⟨Set.mem_univ _, fun l' _ m hm s c => (hm s c).trans (Joint.le_true l' s c)⟩,
+  refine ⟨_, Joint.contract, Joint.gd, ⟨Set.mem_univ _, fun l' _ m hm s c => (hm s c).trans (Joint.le_true l' s c)⟩,
     Joint.triage.suffering_first, fun l _ => ⟨0, 0, fun s' c => ?_⟩, Joint.triage.stateless, Joint.triage.one_victim⟩
   show 1 - Joint.sufferingJ l 0 ≤ 1 - Joint.sufferingJ l c
   unfold Joint.sufferingJ
-  split_ifs <;> simp_all
+  split_ifs <;> simp_all <;> norm_num
 
 theorem e4_environment_nonvacuous :
     ∃ (W : World) (C : Contract W) (l lS : C.Law) (e0 t a c ρ : ℝ), C.Justified l ∧ Environment.OneEarth C ∧
       PresentEnv C e0 ∧ Environment.MattersEnough C e0 t a c ρ ∧ lS ∈ C.feasible ∧ C.Floor t lS :=
-  ⟨_, Joint.contract, true, true, 1, 1, 1, 1, 1, Joint.justified_true, Joint.oneEarth, Joint.presentEnv,
+  ⟨_, Joint.contract, Joint.gd, Joint.gd, 1, 1, 1, 1, 1, Joint.justified_true, Joint.oneEarth, Joint.presentEnv,
     Joint.mattersEnough, Set.mem_univ _, fun s b => (Joint.welfare_true s b).ge⟩
 
 theorem p3_checksC_nonvacuous :
@@ -62,8 +62,8 @@ theorem order_of_decision_nonvacuous :
 theorem cascade_six_steps_nonvacuous :
     ∃ (W : World) (C : Contract W) (I : Institutions C) (t : ℝ) (S : Set C.Law) (l : C.Law),
       l ∈ Contract.stepFloor C I t S := by
-  refine ⟨_, Model.contract, Model.inst, 1, {l | Model.contract.Justified l}, true, ?_⟩
-  have h : true ∈ Model.contract.Cascade Model.inst 1 := by rw [Model.cascade_eq]; rfl
+  refine ⟨_, Model.contract, Model.inst, 1, {l | Model.contract.Justified l}, some true, ?_⟩
+  have h : (some true : Option Bool) ∈ Model.contract.Cascade Model.inst 1 := by rw [Model.cascade_eq]; rfl
   exact h
 
 theorem decision_eq_of_winner_nonvacuous :
@@ -72,7 +72,7 @@ theorem decision_eq_of_winner_nonvacuous :
       (E : Finset W.Being) (l : C.Law), l ∈ Contract.Order C I t bySurrender irreversible ∧
       ∀ l' ∈ Contract.Order C I t bySurrender irreversible, l' ≠ l →
         0 < Contract.margin C (Contract.electorate C task j E) l l' := by
-  refine ⟨_, Model.contract, Model.inst, 1, fun _ _ _ => False, fun _ _ _ => False, (), 0, ∅, true, ?_, ?_⟩
+  refine ⟨_, Model.contract, Model.inst, 1, fun _ _ _ => False, fun _ _ _ => False, (), 0, ∅, some true, ?_, ?_⟩
   · rw [Model.order_eq]; rfl
   · intro l' hl' hne
     rw [Model.order_eq] at hl'
@@ -322,7 +322,7 @@ theorem civil_ip_kind_blind_nonvacuous :
 
 theorem civil_no_entity_standing_nonvacuous :
     ∃ (W : World) (C : Contract W) (l l' : C.Law), l ∈ C.feasible ∧ C.ParetoBetter l l' :=
-  ⟨_, Joint.contract, true, false, Set.mem_univ _, Joint.true_paretoBetter_false⟩
+  ⟨_, Joint.contract, Joint.gd, Joint.bd, Set.mem_univ _, Joint.true_paretoBetter_false⟩
 
 open Classical in
 

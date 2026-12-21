@@ -124,18 +124,18 @@ theorem undom_append_tied {α : Type*} {Ps : List (α → Prop)} {Fl : α → Pr
 def Jset (ρ : ℝ) : Set ℝ := {x | (xC ρ).Justified x}
 
 def OtherTestsTie (ρ : ℝ) (A : ((xC ρ).State → sw.Being → ℝ) → (xC ρ).State → sw.Being → ℝ)
-    (compt : (xC ρ).State → sw.Being → Prop) (lift : (xC ρ).Law → sw.Being → sw.Liberty → (xC ρ).Law) : Prop :=
-  ∀ P ∈ [SufferingTest (xC ρ) A (Jset ρ), WeighedFreedomStrict (xC ρ) compt lift, RightsTest (xC ρ)],
+    (compt : (xC ρ).State → sw.Being → Prop) : Prop :=
+  ∀ P ∈ [SufferingTest (xC ρ) A (Jset ρ), FreedomTest (xC ρ) compt, RightsTest (xC ρ)],
     ∀ a ∈ Jset ρ, ∀ b ∈ Jset ρ, P a → P b
 
-theorem permitted_iff {ρ : ℝ} (h0 : 0 < ρ) (h1 : ρ < 1) {A compt lift} (htie : OtherTestsTie ρ A compt lift)
-    (x : ℝ) : x ∈ (xC ρ).OrderOfDecision A (Jset ρ) compt lift (hX ρ) ↔ hX ρ / ρ ≤ x ∧ x ≤ e ρ := by
+theorem permitted_iff {ρ : ℝ} (h0 : 0 < ρ) (h1 : ρ < 1) {A compt} (htie : OtherTestsTie ρ A compt)
+    (x : ℝ) : x ∈ (xC ρ).OrderOfDecision A (Jset ρ) compt (hX ρ) ↔ hX ρ / ρ ≤ x ∧ x ≤ e ρ := by
   have hem := e_mul h0
   have hhp := hX_pos h0
   have hne : ∃ b ∈ Jset ρ, Floor (xC ρ) (hX ρ) b :=
     ⟨e ρ, (justified_iff h0 h1 _).2 ⟨(e_pos h0).le, le_rfl⟩, (floor_greatest h0).1⟩
-  have hOD : (xC ρ).OrderOfDecision A (Jset ρ) compt lift (hX ρ) =
-      MinCascade.undom ([SufferingTest (xC ρ) A (Jset ρ), WeighedFreedomStrict (xC ρ) compt lift,
+  have hOD : (xC ρ).OrderOfDecision A (Jset ρ) compt (hX ρ) =
+      MinCascade.undom ([SufferingTest (xC ρ) A (Jset ρ), FreedomTest (xC ρ) compt,
         RightsTest (xC ρ)] ++ [Floor (xC ρ) (hX ρ)]) (Jset ρ) := rfl
   rw [hOD, undom_append_tied htie hne]
   show (xC ρ).Justified x ∧ Floor (xC ρ) (hX ρ) x ↔ _
@@ -157,19 +157,19 @@ theorem hX_low {ρ : ℝ} (h0 : 0 < ρ) (h : ρ < 1 / 3) : hX ρ = ρ * e ρ := 
   have : ρ * e ρ = 4 * ρ / (1 + ρ) := by unfold e; field_simp
   rw [this, div_le_iff₀ (by linarith)]; linarith
 
-theorem permitted_high {ρ : ℝ} (h : 1 / 3 ≤ ρ) (h1 : ρ < 1) {A compt lift} (htie : OtherTestsTie ρ A compt lift)
-    (x : ℝ) : x ∈ (xC ρ).OrderOfDecision A (Jset ρ) compt lift (hX ρ) ↔ 1 / ρ ≤ x ∧ x ≤ 4 / (1 + ρ) := by
+theorem permitted_high {ρ : ℝ} (h : 1 / 3 ≤ ρ) (h1 : ρ < 1) {A compt} (htie : OtherTestsTie ρ A compt)
+    (x : ℝ) : x ∈ (xC ρ).OrderOfDecision A (Jset ρ) compt (hX ρ) ↔ 1 / ρ ≤ x ∧ x ≤ 4 / (1 + ρ) := by
   rw [permitted_iff (by linarith) h1 htie, hX_high h]; rfl
 
-theorem permitted_low {ρ : ℝ} (h0 : 0 < ρ) (h : ρ < 1 / 3) {A compt lift} (htie : OtherTestsTie ρ A compt lift)
-    (x : ℝ) : x ∈ (xC ρ).OrderOfDecision A (Jset ρ) compt lift (hX ρ) ↔ x = 4 / (1 + ρ) := by
+theorem permitted_low {ρ : ℝ} (h0 : 0 < ρ) (h : ρ < 1 / 3) {A compt} (htie : OtherTestsTie ρ A compt)
+    (x : ℝ) : x ∈ (xC ρ).OrderOfDecision A (Jset ρ) compt (hX ρ) ↔ x = 4 / (1 + ρ) := by
   rw [permitted_iff h0 (by linarith) htie, hX_low h0 h, mul_div_cancel_left₀ _ h0.ne']
   constructor
   · rintro ⟨a, b⟩; exact le_antisymm b a
   · rintro rfl; exact ⟨le_rfl, le_rfl⟩
 
-theorem record_instance {A compt lift} (htie : OtherTestsTie (1 / 2) A compt lift) (x : ℝ) :
-    hX (1 / 2) = 1 ∧ (x ∈ (xC (1 / 2)).OrderOfDecision A (Jset (1 / 2)) compt lift (hX (1 / 2)) ↔
+theorem record_instance {A compt} (htie : OtherTestsTie (1 / 2) A compt) (x : ℝ) :
+    hX (1 / 2) = 1 ∧ (x ∈ (xC (1 / 2)).OrderOfDecision A (Jset (1 / 2)) compt (hX (1 / 2)) ↔
       2 ≤ x ∧ x ≤ 8 / 3) := by
   refine ⟨hX_high (by norm_num), ?_⟩
   rw [permitted_high (by norm_num) (by norm_num) htie]
@@ -258,10 +258,10 @@ theorem joint_instance {Ps : List (ℝ → Prop)}
   rw [joint_permitted_iff (by norm_num) (by norm_num) (by norm_num) htie, hX_high (by norm_num)]
   unfold e; norm_num
 
-theorem across_empty {A₁ c₁ l₁ A₂ c₂ l₂} (h₁ : OtherTestsTie (2 / 5) A₁ c₁ l₁)
-    (h₂ : OtherTestsTie (4 / 5) A₂ c₂ l₂) (x : ℝ) :
-    ¬ (x ∈ (xC (2 / 5)).OrderOfDecision A₁ (Jset (2 / 5)) c₁ l₁ (hX (2 / 5)) ∧
-      x ∈ (xC (4 / 5)).OrderOfDecision A₂ (Jset (4 / 5)) c₂ l₂ (hX (4 / 5))) := by
+theorem across_empty {A₁ c₁ A₂ c₂} (h₁ : OtherTestsTie (2 / 5) A₁ c₁)
+    (h₂ : OtherTestsTie (4 / 5) A₂ c₂) (x : ℝ) :
+    ¬ (x ∈ (xC (2 / 5)).OrderOfDecision A₁ (Jset (2 / 5)) c₁ (hX (2 / 5)) ∧
+      x ∈ (xC (4 / 5)).OrderOfDecision A₂ (Jset (4 / 5)) c₂ (hX (4 / 5))) := by
   rw [permitted_high (by norm_num) (by norm_num) h₁, permitted_high (by norm_num) (by norm_num) h₂]
   rintro ⟨⟨h1, -⟩, -, h2⟩
   norm_num at h1 h2

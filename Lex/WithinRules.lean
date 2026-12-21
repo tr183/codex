@@ -26,9 +26,36 @@ theorem justifiedRules_iff_restrict {rules : List (Set C.Law)} {l : C.Law} :
     JustifiedRules C rules l ↔ (restrict C (ruleBase C rules)).Justified l :=
   justified_restrict_iff.symm
 
-def instR (I : Institutions C) (S : Set C.Law) : Institutions (restrict C S) where
+structure LiftsWithin (I : Institutions C) (S : Set C.Law) : Prop where
+  exact : ∀ l b x, ¬ C.free l b x → I.lift l b x ∈ (restrict C S).feasible →
+    (restrict C S).ExactLift l b x (I.lift l b x)
+  feasible_of_exact : ∀ l b x, l ∈ (restrict C S).feasible → ¬ C.free l b x → ∀ l' ∈ (restrict C S).feasible,
+    (restrict C S).ExactLift l b x l' → I.lift l b x ∈ (restrict C S).feasible
+
+theorem liftsWithin_univ (I : Institutions C) : LiftsWithin I Set.univ where
+  exact l b x hx hf := by
+    have e := I.exact l b x hx hf.1
+    exact ⟨e.frees, e.free_else, e.holds_eq, e.checks_eq, e.needs_eq, e.assigned_eq,
+      fun m => and_congr (e.inForce_eq m) Iff.rfl⟩
+  feasible_of_exact l b x hl hx l' hl' e := ⟨I.feasible_of_exact l b x hl.1 hx l' hl'.1
+    ⟨e.frees, e.free_else, e.holds_eq, e.checks_eq, e.needs_eq, e.assigned_eq, fun m =>
+      ⟨fun h => ((e.inForce_eq m).1 ⟨h, trivial⟩).1, fun h => ((e.inForce_eq m).2 ⟨h, trivial⟩).1⟩⟩, trivial⟩
+
+theorem LiftsWithin.of_iff (I : Institutions C)
+    (hS : ∀ l b x, ¬ C.free l b x → (I.lift l b x ∈ S ↔ l ∈ S))
+    (hw : ∀ l b x m, ¬ C.free l b x → (C.without (I.lift l b x) m ∈ S ↔ C.without l m ∈ S))
+    (hf : ∀ l b x, l ∈ C.feasible → I.lift l b x ∈ C.feasible) : LiftsWithin I S where
+  exact l b x hx h := by
+    have e := I.exact l b x hx h.1
+    exact ⟨e.frees, e.free_else, e.holds_eq, e.checks_eq, e.needs_eq, e.assigned_eq,
+      fun m => and_congr (e.inForce_eq m) (hw l b x m hx)⟩
+  feasible_of_exact l b x hl hx _ _ _ := ⟨hf l b x hl.1, (hS l b x hx).2 hl.2⟩
+
+def instR (I : Institutions C) (S : Set C.Law) (hL : LiftsWithin I S) : Institutions (restrict C S) where
   lift := I.lift
   isLift := ⟨I.isLift.frees, I.isLift.keeps⟩
+  exact := hL.exact
+  feasible_of_exact := hL.feasible_of_exact
   competent := I.competent
   holder := I.holder
   holder_actor := I.holder_actor
@@ -42,14 +69,16 @@ def instR (I : Institutions C) (S : Set C.Law) : Institutions (restrict C S) whe
   owner_member := I.owner_member
 
 theorem justified_principlesV3_within (I : Institutions C) {l : C.Law} (h : C.JustifiedWithin S l)
-    (hp : Derived.PremisesV3 (restrict C S) (instR I S) l) : PrinciplesV3 (restrict C S) (instR I S) l :=
+    (hL : LiftsWithin I S) (hp : Derived.PremisesV3 (restrict C S) (instR I S hL) l) :
+    PrinciplesV3 (restrict C S) (instR I S hL) l :=
   Derived.justified_principlesV3 _ (justified_restrict_iff.2 h) hp
 
 theorem orderL_principlesV3 {I : Institutions C} {t : ℝ} {rules : List (Set C.Law)} {l : C.Law}
     (h : l ∈ OrderL C I t rules)
-    (hp : Derived.PremisesV3 (restrict C (ruleBase C rules)) (instR I (ruleBase C rules)) l) :
-    PrinciplesV3 (restrict C (ruleBase C rules)) (instR I (ruleBase C rules)) l :=
-  justified_principlesV3_within I (orderL_subset I t rules h) hp
+    (hL : LiftsWithin I (ruleBase C rules))
+    (hp : Derived.PremisesV3 (restrict C (ruleBase C rules)) (instR I (ruleBase C rules) hL) l) :
+    PrinciplesV3 (restrict C (ruleBase C rules)) (instR I (ruleBase C rules) hL) l :=
+  justified_principlesV3_within I (orderL_subset I t rules h) hL hp
 
 theorem measuresMatter_restrict (hp : Proportionality.MeasuresMatter C) :
     Proportionality.MeasuresMatter (restrict C S) :=
@@ -377,6 +406,8 @@ open Contract Suffering
 noncomputable def libW7 : Liberties (contract w7) where
   lift l _ _ := l
   isLift := ⟨fun _ _ _ => trivial, fun _ _ _ _ _ _ => trivial⟩
+  exact _ _ _ hx := absurd trivial hx
+  feasible_of_exact _ _ _ _ hx := absurd trivial hx
   competent _ _ := True
 
 noncomputable abbrev rules7 : List (Set Bool) :=
@@ -419,35 +450,42 @@ namespace Lex.WithinRules.CounterRule
 
 open Contract Model
 
-noncomputable def ruleM : Set Bool := TortureRule contract (fun l => l = true)
+noncomputable def ruleM : Set (Option Bool) := TortureRule contract (fun l => l ≠ some false)
 
 theorem p2_p7_fail_within :
     Proportionality.MeasuresMatter contract ∧ Freedom.Sovereign contract inst.competent inst.lift ∧
       JustifiedRules contract [ruleM] false ∧ contract.inForce false () ∧
       ¬ Suitable contract false () ∧ ¬ NotRejected contract false () ∧
       ¬ contract.ExAnteFreedom inst.competent inst.lift false := by
-  have hb : ruleBase contract [ruleM] = {false} := by
-    rw [ruleBase_eq_of_all ⟨false, Set.mem_univ _, fun R hR => by
-      rw [List.mem_singleton] at hR; subst hR; exact fun h => Bool.noConfusion h⟩]
+  have hb : ruleBase contract [ruleM] = {(some false : Option Bool)} := by
+    rw [ruleBase_eq_of_all ⟨some false, Set.mem_univ _, fun R hR => by
+      rw [List.mem_singleton] at hR; subst hR; exact fun h => h rfl⟩]
     ext l
     constructor
     · rintro ⟨-, hall⟩
       have h : l ∈ ruleM := hall _ (List.mem_singleton_self _)
-      cases l
-      · rfl
-      · exact absurd rfl h
+      exact not_not.1 h
     · intro h
       rw [Set.mem_singleton_iff.1 h]
       exact ⟨Set.mem_univ _, fun R hR => by
-        rw [List.mem_singleton] at hR; subst hR; exact fun h => Bool.noConfusion h⟩
-  refine ⟨⟨fun l m _ hidle => ?_⟩, ⟨fun l b x s _ _ _ _ => le_true l s b⟩,
+        rw [List.mem_singleton] at hR; subst hR; exact fun h => h rfl⟩
+  refine ⟨⟨fun l m _ hidle => ?_⟩, ⟨fun l b x s _ _ _ _ => by
+      show contract.welfare l s b ≤ contract.welfare (if l = some false then none else some true) s b
+      split_ifs with hl
+      · rw [hl]; exact none_paretoBetter_false.1 s b
+      · exact le_true l s b⟩,
     ⟨Set.mem_univ _, by rw [hb]; rfl, fun l' _ hl' => ?_⟩, trivial, ?_, ?_, bad_law_v2.2.2.2.2.2.1⟩
-  · have h := hidle 0 (3 : B)
-    cases l
-    · have e : contract.without false m = true := rfl
+  · rcases l with _ | _ | _
+    · have h := hidle 0 (4 : B)
+      have e : contract.without none m = some true := rfl
+      rw [e, welfare_true, welfare_none_four] at h
+      norm_num at h
+    · have h := hidle 0 (3 : B)
+      have e : contract.without (some false) m = some true := rfl
       rw [e, welfare_true, welfare_false_three] at h
       norm_num at h
-    · have e : contract.without true m = false := rfl
+    · have h := hidle 0 (3 : B)
+      have e : contract.without (some true) m = some false := rfl
       rw [e, welfare_true, welfare_false_three] at h
       norm_num at h
   · rw [hb, Set.mem_singleton_iff] at hl'

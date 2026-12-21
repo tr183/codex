@@ -103,7 +103,7 @@ def I25_2t (C : Contract W) : Prop :=
     (VeiledProtects C l ↔ VeiledProtects C l') →
     (WeighedFreedomStrict C I.competent I.lift l ↔ WeighedFreedomStrict C I.competent I.lift l') →
     (CheckedC C I.holder I.toControl l ↔ CheckedC C I.holder I.toControl l') →
-    (EqualRightsAmong C (Alike C l) l ↔ EqualRightsAmong C (Alike C l') l') →
+    (EqualRightsAmong C (AlikeV C) l ↔ EqualRightsAmong C (AlikeV C) l') →
     (Floor C t l ↔ Floor C t l') → C.Cascade I t = {l, l'}
 
 theorem I25_2t_iff (C : Contract W) : I25_2t C ↔ True :=

@@ -51,9 +51,9 @@ A provision of the code has one of these statuses:
   choice within it is the legislature's.
 - NOT YET DERIVED: the derivation has not yet settled which of the above holds.
 
-The package has 950 modules in one library, `Lex` (319,449 lines of Lean; comments and docstrings are removed).
-Their source has 43,717 declarations, 28,945 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
-names that moved between modules. Compiled, the modules hold 75,237 declarations, 51,080 of them theorems (counts of the kernel's
+The package has 952 modules in one library, `Lex` (320,566 lines of Lean; comments and docstrings are removed).
+Their source has 43,833 declarations, 29,034 of them theorems (`theorem` or `lemma`, with or without an attribute), and keeps 843 deprecated aliases for
+names that moved between modules. Compiled, the modules hold 75,586 declarations, 51,366 of them theorems (counts of the kernel's
 constants, auxiliary ones included, measured by the axiom audit). The core is `Lex.Basic` (the sorts and the choosers), `Lex.Axioms` (the
 contract, the order of decision, and the lemmas the modules share), `Lex.Model` and `Lex.Worlds` (models and the shared
 model builders). `Lex.Derived` collects headline results, one theorem each citing the module theorem that proves it;
@@ -97,6 +97,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.AdmissionStatusInst` | The admission status, instance by instance. |
 | `Lex.AdmittedPriors` | The quantification over admitted models, proved against the core's `Justified`. |
 | `Lex.AghionBolton` | Aghion and Bolton (2003), Proposition 1, the optimal majority rule, checked; and the thresholds every chooser admits. |
+| `Lex.AlikeBite` | Equal rights among the alike, with "alike" read as beings the law space can exchange: a law the test rejects, and a ranked rule under which it is admitted all the same (Articles 8(2), 61). |
 | `Lex.AlikeSwap` | Who counts as alike, from the veil's extended preference, and Constitution Article 8(4). |
 | `Lex.AlphaRange` | Is the animal weight α a value or a measurement? |
 | `Lex.AnimalConcernIdentity` | Premise AW as an identity: with its two conditions it is the Pareto relation; protection beats its lift where the burden falls on the better off (Article 28(2)). |
@@ -959,6 +960,7 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.TortureSanction` | What still needs the rank of Art. 64(1)(b): torture as a sanction, and consented degrading treatment. |
 | `Lex.ToyGeneral` | Toy-model verdicts as instances of general theorems. |
 | `Lex.TradeII` | The law of trade, standards, investment and money across borders, and the border adjustment of harm charges. |
+| `Lex.TraitExchange` | Whom the law space can exchange; a measure aimed by an informative trait can pass the equal-rights test, and the freedom test rejects it in the split region if one with the trait is bad with chance at most 1/2 (Article 8(3)). |
 | `Lex.TraitThreshold` | Traits that carry information: the threshold in place of equal chance. |
 | `Lex.TransferFamilies` | Two families of laws on one menu: the order of decision reduces to two laws. |
 | `Lex.TransitionCost` | The cost of changing the law in force: when keeping it is superior to the change, and a case where the choosers split. |
@@ -1013,31 +1015,57 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WrongfulConvictions` | The least deterring fine where those who did not offend may also be convicted. |
 | `Lex.X29Cycle` | Transfers between bodies (Article X29(3)): the whole cycle on the deterministic extension. |
 
-## Release 28 (branch v2)
+## Release 29 (branch v2)
 
-Release 28 is a preview of v2, in progress, after release 27 on the same branch `v2`; `main` keeps release 19, the
-release the Zenodo record cites. It adds 54 modules to the 896 of release 27: `Lex.APGProfileJustified`,
-`Lex.AWLSpread`, `Lex.AbolitionExAnte`, `Lex.AbuseFloor`, `Lex.AnimalConcernIdentity`, `Lex.BIDerivedPart`,
-`Lex.BadHandsFamily`, `Lex.BalancedRecordLots`, `Lex.BurdenStart`, `Lex.CGDerive`, `Lex.CaseLotExPost`,
-`Lex.ChargeBelowHarm`, `Lex.CheckChances`, `Lex.CheckJoint`, `Lex.ConvictionLots`, `Lex.CopyWeightForced`,
-`Lex.CurbFreerPasses`, `Lex.DeepSplitOrder`, `Lex.ECWeak`, `Lex.FloorStartBands`, `Lex.FreedomRowCases`, `Lex.HPTwin`,
-`Lex.KillingDeepSplit`, `Lex.LiftNotUnique`, `Lex.LineageCap`, `Lex.LineageCapConvex`, `Lex.LineageCapShares`,
-`Lex.LineageNotNegCorr`, `Lex.LotsProtective`, `Lex.MoneyCross`, `Lex.NVLowStakes`, `Lex.NatureFreeOrder`,
-`Lex.NoForceTie`, `Lex.ODOrderIdle`, `Lex.OpenReleaseRecurs`, `Lex.PairResults`, `Lex.PlainIndifferent`,
-`Lex.PrecautionHighStart`, `Lex.QuotaToWVote`, `Lex.ReassignUpdate`, `Lex.ReciprocalRescue`, `Lex.ReciprocityBands`,
-`Lex.RegressiveAPG`, `Lex.SMktSuffTop`, `Lex.SecDread`, `Lex.ShiftLotOrder`, `Lex.StatusLiftsCommon`, `Lex.TENormal`,
-`Lex.ThirdLawJustified`, `Lex.TransitionCost`, `Lex.UHFiniteLevels`, `Lex.UHRobust`, `Lex.UnionMean`, `Lex.WSMkt`.
+Release 29 is a preview of v2, in progress, after release 28 on the same branch `v2`; `main` keeps release 19, the
+release the Zenodo record cites. It adds 2 modules to the 950 of release 28: `Lex.AlikeBite` and `Lex.TraitExchange`.
 
-21 modules of release 27 are changed, all for one constant: the admitted range of the cost of public funds λ (the
-welfare a unit of tax revenue costs) now starts at 103/100 instead of 11/10, and ends at 4 as before. The thresholds
-at which a transfer fails at every admitted λ move with it; the declarations keep their names. The modules are
-`Lex.AdmissionStatusInst`, `Lex.CareResponse`, `Lex.IntlItems`, `Lex.JointInsuranceLiability`, `Lex.JointTaxLabour`,
-`Lex.JointWitnessIII`, `Lex.JointWitnessIV`, `Lex.JointWitnessV`, `Lex.JointWitnessVI`, `Lex.LambdaRatios`,
-`Lex.LambdaRatiosII`, `Lex.LambdaRatiosIII`, `Lex.LossAversionJoint`, `Lex.Migrate.AxiomsW`, `Lex.Migrate.CommonB`,
-`Lex.Migrate.DerivedRMXIITUW`, `Lex.Migrate.IPW`, `Lex.Migrate.PremisesW`, `Lex.Migrate.ReachA`, `Lex.NoLossRows`,
-`Lex.WorldStructure`.
+The source of 124 modules of release 28 is changed, for two definitions the order of decision and the cascade read.
 
-None of release 27's modules is removed or renamed; the modules renamed in releases 19 to 26 keep their public names.
+1. Equal rights among the alike. Two beings are alike (`Contract.AlikeV`) when they have the same standing and the law
+space can exchange them: every feasible law has a feasible counterpart in which the two change places, power included.
+The relation does not depend on the law under test. Before, two beings were alike when they had the same standing and
+the same power under that law (`Contract.Alike`, kept as a definition), so a law could make two beings unlike by what
+it withheld from one of them.
+2. The freedom test. A curtailment is compared with its lift, the law that frees the being in that respect and makes
+every other provision the same (`Contract.ExactLift`). The order of decision (`Contract.OrderOfDecision`) no longer
+takes a lift function as an argument, and the structure `Liberties` has two more fields (`exact`,
+`feasible_of_exact`).
+
+Many theorems are restated with these definitions, and some take one more premise (for example that a law is its
+provisions, `Contract.ProvisionsComplete`); `Lex.AlikeBite` gives a law the first test rejects, and
+`Lex.TraitExchange` shows that a measure aimed by an informative trait can pass that test, and that the freedom test
+rejects it where the choosers split and one with the trait is bad with chance at most 1/2. Every declaration in
+release 28's source keeps its name.
+
+The changed modules are `Lex.AIGovernance`, `Lex.APBridge`, `Lex.AlikeSwap`, `Lex.ArchIILoose`, `Lex.Axioms`,
+`Lex.BoundedTransfersModel`, `Lex.Bridges`, `Lex.CascadeOrder`, `Lex.CascadePlain`, `Lex.CascadeSplitsIII`,
+`Lex.CascadeSplitsIV`, `Lex.CascadeSplitsVII`, `Lex.CaseLot`, `Lex.CaseLotTests`, `Lex.CharacterizationCore`,
+`Lex.CheckFunding`, `Lex.CheckFundingAPG`, `Lex.ChecksPerModel`, `Lex.ChoiceConsistency`,
+`Lex.ChoiceConsistencyModels`, `Lex.ChoicesSettled`, `Lex.Clauses.Civil_6`, `Lex.Clauses.Qual.Annex_02a`,
+`Lex.Clauses.Qual.Annex_06a`, `Lex.Clauses.Qual.Const_19`, `Lex.Clauses.Qual.Const_2`, `Lex.Clauses.Qual.Criminal_1`,
+`Lex.Clauses.Qual.Intl_1`, `Lex.Clauses.Qual.Intl_10`, `Lex.Clauses.Qual.Intl_3`, `Lex.Clauses.Qual.Market_11`,
+`Lex.Clauses.Qual.Market_23`, `Lex.Composition`, `Lex.CongruenceTests`, `Lex.ConstRangesPairs`, `Lex.ContractsII`,
+`Lex.CoreOD`, `Lex.CostlyDraw`, `Lex.CrimPairs`, `Lex.CrossingDeprivation`, `Lex.CrossingLottery`,
+`Lex.CurbFreerPasses`, `Lex.DeepSplitOrder`, `Lex.Defences`, `Lex.Derived`, `Lex.Discover`, `Lex.FloorScope`,
+`Lex.FoundationAxioms2`, `Lex.FourLimits`, `Lex.FreedomRowCases`, `Lex.GaarBand`, `Lex.GradedCascade`,
+`Lex.GradedCascadeModels`, `Lex.Guarantees`, `Lex.HumanRights`, `Lex.HumansOnly`, `Lex.Identify`, `Lex.InfoGuarantee`,
+`Lex.International`, `Lex.IntlDecisionOrder`, `Lex.Joint`, `Lex.JointAllIICore`, `Lex.JointSociety`,
+`Lex.JointWitnessII`, `Lex.JointWitnessIV`, `Lex.JointWitnessVI`, `Lex.KillingDeepSplit`, `Lex.LeniencyOrder`,
+`Lex.LineAloneFloor`, `Lex.Lineages`, `Lex.LongRun`, `Lex.MarketGaps`, `Lex.MenuModels`, `Lex.MinCascade`,
+`Lex.MinCascadeModels`, `Lex.MisuseConduct`, `Lex.MixedOddsChecks`, `Lex.Model`, `Lex.ModelFormerRules`,
+`Lex.MoneyCross`, `Lex.NYDConstMenu`, `Lex.NatureFreeOrder`, `Lex.NatureRiskTies`, `Lex.NoForceTie`, `Lex.NoSplit`,
+`Lex.NydFinal`, `Lex.ODOrderIdle`, `Lex.OrderOnSplits`, `Lex.OrdinalSuffering`, `Lex.OrdinalSufferingWitness`,
+`Lex.PairModels`, `Lex.PairResults`, `Lex.PairRule`, `Lex.PairSpecified`, `Lex.PermitOD`, `Lex.PlainIndifferent`,
+`Lex.Polities`, `Lex.PublicCoinLaw`, `Lex.RegressiveAPG`, `Lex.Restriction`, `Lex.SettledFamilies`,
+`Lex.SettledReadings`, `Lex.ShortList`, `Lex.SplitIdentify`, `Lex.Step1DefaultsA`, `Lex.Step1DefaultsB`,
+`Lex.Step1Veiled`, `Lex.StepOrder`, `Lex.StepsMin`, `Lex.Sustainable`, `Lex.TRulesCut`, `Lex.TaxMoneyPairs`,
+`Lex.ThresholdOD`, `Lex.TieBreaks`, `Lex.TraitThreshold`, `Lex.TransferFamilies`, `Lex.V156Gain`, `Lex.WithinRules`,
+`Lex.WitnessesA`, `Lex.WitnessesB`, `Lex.WitnessesC`, `Lex.WitnessesD`, `Lex.Worlds`, `Lex.X29Cycle`. In 8 further
+modules, whose source is unchanged, 15 theorems compile to other terms because they read a changed definition: 14
+proofs and one generated statement.
+
+None of release 28's modules is removed or renamed; the modules renamed in releases 19 to 26 keep their public names.
 Comments and docstrings are removed from the Lean source, as before; each module's subject is in the table above.
 `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` are unchanged.
 
@@ -1048,14 +1076,14 @@ a small world, built from the shared model builders, in which the premise fails 
 (for example `Litigation.premiseM_needed`, `Sanctions.equal_deterrence_needed`). Laws the derivation rejects are stated
 as theorems too (a law is not justified, or another is superior to it), and so are the places where the choosers split.
 
-The source release 28 was cut from (the same modules with their comments) was verified by the procedure of release
-19: each of its 950 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
+The source release 29 was cut from (the same modules with their comments) was verified by the procedure of release
+19: each of its 952 modules compiled once, on one of several Macs, with (i) a scan of the source for `sorry`, `admit`,
 `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe` and `set_option debug`, (ii) a compile with no error and
 no `sorry`, (iii) an axiom audit of every declaration (only `propext`, `Classical.choice` and `Quot.sound` admitted) and
 (iv) a kernel replay with `leanchecker`. The released files, comments removed, were then compiled on one Mac with no
 error, and every compiled declaration was compared with that of the verified source: the same names, kinds, statements
 and proofs, each module's copy of each declaration included. The axioms used are propext, Classical.choice, Quot.sound. The record is in
-`verification/` ("Release 28").
+`verification/` ("Release 29").
 
 ## Verify
 

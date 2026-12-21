@@ -16,9 +16,9 @@ theorem same_conduct_heavier_sanction_nonvacuous :
     ∃ (W : World) (C : Contract W) (L : C.Ledger) (l l' : C.Law), l ∈ C.feasible ∧ C.act l = C.act l' ∧
       (∀ s b, L.burden l s b ≤ L.burden l' s b) ∧ (∀ s b, L.receipt l' s b ≤ L.receipt l s b) ∧
       ∃ s b, L.burden l s b < L.burden l' s b ∨ L.receipt l' s b < L.receipt l s b := by
-  refine ⟨_, Joint.contract, Contract.Ledger.trivial _, true, false, Set.mem_univ _, rfl,
-    fun s b => neg_le_neg (Joint.le_true false s b), fun _ _ => le_rfl, 0, 0, Or.inl ?_⟩
-  show -Joint.contract.welfare true 0 0 < -Joint.contract.welfare false 0 0
+  refine ⟨_, Joint.contract, Contract.Ledger.trivial _, Joint.gd, Joint.bd, Set.mem_univ _, rfl,
+    fun s b => neg_le_neg (Joint.le_true Joint.bd s b), fun _ _ => le_rfl, 0, 0, Or.inl ?_⟩
+  show -Joint.contract.welfare Joint.gd 0 0 < -Joint.contract.welfare Joint.bd 0 0
   rw [Joint.welfare_true, Joint.welfare_false_zero]; norm_num
 
 theorem three_bench_G3_nonvacuous : ∃ n : ℕ, n ≤ 1 := ⟨1, le_rfl⟩
@@ -220,7 +220,7 @@ theorem policing_mass_surveillance_nonvacuous :
 theorem curtailment_stands_nonvacuous :
     ∃ (W : World) (C : Contract W) (compt : C.State → W.Being → Prop) (l l' : C.Law) (b : W.Being) (t : ℝ),
       (∀ s c, t ≤ C.welfare l s c) ∧ ∃ s c, (c ≠ b ∨ ¬ compt s b) ∧ C.welfare l' s c < t :=
-  ⟨_, Joint.contract, fun _ _ => True, true, false, 1, 1, fun s c => (Joint.welfare_true s c).ge,
+  ⟨_, Joint.contract, fun _ _ => True, Joint.gd, Joint.bd, 1, 1, fun s c => (Joint.welfare_true s c).ge,
     0, 0, Or.inl (by decide), by rw [Joint.welfare_false_zero]; norm_num⟩
 
 theorem ban_not_derived_G3_nonvacuous :
@@ -369,12 +369,11 @@ theorem contractsII_third_party_nonvacuous :
   ⟨_, ContractsII.Models.cV, 0, 1, 2, 0, true, false, ContractsII.Models.votes_model.1, by decide, by decide,
     by decide, rfl, trivial, Set.mem_univ _⟩
 
-theorem joint_expWelfare_zero (l : Bool) : Joint.contract.expWelfare l 0 = if l then 2 else 0 := by
+theorem joint_expWelfare_zero (l : Joint.LawJ) :
+    Joint.contract.expWelfare l 0 = (if l.1 then 4 / 3 else 0) + (if l.2 then 2 / 3 else 0) := by
   unfold Contract.expWelfare
   rw [show Joint.contract.states = univ from rfl, Fin.sum_univ_two]
-  cases l
-  · simp [Joint.sufferingJ]
-  · simp [Joint.sufferingJ]; norm_num
+  rcases l with ⟨_ | _, _ | _⟩ <;> norm_num [Joint.sufferingJ]
 
 theorem organs_wmaj_margin_nonvacuous :
     ∃ (W : World) (C : Contract W) (V : Finset W.Being) (P : WeightedVoting.Profile V C.Law),
@@ -386,7 +385,8 @@ theorem organs_wmaj_margin_nonvacuous :
   rw [Finset.mem_singleton] at hi
   subst hi
   simp only [joint_expWelfare_zero]
-  cases a <;> cases b <;> simp_all
+  rcases a with ⟨_ | _, _ | _⟩ <;> rcases b with ⟨_ | _, _ | _⟩ <;>
+    first | exact absurd rfl hab | (left; norm_num; done) | (right; norm_num; done)
 
 theorem organs_second_chamber_nonvacuous :
     ∃ (W : World) (C : Contract W) (holder : C.Office → W.Being) (l l' : C.Law) (R : Checks.Chamber C holder l l'),
@@ -422,6 +422,8 @@ noncomputable abbrev cT4 : Contract (Worlds.humans 4) := PersonalRights.Models.t
 noncomputable def instT4 : Institutions cT4 where
   lift l _ _ := l
   isLift := ⟨fun _ _ _ => trivial, fun _ _ _ _ _ _ => trivial⟩
+  exact _ _ _ hx := absurd trivial hx
+  feasible_of_exact _ _ _ _ hx := absurd trivial hx
   competent _ _ := True
   holder _ := 0
   holder_actor _ := trivial

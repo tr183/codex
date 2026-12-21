@@ -773,7 +773,7 @@ noncomputable abbrev gcon : Contract gworld :=
       suffering_nonneg := fun l s b => by linarith [gw_le l s b.1], welfare_eq := fun _ _ _ => by ring
       good_mono_share := fun _ _ => fun _ _ h => by simpa using h, regen_mono := fun _ => fun _ _ h => h
       budget := fun _ _ _ _ _ _ => by simp }
-    (N := .basic (free := fun l _ _ => l ≠ 2) (chk := False) (nd := ∅))
+    (N := .basic (free := fun l b _ => l ≠ 2 ∨ b ≠ (0, 0)) (chk := False) (nd := ∅))
 
 theorem sum_sixth : ∑ _s : Fin 3 × Fin 2, (1 / 6 : ℝ) = 1 := by
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, nsmul_eq_mul]
@@ -872,8 +872,21 @@ theorem release_model :
 
 noncomputable def gI : Institutions gcon where
   lift _ _ _ := 1
-  isLift := ⟨fun _ _ _ => show (1 : Fin 3) ≠ 2 by decide, fun _ _ _ _ _ _ => show (1 : Fin 3) ≠ 2 by decide⟩
+  isLift := ⟨fun _ _ _ => Or.inl (show (1 : Fin 3) ≠ 2 by decide),
+    fun _ _ _ _ _ _ => Or.inl (show (1 : Fin 3) ≠ 2 by decide)⟩
   competent _ _ := True
+  exact l b x hx _ :=
+    { frees := Or.inl (show (1 : Fin 3) ≠ 2 by decide)
+      free_else := fun c y hc => by
+        have hb : b = (0, 0) := by by_contra h; exact hx (Or.inr h)
+        have hcb : c ≠ b := fun e => hc ⟨e, Subsingleton.elim _ _⟩
+        exact iff_of_true (Or.inl (show (1 : Fin 3) ≠ 2 by decide)) (Or.inr (hb ▸ hcb))
+      holds_eq := fun _ _ => Iff.rfl
+      checks_eq := fun _ _ => Iff.rfl
+      needs_eq := fun _ => rfl
+      assigned_eq := fun _ => rfl
+      inForce_eq := fun _ => Iff.rfl }
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   holder _ := (0, 0)
   holder_actor _ := trivial
   move l _ _ := l
@@ -917,11 +930,11 @@ theorem release_cascade (t : ℝ) : Contract.Cascade gcon gI t = {(1 : Fin 3)} :
   have hpass : ∃ l' ∈ Contract.cascadeSuffering gcon,
       Contract.WeighedFreedomStrict gcon gI.competent gI.lift l' :=
     ⟨1, Contract.mem_cascadeSuffering hJ1 (Or.inl gcon_veiled),
-      Contract.weighedFreedomStrict_of_free fun _ _ => show (1 : Fin 3) ≠ 2 by decide⟩
+      Contract.weighedFreedomStrict_of_free fun _ _ => Or.inl (show (1 : Fin 3) ≠ 2 by decide)⟩
   have hout : (2 : Fin 3) ∉ Contract.Cascade gcon gI t :=
     LongRun.prohibition_out_of_cascade ZD gI t gcon_access gcon_prohibition (by norm_num) (fun _ => le_rfl)
       (show (1 / 6 : ℝ) * (3 / 4 - 0) < 3 / 4 - 1 / 4 by norm_num) (b := ((0 : ℕ), (0 : Fin 3))) (x := ())
-      (fun h => h rfl) rfl (Set.mem_univ _) hpass
+      (fun h => h.elim (fun h => h rfl) (fun h => h rfl)) rfl (Set.mem_univ _) hpass
   have hsub : ∀ l ∈ Contract.Cascade gcon gI t, l = 1 := by
     intro l hl
     have hJ := Contract.cascade_justified hl

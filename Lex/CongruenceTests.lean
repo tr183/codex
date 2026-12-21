@@ -20,8 +20,8 @@ theorem not_floor_of_uses {A : Set C.Law} {l : C.Law} {u : C.State → C.Law} (h
   linarith
 
 theorem rights_of_uses {l a : C.Law} (hh : ∀ b r, C.holds l b r ↔ C.holds a b r)
-    (hp : ∀ s d x, C.power l s d x = C.power a s d x) : RightsTest C l ↔ RightsTest C a :=
-  CaseLot.equalRightsAlike_congr hh hp
+    (hp : ∀ s d x, C.power l s d x = C.power a s d x) : RightsTest C l ↔ RightsTest C a := by
+  simp only [RightsTest, EqualRightsAmong, hh]
 
 theorem floor_publicCoin_common (P : C.Law → C.Law → Prop) (hP : PublicCoinLaw.SameProv C P)
     (f : (PublicCoinLaw.coinExt C P hP).Law) (t : ℝ) :

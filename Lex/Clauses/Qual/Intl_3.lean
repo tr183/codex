@@ -201,7 +201,7 @@ theorem I87_2_iff (C : Contract W) [Nonempty C.State] : I87_2 C ↔ True :=
 
 def I87_2u (C : Contract W) : Prop :=
   ∀ (I : Institutions C) (t : ℝ) (lE lU : C.Law), Contract.stepChecks C I {l | C.Justified l} = {lE, lU} →
-    Contract.EqualRightsAmong C (Contract.Alike C lE) lE → ¬ Contract.EqualRightsAmong C (Contract.Alike C lU) lU →
+    Contract.EqualRightsAmong C (Contract.AlikeV C) lE → ¬ Contract.EqualRightsAmong C (Contract.AlikeV C) lU →
     C.Cascade I t = {lE}
 
 theorem I87_2u_iff (C : Contract W) : I87_2u C ↔ True :=

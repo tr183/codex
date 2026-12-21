@@ -719,7 +719,7 @@ noncomputable abbrev contract (ι : Type) [Inhabited ι] [DecidableEq ι] (g : �
     simp only [↓reduceIte, sum_quarter]
     norm_num
   holds _ _ _ := True
-  free l _ _ := l = true
+  free l b _ := l = true ∨ b ≠ (default, 0)
   Measure := Unit
   inForce _ _ := False
   without l _ := l
@@ -760,8 +760,20 @@ noncomputable abbrev hazard (ι : Type) [Inhabited ι] [DecidableEq ι] (g : ι 
 noncomputable def inst (ι : Type) [Inhabited ι] [DecidableEq ι] (g : ι → ℕ) (hfin : ∀ T, {i | g i ≤ T}.Finite)
     (w0 : ℝ) (hw0 : w0 ≤ 1) (aft : Fin 2 × Fin 2 → ℕ → Bool) : Institutions (contract ι g hfin w0 hw0 aft) where
   lift _ _ _ := true
-  isLift := ⟨fun _ _ _ => rfl, fun _ _ _ _ _ _ => rfl⟩
+  isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
   competent _ _ := True
+  exact l b x hx _ :=
+    { frees := Or.inl rfl
+      free_else := fun c y hc => by
+        have hb : b = (default, 0) := by by_contra h; exact hx (Or.inr h)
+        have hcb : c ≠ b := fun e => hc ⟨e, Subsingleton.elim _ _⟩
+        exact iff_of_true (Or.inl rfl) (Or.inr (hb ▸ hcb))
+      holds_eq := fun _ _ => Iff.rfl
+      checks_eq := fun _ _ => Iff.rfl
+      needs_eq := fun _ => rfl
+      assigned_eq := fun _ => rfl
+      inForce_eq := fun _ => Iff.rfl }
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   holder _ := (default, 0)
   holder_actor _ := trivial
   move l _ _ := l
@@ -886,7 +898,7 @@ theorem dying_model (t : ℝ) :
     · exact fun hs => (Contract.vSuperior_irrefl _ hs).elim
   have hout : false ∉ Contract.Cascade CD ID t :=
     prohibition_out_of_cascade ZD ID t hV hP (by norm_num) hQ hQm (b := (0, 0)) (x := ()) (by simp) rfl
-      (Set.mem_univ _) ⟨true, Contract.mem_cascadeSuffering hboth.2 (Or.inl hprot), fun _ _ h => absurd rfl h⟩
+      (Set.mem_univ _) ⟨true, Contract.mem_cascadeSuffering hboth.2 (Or.inl hprot), fun _ _ h => absurd (Or.inl rfl) h⟩
   refine ⟨fun hR => ?_, ⟨fun k => ?_, fun k => ?_, fun n => ?_⟩, εD_hasSum.summable, εD_hasSum.tsum_eq,
     continues_endless 0 (by norm_num) aftD, verification_util_better ZD hV hP (by norm_num) hQ hQm,
     prohibition_not_superior ZD hV hP (by norm_num) hQ hQm,

@@ -940,6 +940,16 @@ def migLib (w : Bool → Fin 2 → B4 → ℝ) : Liberties (migC w) where
   lift _ _ _ := true
   isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
   competent _ _ := True
+  exact l b x hx _ :=
+    { frees := Or.inl rfl
+      free_else := fun c y hc => iff_of_true (Or.inl rfl)
+        (Or.inr fun e => hx (Or.inr fun e' => hc ⟨e.trans e'.symm, Subsingleton.elim _ _⟩))
+      holds_eq := fun _ _ => Iff.rfl
+      checks_eq := fun _ _ => Iff.rfl
+      needs_eq := fun _ => rfl
+      assigned_eq := fun _ => rfl
+      inForce_eq := fun _ => Iff.rfl }
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
 
 def wFree (l : Bool) (_ : Fin 2) (b : B4) : ℝ := if l = true ∧ b = 0 then 2 else 1
 

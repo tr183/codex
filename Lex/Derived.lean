@@ -117,8 +117,8 @@ namespace Lex.Derived
 
 variable {W : World} {C : Contract W}
 
-theorem p1_equalRights {l : C.Law} (h : C.Justified l) (hp : EqualRights.PremiseAmong C (C.Alike l)) :
-    C.EqualRightsAmong (C.Alike l) l :=
+theorem p1_equalRights {l : C.Law} (h : C.Justified l) (hp : EqualRights.PremiseAmong C C.AlikeV) :
+    C.EqualRightsAmong C.AlikeV l :=
   EqualRights.equalRightsAmong h hp
 
 theorem p2_proportionality {l : C.Law} (h : C.Justified l) (hp : Proportionality.MeasuresMatter C) :
@@ -159,7 +159,7 @@ theorem e4_environment {l lS : C.Law} {e0 t a c ρ : ℝ} (h : C.Justified l) (h
 
 structure PremisesV2 (C : Contract W) (I : Institutions C) (l : C.Law) : Prop where
 
-  equal_rights : EqualRights.PremiseAmong C (C.Alike l)
+  equal_rights : EqualRights.PremiseAmong C C.AlikeV
 
   measures_matter : Proportionality.MeasuresMatter C
 
@@ -205,7 +205,7 @@ theorem e4_environment_gen {l lS : C.Law} {e0 t a c ρ : ℝ} (h : C.Justified l
 
 structure PremisesV3 (C : Contract W) (I : Institutions C) (l : C.Law) : Prop where
 
-  equal_rights : EqualRights.PremiseAmong C (C.Alike l)
+  equal_rights : EqualRights.PremiseAmong C C.AlikeV
 
   measures_matter : Proportionality.MeasuresMatter C
 

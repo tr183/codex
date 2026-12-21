@@ -369,7 +369,7 @@ def s3On (C : Contract W) (I : Institutions C) (M : Set C.Law) : Set C.Law :=
   filterOr C (s2On C I M) (CheckedCOn C M I.holder I.toControl)
 
 def s4On (C : Contract W) (I : Institutions C) (M : Set C.Law) : Set C.Law :=
-  filterOr C (s3On C I M) fun l => EqualRightsAmong C (Alike C l) l
+  filterOr C (s3On C I M) fun l => EqualRightsAmong C (AlikeV C) l
 
 def cascadeOn (C : Contract W) (I : Institutions C) (t : ℝ) (M : Set C.Law) : Set C.Law :=
   filterOr C (s4On C I M) (Floor C t)
@@ -459,7 +459,7 @@ theorem checkedCOn_mono {M N : Set C.Law} (h : M ⊆ N) {holder : C.Office → W
 
 theorem mem_cascadeOn_of_passes {I : Institutions C} {t : ℝ} {M N : Set C.Law} (hN : N.Finite) (hMN : M ⊆ N)
     {l : C.Law} (hlM : l ∈ M) (hJ : l ∈ JustOn C N) (h1 : VPOn C N l) (h2 : WFSOn C N I.competent I.lift l)
-    (h3 : CheckedCOn C N I.holder I.toControl l) (h4 : EqualRightsAmong C (Alike C l) l) (h5 : Floor C t l) :
+    (h3 : CheckedCOn C N I.holder I.toControl l) (h4 : EqualRightsAmong C (AlikeV C) l) (h5 : Floor C t l) :
     l ∈ cascadeOn C I t M :=
   mem_filterOr (mem_filterOr (mem_filterOr (mem_filterOr (mem_filterOr (justOn_alpha M N hN hMN l hlM hJ)
     (vpOn_mono hMN h1)) (wfsOn_mono hMN h2)) (checkedCOn_mono hMN h3)) h4) h5
@@ -467,7 +467,7 @@ theorem mem_cascadeOn_of_passes {I : Institutions C} {t : ℝ} {M N : Set C.Law}
 theorem cascadeOn_alpha_of_binds {I : Institutions C} {t : ℝ} {M N : Set C.Law} (hN : N.Finite) (hMN : M ⊆ N)
     (b1 : ∃ l ∈ JustOn C N, VPOn C N l) (b2 : ∃ l ∈ s1On C N, WFSOn C N I.competent I.lift l)
     (b3 : ∃ l ∈ s2On C I N, CheckedCOn C N I.holder I.toControl l)
-    (b4 : ∃ l ∈ s3On C I N, EqualRightsAmong C (Alike C l) l) (b5 : ∃ l ∈ s4On C I N, Floor C t l)
+    (b4 : ∃ l ∈ s3On C I N, EqualRightsAmong C (AlikeV C) l) (b5 : ∃ l ∈ s4On C I N, Floor C t l)
     {l : C.Law} (hlM : l ∈ M) (hl : l ∈ cascadeOn C I t N) : l ∈ cascadeOn C I t M := by
   have h4 : l ∈ s4On C I N := hl.1
   have h3 : l ∈ s3On C I N := h4.1
@@ -508,7 +508,7 @@ theorem veilFloor_pathIndep (t : ℝ) : PathIndep fun M => filterOr C (JustOn C 
 theorem choiceOn_alpha_of {I : Institutions C} {t : ℝ} {V : Finset W.Being} {M N : Set C.Law} (hN : N.Finite)
     (hMN : M ⊆ N) {l : C.Law} (hlM : l ∈ M) (hJ : l ∈ JustOn C N) (h1 : VPOn C N l)
     (h2 : WFSOn C N I.competent I.lift l) (h3 : CheckedCOn C N I.holder I.toControl l)
-    (h4 : EqualRightsAmong C (Alike C l) l) (h5 : Floor C t l) (h6 : Unbeaten C V (cascadeOn C I t N) l)
+    (h4 : EqualRightsAmong C (AlikeV C) l) (h5 : Floor C t l) (h6 : Unbeaten C V (cascadeOn C I t N) l)
     (hrev : ∀ l' ∈ cascadeOn C I t M, Beats C V l' l → l' ∈ cascadeOn C I t N) : l ∈ choiceOn C I t V M :=
   mem_filterOr (mem_cascadeOn_of_passes hN hMN hlM hJ h1 h2 h3 h4 h5)
     fun l' hl' hb => h6 l' (hrev l' hl' hb) hb
@@ -762,7 +762,7 @@ theorem veilFloorFix_pathIndep {minW : C.Law → ℝ} (h : WorstPos C minW) (t :
 
 def f4On (C : Contract W) (I : Institutions C) (M : Set C.Law) : Set C.Law :=
   filterOr C (filterOr C (filterOr C (s1In C M) (WFSOn C M I.competent I.lift)) (CheckedCOn C M I.holder I.toControl))
-    fun l => EqualRightsAmong C (Alike C l) l
+    fun l => EqualRightsAmong C (AlikeV C) l
 
 def fixedOn (C : Contract W) (I : Institutions C) (t : ℝ) (minW : C.Law → ℝ) (V : Finset W.Being)
     (M : Set C.Law) : Set C.Law :=

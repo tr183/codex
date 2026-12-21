@@ -32,7 +32,7 @@ theorem cascade_of_rights {I : Institutions C} {t : ℝ} {l : C.Law}
 theorem cascade_of_checks {I : Institutions C} {t : ℝ} {l : C.Law}
     (h : stepChecks C I {l | C.Justified l} = {l}) : C.Cascade I t = {l} := by
   refine cascade_of_rights ?_
-  show filterOr C (stepChecks C I {l | C.Justified l}) (fun l => EqualRightsAmong C (Alike C l) l) = {l}
+  show filterOr C (stepChecks C I {l | C.Justified l}) (fun l => EqualRightsAmong C (AlikeV C) l) = {l}
   rw [h, filterOr_singleton]
 
 alias cascade_of_suffering := General.cascade_of_suffering
@@ -50,7 +50,7 @@ theorem cascade_eq_of_alike {I : Institutions C} {t : ℝ}
     (h2 : ∀ l l', C.Justified l → C.Justified l' →
       (CheckedC C I.holder I.toControl l ↔ CheckedC C I.holder I.toControl l'))
     (h3 : ∀ l l', C.Justified l → C.Justified l' →
-      (EqualRightsAmong C (Alike C l) l ↔ EqualRightsAmong C (Alike C l') l'))
+      (EqualRightsAmong C (AlikeV C) l ↔ EqualRightsAmong C (AlikeV C) l'))
     (h4 : ∀ l l', C.Justified l → C.Justified l' → (Floor C t l ↔ Floor C t l')) :
     C.Cascade I t = {l | C.Justified l} :=
   Bridges.cascade_eq_of_const (fun l l' hl hl' => (h0 l l' hl hl').1) (fun l l' hl hl' => (h1 l l' hl hl').1)
@@ -61,7 +61,7 @@ theorem mem_cascade_congr {I : Institutions C} {t : ℝ} {l l' : C.Law} (hJ : C.
     (h0 : VeiledProtects C l ↔ VeiledProtects C l')
     (h1 : WeighedFreedomStrict C I.competent I.lift l ↔ WeighedFreedomStrict C I.competent I.lift l')
     (h2 : CheckedC C I.holder I.toControl l ↔ CheckedC C I.holder I.toControl l')
-    (h3 : EqualRightsAmong C (Alike C l) l ↔ EqualRightsAmong C (Alike C l') l')
+    (h3 : EqualRightsAmong C (AlikeV C) l ↔ EqualRightsAmong C (AlikeV C) l')
     (h4 : Floor C t l ↔ Floor C t l') : l ∈ C.Cascade I t ↔ l' ∈ C.Cascade I t :=
   mem_filterOr_congr (mem_filterOr_congr (mem_filterOr_congr (mem_filterOr_congr (mem_filterOr_congr hJ h0) h1) h2)
     h3) h4
@@ -70,7 +70,7 @@ theorem tie_pair {I : Institutions C} {t : ℝ} {l l' : C.Law} (hJ : {k | C.Just
     (h0 : VeiledProtects C l ↔ VeiledProtects C l')
     (h1 : WeighedFreedomStrict C I.competent I.lift l ↔ WeighedFreedomStrict C I.competent I.lift l')
     (h2 : CheckedC C I.holder I.toControl l ↔ CheckedC C I.holder I.toControl l')
-    (h3 : EqualRightsAmong C (Alike C l) l ↔ EqualRightsAmong C (Alike C l') l')
+    (h3 : EqualRightsAmong C (AlikeV C) l ↔ EqualRightsAmong C (AlikeV C) l')
     (h4 : Floor C t l ↔ Floor C t l') : C.Cascade I t = {l, l'} := by
   have pair : ∀ {P : C.Law → Prop}, (P l ↔ P l') → ∀ k k', C.Justified k → C.Justified k' → (P k ↔ P k') := by
     intro P hP k k' hk hk'
@@ -81,7 +81,7 @@ theorem tie_pair {I : Institutions C} {t : ℝ} {l l' : C.Law} (hJ : {k | C.Just
     · rw [Set.mem_singleton_iff] at hk2'; subst hk2'; exact hP
     · rw [Set.mem_singleton_iff] at hk2; subst hk2; exact hP.symm
     · rw [Set.mem_singleton_iff] at hk2 hk2'; subst hk2 hk2'; exact Iff.rfl
-  rw [cascade_eq_of_alike (pair h0) (pair h1) (pair h2) (pair (P := fun k => EqualRightsAmong C (Alike C k) k) h3)
+  rw [cascade_eq_of_alike (pair h0) (pair h1) (pair h2) (pair (P := fun k => EqualRightsAmong C (AlikeV C) k) h3)
     (pair h4), hJ]
 
 theorem decision_of_common_gain {I : Institutions C} {t : ℝ}
@@ -366,12 +366,12 @@ theorem checks_settle_unilateral {I : Institutions C} {t : ℝ} {lC lU : C.Law} 
   checks_settles h2 hC (not_checkedC_of_common_control ha hU)
 
 theorem rights_settles {I : Institutions C} {t : ℝ} {lE lU : C.Law}
-    (h3 : stepChecks C I {l | C.Justified l} = {lE, lU}) (hE : EqualRightsAmong C (Alike C lE) lE)
-    (hU : ¬ EqualRightsAmong C (Alike C lU) lU) : C.Cascade I t = {lE} := by
+    (h3 : stepChecks C I {l | C.Justified l} = {lE, lU}) (hE : EqualRightsAmong C (AlikeV C) lE)
+    (hU : ¬ EqualRightsAmong C (AlikeV C) lU) : C.Cascade I t = {lE} := by
   refine cascade_of_rights ?_
-  show filterOr C (stepChecks C I {l | C.Justified l}) (fun l => EqualRightsAmong C (Alike C l) l) = {lE}
+  show filterOr C (stepChecks C I {l | C.Justified l}) (fun l => EqualRightsAmong C (AlikeV C) l) = {lE}
   rw [h3]
-  exact filterOr_pair (P := fun l => EqualRightsAmong C (Alike C l) l) hE hU
+  exact filterOr_pair (P := fun l => EqualRightsAmong C (AlikeV C) l) hE hU
 
 theorem floor_settles {I : Institutions C} {t : ℝ} {lA lB : C.Law}
     (h4 : stepRights C I {l | C.Justified l} = {lA, lB}) (hA : Floor C t lA) (hB : ¬ Floor C t lB) :

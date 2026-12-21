@@ -82,6 +82,8 @@ noncomputable abbrev contractB : Contract animalWorld :=
 noncomputable def instB : Institutions contractB where
   lift l _ _ := l
   isLift := ⟨fun _ _ _ => trivial, fun _ _ _ _ _ _ => trivial⟩
+  exact _ _ _ hx := absurd trivial hx
+  feasible_of_exact _ _ _ _ hx := absurd trivial hx
   competent _ _ := True
   holder o := (o.val, false)
   holder_actor _ := rfl

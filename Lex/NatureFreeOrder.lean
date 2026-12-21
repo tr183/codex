@@ -55,20 +55,19 @@ theorem sufferingTest_apg_iff {cap : W.Being → Prop} {S : Set C.Law} (hw : ∀
   rfl
 
 theorem orderOfDecision_apg_eq {cap : W.Being → Prop} {S : Set C.Law} (hw : ∀ l ∈ S, C.NatureFree cap l)
-    (hs : ∀ l ∈ S, SufferingNatureFree C cap l) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    OrderOfDecision C (C.apgProfile cap) S compt lift t = OrderOfDecision C id S compt lift t := by
+    (hs : ∀ l ∈ S, SufferingNatureFree C cap l) (compt : C.State → W.Being → Prop) (t : ℝ) :
+    OrderOfDecision C (C.apgProfile cap) S compt t = OrderOfDecision C id S compt t := by
   unfold OrderOfDecision odTests
   exact undom_cons_congr fun l hl => sufferingTest_apg_iff hw hs hl
 
 theorem orderG_eq_of_natureFree {cap : W.Being → Prop} (hw : ∀ l ∈ C.feasible, C.NatureFree cap l)
     (hs : ∀ l, C.Justified l → SufferingNatureFree C cap l) (compt : C.State → W.Being → Prop)
     (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    orderG C cap compt lift t = OrderOfDecision C id (StepOrder.J C) compt lift t := by
+    orderG C cap compt lift t = OrderOfDecision C id (StepOrder.J C) compt t := by
   have e : JG C cap = StepOrder.J C := Set.ext fun _ => Contract.justifiedAPG_iff_of_natureFree hw
-  show OrderOfDecision C (C.apgProfile cap) (JG C cap) compt lift t = _
+  show OrderOfDecision C (C.apgProfile cap) (JG C cap) compt t = _
   rw [e]
-  exact orderOfDecision_apg_eq (fun l (hl : C.Justified l) => hw l hl.1) (fun l hl => hs l hl) compt lift t
+  exact orderOfDecision_apg_eq (fun l (hl : C.Justified l) => hw l hl.1) (fun l hl => hs l hl) compt t
 
 theorem JG_eq_of_natureFree {cap : W.Being → Prop} (hw : ∀ l ∈ C.feasible, C.NatureFree cap l) :
     JG C cap = StepOrder.J C :=
@@ -76,7 +75,7 @@ theorem JG_eq_of_natureFree {cap : W.Being → Prop} (hw : ∀ l ∈ C.feasible,
 
 theorem orderG_of_sep' (hsep : C.Separating) (cap : W.Being → Prop) (compt : C.State → W.Being → Prop)
     (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    orderG C cap compt lift t = OrderOfDecision C id (StepOrder.J C) compt lift t :=
+    orderG C cap compt lift t = OrderOfDecision C id (StepOrder.J C) compt t :=
   orderG_eq_of_natureFree (fun l _ => Contract.natureFree_of_sep hsep cap l)
     (fun l _ => sufferingNatureFree_of_sep hsep cap l) compt lift t
 

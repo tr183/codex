@@ -64,7 +64,7 @@ variable {W : World} {C : Contract W}
 
 variable (C) in
 
-def Rights (l : C.Law) : Prop := EqualRightsAmong C (Alike C l) l
+def Rights (l : C.Law) : Prop := EqualRightsAmong C (AlikeV C) l
 
 variable (C) in
 
@@ -88,15 +88,15 @@ theorem rights_const_of_unalike {l l' : C.Law}
   iff_of_true (rights_of_unalike h) (rights_of_unalike h')
 
 theorem not_premiseAmong_of_fails {l : C.Law} (hl : C.Justified l) (h : ¬ Rights C l) :
-    ¬ EqualRights.PremiseAmong C (Alike C l) :=
+    ¬ EqualRights.PremiseAmong C (AlikeV C) :=
   fun hp => h (EqualRights.equalRightsAmong hl hp)
 
-theorem undom_drop_rights (hp : ∀ l, EqualRights.PremiseAmong C (Alike C l)) (Ps : List (C.Law → Prop))
+theorem undom_drop_rights (hp : EqualRights.PremiseAmong C (AlikeV C)) (Ps : List (C.Law → Prop))
     {S : Set C.Law} (hS : ∀ l ∈ S, C.Justified l) : undom (Rights C :: Ps) S = undom Ps S :=
   undom_cons_const _ _ fun a ha b hb =>
-    iff_of_true (EqualRights.equalRightsAmong (hS a ha) (hp a)) (EqualRights.equalRightsAmong (hS b hb) (hp b))
+    iff_of_true (EqualRights.equalRightsAmong (hS a ha) hp) (EqualRights.equalRightsAmong (hS b hb) hp)
 
-theorem undom_tests_reduced (I : Institutions C) (t : ℝ) (hp : ∀ l, EqualRights.PremiseAmong C (Alike C l))
+theorem undom_tests_reduced (I : Institutions C) (t : ℝ) (hp : EqualRights.PremiseAmong C (AlikeV C))
     {S : Set C.Law} (hS : ∀ l ∈ S, C.Justified l) :
     undom (tests C I t) S = undom [VeiledProtects C, WeighedFreedomStrict C I.competent I.lift, Floor C t] S := by
   have e : undom (tests C I t) S =

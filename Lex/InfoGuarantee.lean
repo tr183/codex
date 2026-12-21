@@ -508,8 +508,8 @@ end Transfer
 section Levels
 
 def OtherTestsTie (C : Contract sw) (A : (C.State → sw.Being → ℝ) → C.State → sw.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → sw.Being → Prop) (lift : C.Law → sw.Being → sw.Liberty → C.Law) : Prop :=
-  ∀ P ∈ [SufferingTest C A S, WeighedFreedomStrict C compt lift, RightsTest C], ∀ a ∈ S, ∀ b ∈ S, P a → P b
+    (compt : C.State → sw.Being → Prop) : Prop :=
+  ∀ P ∈ [SufferingTest C A S, FreedomTest C compt, RightsTest C], ∀ a ∈ S, ∀ b ∈ S, P a → P b
 
 theorem undom_append_none {α : Type*} {Ps : List (α → Prop)} {Fl : α → Prop} {S : Set α}
     (hc : ∀ P ∈ Ps, ∀ a ∈ S, ∀ b ∈ S, P a → P b) (hno : ∀ b ∈ S, ¬ Fl b) :
@@ -521,15 +521,15 @@ theorem undom_append_none {α : Type*} {Ps : List (α → Prop)} {Fl : α → Pr
   · rw [List.mem_singleton] at hP; subst hP; exact hno b hb hPb
 
 variable {C : Contract sw} {A : (C.State → sw.Being → ℝ) → C.State → sw.Being → ℝ} {S : Set C.Law}
-  {compt : C.State → sw.Being → Prop} {lift : C.Law → sw.Being → sw.Liberty → C.Law}
+  {compt : C.State → sw.Being → Prop}
 
-theorem od_met (htie : OtherTestsTie C A S compt lift) {t : ℝ} (hne : ∃ b ∈ S, Floor C t b) :
-    C.OrderOfDecision A S compt lift t = {a | a ∈ S ∧ Floor C t a} :=
-  X29Cycle.undom_append_tied (Ps := [SufferingTest C A S, WeighedFreedomStrict C compt lift, RightsTest C]) htie hne
+theorem od_met (htie : OtherTestsTie C A S compt) {t : ℝ} (hne : ∃ b ∈ S, Floor C t b) :
+    C.OrderOfDecision A S compt t = {a | a ∈ S ∧ Floor C t a} :=
+  X29Cycle.undom_append_tied (Ps := [SufferingTest C A S, FreedomTest C compt, RightsTest C]) htie hne
 
-theorem od_none (htie : OtherTestsTie C A S compt lift) {t : ℝ} (hno : ∀ b ∈ S, ¬ Floor C t b) :
-    C.OrderOfDecision A S compt lift t = S :=
-  undom_append_none (Ps := [SufferingTest C A S, WeighedFreedomStrict C compt lift, RightsTest C]) htie hno
+theorem od_none (htie : OtherTestsTie C A S compt) {t : ℝ} (hno : ∀ b ∈ S, ¬ Floor C t b) :
+    C.OrderOfDecision A S compt t = S :=
+  undom_append_none (Ps := [SufferingTest C A S, FreedomTest C compt, RightsTest C]) htie hno
 
 def Greatest (C : Contract sw) (S : Set C.Law) (h : ℝ) : Prop :=
   (∃ l ∈ S, Floor C h l) ∧ ∀ l ∈ S, ∀ t, Floor C t l → t ≤ h
@@ -538,9 +538,9 @@ def Least (C : Contract sw) (S : Set C.Law) (w : ℝ) : Prop :=
   (∀ l ∈ S, Floor C w l) ∧ ∃ l ∈ S, ∀ t, Floor C t l → t ≤ w
 
 theorem otherTestsTie_of_plain (C : Contract sw) (A : (C.State → sw.Being → ℝ) → C.State → sw.Being → ℝ)
-    (S : Set C.Law) (compt : C.State → sw.Being → Prop) (lift : C.Law → sw.Being → sw.Liberty → C.Law)
+    (S : Set C.Law) (compt : C.State → sw.Being → Prop)
     (hs : ∀ l ∈ S, ∀ st b, C.suffering l st b = 0) (hf : ∀ l b x, C.free l b x) (hh : ∀ l b r, C.holds l b r) :
-    OtherTestsTie C A S compt lift := by
+    OtherTestsTie C A S compt := by
   intro P hP a _ b hb _
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hP
   rcases hP with rfl | rfl | rfl
@@ -551,14 +551,13 @@ theorem otherTestsTie_of_plain (C : Contract sw) (A : (C.State → sw.Being → 
     obtain ⟨-, φ, -, h⟩ := hsup
     obtain ⟨T, hT⟩ := h.exists
     exact lt_irrefl _ hT
-  · exact weighedFreedomStrict_of_free fun x y => hf b x y
+  · exact freedomTest_of_free C fun x y => hf b x y
   · exact fun r x y _ _ _ => iff_of_true (hh b x r) (hh b y r)
 
 theorem x29_otherTestsTie {ρ : ℝ} (h0 : 0 < ρ) (A : ((X29Cycle.xC ρ).State → sw.Being → ℝ) →
-    (X29Cycle.xC ρ).State → sw.Being → ℝ) (compt : (X29Cycle.xC ρ).State → sw.Being → Prop)
-    (lift : (X29Cycle.xC ρ).Law → sw.Being → sw.Liberty → (X29Cycle.xC ρ).Law) :
-    X29Cycle.OtherTestsTie ρ A compt lift := by
-  refine otherTestsTie_of_plain (X29Cycle.xC ρ) A (X29Cycle.Jset ρ) compt lift ?_ (fun _ _ _ => trivial)
+    (X29Cycle.xC ρ).State → sw.Being → ℝ) (compt : (X29Cycle.xC ρ).State → sw.Being → Prop) :
+    X29Cycle.OtherTestsTie ρ A compt := by
+  refine otherTestsTie_of_plain (X29Cycle.xC ρ) A (X29Cycle.Jset ρ) compt ?_ (fun _ _ _ => trivial)
     (fun _ _ _ => trivial)
   intro l hl st b
   obtain ⟨h4l, h4r⟩ := hl.1
@@ -572,11 +571,10 @@ theorem x29_otherTestsTie {ρ : ℝ} (h0 : 0 < ρ) (A : ((X29Cycle.xC ρ).State 
   exact max_eq_right (by linarith)
 
 theorem x29_record_instance (A : ((X29Cycle.xC (1 / 2)).State → sw.Being → ℝ) →
-    (X29Cycle.xC (1 / 2)).State → sw.Being → ℝ) (compt : (X29Cycle.xC (1 / 2)).State → sw.Being → Prop)
-    (lift : (X29Cycle.xC (1 / 2)).Law → sw.Being → sw.Liberty → (X29Cycle.xC (1 / 2)).Law) (x : ℝ) :
-    x ∈ (X29Cycle.xC (1 / 2)).OrderOfDecision A (X29Cycle.Jset (1 / 2)) compt lift (X29Cycle.hX (1 / 2)) ↔
+    (X29Cycle.xC (1 / 2)).State → sw.Being → ℝ) (compt : (X29Cycle.xC (1 / 2)).State → sw.Being → Prop) (x : ℝ) :
+    x ∈ (X29Cycle.xC (1 / 2)).OrderOfDecision A (X29Cycle.Jset (1 / 2)) compt (X29Cycle.hX (1 / 2)) ↔
       2 ≤ x ∧ x ≤ 8 / 3 :=
-  (X29Cycle.record_instance (x29_otherTestsTie (by norm_num) A compt lift) x).2
+  (X29Cycle.record_instance (x29_otherTestsTie (by norm_num) A compt) x).2
 
 end Levels
 
@@ -692,8 +690,8 @@ theorem caseA_G : Greatest CA (JS CA) 1 :=
   ⟨⟨lA, (caseA_J lA).2 ⟨rfl, by norm_num [lA], by norm_num [lA]⟩, lA_floor⟩,
     fun _ _ _ h => floor_le_c one_pos2 _ r2 4 1 0 0 h⟩
 
-theorem caseA_P {compt lift} (htie : OtherTestsTie CA (CA.apgProfile fun _ => True) (JS CA) compt lift) :
-    CA.OrderOfDecision (CA.apgProfile fun _ => True) (JS CA) compt lift 1 = {l | l.1 = 0 ∧ l.2 () = 5 / 2} := by
+theorem caseA_P {compt} (htie : OtherTestsTie CA (CA.apgProfile fun _ => True) (JS CA) compt) :
+    CA.OrderOfDecision (CA.apgProfile fun _ => True) (JS CA) compt 1 = {l | l.1 = 0 ∧ l.2 () = 5 / 2} := by
   rw [od_met htie caseA_G.1]
   ext l
   constructor
@@ -705,8 +703,8 @@ theorem caseA_P {compt lift} (htie : OtherTestsTie CA (CA.apgProfile fun _ => Tr
     refine ⟨(caseA_J l).2 ⟨hy, by rw [hx]; norm_num, by rw [hx]⟩, (caseA_floor 1 l).2 ?_⟩
     rw [hx, hy]; norm_num
 
-theorem caseA_W {compt lift} (htie : OtherTestsTie CA (CA.apgProfile fun _ => True) (JS CA) compt lift) :
-    Least CA (CA.OrderOfDecision (CA.apgProfile fun _ => True) (JS CA) compt lift 1) 1 := by
+theorem caseA_W {compt} (htie : OtherTestsTie CA (CA.apgProfile fun _ => True) (JS CA) compt) :
+    Least CA (CA.OrderOfDecision (CA.apgProfile fun _ => True) (JS CA) compt 1) 1 := by
   rw [caseA_P htie]
   refine ⟨fun l ⟨hy, hx⟩ => ?_, lA, ⟨rfl, rfl⟩, fun _ h => floor_le_c one_pos2 _ r2 4 1 0 0 h⟩
   rw [caseA_floor, hy, hx]; norm_num
@@ -755,12 +753,12 @@ theorem caseB_H : Greatest CB (tF 4 0) 1 :=
   ⟨⟨lF, ⟨le_rfl, le_rfl, fun _ => ⟨by norm_num [lF], by norm_num [lF]⟩⟩, by rw [caseB_floor]; norm_num [lF]⟩,
     fun _ _ _ h => floor_le_c one_pos2 _ r2 4 1 0 0 h⟩
 
-theorem caseB_P {compt lift} (htie : OtherTestsTie CB (CB.apgProfile fun _ => True) (JS CB) compt lift) {t : ℝ}
-    (ht : 0 < t) : CB.OrderOfDecision (CB.apgProfile fun _ => True) (JS CB) compt lift t = JS CB :=
+theorem caseB_P {compt} (htie : OtherTestsTie CB (CB.apgProfile fun _ => True) (JS CB) compt) {t : ℝ}
+    (ht : 0 < t) : CB.OrderOfDecision (CB.apgProfile fun _ => True) (JS CB) compt t = JS CB :=
   od_none htie fun _ hb => caseB_noPos hb ht
 
-theorem caseB_W {compt lift} (htie : OtherTestsTie CB (CB.apgProfile fun _ => True) (JS CB) compt lift) :
-    Least CB (CB.OrderOfDecision (CB.apgProfile fun _ => True) (JS CB) compt lift 1) 0 := by
+theorem caseB_W {compt} (htie : OtherTestsTie CB (CB.apgProfile fun _ => True) (JS CB) compt) :
+    Least CB (CB.OrderOfDecision (CB.apgProfile fun _ => True) (JS CB) compt 1) 0 := by
   rw [caseB_P htie one_pos]
   exact ⟨fun l hl => floor_zero one_pos2 _ r2 4 1 0 0 r2_nonneg le_rfl zero_le_one ((tjust_iff _ _ _ _ _ _ _ l).1 hl).1,
     caseB_G.1.choose, caseB_G.1.choose_spec.1, caseB_G.2 _ caseB_G.1.choose_spec.1⟩
@@ -845,13 +843,13 @@ theorem tie_just_floor :
     fin_cases i <;> norm_num [lH]
   · rw [caseB_floor] at h; norm_num [lH] at h; linarith [h.1.2]
 
-theorem tie_permission {compt lift}
+theorem tie_permission {compt}
     (htie : OtherTestsTie (CH (4 / 5) (5 / 4)) ((CH (4 / 5) (5 / 4)).apgProfile fun _ => True) (JS (CH (4 / 5) (5 / 4)))
-      compt lift) :
+      compt) :
     lR ∈ (CH (4 / 5) (5 / 4)).OrderOfDecision ((CH (4 / 5) (5 / 4)).apgProfile fun _ => True)
-        (JS (CH (4 / 5) (5 / 4))) compt lift 1 ∧
+        (JS (CH (4 / 5) (5 / 4))) compt 1 ∧
       lH ∉ (CH (4 / 5) (5 / 4)).OrderOfDecision ((CH (4 / 5) (5 / 4)).apgProfile fun _ => True)
-        (JS (CH (4 / 5) (5 / 4))) compt lift 1 := by
+        (JS (CH (4 / 5) (5 / 4))) compt 1 := by
   obtain ⟨hR, -, hF, hH⟩ := tie_just_floor
   rw [od_met htie ⟨lR, hR, hF⟩]
   exact ⟨⟨hR, hF⟩, fun h => hH 1 one_pos h.2⟩

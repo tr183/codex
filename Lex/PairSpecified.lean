@@ -8,10 +8,10 @@ variable {W : World} {C : Contract W}
 
 theorem rightsTest_of_factor {l : C.Law} {Ty : Type*}
     (f : ℝ → Ty → W.Right → Prop) (pw : W.Being → Ty)
-    (hpw : ∀ b b', (∀ s d, C.power l s d (.inl b) = C.power l s d (.inl b')) → pw b = pw b')
+    (hpw : ∀ b b', AlikeV C b b' → pw b = pw b')
     (h : ∀ b r, C.holds l b r ↔ f (C.chance b) (pw b) r) : RightsTest C l := by
   intro r b b' _ _ hal
-  rw [h b r, h b' r, hal.1, hpw b b' hal.2]
+  rw [h b r, h b' r, hal.1, hpw b b' hal]
 
 theorem rightsTest_of_const {l : C.Law} (f : W.Right → Prop) (h : ∀ b r, W.capable b r → (C.holds l b r ↔ f r)) :
     RightsTest C l := by
@@ -25,17 +25,17 @@ theorem rights_tie_of_factor {a b : C.Law} (ha : RightsTest C a) (hb : RightsTes
 section Pair
 
 variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {compt : C.State → W.Being → Prop}
-  {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ}
+  {t : ℝ}
 
 theorem pair_kept_of_rights_tie {a b : C.Law} (hr : RightsTest C a ↔ RightsTest C b) :
-    a ∈ OrderOfDecision C A {a, b} compt lift t ↔
+    a ∈ OrderOfDecision C A {a, b} compt t ↔
       ¬ ((SufferingTest C A {a, b} a → SufferingTest C A {a, b} b) ∧
-        (WeighedFreedomStrict C compt lift a → WeighedFreedomStrict C compt lift b) ∧
+        (FreedomTest C compt a → FreedomTest C compt b) ∧
         (Floor C t a → Floor C t b) ∧
         ((SufferingTest C A {a, b} b ∧ ¬ SufferingTest C A {a, b} a) ∨
-          (WeighedFreedomStrict C compt lift b ∧ ¬ WeighedFreedomStrict C compt lift a) ∨
+          (FreedomTest C compt b ∧ ¬ FreedomTest C compt a) ∨
           (Floor C t b ∧ ¬ Floor C t a))) := by
-  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (WeighedFreedomStrict C compt lift) (RightsTest C)
+  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTest C)
     (Floor C t) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, MenuModels.Outdoes, true_or, true_and]
   constructor
@@ -55,11 +55,11 @@ theorem pair_kept_of_rights_tie {a b : C.Law} (hr : RightsTest C a ↔ RightsTes
       · exact Or.inr (Or.inr h5)
 
 theorem pair_kept_of_rights_fail {a b : C.Law} (hb : RightsTest C b) (ha : ¬ RightsTest C a) :
-    a ∈ OrderOfDecision C A {a, b} compt lift t ↔
+    a ∈ OrderOfDecision C A {a, b} compt t ↔
       ((SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b) ∨
-        (WeighedFreedomStrict C compt lift a ∧ ¬ WeighedFreedomStrict C compt lift b) ∨
+        (FreedomTest C compt a ∧ ¬ FreedomTest C compt b) ∨
         (Floor C t a ∧ ¬ Floor C t b)) := by
-  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (WeighedFreedomStrict C compt lift) (RightsTest C)
+  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTest C)
     (Floor C t) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, MenuModels.Outdoes, true_or, true_and]
   constructor
@@ -76,13 +76,13 @@ theorem pair_kept_of_rights_fail {a b : C.Law} (hb : RightsTest C b) (ha : ¬ Ri
       · exact y (h4 x)
 
 theorem curb_pair_kept_of_rights {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x)
-    (hl : lift a p x = b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
+    (hl : ExactLift C a p x b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b) (hr : RightsTest C a ↔ RightsTest C b) :
-    OrderOfDecision C A {a, b} compt lift t =
+    OrderOfDecision C A {a, b} compt t =
       {l | l = b ∨ (l = a ∧ ((SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b) ∨
         (Floor C t a ∧ ¬ Floor C t b)))} := by
-  have fa : ¬ WeighedFreedomStrict C compt lift a := PairModels.freedom_fail hx hl hfb hu
-  have fb : WeighedFreedomStrict C compt lift b := PairModels.freedom_free compt lift hfree
+  have fa : ¬ FreedomTest C compt a := PairModels.freedom_fail hx hl hfb hu
+  have fb : FreedomTest C compt b := freedomTest_of_free C hfree
   ext l
   simp only [Set.mem_ofPred_eq]
   constructor
@@ -91,29 +91,29 @@ theorem curb_pair_kept_of_rights {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x 
     rcases hmem with rfl | hmem
     · right
       refine ⟨rfl, ?_⟩
-      have := (pair_kept_of_rights_tie (A := A) (compt := compt) (lift := lift) (t := t) hr).1 hl'
+      have := (pair_kept_of_rights_tie (A := A) (compt := compt) (t := t) hr).1 hl'
       by_contra hc
       push Not at hc
       exact this ⟨hc.1, fun h => absurd h fa, hc.2, Or.inr (Or.inl ⟨fb, fa⟩)⟩
     · exact Or.inl (Set.mem_singleton_iff.1 hmem)
   · rintro (rfl | ⟨rfl, hk⟩)
     · have hr' : RightsTest C l ↔ RightsTest C a := hr.symm
-      have := (pair_kept_of_rights_tie (A := A) (compt := compt) (lift := lift) (t := t) (a := l) (b := a) hr').2
+      have := (pair_kept_of_rights_tie (A := A) (compt := compt) (t := t) (a := l) (b := a) hr').2
       rw [Set.pair_comm] at this
       refine this ?_
       rintro ⟨-, h2, -, -⟩
       exact fa (h2 fb)
-    · refine (pair_kept_of_rights_tie (A := A) (compt := compt) (lift := lift) (t := t) hr).2 ?_
+    · refine (pair_kept_of_rights_tie (A := A) (compt := compt) (t := t) hr).2 ?_
       rintro ⟨h1, -, h3, -⟩
       rcases hk with ⟨k1, k2⟩ | ⟨k1, k2⟩
       · exact k2 (h1 k1)
       · exact k2 (h3 k1)
 
 theorem curb_pair_sustainable_of_rights {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W.Liberty}
-    (hx : ¬ C.free a p x) (hl : lift a p x = b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
+    (hx : ¬ C.free a p x) (hl : ExactLift C a p x b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b) (hr : RightsTest C a ↔ RightsTest C b)
     {ma mb : ℝ} (hfa : ∀ t, Floor C t a ↔ t ≤ ma) (hfb' : ∀ t, Floor C t b ↔ t ≤ mb) :
-    a ∈ OrderOfDecision C A {a, b} compt lift (max ma mb) ↔
+    a ∈ OrderOfDecision C A {a, b} compt (max ma mb) ↔
       ((SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b) ∨ mb < ma) := by
   rw [curb_pair_kept_of_rights hne hx hl hfb hfree hu hr]
   simp only [Set.mem_ofPred_eq, hfa, hfb']
@@ -127,9 +127,9 @@ theorem curb_pair_sustainable_of_rights {a b : C.Law} (hne : a ≠ b) {p : W.Bei
     · exact Or.inr ⟨trivial, Or.inr ⟨max_le le_rfl h.le,
         fun h' => absurd (le_trans (le_max_left _ _) h') (not_le.2 h)⟩⟩
 
-theorem free_pair_kept_of_rights {a b : C.Law} (fa : WeighedFreedomStrict C compt lift a)
-    (fb : WeighedFreedomStrict C compt lift b) (hr : RightsTest C a ↔ RightsTest C b) :
-    a ∈ OrderOfDecision C A {a, b} compt lift t ↔
+theorem free_pair_kept_of_rights {a b : C.Law} (fa : FreedomTest C compt a)
+    (fb : FreedomTest C compt b) (hr : RightsTest C a ↔ RightsTest C b) :
+    a ∈ OrderOfDecision C A {a, b} compt t ↔
       ¬ ((SufferingTest C A {a, b} a → SufferingTest C A {a, b} b) ∧ (Floor C t a → Floor C t b) ∧
         ((SufferingTest C A {a, b} b ∧ ¬ SufferingTest C A {a, b} a) ∨ (Floor C t b ∧ ¬ Floor C t a))) := by
   rw [pair_kept_of_rights_tie hr]
@@ -146,11 +146,11 @@ theorem free_pair_kept_of_rights {a b : C.Law} (fa : WeighedFreedomStrict C comp
     · exact absurd fa y
     · exact Or.inr h4
 
-theorem sanction_pair_kept {a b : C.Law} (fa : WeighedFreedomStrict C compt lift a)
-    (fb : WeighedFreedomStrict C compt lift b) (hr : RightsTest C a ↔ RightsTest C b)
+theorem sanction_pair_kept {a b : C.Law} (fa : FreedomTest C compt a)
+    (fb : FreedomTest C compt b) (hr : RightsTest C a ↔ RightsTest C b)
     (h0 : ∀ s x, C.suffering b s x = 0) (hpos : ∀ s x, 0 ≤ C.suffering a s x)
     (hlt : ∃ s x, 0 < C.suffering a s x) (hx : ¬ PrefersP C (C.welfare a) (C.welfare b)) :
-    a ∈ OrderOfDecision C id {a, b} compt lift t ↔ (Floor C t a ∧ ¬ Floor C t b) := by
+    a ∈ OrderOfDecision C id {a, b} compt t ↔ (Floor C t a ∧ ¬ Floor C t b) := by
   have sb : SufferingTest C id {a, b} b :=
     PairModels.suff_pass fun l' hl' s x => by
       rcases hl' with rfl | hl'
@@ -172,11 +172,11 @@ end Pair
 section Menu
 
 variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {compt : C.State → W.Being → Prop}
-  {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ}
+  {t : ℝ}
 
 theorem menu_kept_of_rights {S : Set C.Law} (hr : ∀ l ∈ S, RightsTest C l) :
-    OrderOfDecision C A S compt lift t =
-      {a | a ∈ S ∧ ∀ b ∈ S, ¬ MenuModels.Outdoes (SufferingTest C A S) (WeighedFreedomStrict C compt lift)
+    OrderOfDecision C A S compt t =
+      {a | a ∈ S ∧ ∀ b ∈ S, ¬ MenuModels.Outdoes (SufferingTest C A S) (FreedomTest C compt)
         (fun _ => True) (Floor C t) a b} :=
   MenuModels.od_eq_of_results _ _ _ _ (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)
     (fun l hl => iff_of_true (hr l hl) trivial) (fun _ _ => Iff.rfl)
@@ -184,11 +184,10 @@ theorem menu_kept_of_rights {S : Set C.Law} (hr : ∀ l ∈ S, RightsTest C l) :
 theorem menu_at_sustainable_of_rights {S : Set C.Law} (ht : Sustainable.SustainableOn C S t)
     (hs : ∀ a ∈ S, ∀ b ∈ S, negS C a = negS C b) (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
     (hr : ∀ l ∈ S, RightsTest C l) :
-    OrderOfDecision C A S compt lift t = {l | l ∈ S ∧ Floor C t l} := by
+    OrderOfDecision C A S compt t = {l | l ∈ S ∧ Floor C t l} := by
   rw [MenuModels.menu_floor_only
     (fun a ha b hb => iff_of_true (MenuModels.suff_const hs ha) (MenuModels.suff_const hs hb))
-    (fun a ha b hb => iff_of_true (PairModels.freedom_free compt lift (hfree a ha))
-      (PairModels.freedom_free compt lift (hfree b hb)))
+    (fun a ha b hb => iff_of_true (freedomTest_of_free C (hfree a ha)) (freedomTest_of_free C (hfree b hb)))
     (fun a ha b hb => iff_of_true (hr a ha) (hr b hb))]
   obtain ⟨l₀, hl₀, hf₀⟩ := ht.1
   ext l

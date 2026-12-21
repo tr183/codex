@@ -404,7 +404,7 @@ def E06_15_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (K : Lex.Control C) (l : C.Law), C.Justified l → Lex.MinCascade.CheckedWorth C holder K l
 
 def E06_15_c5 : Prop :=
-  ∀ (W : Lex.World) (C : Lex.Contract W) (Θ : Type) (M : Finset Θ) (p : Θ → C.State → ℝ) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (holder : C.Office → W.Being) (K : Lex.Control C) (t : ℝ), Lex.MinCascade.undom [C.SufferingTest A (Lex.CoreOD.JBy C (Lex.AdmittedPriors.Beats C M p)), C.WeighedFreedomStrict compt lift, Lex.CoreOD.CheckedBy C (Lex.AdmittedPriors.Beats C M p) holder K, C.RightsTest, C.Floor t] (Lex.CoreOD.JBy C (Lex.AdmittedPriors.Beats C M p)) = C.OrderOfDecision A (Lex.CoreOD.JBy C (Lex.AdmittedPriors.Beats C M p)) compt lift t
+  ∀ (W : Lex.World) (C : Lex.Contract W) (Θ : Type) (M : Finset Θ) (p : Θ → C.State → ℝ) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop) (holder : C.Office → W.Being) (K : Lex.Control C) (t : ℝ), Lex.MinCascade.undom [C.SufferingTest A (Lex.CoreOD.JBy C (Lex.AdmittedPriors.Beats C M p)), C.FreedomTest compt, Lex.CoreOD.CheckedBy C (Lex.AdmittedPriors.Beats C M p) holder K, C.RightsTest, C.Floor t] (Lex.CoreOD.JBy C (Lex.AdmittedPriors.Beats C M p)) = C.OrderOfDecision A (Lex.CoreOD.JBy C (Lex.AdmittedPriors.Beats C M p)) compt t
 
 def E06_15_c6 : Prop :=
   ∀ (H c : ℝ) (hH : 0 ≤ H) (hc : 0 ≤ c), 4 * c < H → 0 < c → (Lex.Checks.TwoOffices.cm H c hH hc Bool.true).Justified (Bool.true, Bool.true) ∧ (Lex.Checks.TwoOffices.cm H c hH hc Bool.true).Justified (Bool.false, Bool.false)

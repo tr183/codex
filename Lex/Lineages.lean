@@ -707,15 +707,30 @@ theorem harm_needed : nullM.Justified false ∧ ∀ k t : B, ¬ HarmInBadHands n
   exact lt_irrefl _ this
 
 def libOf (σ : Bool → Fin 4 → B → ℝ) (hσ : ∀ l s b, 0 ≤ σ l s b) (free : Bool → B → Prop)
-    (hfree : ∀ b, free true b) : Liberties (con Bool σ hσ free) where
+    (hfree : ∀ b, free true b) (hone : ∀ l b c, ¬ free l b → c ≠ b → free l c) :
+    Liberties (con Bool σ hσ free) where
   lift _ _ _ := true
   isLift := ⟨fun _ b _ => hfree b, fun _ _ _ _ _ _ => hfree _⟩
   competent _ _ := True
+  exact l b x hx _ :=
+    { frees := hfree b
+      free_else := fun c y hc =>
+        iff_of_true (hfree c) (hone l b c hx fun e => hc ⟨e, Subsingleton.elim _ _⟩)
+      holds_eq := fun _ _ => Iff.rfl
+      checks_eq := fun _ _ => Iff.rfl
+      needs_eq := fun _ => rfl
+      assigned_eq := fun _ => rfl
+      inForce_eq := fun _ => Iff.rfl }
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
+
+theorem curtailsOne (k : B) :
+    ∀ (l : Bool) (b c : B), ¬ (l = true ∨ b ≠ k) → c ≠ b → (l = true ∨ c ≠ k) :=
+  fun _ _ _ hb hc => Or.inr fun e => hb (Or.inr fun e' => hc (e.trans e'.symm))
 
 noncomputable abbrev consentM : Contract world :=
   con Bool (fun _ _ _ => 0) (fun _ _ _ => le_rfl) fun l b => l = true ∨ b ≠ 3
 
-noncomputable def libC : Liberties consentM := libOf _ _ _ fun _ => Or.inl rfl
+noncomputable def libC : Liberties consentM := libOf _ _ _ (fun _ => Or.inl rfl) (curtailsOne 3)
 
 theorem consent_curtails : ¬ consentM.free false 3 () := by
   rintro (h | h)
@@ -738,7 +753,7 @@ theorem σNeed_nonneg (l : Bool) (s : Fin 4) (b : B) : 0 ≤ σNeed l s b := by
 
 noncomputable abbrev needM : Contract world := con Bool σNeed σNeed_nonneg fun l b => l = true ∨ b ≠ 3
 
-noncomputable def libN : Liberties needM := libOf _ _ _ fun _ => Or.inl rfl
+noncomputable def libN : Liberties needM := libOf _ _ _ (fun _ => Or.inl rfl) (curtailsOne 3)
 
 theorem consent_needed :
     needM.Justified false ∧ needM.WeighedFreedomStrict libN.competent libN.lift false ∧

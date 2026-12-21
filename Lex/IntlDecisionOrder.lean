@@ -110,40 +110,38 @@ theorem regressive_sustainable (hH : 0 ≤ H) (hc : 0 ≤ c) :
 
 theorem regressive_od (hH : 0 ≤ H) (hc : 0 ≤ c)
     {compt : (cm H c hH hc true).State → world.Being → Prop}
-    {lift : (cm H c hH hc true).Law → world.Being → world.Liberty → (cm H c hH hc true).Law} (hc0 : 0 < c) :
-    OrderOfDecision (cm H c hH hc true) id {(false, false), (true, true)} compt lift (1 - H) = {(false, false)} := by
+    (hc0 : 0 < c) :
+    OrderOfDecision (cm H c hH hc true) id {(false, false), (true, true)} compt (1 - H) = {(false, false)} := by
   refine PairModels.od_left ⟨fun P hP _ => ?_, Floor (cm H c hH hc true) (1 - H),
     (PairModels.mem_odTests _).2 (Or.inr (Or.inr (Or.inr rfl))), regressive_floor_FF hH hc,
     regressive_floor_TT hH hc hc0⟩
   rcases (PairModels.mem_odTests _).1 hP with rfl | rfl | rfl | rfl
   · exact regressive_suff_FF hH hc hc0
-  · exact PairModels.freedom_free compt lift fun _ _ => trivial
+  · exact freedomTest_of_free (compt := compt) _ fun _ _ => trivial
   · exact PairModels.rights_all fun _ _ => trivial
   · exact regressive_floor_FF hH hc
 
 theorem regressive_od_above (hH : 0 ≤ H) (hc : 0 ≤ c)
     {compt : (cm H c hH hc true).State → world.Being → Prop}
-    {lift : (cm H c hH hc true).Law → world.Being → world.Liberty → (cm H c hH hc true).Law}
     (h : 4 * c < H) (hc0 : 0 < c) {t : ℝ} (ht : 1 - H < t) :
-    OrderOfDecision (cm H c hH hc true) id {(false, false), (true, true)} compt lift t =
+    OrderOfDecision (cm H c hH hc true) id {(false, false), (true, true)} compt t =
       {(false, false), (true, true)} := by
   have nf : ∀ l, ¬ Floor (cm H c hH hc true) t l := fun l hf =>
     absurd ((regressive_sustainable hH hc).2 l (Set.mem_univ _) t hf) (not_le.2 ht)
   refine PairModels.od_tie fun P hP => ?_
   rcases (PairModels.mem_odTests _).1 hP with rfl | rfl | rfl | rfl
   · exact iff_of_true (regressive_suff_FF hH hc hc0) (regressive_suff_TT hH hc h)
-  · exact iff_of_true (PairModels.freedom_free compt lift fun _ _ => trivial)
-      (PairModels.freedom_free compt lift fun _ _ => trivial)
+  · exact iff_of_true (freedomTest_of_free (compt := compt) _ fun _ _ => trivial)
+      (freedomTest_of_free (compt := compt) _ fun _ _ => trivial)
   · exact iff_of_true (PairModels.rights_all fun _ _ => trivial) (PairModels.rights_all fun _ _ => trivial)
   · exact iff_of_false (nf _) (nf _)
 
 theorem regressive_verdict (hH : 0 ≤ H) (hc : 0 ≤ c)
     {compt : (cm H c hH hc true).State → world.Being → Prop}
-    {lift : (cm H c hH hc true).Law → world.Being → world.Liberty → (cm H c hH hc true).Law}
     (h : 4 * c < H) (hc0 : 0 < c) :
     (cm H c hH hc true).Justified (true, true) ∧ (cm H c hH hc true).Justified (false, false) ∧
       Sustainable.SustainableLevel (cm H c hH hc true) (1 - H) ∧
-      OrderOfDecision (cm H c hH hc true) id {(false, false), (true, true)} compt lift (1 - H) = {(false, false)} :=
+      OrderOfDecision (cm H c hH hc true) id {(false, false), (true, true)} compt (1 - H) = {(false, false)} :=
   ⟨(regressive_both_justified h hc0).1, (regressive_both_justified h hc0).2, regressive_sustainable hH hc,
     regressive_od hH hc hc0⟩
 
@@ -155,13 +153,13 @@ theorem dom_irrefl' {α : Type*} (Ps : List (α → Prop)) (a : α) : ¬ Dom Ps 
   fun ⟨_, _, _, h1, h2⟩ => h2 h1
 
 variable {W : World} {C : Contract W} {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ}
-  {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ}
+  {compt : C.State → W.Being → Prop} {t : ℝ}
 
 theorem od_pair_cases (a b : C.Law) :
-    (Dom (odTests C A {a, b} compt lift t) b a → OrderOfDecision C A {a, b} compt lift t = {a}) ∧
-      (Dom (odTests C A {a, b} compt lift t) a b → OrderOfDecision C A {a, b} compt lift t = {b}) ∧
-      (¬ Dom (odTests C A {a, b} compt lift t) a b → ¬ Dom (odTests C A {a, b} compt lift t) b a →
-        OrderOfDecision C A {a, b} compt lift t = {a, b}) := by
+    (Dom (odTests C A {a, b} compt t) b a → OrderOfDecision C A {a, b} compt t = {a}) ∧
+      (Dom (odTests C A {a, b} compt t) a b → OrderOfDecision C A {a, b} compt t = {b}) ∧
+      (¬ Dom (odTests C A {a, b} compt t) a b → ¬ Dom (odTests C A {a, b} compt t) b a →
+        OrderOfDecision C A {a, b} compt t = {a, b}) := by
   refine ⟨PairModels.od_left, fun hd => ?_, fun h1 h2 => ?_⟩
   · have hS : ({a, b} : Set C.Law) = {b, a} := Set.pair_comm a b
     rw [hS] at hd ⊢
@@ -179,9 +177,9 @@ theorem od_pair_cases (a b : C.Law) :
       · rw [Set.mem_singleton_iff.1 hl, Set.mem_singleton_iff.1 hm] at hd; exact dom_irrefl' _ _ hd
 
 theorem od_pair_both_iff (a b : C.Law) (hab : a ≠ b) :
-    OrderOfDecision C A {a, b} compt lift t = {a, b} ↔
-      ¬ Dom (odTests C A {a, b} compt lift t) a b ∧ ¬ Dom (odTests C A {a, b} compt lift t) b a := by
-  obtain ⟨h1, h2, h3⟩ := od_pair_cases (C := C) (A := A) (compt := compt) (lift := lift) (t := t) a b
+    OrderOfDecision C A {a, b} compt t = {a, b} ↔
+      ¬ Dom (odTests C A {a, b} compt t) a b ∧ ¬ Dom (odTests C A {a, b} compt t) b a := by
+  obtain ⟨h1, h2, h3⟩ := od_pair_cases (C := C) (A := A) (compt := compt) (t := t) a b
   refine ⟨fun h => ⟨fun hd => ?_, fun hd => ?_⟩, fun h => h3 h.1 h.2⟩
   · rw [h2 hd] at h
     have : a ∈ ({b} : Set C.Law) := by rw [h]; exact Or.inl rfl
@@ -191,13 +189,13 @@ theorem od_pair_both_iff (a b : C.Law) (hab : a ≠ b) :
     exact hab (Set.mem_singleton_iff.1 this).symm
 
 theorem rights_floor {a b : C.Law} (hs : SufferingTest C A {a, b} a ↔ SufferingTest C A {a, b} b)
-    (hf : WeighedFreedomStrict C compt lift a ↔ WeighedFreedomStrict C compt lift b)
+    (hf : FreedomTest C compt a ↔ FreedomTest C compt b)
     (ha : RightsTest C a) (hb : ¬ RightsTest C b) :
-    ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C A {a, b} compt lift t = {a}) ∧
-      (Floor C t b → ¬ Floor C t a → OrderOfDecision C A {a, b} compt lift t = {a, b}) := by
-  have rT : RightsTest C ∈ odTests C A {a, b} compt lift t :=
+    ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C A {a, b} compt t = {a}) ∧
+      (Floor C t b → ¬ Floor C t a → OrderOfDecision C A {a, b} compt t = {a, b}) := by
+  have rT : RightsTest C ∈ odTests C A {a, b} compt t :=
     (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inl rfl)))
-  have flT : Floor C t ∈ odTests C A {a, b} compt lift t :=
+  have flT : Floor C t ∈ odTests C A {a, b} compt t :=
     (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl)))
   refine ⟨fun hfl => PairModels.od_left ⟨fun P hP hPb => ?_, _, rT, ha, hb⟩,
     fun h1 h2 => PairModels.od_conflict rT flT ha hb h1 h2⟩
@@ -214,23 +212,23 @@ end Pair
 section Weighing
 
 variable {W : World} {C : Contract W} {compt : C.State → W.Being → Prop}
-  {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ} {a b : C.Law}
+  {t : ℝ} {a b : C.Law}
 
 theorem curb_neither_W (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ RightsTest C b)
     (hab : ¬ SuperiorP C (negS C a) (negS C b)) (hba : ¬ SuperiorP C (negS C b) (negS C a)) :
-    (WeighedFreedomStrict C compt lift a →
-      ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a, b}) ∧
-      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {b})) ∧
-    (¬ WeighedFreedomStrict C compt lift a →
-      ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt lift t = {b}) ∧
-      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a, b})) := by
+    (FreedomTest C compt a →
+      ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a, b}) ∧
+      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a}) ∧
+      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {b})) ∧
+    (¬ FreedomTest C compt a →
+      ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt t = {b}) ∧
+      (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a, b})) := by
   obtain ⟨sa, sb⟩ := OrdinalSuffering.suff_both_of_neither hab hba
-  have fb := PairModels.freedom_free compt lift hfb
+  have fb := freedomTest_of_free (compt := compt) C hfb
   have hS : ({a, b} : Set C.Law) = {b, a} := Set.pair_comm a b
-  have flT : Floor C t ∈ odTests C id {a, b} compt lift t :=
+  have flT : Floor C t ∈ odTests C id {a, b} compt t :=
     (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl)))
-  have frT : WeighedFreedomStrict C compt lift ∈ odTests C id {a, b} compt lift t :=
+  have frT : FreedomTest C compt ∈ odTests C id {a, b} compt t :=
     (PairModels.mem_odTests C).2 (Or.inr (Or.inl rfl))
   refine ⟨fun fa => ⟨fun hfl => PairModels.od_tie fun P hP => ?_, fun h1 h2 => PairModels.od_left
     ⟨fun P hP hPb => ?_, _, flT, h1, h2⟩, fun h1 h2 => ?_⟩, fun fa => ⟨fun hfl => ?_, fun h1 h2 =>
@@ -245,7 +243,7 @@ theorem curb_neither_W (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ Ri
     · exact fa
     · exact hR.2 hPb
     · exact h1
-  · have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt lift t, P a → P b := by
+  · have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt t, P a → P b := by
       intro P hP hPa
       rcases (PairModels.mem_odTests C).1 hP with rfl | rfl | rfl | rfl
       · exact sb
@@ -254,7 +252,7 @@ theorem curb_neither_W (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ Ri
       · exact absurd hPa h2
     rw [hS] at key ⊢
     exact PairModels.od_left ⟨key, Floor C t, (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl))), h1, h2⟩
-  · have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt lift t, P a → P b := by
+  · have key : ∀ P ∈ odTests C id ({a, b} : Set C.Law) compt t, P a → P b := by
       intro P hP hPa
       rcases (PairModels.mem_odTests C).1 hP with rfl | rfl | rfl | rfl
       · exact sb
@@ -268,13 +266,13 @@ theorem curb_neither_W (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ Ri
 
 theorem curb_protect_W (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ RightsTest C b)
     (hS : SuperiorP C (negS C a) (negS C b)) (hnx : ¬ PrefersP C (C.welfare b) (C.welfare a)) :
-    (WeighedFreedomStrict C compt lift a →
-      ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {a, b})) ∧
-    (¬ WeighedFreedomStrict C compt lift a → OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
+    (FreedomTest C compt a →
+      ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a}) ∧
+      (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {a, b})) ∧
+    (¬ FreedomTest C compt a → OrderOfDecision C id {a, b} compt t = {a, b}) := by
   have sa : SufferingTest C id {a, b} a := OrdinalSuffering.suff_pass_pref hS.1
   have sb : ¬ SufferingTest C id {a, b} b := OrdinalSuffering.suff_fail_sup hS hnx
-  have fb := PairModels.freedom_free compt lift hfb
+  have fb := freedomTest_of_free (compt := compt) C hfb
   refine ⟨fun fa => ⟨fun hfl => PairModels.od_left ⟨fun P hP hPb => ?_, _,
       (PairModels.mem_odTests C).2 (Or.inl rfl), sa, sb⟩,
     fun h1 h2 => PairModels.od_conflict ((PairModels.mem_odTests C).2 (Or.inl rfl))
@@ -294,15 +292,15 @@ end Weighing
 section Highest
 
 variable {W : World} {C : Contract W} {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ}
-  {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ}
+  {compt : C.State → W.Being → Prop} {t : ℝ}
 
 theorem od_highest_guarantee (hfin : C.feasible.Finite) (ht : Sustainable.SustainableLevel C t)
     (hs : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k},
       (SufferingTest C A {k | C.Justified k} a ↔ SufferingTest C A {k | C.Justified k} b))
     (hf : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k},
-      (WeighedFreedomStrict C compt lift a ↔ WeighedFreedomStrict C compt lift b))
+      (FreedomTest C compt a ↔ FreedomTest C compt b))
     (hr : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, (RightsTest C a ↔ RightsTest C b)) :
-    OrderOfDecision C A {k | C.Justified k} compt lift t = {l | C.Justified l ∧ Floor C t l} := by
+    OrderOfDecision C A {k | C.Justified k} compt t = {l | C.Justified l ∧ Floor C t l} := by
   rw [MenuModels.menu_floor_only hs hf hr]
   obtain ⟨l₀, hj₀, hf₀⟩ := Sustainable.exists_justified_floor hfin ht.1
   ext l
@@ -318,10 +316,10 @@ theorem od_all_kept (hfin : C.feasible.Finite) (ht : Sustainable.SustainableLeve
     (hs : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k},
       (SufferingTest C A {k | C.Justified k} a ↔ SufferingTest C A {k | C.Justified k} b))
     (hf : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k},
-      (WeighedFreedomStrict C compt lift a ↔ WeighedFreedomStrict C compt lift b))
+      (FreedomTest C compt a ↔ FreedomTest C compt b))
     (hr : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, (RightsTest C a ↔ RightsTest C b))
     (hall : ∀ l, C.Justified l → Floor C t l) :
-    OrderOfDecision C A {k | C.Justified k} compt lift t = {k | C.Justified k} := by
+    OrderOfDecision C A {k | C.Justified k} compt t = {k | C.Justified k} := by
   rw [od_highest_guarantee hfin ht hs hf hr]
   ext l
   exact ⟨fun h => h.1, fun h => ⟨h, hall l h⟩⟩
@@ -383,7 +381,7 @@ section Posterior
 open Step1VeiledVerdicts
 
 variable {W : World} {C : Contract W} {lA lN : C.Law} {a v : W.Being} {s₀ s₁ : C.State} {D H : ℝ}
-  {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ}
+  {compt : C.State → W.Being → Prop} {t : ℝ}
 
 theorem vpost_tie_neither (P : VPost C lA lN a v s₀ s₁ D H) (hDH : D = H) (hp : C.prob s₀ = C.prob s₁) :
     ¬ SuperiorP C (negS C lA) (negS C lN) ∧ ¬ SuperiorP C (negS C lN) (negS C lA) := by
@@ -398,18 +396,18 @@ theorem vpost_tie_neither (P : VPost C lA lN a v s₀ s₁ D H) (hDH : D = H) (h
     rcases h3 with h3 | h3 <;> exact lt_irrefl _ h3
 
 theorem vpost_tie_od (P : VPost C lA lN a v s₀ s₁ D H) (hDH : D = H) (hp : C.prob s₀ = C.prob s₁)
-    {p : W.Being} {x : W.Liberty} (hx : ¬ C.free lA p x) (hl : lift lA p x = lN)
+    {p : W.Being} {x : W.Liberty} (hx : ¬ C.free lA p x) (hl : ExactLift C lA p x lN)
     (hfN : ∀ x y, C.free lN x y) (hR : RightsTest C lA ↔ RightsTest C lN)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id lA ≤ C.value T id lN) :
-    ((Floor C t lN ∨ ¬ Floor C t lA) → OrderOfDecision C id {lA, lN} compt lift t = {lN}) ∧
-      (Floor C t lA → ¬ Floor C t lN → OrderOfDecision C id {lA, lN} compt lift t = {lA, lN}) :=
-  OrdinalSuffering.curb_neither_free hx hl P.feasN hfN hR (vpost_tie_neither P hDH hp).1
+    ((Floor C t lN ∨ ¬ Floor C t lA) → OrderOfDecision C id {lA, lN} compt t = {lN}) ∧
+      (Floor C t lA → ¬ Floor C t lN → OrderOfDecision C id {lA, lN} compt t = {lA, lN}) :=
+  OrdinalSuffering.curb_neither_free (hl := hl) (hf := P.feasN) hx hfN hR (vpost_tie_neither P hDH hp).1
     (vpost_tie_neither P hDH hp).2 hu
 
 theorem vpost_tie_plain (P : VPost C lA lN a v s₀ s₁ D H) (hDH : D = H) (hp : C.prob s₀ = C.prob s₁)
     (hfA : ∀ x y, C.free lA x y) (hfN : ∀ x y, C.free lN x y) (hR : RightsTest C lA ↔ RightsTest C lN) :
-    ((Floor C t lA ↔ Floor C t lN) → OrderOfDecision C id {lA, lN} compt lift t = {lA, lN}) ∧
-      (Floor C t lA → ¬ Floor C t lN → OrderOfDecision C id {lA, lN} compt lift t = {lA}) :=
+    ((Floor C t lA ↔ Floor C t lN) → OrderOfDecision C id {lA, lN} compt t = {lA, lN}) ∧
+      (Floor C t lA → ¬ Floor C t lN → OrderOfDecision C id {lA, lN} compt t = {lA}) :=
   OrdinalSuffering.plain_neither hfA hfN hR (vpost_tie_neither P hDH hp).1 (vpost_tie_neither P hDH hp).2
 
 end Posterior

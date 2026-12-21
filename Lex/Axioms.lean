@@ -699,6 +699,21 @@ def EqualRightsAmong (C : Contract W) (alike : W.Being → W.Being → Prop) (l 
 def Alike (C : Contract W) (l : C.Law) (b b' : W.Being) : Prop :=
   C.chance b = C.chance b' ∧ ∀ s d, C.power l s d (.inl b) = C.power l s d (.inl b')
 
+open Classical in
+
+structure SwapOf (C : Contract W) (b b' : W.Being) where
+  act : C.Law ≃ C.Law
+  τ : C.State ≃ C.State
+  prob_τ : ∀ s, C.prob (τ s) = C.prob s
+  capable_σ : ∀ r, W.capable b r ↔ W.capable b' r
+  feasible_act : ∀ l, act l ∈ C.feasible ↔ l ∈ C.feasible
+  welfare_act : ∀ l s c, C.welfare (act l) (τ s) c = C.welfare l s (Equiv.swap b b' c)
+  suffering_act : ∀ l s c, C.suffering (act l) (τ s) c = C.suffering l s (Equiv.swap b b' c)
+  holds_act : ∀ l c r, C.holds (act l) c r ↔ C.holds l (Equiv.swap b b' c) r
+  power_act : ∀ l s d c, C.power (act l) (τ s) d (.inl c) = C.power l s d (.inl (Equiv.swap b b' c))
+
+def AlikeV (C : Contract W) (b b' : W.Being) : Prop := C.chance b = C.chance b' ∧ Nonempty (SwapOf C b b')
+
 def CheckedH (C : Contract W) (holder : C.Office → W.Being) (l : C.Law) : Prop :=
   (∀ o, ∃ o', holder o' ≠ holder o ∧ C.checks l o' o) ∧
   (∀ a, C.coercive a → ∃ o o', holder o ≠ holder o' ∧ o ∈ C.needs l a ∧ o' ∈ C.needs l a) ∧
@@ -917,6 +932,26 @@ structure IsLift (C : Contract W) (lift : C.Law → W.Being → W.Liberty → C.
   frees : ∀ l b x, C.free (lift l b x) b x
   keeps : ∀ l b x c y, C.free l c y → C.free (lift l b x) c y
 
+structure ExactLift (C : Contract W) (l : C.Law) (b : W.Being) (x : W.Liberty) (l' : C.Law) : Prop where
+  frees : C.free l' b x
+  free_else : ∀ c y, ¬ (c = b ∧ y = x) → (C.free l' c y ↔ C.free l c y)
+  holds_eq : ∀ c r, C.holds l' c r ↔ C.holds l c r
+  checks_eq : ∀ o o', C.checks l' o o' ↔ C.checks l o o'
+  needs_eq : ∀ a, C.needs l' a = C.needs l a
+  assigned_eq : ∀ t, C.assigned l' t = C.assigned l t
+  inForce_eq : ∀ m, C.inForce l' m ↔ C.inForce l m
+
+structure SameProvisions (C : Contract W) (l₁ l₂ : C.Law) : Prop where
+  free_eq : ∀ c y, C.free l₁ c y ↔ C.free l₂ c y
+  holds_eq : ∀ c r, C.holds l₁ c r ↔ C.holds l₂ c r
+  checks_eq : ∀ o o', C.checks l₁ o o' ↔ C.checks l₂ o o'
+  needs_eq : ∀ a, C.needs l₁ a = C.needs l₂ a
+  assigned_eq : ∀ t, C.assigned l₁ t = C.assigned l₂ t
+  inForce_eq : ∀ m, C.inForce l₁ m ↔ C.inForce l₂ m
+
+def ProvisionsComplete (C : Contract W) : Prop :=
+  ∀ l₁ ∈ C.feasible, ∀ l₂ ∈ C.feasible, SameProvisions C l₁ l₂ → C.welfare l₁ = C.welfare l₂
+
 def ExAnteFreedom (C : Contract W) (compt : C.State → W.Being → Prop)
     (lift : C.Law → W.Being → W.Liberty → C.Law) (l : C.Law) : Prop :=
   ∀ b x, ¬ C.free l b x → lift l b x ∈ C.feasible →
@@ -947,6 +982,10 @@ structure Liberties {W : World} (C : Contract W) where
   lift : C.Law → W.Being → W.Liberty → C.Law
   isLift : C.IsLift lift
   competent : C.State → W.Being → Prop
+
+  exact : ∀ l b x, ¬ C.free l b x → lift l b x ∈ C.feasible → C.ExactLift l b x (lift l b x)
+
+  feasible_of_exact : ∀ l b x, l ∈ C.feasible → ¬ C.free l b x → ∀ l' ∈ C.feasible, C.ExactLift l b x l' → lift l b x ∈ C.feasible
 
 structure Holders {W : World} (C : Contract W) where
   holder : C.Office → W.Being
@@ -983,7 +1022,7 @@ structure Institutions {W : World} (C : Contract W) extends Liberties C, Holders
     Control C
 
 structure PrinciplesV2 {W : World} (C : Contract W) (I : Institutions C) (l : C.Law) : Prop where
-  equal_rights : C.EqualRightsAmong (C.Alike l) l
+  equal_rights : C.EqualRightsAmong C.AlikeV l
   proportionality : C.ProportionateV l
   checks_and_balances : C.CheckedH I.holder l
   subsidiarity : C.SubsidiaryCapable I.move I.can l
@@ -2395,7 +2434,7 @@ theorem welfare_le_of_only (D : Disapproval C) {l l' : C.Law} {b : W.Being} (h :
 end Disapproval
 
 structure PrinciplesV3 {W : World} (C : Contract W) (I : Institutions C) (l : C.Law) : Prop where
-  equal_rights : C.EqualRightsAmong (C.Alike l) l
+  equal_rights : C.EqualRightsAmong C.AlikeV l
   proportionality : C.ProportionateV l
   checks_and_balances : C.CheckedC I.holder I.toControl l
   subsidiarity : C.SubsidiaryCapable I.move I.can l
@@ -2423,7 +2462,7 @@ def stepChecks (C : Contract W) (I : Institutions C) (S : Set C.Law) : Set C.Law
   filterOr C (stepFreedom C I S) (CheckedC C I.holder I.toControl)
 
 def stepRights (C : Contract W) (I : Institutions C) (S : Set C.Law) : Set C.Law :=
-  filterOr C (stepChecks C I S) fun l => EqualRightsAmong C (Alike C l) l
+  filterOr C (stepChecks C I S) fun l => EqualRightsAmong C (AlikeV C) l
 
 def stepFloor (C : Contract W) (I : Institutions C) (t : ℝ) (S : Set C.Law) : Set C.Law :=
   filterOr C (stepRights C I S) (Floor C t)
@@ -2438,7 +2477,7 @@ theorem stepFloor_nonempty (I : Institutions C) (t : ℝ) {S : Set C.Law} (h : S
 
 theorem mem_stepFloor {I : Institutions C} {t : ℝ} {S : Set C.Law} {l : C.Law} (h : l ∈ S)
     (h0 : VeiledProtects C l) (h1 : WeighedFreedomStrict C I.competent I.lift l) (h2 : CheckedC C I.holder I.toControl l)
-    (h3 : EqualRightsAmong C (Alike C l) l) (h4 : Floor C t l) : l ∈ stepFloor C I t S :=
+    (h3 : EqualRightsAmong C (AlikeV C) l) (h4 : Floor C t l) : l ∈ stepFloor C I t S :=
   mem_filterOr (mem_filterOr (mem_filterOr (mem_filterOr (mem_filterOr h h0) h1) h2) h3) h4
 
 theorem stepFloor_subset_freedom (I : Institutions C) (t : ℝ) (S : Set C.Law) :
@@ -2485,7 +2524,7 @@ theorem cascade_nonempty (I : Institutions C) (t : ℝ) (hfin : C.feasible.Finit
 
 theorem mem_cascade {I : Institutions C} {t : ℝ} {l : C.Law} (h : C.Justified l) (h0 : VeiledProtects C l)
     (h1 : WeighedFreedomStrict C I.competent I.lift l) (h2 : CheckedC C I.holder I.toControl l)
-    (h3 : EqualRightsAmong C (Alike C l) l) (h4 : Floor C t l) : l ∈ Cascade C I t :=
+    (h3 : EqualRightsAmong C (AlikeV C) l) (h4 : Floor C t l) : l ∈ Cascade C I t :=
   mem_stepFloor h h0 h1 h2 h3 h4
 
 theorem cascade_floor {I : Institutions C} {t : ℝ} (h : ∃ l ∈ cascadeRights C I, Floor C t l) {l : C.Law}
@@ -7407,7 +7446,7 @@ theorem orderL_tRulesV9_freedom {I : Institutions C} {t : ℝ} {permits : C.Law 
 
 theorem mem_orderL_tRulesV9 {I : Institutions C} {t : ℝ} {permits : C.Law → Prop} {l : C.Law} (hj : C.Justified l)
     (hp : ¬ permits l) (h0 : VeiledProtects C l) (h1 : WeighedFreedomStrict C I.competent I.lift l)
-    (h2 : CheckedC C I.holder I.toControl l) (h3 : EqualRightsAmong C (Alike C l) l) (h4 : Floor C t l) :
+    (h2 : CheckedC C I.holder I.toControl l) (h3 : EqualRightsAmong C (AlikeV C) l) (h4 : Floor C t l) :
     l ∈ OrderL C I t (TRulesV9 C permits) :=
   mem_stepFloor (justifiedRules_of_justified hj fun R hR => by
     simp only [TRulesV9, List.mem_cons, List.not_mem_nil, or_false] at hR
@@ -7470,7 +7509,7 @@ theorem orderL_tRules_freedom {I : Institutions C} {t : ℝ} {permits : C.Law �
 
 theorem mem_orderL_tRules {I : Institutions C} {t : ℝ} {permits : C.Law → Prop} {l : C.Law} (hj : C.Justified l)
     (h0 : VeiledProtects C l) (h1 : WeighedFreedomStrict C I.competent I.lift l)
-    (h2 : CheckedC C I.holder I.toControl l) (h3 : EqualRightsAmong C (Alike C l) l) (h4 : Floor C t l) :
+    (h2 : CheckedC C I.holder I.toControl l) (h3 : EqualRightsAmong C (AlikeV C) l) (h4 : Floor C t l) :
     l ∈ OrderL C I t (TRules C permits) :=
   mem_stepFloor (justifiedRules_of_justified hj fun R hR => by simp [TRules] at hR) h0 h1 h2 h3 h4
 
@@ -7501,16 +7540,114 @@ def ExcusedV (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
 def SufferingTest (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law) (l : C.Law) : Prop :=
   ∀ l' ∈ S, SuperiorP C (A (negS C l')) (A (negS C l)) → ExcusedV C A l l'
 
-def RightsTest (l : C.Law) : Prop := EqualRightsAmong C (Alike C l) l
+def RightsTest (l : C.Law) : Prop := EqualRightsAmong C (AlikeV C) l
+
+theorem not_rightsTest_of_alike {l : C.Law} {r : W.Right} {b b' : W.Being} (hal : AlikeV C b b')
+    (hb : W.capable b r) (hb' : W.capable b' r) (h : C.holds l b r) (h' : ¬ C.holds l b' r) : ¬ RightsTest C l :=
+  fun hR => h' ((hR r b b' hb hb' hal).1 h)
+
+theorem not_alikeV_of_isEmpty {b b' : W.Being} (h : IsEmpty (SwapOf C b b')) : ¬ AlikeV C b b' :=
+  fun ⟨_, ⟨σ⟩⟩ => h.false σ
+
+open Classical in
+
+theorem not_alikeV_of_fixed_power {b b' : W.Being} (pw : C.State → Domain → W.Being → ℝ)
+    (hpw : ∀ l s d c, C.power l s d (.inl c) = pw s d c) (hconst : ∀ s s' d c, pw s d c = pw s' d c)
+    (hdiff : ∃ s d, pw s d b ≠ pw s d b') [Inhabited C.Law] : ¬ AlikeV C b b' := by
+  rintro ⟨_, ⟨σ⟩⟩
+  obtain ⟨s, d, hd⟩ := hdiff
+  have := σ.power_act default s d b
+  rw [hpw, hpw, Equiv.swap_apply_left, hconst (σ.τ s) s] at this
+  exact hd this
+
+theorem ExactLift.same {l l₁ l₂ : C.Law} {b : W.Being} {x : W.Liberty} (h₁ : ExactLift C l b x l₁)
+    (h₂ : ExactLift C l b x l₂) : SameProvisions C l₁ l₂ where
+  free_eq c y := by
+    by_cases hc : c = b ∧ y = x
+    · obtain ⟨rfl, rfl⟩ := hc; exact iff_of_true h₁.frees h₂.frees
+    · rw [h₁.free_else c y hc, h₂.free_else c y hc]
+  holds_eq c r := by rw [h₁.holds_eq, h₂.holds_eq]
+  checks_eq o o' := by rw [h₁.checks_eq, h₂.checks_eq]
+  needs_eq a := by rw [h₁.needs_eq, h₂.needs_eq]
+  assigned_eq t := by rw [h₁.assigned_eq, h₂.assigned_eq]
+  inForce_eq m := by rw [h₁.inForce_eq, h₂.inForce_eq]
+
+theorem ExactLift.welfare_eq (hP : ProvisionsComplete C) {l l₁ l₂ : C.Law} {b : W.Being} {x : W.Liberty}
+    (hf₁ : l₁ ∈ C.feasible) (hf₂ : l₂ ∈ C.feasible) (h₁ : ExactLift C l b x l₁) (h₂ : ExactLift C l b x l₂) :
+    C.welfare l₁ = C.welfare l₂ :=
+  hP l₁ hf₁ l₂ hf₂ (h₁.same C h₂)
+
+theorem judged_congr {compt : C.State → W.Being → Prop} {l l₁ l₂ : C.Law} {b : W.Being}
+    (h : C.welfare l₁ = C.welfare l₂) : judged C compt l l₁ b = judged C compt l l₂ b := by
+  unfold judged; rw [h]
+
+def FreedomTest (compt : C.State → W.Being → Prop) (l : C.Law) : Prop :=
+  ∀ b x, ¬ C.free l b x → ∀ l' ∈ C.feasible, ExactLift C l b x l' →
+    ∀ᶠ T in Filter.atTop, valueP C T id (judged C compt l l' b) < C.value T id l
+
+theorem freedomTest_of_free {compt : C.State → W.Being → Prop} {l : C.Law} (h : ∀ b x, C.free l b x) :
+    FreedomTest C compt l := fun b x hx => absurd (h b x) hx
+
+theorem not_exactLift_self {l : C.Law} {b : W.Being} {x : W.Liberty} (hx : ¬ C.free l b x) :
+    ¬ ExactLift C l b x l := fun h => hx h.frees
+
+theorem weighedFreedomStrict_iff_freedomTest (hP : ProvisionsComplete C) {compt : C.State → W.Being → Prop}
+    {lift : C.Law → W.Being → W.Liberty → C.Law} {l : C.Law}
+    (hex : ∀ b x, ¬ C.free l b x → lift l b x ∈ C.feasible → ExactLift C l b x (lift l b x))
+    (hto : ∀ b x, ¬ C.free l b x → ∀ l' ∈ C.feasible, ExactLift C l b x l' → lift l b x ∈ C.feasible) :
+    WeighedFreedomStrict C compt lift l ↔ FreedomTest C compt l := by
+  constructor
+  · intro h b x hx l' hl' he
+    have hf := hto b x hx l' hl' he
+    have hw := ExactLift.welfare_eq C hP hf hl' (hex b x hx hf) he
+    have := h b x hx hf
+    rwa [judged_congr C (compt := compt) (l := l) (b := b) hw] at this
+  · intro h b x hx hf
+    exact h b x hx _ hf (hex b x hx hf)
+
+theorem weighedFreedomStrict_lift_iff (I : Liberties C) (hP : ProvisionsComplete C)
+    {compt : C.State → W.Being → Prop} {l : C.Law} (hl : l ∈ C.feasible) :
+    WeighedFreedomStrict C compt I.lift l ↔ FreedomTest C compt l :=
+  weighedFreedomStrict_iff_freedomTest C hP (I.exact l) fun b x => I.feasible_of_exact l b x hl
+
+theorem not_alikeV_of_chance {b b' : W.Being} (h : C.chance b ≠ C.chance b') : ¬ AlikeV C b b' :=
+  fun hal => h hal.1
+
+theorem not_alikeV_of_capable {b b' : W.Being} {r : W.Right} (h : W.capable b r) (h' : ¬ W.capable b' r) :
+    ¬ AlikeV C b b' :=
+  fun ⟨_, ⟨σ⟩⟩ => h' ((σ.capable_σ r).1 h)
+
+open Classical in
+
+def SwapOf.refl (b : W.Being) : SwapOf C b b where
+  act := Equiv.refl _
+  τ := Equiv.refl _
+  prob_τ _ := rfl
+  capable_σ _ := Iff.rfl
+  feasible_act _ := Iff.rfl
+  welfare_act _ _ _ := by simp
+  suffering_act _ _ _ := by simp
+  holds_act _ _ _ := by simp
+  power_act _ _ _ _ := by simp
+
+theorem alikeV_refl (b : W.Being) : AlikeV C b b := ⟨rfl, ⟨SwapOf.refl C b⟩⟩
+
+theorem equalRightsAmong_mono {al al' : W.Being → W.Being → Prop} (hle : ∀ b b', al' b b' → al b b') {l : C.Law}
+    (h : EqualRightsAmong C al l) : EqualRightsAmong C al' l :=
+  fun r b b' hb hb' ha => h r b b' hb hb' (hle b b' ha)
+
+theorem rightsTest_of_same_holds {l : C.Law} (h : ∀ r b b', W.capable b r → W.capable b' r → (C.holds l b r ↔ C.holds l b' r)) :
+    RightsTest C l :=
+  fun r b b' hb hb' _ => h r b b' hb hb'
 
 def odTests (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
     List (C.Law → Prop) :=
-  [SufferingTest C A S, WeighedFreedomStrict C compt lift, RightsTest C, Floor C t]
+  [SufferingTest C A S, FreedomTest C compt, RightsTest C, Floor C t]
 
 def OrderOfDecision (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) : Set C.Law :=
-  MinCascade.undom (odTests C A S compt lift t) S
+    (compt : C.State → W.Being → Prop) (t : ℝ) : Set C.Law :=
+  MinCascade.undom (odTests C A S compt t) S
 
 end Contract
 

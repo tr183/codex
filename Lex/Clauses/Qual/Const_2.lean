@@ -16,7 +16,7 @@ section A8
 variable {W : World}
 
 def C8_2 (C : Contract W) : Prop :=
-  ∀ l, C.Justified l → EqualRights.PremiseAmong C (Contract.Alike C l) → Contract.EqualRightsAmong C (Contract.Alike C l) l
+  ∀ l, C.Justified l → EqualRights.PremiseAmong C (Contract.AlikeV C) → Contract.EqualRightsAmong C (Contract.AlikeV C) l
 
 theorem C8_2_iff (C : Contract W) : C8_2 C ↔ True :=
   ⟨fun _ => trivial, fun _ _ hj hp => EqualRights.equalRightsAmong hj hp⟩

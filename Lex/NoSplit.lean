@@ -6,7 +6,7 @@ namespace Lex.NoSplit
 open Contract MinCascade OrdinalSuffering
 
 variable {W : World} {C : Contract W}
-variable {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ} {a b : C.Law}
+variable {compt : C.State → W.Being → Prop} {t : ℝ} {a b : C.Law}
 
 theorem prefersP_welfare_iff : PrefersP C (C.welfare a) (C.welfare b) ↔ C.Prefers a b := Iff.rfl
 
@@ -30,24 +30,24 @@ theorem both_justified_of_indiff (hfeas : C.feasible = {a, b}) (hab : C.Prefers 
   both_justified hfeas hab (not_superior_of_prefers hba)
 
 theorem od_singleton (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) (a : C.Law) :
-    OrderOfDecision C A {a} compt lift t = {a} := by
+    (t : ℝ) (a : C.Law) :
+    OrderOfDecision C A {a} compt t = {a} := by
   unfold OrderOfDecision
   ext l
-  simp only [undom, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
   · exact fun h => h.1
-  · rintro rfl
+  · intro h
+    obtain rfl : l = a := h
     refine ⟨rfl, fun c hc => ?_⟩
-    rw [hc]
+    obtain rfl : c = l := hc
     rintro ⟨-, P, -, hP, hn⟩
     exact hn hP
 
 theorem kept_of_superior (hfeas : C.feasible = {a, b}) (h : C.Superior a b)
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) :
-    {l | C.Justified l} = {a} ∧ OrderOfDecision C A {a} compt lift t = {a} := by
+    {l | C.Justified l} = {a} ∧ OrderOfDecision C A {a} compt t = {a} := by
   obtain ⟨ja, jb⟩ := superior_alone hfeas h
-  refine ⟨?_, od_singleton A compt lift t a⟩
+  refine ⟨?_, od_singleton A compt t a⟩
   ext l
   simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
@@ -79,15 +79,15 @@ theorem other_fails (hS : SuperiorP C (negS C a) (negS C b)) (hx : ¬ C.Prefers 
 
 theorem nosplit_plain (hfeas : C.feasible = {a, b}) (h : C.Prefers a b) (hfa : ∀ x y, C.free a x y)
     (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ RightsTest C b) :
-    (C.Superior a b → {l | C.Justified l} = {a} ∧ OrderOfDecision C id {a} compt lift t = {a}) ∧
+    (C.Superior a b → {l | C.Justified l} = {a} ∧ OrderOfDecision C id {a} compt t = {a}) ∧
     (¬ C.Superior a b → C.Justified a ∧ C.Justified b ∧
       ((¬ SuperiorP C (negS C a) (negS C b) ∨ C.Prefers b a) →
-        ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a, b}) ∧
-          (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-          (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {b})) ∧
+        ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a, b}) ∧
+          (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a}) ∧
+          (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {b})) ∧
       (SuperiorP C (negS C a) (negS C b) → ¬ C.Prefers b a →
-        ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-          (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {a, b}))) := by
+        ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a}) ∧
+          (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {a, b}))) := by
   refine ⟨fun hs => kept_of_superior hfeas hs id, fun hn => ?_⟩
   obtain ⟨ja, jb⟩ := both_justified hfeas h hn
   refine ⟨ja, jb, fun hc => ?_, fun hS hx => plain_sup hfa hR hS hx⟩
@@ -96,16 +96,16 @@ theorem nosplit_plain (hfeas : C.feasible = {a, b}) (h : C.Prefers a b) (hfa : �
 
 theorem nosplit_curb_left (hfeas : C.feasible = {a, b}) (h : C.Prefers a b) (hfb : ∀ x y, C.free b x y)
     (hR : RightsTest C a ↔ RightsTest C b) :
-    (C.Superior a b → {l | C.Justified l} = {a} ∧ OrderOfDecision C id {a} compt lift t = {a}) ∧
+    (C.Superior a b → {l | C.Justified l} = {a} ∧ OrderOfDecision C id {a} compt t = {a}) ∧
     (¬ C.Superior a b → C.Justified a ∧ C.Justified b ∧
       ((¬ SuperiorP C (negS C a) (negS C b) ∨ C.Prefers b a) →
-        (¬ WeighedFreedomStrict C compt lift a →
-          ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt lift t = {b}) ∧
-            (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a, b})) ∧
-        (WeighedFreedomStrict C compt lift a →
-          ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a, b}) ∧
-            (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-            (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {b})))) := by
+        (¬ FreedomTest C compt a →
+          ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt t = {b}) ∧
+            (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a, b})) ∧
+        (FreedomTest C compt a →
+          ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a, b}) ∧
+            (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a}) ∧
+            (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {b})))) := by
   refine ⟨fun hs => kept_of_superior hfeas hs id, fun hn => ?_⟩
   obtain ⟨ja, jb⟩ := both_justified hfeas h hn
   refine ⟨ja, jb, fun hc => ?_⟩
@@ -114,16 +114,16 @@ theorem nosplit_curb_left (hfeas : C.feasible = {a, b}) (h : C.Prefers a b) (hfb
 
 theorem nosplit_curb_right (hfeas : C.feasible = {a, b}) (h : C.Prefers b a) (hfb : ∀ x y, C.free b x y)
     (hR : RightsTest C a ↔ RightsTest C b) :
-    (C.Superior b a → {l | C.Justified l} = {b} ∧ OrderOfDecision C id {b} compt lift t = {b}) ∧
+    (C.Superior b a → {l | C.Justified l} = {b} ∧ OrderOfDecision C id {b} compt t = {b}) ∧
     (¬ C.Superior b a → C.Justified a ∧ C.Justified b ∧
       ((¬ SuperiorP C (negS C b) (negS C a) ∨ C.Prefers a b) →
-        (¬ WeighedFreedomStrict C compt lift a →
-          ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt lift t = {b}) ∧
-            (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a, b})) ∧
-        (WeighedFreedomStrict C compt lift a →
-          ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt lift t = {a, b}) ∧
-            (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a}) ∧
-            (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt lift t = {b})))) := by
+        (¬ FreedomTest C compt a →
+          ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt t = {b}) ∧
+            (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a, b})) ∧
+        (FreedomTest C compt a →
+          ((Floor C t a ↔ Floor C t b) → OrderOfDecision C id {a, b} compt t = {a, b}) ∧
+            (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a}) ∧
+            (Floor C t b → ¬ Floor C t a → OrderOfDecision C id {a, b} compt t = {b})))) := by
   have hfeas' : C.feasible = {b, a} := by rw [hfeas, Set.pair_comm]
   refine ⟨fun hs => kept_of_superior hfeas' hs id, fun hn => ?_⟩
   obtain ⟨jb, ja⟩ := both_justified hfeas' h hn

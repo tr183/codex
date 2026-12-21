@@ -1295,12 +1295,27 @@ noncomputable def mk3Inst {X : Type} [Fintype X] [Nonempty X] {L A : Type} {w : 
     owner := fun _ => 0
     owner_member := fun _ => trivial }
 
+theorem curtailsOne (k : Fin 3) :
+    ∀ (l : Bool) (b c : Fin 3), ¬ (l = true ∨ b ≠ k) → c ≠ b → (l = true ∨ c ≠ k) :=
+  fun _ _ _ hb hc => Or.inr fun e => hb (Or.inr fun e' => hc (e.trans e'.symm))
+
 def mk3LibT {X : Type} [Fintype X] [Nonempty X] {A : Type} {w : Bool → Fin 3 × X → Fin 3 → ℝ}
     {act : Bool → Fin 3 × X → Fin 3 → A} {fr : Bool → Fin 3 → Prop} (hfr : ∀ b, fr true b)
+    (hone : ∀ l b c, ¬ fr l b → c ≠ b → fr l c)
     (compt : Fin 3 × X → Fin 3 → Prop) : Liberties (mk3 (kd := kd) (hna := hna) X Bool A w act fr) where
   lift _ _ _ := true
   isLift := ⟨fun _ b _ => hfr b, fun _ _ _ c _ _ => hfr c⟩
   competent := compt
+  exact l b x hx _ :=
+    { frees := hfr b
+      free_else := fun c y hc =>
+        iff_of_true (hfr c) (hone l b c hx fun e => hc ⟨e, Subsingleton.elim _ _⟩)
+      holds_eq := fun _ _ => Iff.rfl
+      checks_eq := fun _ _ => Iff.rfl
+      needs_eq := fun _ => rfl
+      assigned_eq := fun _ => rfl
+      inForce_eq := fun _ => Iff.rfl }
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
 
 noncomputable abbrev mk3C (X : Type) [Fintype X] [Nonempty X] (L A : Type) (w : L → Fin 3 × X → Fin 3 → ℝ)
     (act : L → Fin 3 × X → Fin 3 → A) (fr : L → Fin 3 → Prop) (cons : L → Fin 3 × X → Fin 3 → Prop) :

@@ -361,6 +361,16 @@ def libMove (w : Bool → Fin 4 → Fin 4 → ℝ) : Liberties (mk w frMove) whe
   lift _ _ _ := true
   isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
   competent _ _ := True
+  exact l b x hx _ :=
+    { frees := Or.inl rfl
+      free_else := fun c y hc => iff_of_true (Or.inl rfl)
+        (Or.inr fun e => hx (Or.inr fun e' => hc ⟨e.trans e'.symm, Subsingleton.elim _ _⟩))
+      holds_eq := fun _ _ => Iff.rfl
+      checks_eq := fun _ _ => Iff.rfl
+      needs_eq := fun _ => rfl
+      assigned_eq := fun _ => rfl
+      inForce_eq := fun _ => Iff.rfl }
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
 
 def wRef (l : Bool) (_ : Fin 4) (b : Fin 4) : ℝ :=
   if l then (if b = 0 then 1 else 0) else (if b = 0 then -4 else if b = 3 then 0 else 1)

@@ -39,6 +39,7 @@ import Lex.AdmissionStatus
 import Lex.AdmissionStatusInst
 import Lex.AdmittedPriors
 import Lex.AghionBolton
+import Lex.AlikeBite
 import Lex.AlikeSwap
 import Lex.AlphaRange
 import Lex.AnimalConcernIdentity
@@ -901,6 +902,7 @@ import Lex.TortureReliability
 import Lex.TortureSanction
 import Lex.ToyGeneral
 import Lex.TradeII
+import Lex.TraitExchange
 import Lex.TraitThreshold
 import Lex.TransferFamilies
 import Lex.TransitionCost

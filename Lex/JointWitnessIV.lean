@@ -34,7 +34,27 @@ theorem badM_iff (s : Fin 3) (b : ℕ × Fin 3) : (CLM lam).bad s b ↔ b.1 % 3 
   show True ∧ (linS b).1 % 3 = s.val ↔ _; simp [linS]
 
 noncomputable def instM (lam : ℝ) : Institutions (CLM lam) :=
-  { instT lam with holder_actor := fun _ => trivial, isLift := ⟨(instT lam).isLift.frees, (instT lam).isLift.keeps⟩ }
+  { instT lam with
+    holder_actor := fun _ => trivial
+    isLift := ⟨(instT lam).isLift.frees, (instT lam).isLift.keeps⟩
+    exact := fun l b x hx hf =>
+      let e := (instT lam).exact l b x hx hf
+      ⟨e.frees, e.free_else, e.holds_eq, e.checks_eq, e.needs_eq, e.assigned_eq, e.inForce_eq⟩
+    feasible_of_exact := fun l b x hl hx l' hl' e => (instT lam).feasible_of_exact l b x hl hx l' hl'
+      ⟨e.frees, e.free_else, e.holds_eq, e.checks_eq, e.needs_eq, e.assigned_eq, e.inForce_eq⟩ }
+
+theorem alikeVM (lam : ℝ) : Contract.AlikeV (CLM lam) = Contract.AlikeV (CL lam) := by
+  funext b b'
+  exact propext ⟨fun ⟨h, ⟨σ⟩⟩ => ⟨h, ⟨⟨σ.act, σ.τ, σ.prob_τ, σ.capable_σ, σ.feasible_act, σ.welfare_act,
+      σ.suffering_act, σ.holds_act, σ.power_act⟩⟩⟩,
+    fun ⟨h, ⟨σ⟩⟩ => ⟨h, ⟨⟨σ.act, σ.τ, σ.prob_τ, σ.capable_σ, σ.feasible_act, σ.welfare_act,
+      σ.suffering_act, σ.holds_act, σ.power_act⟩⟩⟩⟩
+
+theorem stepFloorM (lam t : ℝ) (S : Set LawT) :
+    Contract.stepFloor (CLM lam) (instM lam) t S = Contract.stepFloor (CL lam) (instT lam) t S := by
+  unfold Contract.stepFloor Contract.stepRights
+  rw [alikeVM]
+  rfl
 
 noncomputable def fundM (lam : ℝ) : Fund (CLM lam) := { fundT lam with }
 
@@ -165,7 +185,9 @@ theorem jointL_CLM (hlam : 1 < lam) : JointL socWorldM (CLM lam) lam := by
 
   · exact (fundT_victims (lam := lam))
 
-  · exact (star_mem_orderLT)
+  · unfold Contract.OrderL
+    rw [stepFloorM]
+    exact star_mem_orderLT
 
   · exact (⟨.inl lBad, by simp [FeasL, lBad, lStar], paternalism_bitesT⟩)
 
@@ -173,7 +195,10 @@ theorem jointL_CLM (hlam : 1 < lam) : JointL socWorldM (CLM lam) lam := by
 
   · exact (⟨.inl {lStar with measure := false}, by simp [FeasL, lStar], rfl⟩)
 
-  · exact (fun _ hl' => orderLT_binds hl')
+  · intro x hl'
+    unfold Contract.OrderL at hl'
+    rw [stepFloorM] at hl'
+    exact orderLT_binds hl'
 
   · exact ((OpenVeil.justified_ofContract (CLM lam) _ (.inl lStar)).2 justified_star)
 
@@ -197,9 +222,14 @@ theorem jointL_CLM (hlam : 1 < lam) : JointL socWorldM (CLM lam) lam := by
 
   · exact (Contract.BadTogether.refl _)
 
-  · exact (star_mem_orderRT)
+  · unfold Contract.OrderR
+    rw [stepFloorM]
+    exact star_mem_orderRT
 
-  · exact (fun _ hl' => orderR_meetsT hl')
+  · intro x hl'
+    unfold Contract.OrderR at hl'
+    rw [stepFloorM] at hl'
+    exact orderR_meetsT hl'
 
   · exact (unharmed)
 

@@ -11,7 +11,7 @@ variable {W : World} {C : Contract W}
 
 def tf (C : Contract W) (I : Institutions C) (t : ℝ) : Fin 5 → C.Law → Prop :=
   ![VeiledProtects C, WeighedFreedomStrict C I.competent I.lift, CheckedC C I.holder I.toControl,
-    fun l => EqualRightsAmong C (Alike C l) l, Floor C t]
+    fun l => EqualRightsAmong C (AlikeV C) l, Floor C t]
 
 theorem tests_eq_ofFn (I : Institutions C) (t : ℝ) : tests C I t = List.ofFn (tf C I t) := by
   simp [tests, tf, List.ofFn_succ]
@@ -61,7 +61,7 @@ theorem swapped_placements :
 theorem swapped_rule_eq (I : Institutions C) (t : ℝ) (V : Finset W.Being) (S : Set C.Law) :
     orderRule (prof (tf C I t)) (pIdx 5 ∘ σ.symm) (six C V) S =
       six C V (CascadeOrder.run C S [WeighedFreedomStrict C I.competent I.lift, VeiledProtects C,
-        CheckedC C I.holder I.toControl, fun l => EqualRightsAmong C (Alike C l) l, Floor C t]) := by
+        CheckedC C I.holder I.toControl, fun l => EqualRightsAmong C (AlikeV C) l, Floor C t]) := by
   unfold orderRule
   congr 1
   have e : top (prof (tf C I t)) (lexP (pIdx 5 ∘ σ.symm)) S = top (prof (tf C I t ∘ σ)) (lexP (pIdx 5)) S := by
@@ -96,10 +96,10 @@ theorem suffering_before_freedom_chosen (t : ℝ) (V : Finset (Suffering.world W
 
 theorem majority_before_floor_overrides (I : Institutions C) (t : ℝ) (V : Finset W.Being) {a b : C.Law}
     (hagree : ∀ P ∈ [VeiledProtects C, WeighedFreedomStrict C I.competent I.lift, CheckedC C I.holder I.toControl,
-      fun l => EqualRightsAmong C (Alike C l) l], (P a ↔ P b))
+      fun l => EqualRightsAmong C (AlikeV C) l], (P a ↔ P b))
     (hba : 0 < margin C V b a) (hab : ¬ 0 < margin C V a b) (hbb : ¬ 0 < margin C V b b) :
     runG (six C V (runG ({a, b} : Set C.Law) [VeiledProtects C, WeighedFreedomStrict C I.competent I.lift,
-      CheckedC C I.holder I.toControl, fun l => EqualRightsAmong C (Alike C l) l])) [Floor C t] = {b} :=
+      CheckedC C I.holder I.toControl, fun l => EqualRightsAmong C (AlikeV C) l])) [Floor C t] = {b} :=
   count_before_overrides (beats := fun x y => 0 < margin C V x y) _ _ hagree hba hab hbb
 
 end Lex.CharacterizationCore

@@ -348,19 +348,19 @@ namespace Contract
 variable {W : World} (C : Contract W)
 
 def extOrder (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) (E : List ℝ) :
+    (compt : C.State → W.Being → Prop) (t : ℝ) (E : List ℝ) :
     Set C.Law :=
-  MinCascade.undom (odTests C A S compt lift t ++ E.map (Floor C)) S
+  MinCascade.undom (odTests C A S compt t ++ E.map (Floor C)) S
 
 theorem extOrder_nil (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    extOrder C A S compt lift t [] = OrderOfDecision C A S compt lift t := by
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    extOrder C A S compt t [] = OrderOfDecision C A S compt t := by
   simp [extOrder, OrderOfDecision]
 
 theorem extOrder_eq [Nonempty C.State] [Nonempty W.Being] (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (S : Set C.Law) (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law)
+    (S : Set C.Law) (compt : C.State → W.Being → Prop)
     (hb : ∀ l ∈ S, BddBelow (Set.range fun p : C.State × W.Being => C.welfare l p.1 p.2)) (t : ℝ) (E : List ℝ) :
-    extOrder C A S compt lift t E = Restriction.PermT (odQ C A S compt lift) C.guarantee S (t :: E) := by
+    extOrder C A S compt t E = Restriction.PermT (odQ C A S compt) C.guarantee S (t :: E) := by
   unfold extOrder Restriction.PermT
   refine Restriction.undom_congr fun a ha b hb' => ?_
   have hF : ∀ x, (Floor C x a ↔ x ≤ C.guarantee a) ∧ (Floor C x b ↔ x ≤ C.guarantee b) := fun x =>
@@ -371,30 +371,30 @@ theorem extOrder_eq [Nonempty C.State] [Nonempty W.Being] (A : (C.State → W.Be
 
 theorem orderOfDecision_eq_permT [Nonempty C.State] [Nonempty W.Being]
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law)
+
     (hb : ∀ l ∈ S, BddBelow (Set.range fun p : C.State × W.Being => C.welfare l p.1 p.2)) (t : ℝ) :
-    OrderOfDecision C A S compt lift t = Restriction.PermT (odQ C A S compt lift) C.guarantee S [t] := by
-  rw [← extOrder_nil, extOrder_eq C A S compt lift hb]
+    OrderOfDecision C A S compt t = Restriction.PermT (odQ C A S compt) C.guarantee S [t] := by
+  rw [← extOrder_nil, extOrder_eq C A S compt hb]
 
 theorem extOrder_restriction [Nonempty C.State] [Nonempty W.Being]
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law)
+
     (hb : ∀ l ∈ S, BddBelow (Set.range fun p : C.State × W.Being => C.welfare l p.1 p.2)) (t τ : ℝ)
-    (hw : ∀ B, Guarantees.MaxComb (odQ C A S compt lift) S B →
-      ∃ l ∈ Guarantees.group (odQ C A S compt lift) S B, τ ≤ C.guarantee l) :
-    extOrder C A S compt lift t [τ] = {l | l ∈ OrderOfDecision C A S compt lift t ∧ τ ≤ C.guarantee l} := by
-  rw [extOrder_eq C A S compt lift hb, orderOfDecision_eq_permT C A S compt lift hb]
+    (hw : ∀ B, Guarantees.MaxComb (odQ C A S compt) S B →
+      ∃ l ∈ Guarantees.group (odQ C A S compt) S B, τ ≤ C.guarantee l) :
+    extOrder C A S compt t [τ] = {l | l ∈ OrderOfDecision C A S compt t ∧ τ ≤ C.guarantee l} := by
+  rw [extOrder_eq C A S compt hb, orderOfDecision_eq_permT C A S compt hb]
   exact Restriction.restriction hw [t]
 
 theorem extOrder_no_list [Nonempty C.State] [Nonempty W.Being]
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law)
+
     (hb : ∀ l ∈ S, BddBelow (Set.range fun p : C.State × W.Being => C.welfare l p.1 p.2)) (hfin : S.Finite)
-    {B : Finset (Fin 3)} (hB : Guarantees.MaxComb (odQ C A S compt lift) S B) {τ : ℝ}
-    (hno : ∀ l ∈ Guarantees.group (odQ C A S compt lift) S B, C.guarantee l < τ) :
-    ∃ m, C.guarantee m < τ ∧ ∀ t E, m ∈ extOrder C A S compt lift t E := by
+    {B : Finset (Fin 3)} (hB : Guarantees.MaxComb (odQ C A S compt) S B) {τ : ℝ}
+    (hno : ∀ l ∈ Guarantees.group (odQ C A S compt) S B, C.guarantee l < τ) :
+    ∃ m, C.guarantee m < τ ∧ ∀ t E, m ∈ extOrder C A S compt t E := by
   obtain ⟨m, hm, hall⟩ := Restriction.no_list_protects (g := C.guarantee) hfin hB hno
-  exact ⟨m, hm, fun t E => by rw [extOrder_eq C A S compt lift hb]; exact hall _⟩
+  exact ⟨m, hm, fun t E => by rw [extOrder_eq C A S compt hb]; exact hall _⟩
 
 end Contract
 

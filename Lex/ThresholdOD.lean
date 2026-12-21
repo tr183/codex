@@ -19,8 +19,8 @@ theorem justified_set : {l | CM.Justified l} = {TM.law {1}} := by
   exact justified_iff l
 
 theorem od_eq (A : (CM.State → world.Being → ℝ) → CM.State → world.Being → ℝ) (compt : CM.State → world.Being → Prop)
-    (lift : CM.Law → world.Being → world.Liberty → CM.Law) (t : ℝ) :
-    CM.OrderOfDecision A {l | CM.Justified l} compt lift t = {TM.law {1}} := by
+    (t : ℝ) :
+    CM.OrderOfDecision A {l | CM.Justified l} compt t = {TM.law {1}} := by
   rw [justified_set]
   exact undom_singleton _ _
 

@@ -640,6 +640,8 @@ end AWData
 noncomputable def specInst {B : Type} [Fintype B] (S : Spec B) : Institutions (contract S) where
   lift l _ _ := l
   isLift := ⟨fun _ _ _ => trivial, fun _ _ _ _ _ _ => trivial⟩
+  exact _ _ _ hx _ := absurd trivial hx
+  feasible_of_exact _ _ _ _ hx := absurd trivial hx
   competent _ _ := True
   holder _ := .inl 0
   holder_actor _ := by simp [kindX]
@@ -762,7 +764,7 @@ theorem R25_4d_two_steps {W : World} {C : Contract W} {I : Institutions C} {t : 
 
 theorem R32_4_capacity {W : World} {C : Contract W} {I : Institutions C} {t : ℝ} {capacity age : C.Law}
     (h3 : stepChecks C I {l | C.Justified l} = {capacity, age})
-    (hE : EqualRightsAmong C (Alike C capacity) capacity) (hU : ¬ EqualRightsAmong C (Alike C age) age) :
+    (hE : EqualRightsAmong C (AlikeV C) capacity) (hU : ¬ EqualRightsAmong C (AlikeV C) age) :
     C.Cascade I t = {capacity} :=
   rights_settles h3 hE hU
 

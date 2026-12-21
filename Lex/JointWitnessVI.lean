@@ -342,9 +342,21 @@ theorem byCapacity_cst {cap : W.Being → ℝ} {w : ℝ → ℝ} (h : ByCapacity
   ⟨h.mono, h.standing_eq⟩
 
 def instCoin (I : Institutions C) (hlift : ∀ x y b z, P x y → P (I.lift x b z) (I.lift y b z))
-    (hmove : ∀ x y t j, P x y → P (I.move x t j) (I.move y t j)) : Institutions X where
+    (hmove : ∀ x y t j, P x y → P (I.move x t j) (I.move y t j))
+    (hfeas : ∀ x y b z, P x y → x ∈ C.feasible → y ∈ C.feasible → I.lift x b z ∈ C.feasible →
+      I.lift y b z ∈ C.feasible) : Institutions X where
   lift f b z := ⟨fun n => I.lift (f.1 n) b z, hlift _ _ _ _ f.2⟩
   isLift := ⟨fun f b z => I.isLift.frees (f.1 0) b z, fun f b z c y h => I.isLift.keeps (f.1 0) b z c y h⟩
+  exact f b z hx hf := by
+    have e := I.exact (f.1 0) b z hx (hf 0)
+    exact ⟨e.frees, e.free_else, e.holds_eq, e.checks_eq, e.needs_eq, e.assigned_eq, e.inForce_eq⟩
+  feasible_of_exact f b z hf hx l' hl' e := by
+    have h0 : I.lift (f.1 0) b z ∈ C.feasible := I.feasible_of_exact (f.1 0) b z (hf 0) hx (l'.1 0) (hl' 0)
+      ⟨e.frees, e.free_else, e.holds_eq, e.checks_eq, e.needs_eq, e.assigned_eq, e.inForce_eq⟩
+    intro n
+    fin_cases n
+    · exact h0
+    · exact hfeas _ _ _ _ f.2 (hf 0) (hf 1) h0
   competent st b := I.competent st.1 b
   holder := I.holder
   holder_actor := I.holder_actor
@@ -357,8 +369,8 @@ def instCoin (I : Institutions C) (hlift : ∀ x y b z, P x y → P (I.lift x b 
   owner := I.owner
   owner_member := I.owner_member
 
-theorem controlTogether_coin {I : Institutions C} {hl hm} (h : Corporations.ControlTogether C I.toControl) :
-    Corporations.ControlTogether X (instCoin (hP := hP) I hl hm).toControl := fun st b b' hs => h st.1 b b' hs
+theorem controlTogether_coin {I : Institutions C} {hl hm hfs} (h : Corporations.ControlTogether C I.toControl) :
+    Corporations.ControlTogether X (instCoin (hP := hP) I hl hm hfs).toControl := fun st b b' hs => h st.1 b b' hs
 
 noncomputable def fundCoin (F : Fund C) : Fund X where
   victims := F.victims
@@ -454,13 +466,13 @@ theorem justified_ofContract_cst {h : W.Being} (hh : W.kind h = .human) {l : (X)
 
 set_option maxHeartbeats 1000000 in
 
-theorem mem_paternalism_of_cst {I : Institutions C} {hl hm} {x : C.Law}
-    (h : cst x ∈ Contract.PaternalismRules X (instCoin (hP := hP) I hl hm).toLiberties (fun _ _ _ => False)
+theorem mem_paternalism_of_cst {I : Institutions C} {hl hm hfs} {x : C.Law}
+    (h : cst x ∈ Contract.PaternalismRules X (instCoin (hP := hP) I hl hm hfs).toLiberties (fun _ _ _ => False)
       (fun _ _ _ => False)) :
     x ∈ Contract.PaternalismRules C I.toLiberties (fun _ _ _ => False) (fun _ _ _ => False) := by
   refine ⟨fun b y hnf hfeas hpref => h.1 b y hnf (fun _ => hfeas) ?_, fun _ _ _ hb => hb.elim⟩
-  have e1 : Contract.judged X (instCoin (hP := hP) I hl hm).competent (cst x)
-      ((instCoin (hP := hP) I hl hm).lift (cst x) b y) b =
+  have e1 : Contract.judged X (instCoin (hP := hP) I hl hm hfs).competent (cst x)
+      ((instCoin (hP := hP) I hl hm hfs).lift (cst x) b y) b =
       liftP (hP := hP) (Contract.judged C I.competent x (I.lift x b y) b) := by
     funext st c
     rfl
@@ -723,6 +735,7 @@ def mapX (g : LawS → LawS) (f : (CX lam).Law) : (CX lam).Law := ⟨fun n => ma
 
 noncomputable def instX (lam : ℝ) : Institutions (CX lam) :=
   instCoin (hP := sameProvL lam F₃) (instM lam) (fun x y _ _ h => pb_mapT _ x y h) (fun x y _ _ h => pb_mapT _ x y h)
+    fun _ _ _ _ _ _ hy _ => FeasL.mapT (keepsD_liberty true) hy
 
 theorem feasX_cst {x : LawT} (h : FeasL lam x) : cX lam x ∈ (CX lam).feasible := fun _ => h
 

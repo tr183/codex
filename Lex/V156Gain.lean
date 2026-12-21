@@ -155,6 +155,8 @@ noncomputable abbrev soc0 : Contract (world (spec (pd r h0 h1 hr hh0 hh1)).kind)
 noncomputable def inst0 : Institutions (soc0 hr hh0 hh1) where
   lift l _ _ := l
   isLift := ⟨fun _ _ _ => trivial, fun _ _ _ _ _ _ => trivial⟩
+  exact _ _ _ hx _ := absurd trivial hx
+  feasible_of_exact _ _ _ _ hx := absurd trivial hx
   competent _ _ := True
   holder _ := .inl 0
   holder_actor _ := by simp [kindX]

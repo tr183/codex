@@ -37,24 +37,27 @@ abbrev world : World where
   finite_lineage := fun _ => Set.toFinite _
   lineage_single := fun b b' h _ => h
 
-def sufferingM (l : Bool) (b : B) : ℝ := if l = false ∧ b = 3 then 1 else 0
+def sufferingM (l : Option Bool) (b : B) : ℝ := if l = some false ∧ b = 3 then 1 else 0
 
-def envM (l : Bool) (_ : Place) (n : ℕ) : ℝ := if l = true ∨ n = 0 then 1 else 0
+def envM (l : Option Bool) (_ : Place) (n : ℕ) : ℝ := if l = some true ∨ n = 0 then 1 else 0
 
-def useM (l : Bool) (_ : Place) (n : ℕ) : ℝ := if l = true then 1 else if n = 0 then 2 else 1
+def useM (l : Option Bool) (_ : Place) (n : ℕ) : ℝ := if l = some true then 1 else if n = 0 then 2 else 1
 
 def badOf : Fin 4 → B := ![0, 1, 2, 4]
 
 def badM (s : Fin 4) (b : B) : Prop := b = badOf s
 
-noncomputable def powerM (l : Bool) (h : B ⊕ Unit) : ℝ := if l = true then 1 / 6 else if h = Sum.inr () then 1 else 0
+noncomputable def powerM (l : Option Bool) (h : B ⊕ Unit) : ℝ :=
+  if l = some true then 1 / 6 else if h = Sum.inr () then 1 else 0
 
-theorem powerM_total (l : Bool) (H : Finset (B ⊕ Unit)) : ∑ h ∈ H, powerM l h ≤ 1 := by
-  cases l
-  · simp only [powerM, Bool.false_eq_true, ↓reduceIte]
+theorem powerM_total (l : Option Bool) (H : Finset (B ⊕ Unit)) : ∑ h ∈ H, powerM l h ≤ 1 := by
+  by_cases hl : l ≠ some true
+  · simp only [powerM, hl, ↓reduceIte]
     rw [Finset.sum_ite_eq']
     split_ifs <;> norm_num
-  · simp only [powerM, ↓reduceIte, Finset.sum_const, nsmul_eq_mul]
+  · rw [not_not] at hl
+    subst hl
+    simp only [powerM, ↓reduceIte, Finset.sum_const, nsmul_eq_mul]
     have h6 : (H.card : ℝ) ≤ 6 := by
       have := Finset.card_le_univ H
       simp at this
@@ -63,11 +66,11 @@ theorem powerM_total (l : Bool) (H : Finset (B ⊕ Unit)) : ∑ h ∈ H, powerM 
 
 noncomputable def standingM (b : B) : ℝ := if b = 3 then 1 / 2 else 1
 
-theorem useM_nonneg (l : Bool) (p : Place) (n : ℕ) : 0 ≤ useM l p n := by
+theorem useM_nonneg (l : Option Bool) (p : Place) (n : ℕ) : 0 ≤ useM l p n := by
   unfold useM; split_ifs <;> norm_num
 
 noncomputable abbrev contract : Contract world :=
-  Assemble.assemble Bool Set.univ
+  Assemble.assemble (Option Bool) Set.univ
     { State := Fin 4, states := Finset.univ, bad := badM
       bad_actor := fun s (b : B) h => by
         rw [badM] at h; subst h; fin_cases s <;> decide
@@ -105,17 +108,17 @@ noncomputable abbrev contract : Contract world :=
       welfare_eq := fun _ _ _ => rfl, good_mono_share := fun _ _ _ _ h => by simpa using h
       good_mono_env := fun _ _ _ _ h => by simpa using h, use_nonneg := fun l _ => useM_nonneg l
       env_nonneg := fun l _ p n => by unfold envM; split_ifs <;> norm_num
-      env_step := fun l _ p n => by cases l <;> cases n <;> norm_num [envM, useM]
+      env_step := fun l _ p n => by rcases l with _ | _ | _ <;> cases n <;> norm_num [envM, useM]
       regen_mono := fun _ _ _ h => by simpa using h
       budget := fun l _ p n g _ => by simpa using useM_nonneg l p n }
-    (N := { holds := fun l b _ => l = true ∨ (b ≠ 3 ∧ b ≠ 4), free := fun l b _ => l = true ∨ b ≠ 3
-            inForce := fun _ _ => True, without := fun l _ => !l
+    (N := { holds := fun l b _ => l = some true ∨ (b ≠ 3 ∧ b ≠ 4), free := fun l b _ => l ≠ some false ∨ b ≠ 3
+            inForce := fun _ _ => True, without := fun l _ => if l = some true then some false else some true
             without_feasible := fun _ _ _ _ => Set.mem_univ _, Office := Fin 2, coercive := fun _ => True
-            checks := fun l o' o => l = true ∧ o' ≠ o, needs := fun l _ => if l = true then Set.univ else {0}
+            checks := fun l o' o => l = some true ∧ o' ≠ o, needs := fun l _ => if l = some true then Set.univ else {0}
             power := fun l _ _ => powerM l
             power_nonneg := fun l _ _ h => by unfold powerM; split_ifs <;> norm_num
             power_total := fun l _ _ H => powerM_total l H, Level := Fin 2, smaller := fun j k => j < k
-            able := fun j _ => j = 1, assigned := fun l _ => if l = true then 1 else 0
+            able := fun j _ => j = 1, assigned := fun l _ => if l = some true then 1 else 0
             smaller_scope := fun _ _ _ => subset_rfl, smaller_irrefl := fun j => lt_irrefl j })
 
 theorem welfare_true (s : Fin 4) (b : B) : contract.welfare true s b = 1 := by
@@ -127,15 +130,35 @@ theorem welfare_false_le (s : Fin 4) (b : B) : contract.welfare false s b ≤ co
 theorem welfare_false_three (s : Fin 4) : contract.welfare false s (3 : B) = 0 := by
   simp [envM, sufferingM, genM]
 
-theorem le_true (l : Bool) (s : Fin 4) (b : B) : contract.welfare l s b ≤ contract.welfare true s b := by
-  cases l
-  · exact welfare_false_le s b
-  · exact le_rfl
+theorem le_true (l : Option Bool) (s : Fin 4) (b : B) : contract.welfare l s b ≤ contract.welfare true s b := by
+  rw [welfare_true]
+  show 0 + envM l (placeM b) (genM b) - sufferingM l b ≤ 1
+  have h1 : envM l (placeM b) (genM b) ≤ 1 := by unfold envM; split_ifs <;> norm_num
+  have h2 : 0 ≤ sufferingM l b := by unfold sufferingM; split_ifs <;> norm_num
+  linarith
 
 theorem true_paretoBetter_false : contract.ParetoBetter true false :=
   ⟨welfare_false_le, (0 : Fin 4), (3 : B), by rw [welfare_false_three, welfare_true]; norm_num⟩
 
-theorem not_paretoBetter_true (l : Bool) : ¬ contract.ParetoBetter l true := by
+theorem welfare_none_four (s : Fin 4) : contract.welfare none s (4 : B) = 0 := by
+  simp [envM, sufferingM, genM]
+
+theorem true_paretoBetter_none : contract.ParetoBetter true none :=
+  ⟨le_true none, (0 : Fin 4), (4 : B), by rw [welfare_none_four, welfare_true]; norm_num⟩
+
+theorem none_paretoBetter_false : contract.ParetoBetter none false := by
+  refine ⟨fun s b => ?_, (0 : Fin 4), (3 : B), ?_⟩
+  · show 0 + envM (some false) (placeM b) (genM b) - sufferingM (some false) b ≤
+      0 + envM none (placeM b) (genM b) - sufferingM none b
+    have h2 : 0 ≤ sufferingM (some false) b := by unfold sufferingM; split_ifs <;> norm_num
+    have he : envM none (placeM b) (genM b) = envM (some false) (placeM b) (genM b) := by simp [envM]
+    have hn : sufferingM none b = 0 := by simp [sufferingM]
+    linarith
+  · show 0 + envM (some false) (placeM 3) (genM 3) - sufferingM (some false) 3 <
+      0 + envM none (placeM 3) (genM 3) - sufferingM none 3
+    simp [envM, sufferingM, genM]
+
+theorem not_paretoBetter_true (l : Option Bool) : ¬ contract.ParetoBetter l true := by
   rintro ⟨-, s, b, hb⟩
   exact absurd (le_true l s b) (not_le.2 hb)
 
@@ -161,7 +184,7 @@ theorem good_law : Principles contract true where
     have := contract.suffering_nonneg l' s b
     linarith
   efficiency := fun ⟨l, _, h⟩ => not_paretoBetter_true l h
-  freedom := fun _ _ h => absurd (Or.inl rfl) h
+  freedom := fun _ _ h => absurd (Or.inl (by decide)) h
   environment := fun _ n => by simp [envM]
 
 theorem consistent : ∃ (W : World) (C : Contract W) (l : C.Law), C.Justified l ∧ Principles C l :=
@@ -176,14 +199,14 @@ theorem bad_law :
   · intro h
     have h3 := (h () (0 : B) (3 : B) trivial trivial).1 (Or.inr (by decide))
     rcases h3 with h3 | h3
-    · exact Bool.false_ne_true h3
+    · exact absurd h3 (by decide)
     · exact h3.1 rfl
   · intro h
     obtain ⟨⟨s, b, hb⟩, -, -⟩ := h () trivial
     exact absurd hb (not_lt.2 (welfare_false_le s b))
   · intro h
     obtain ⟨o', -, ho⟩ := h.1 (0 : Fin 2)
-    exact Bool.false_ne_true ho.1
+    exact absurd ho.1 (by decide)
   · intro h
     exact absurd (h ()).1 (by simp)
   · intro h
@@ -193,8 +216,8 @@ theorem bad_law :
     · norm_num [contract, sufferingM] at hb'
   · exact fun h => h ⟨true, Set.mem_univ _, true_paretoBetter_false⟩
   · intro h
-    obtain ⟨s, b', -, hlt⟩ := h (3 : B) () (by simp) true (Set.mem_univ _) (Or.inl rfl)
-      (fun _ _ _ => Or.inl rfl)
+    obtain ⟨s, b', -, hlt⟩ := h (3 : B) () (by simp) true (Set.mem_univ _) (Or.inl (by decide))
+      (fun _ _ _ => Or.inl (by decide))
     exact absurd hlt (not_lt.2 (welfare_false_le s b'))
   · intro h
     have h1 := h 0 1
@@ -208,16 +231,26 @@ theorem covers :
   exacts [⟨0, rfl⟩, ⟨1, rfl⟩, ⟨2, rfl⟩, ⟨3, rfl⟩]
 
 noncomputable def inst : Institutions contract where
-  lift _ _ _ := true
-  isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
+  lift l _ _ := if l = some false then none else some true
+  isLift := ⟨fun l _ _ => Or.inl (by split_ifs <;> decide), fun l _ _ _ _ _ => Or.inl (by split_ifs <;> decide)⟩
   competent _ b := b ≠ 3
+  exact l b x hx _ := by
+    have hl : l = some false := by by_contra h; exact hx (Or.inl h)
+    have hb : b = 3 := by by_contra h; exact hx (Or.inr h)
+    subst hl hb
+    refine ⟨Or.inl (by decide), fun c y hc => ?_, fun c r => ?_, fun _ _ => ?_, fun _ => ?_, fun _ => ?_,
+      fun _ => Iff.rfl⟩
+    · have hc3 : c ≠ 3 := fun e => hc ⟨e, Subsingleton.elim _ _⟩
+      exact iff_of_true (Or.inr hc3) (Or.inr hc3)
+    all_goals simp [contract]
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   holder o := if o = 0 then (0 : B) else 1
   holder_actor o := by fin_cases o <;> decide
-  move _ _ j := decide (j = 1)
+  move _ _ j := if j = 1 then some true else some false
   move_assigned _ _ j := by fin_cases j <;> simp [contract]
   can _ _ := True
   seat _ := .earth
-  Ann := Bool
+  Ann := Option Bool
   ann l := l
   owner h := match h with
     | .inl b => b
@@ -256,7 +289,7 @@ theorem good_law_v2 : PrinciplesV2 contract inst true where
     have := contract.suffering_nonneg l' s b
     linarith
   efficiency := fun ⟨l, _, h⟩ => not_paretoBetter_true l h
-  freedom := fun _ _ h => absurd (Or.inl rfl) h
+  freedom := fun _ _ h => absurd (Or.inl (by decide)) h
   environment := by
     rintro ⟨δ, hδ, hev⟩
     obtain ⟨n, hn⟩ := (hev 0).exists
@@ -278,14 +311,14 @@ theorem bad_law_v2 :
       ⟨by simp [standingM], fun _ _ => by simp [powerM]⟩
     have h4 := (h () (0 : B) (4 : B) trivial trivial halike).1 (Or.inr (by decide))
     rcases h4 with h4 | h4
-    · exact Bool.false_ne_true h4
+    · exact absurd h4 (by decide)
     · exact h4.2 rfl
   · intro h
     obtain ⟨⟨s, b, hb⟩, -, -⟩ := h () trivial
     exact absurd hb (not_lt.2 (welfare_false_le s b))
   · intro h
     obtain ⟨o', -, ho⟩ := h.1 (0 : Fin 2)
-    exact Bool.false_ne_true ho.1
+    exact absurd ho.1 (by decide)
   · intro h
     exact not_capable_zero () (h ()).1
   · intro h
@@ -295,11 +328,11 @@ theorem bad_law_v2 :
     · norm_num [Contract.expSuffering, contract, Fin.sum_univ_four, sufferingM] at hb'
   · intro h
     refine h (3 : B) () (by simp) (Set.mem_univ _) ?_
-    have e : contract.judged inst.competent false (inst.lift false 3 ()) 3 = contract.welfare true := by
+    have e : contract.judged inst.competent false (inst.lift false 3 ()) 3 = contract.welfare none := by
       funext s c
       simp [Contract.judged, inst]
     rw [e]
-    exact Contract.superior_of_paretoBetter true_paretoBetter_false
+    exact Contract.superior_of_paretoBetter none_paretoBetter_false
   · intro h
     refine h ⟨1 / 2, by norm_num, fun s => Filter.eventually_atTop.2 ⟨1, fun n hn => ?_⟩⟩
     have hn0 : n ≠ 0 := by omega
@@ -333,46 +366,49 @@ theorem consistent_v3 :
       BadMinority C ∧ C.Justified l ∧ PrinciplesV3 C I l :=
   ⟨world, contract, inst, true, badMinority, good_law_justified, good_law_v3⟩
 
-theorem cascade_eq : contract.Cascade inst 1 = {true} :=
+theorem cascade_eq : contract.Cascade inst 1 = {some true} :=
   General.cascade_eq_singleton_of_justified inst 1 (Set.toFinite _) ⟨true, Set.mem_univ _⟩ fun l hj => by
-    cases l
+    rcases l with _ | _ | _
+    · exact absurd (Contract.superior_of_paretoBetter true_paretoBetter_none) (hj.2 true (Set.mem_univ _))
     · exact absurd hj bad_law.1
     · rfl
 
-theorem bad_law_not_rules (bs irr : Bool → B → Unit → Prop) :
-    false ∉ Contract.PaternalismRules contract inst.toLiberties bs irr := by
+theorem bad_law_not_rules (bs irr : Option Bool → B → Unit → Prop) :
+    some false ∉ Contract.PaternalismRules contract inst.toLiberties bs irr := by
   rintro ⟨h, -⟩
   refine h (3 : B) () (by simp) (Set.mem_univ _) ?_
-  have e : contract.judged inst.competent false (inst.lift false 3 ()) 3 = contract.welfare true := by
+  have e : contract.judged inst.competent false (inst.lift false 3 ()) 3 = contract.welfare none := by
     funext s c
     simp [Contract.judged, inst]
   rw [e]
-  exact (Contract.superior_of_paretoBetter true_paretoBetter_false).1
+  exact (Contract.superior_of_paretoBetter none_paretoBetter_false).1
 
 theorem good_law_veiled : contract.VeiledProtects true :=
   Contract.veiledProtects_of_zero fun _ b => by simp [sufferingM]
 
-theorem order_eq (bs irr : Bool → B → Unit → Prop) : contract.Order inst 1 bs irr = {true} := by
+theorem order_eq (bs irr : Option Bool → B → Unit → Prop) : contract.Order inst 1 bs irr = {some true} := by
   have hR : (Contract.PaternalismRules contract inst.toLiberties bs irr ∩ contract.feasible).Nonempty :=
-    ⟨true, Contract.mem_paternalismRules_of_free inst.toLiberties fun _ _ => Or.inl rfl, Set.mem_univ _⟩
+    ⟨true, Contract.mem_paternalismRules_of_free inst.toLiberties fun _ _ => Or.inl (by decide), Set.mem_univ _⟩
   ext l
   constructor
   · intro h
     have hw := Contract.order_justifiedWithin h hR
-    cases l
+    rcases l with _ | _ | _
+    · exact absurd (Contract.superior_of_paretoBetter true_paretoBetter_none)
+        (hw.2.2 true (Set.mem_univ _) (Contract.mem_paternalismRules_of_free inst.toLiberties fun _ _ => Or.inl (by decide)))
     · exact absurd hw.2.1 (bad_law_not_rules bs irr)
     · exact Set.mem_singleton _
   · intro h
     rw [Set.mem_singleton_iff] at h
     subst h
     refine Contract.mem_stepFloor (Contract.justified_mem_order_base good_law_justified
-      (Contract.mem_paternalismRules_of_free inst.toLiberties fun _ _ => Or.inl rfl))
+      (Contract.mem_paternalismRules_of_free inst.toLiberties fun _ _ => Or.inl (by decide)))
       good_law_veiled ?_ good_law_checkedC good_law_v2.equal_rights ?_
-    · exact fun _ _ h => absurd (Or.inl rfl) h
+    · exact fun _ _ h => absurd (Or.inl (by decide)) h
     · exact fun s b => (welfare_true s b).ge
 
-theorem decision_eq (bs irr : Bool → B → Unit → Prop) (task : Unit) (j : Fin 2) (E : Finset B) :
-    contract.Decision inst 1 bs irr task j E = {true} := by
+theorem decision_eq (bs irr : Option Bool → B → Unit → Prop) (task : Unit) (j : Fin 2) (E : Finset B) :
+    contract.Decision inst 1 bs irr task j E = {some true} := by
   refine Set.Subset.antisymm (fun l hl => order_eq bs irr ▸ Contract.decision_subset inst 1 bs irr task j E hl) ?_
   obtain ⟨l, hl⟩ := Contract.decision_nonempty inst 1 bs irr task j E (Set.toFinite _) ⟨true, Set.mem_univ _⟩
   have := order_eq bs irr ▸ Contract.decision_subset inst 1 bs irr task j E hl
@@ -380,12 +416,12 @@ theorem decision_eq (bs irr : Bool → B → Unit → Prop) (task : Unit) (j : F
   subst this
   exact Set.singleton_subset_iff.2 hl
 
-theorem orderL_eq (permits : Bool → Prop) : contract.OrderL inst 1 (contract.TRules permits) = {true} := by
+theorem orderL_eq (permits : Option Bool → Prop) : contract.OrderL inst 1 (contract.TRules permits) = {some true} := by
   rw [Contract.orderL_tRules]
   exact cascade_eq
 
-theorem decisionL_eq (permits : Bool → Prop) (task : Unit) (j : Fin 2) (E : Finset B) :
-    contract.DecisionL inst 1 (contract.TRules permits) task j E = {true} := by
+theorem decisionL_eq (permits : Option Bool → Prop) (task : Unit) (j : Fin 2) (E : Finset B) :
+    contract.DecisionL inst 1 (contract.TRules permits) task j E = {some true} := by
   refine Set.Subset.antisymm (fun l hl => orderL_eq permits ▸
     Contract.decisionL_subset inst 1 _ task j E hl) ?_
   obtain ⟨l, hl⟩ := Contract.decisionL_nonempty inst 1 (contract.TRules permits) task j
@@ -395,16 +431,17 @@ theorem decisionL_eq (permits : Bool → Prop) (task : Unit) (j : Fin 2) (E : Fi
   subst this
   exact Set.singleton_subset_iff.2 hl
 
-theorem orderL_eqV9 (permits : Bool → Prop) (hp : ¬ permits true) :
-    contract.OrderL inst 1 (contract.TRulesV9 permits) = {true} := by
+theorem orderL_eqV9 (permits : Option Bool → Prop) (hp : ¬ permits true) :
+    contract.OrderL inst 1 (contract.TRulesV9 permits) = {some true} := by
   rw [Contract.orderL_tRulesV9_eq_cascade inst 1 permits fun l _ hl => ?_]
   · exact cascade_eq
-  · cases l
+  · rcases l with _ | _ | _
+    · exact ⟨true, Set.mem_univ _, hp, Contract.superior_of_paretoBetter true_paretoBetter_none⟩
     · exact ⟨true, Set.mem_univ _, hp, Contract.superior_of_paretoBetter true_paretoBetter_false⟩
     · exact absurd hl hp
 
-theorem decisionL_eqV9 (permits : Bool → Prop) (hp : ¬ permits true) (task : Unit) (j : Fin 2) (E : Finset B) :
-    contract.DecisionL inst 1 (contract.TRulesV9 permits) task j E = {true} := by
+theorem decisionL_eqV9 (permits : Option Bool → Prop) (hp : ¬ permits true) (task : Unit) (j : Fin 2) (E : Finset B) :
+    contract.DecisionL inst 1 (contract.TRulesV9 permits) task j E = {some true} := by
   refine Set.Subset.antisymm (fun l hl => orderL_eqV9 permits hp ▸
     Contract.decisionL_subset inst 1 _ task j E hl) ?_
   obtain ⟨l, hl⟩ := Contract.decisionL_nonempty inst 1 (contract.TRulesV9 permits) task j
@@ -414,21 +451,22 @@ theorem decisionL_eqV9 (permits : Bool → Prop) (hp : ¬ permits true) (task : 
   subst this
   exact Set.singleton_subset_iff.2 hl
 
-theorem orderLV5_eq (bs irr : Bool → B → Unit → Prop) (permits kills : Bool → Prop) (hp : ¬ permits true)
+theorem orderLV5_eq (bs irr : Option Bool → B → Unit → Prop) (permits kills : Option Bool → Prop) (hp : ¬ permits true)
     (hk : ¬ kills true) :
-    contract.OrderL inst 1 (contract.TRulesV5 inst.toLiberties bs irr permits kills) = {true} := by
-  have hall : ∀ R ∈ contract.TRulesV5 inst.toLiberties bs irr permits kills, true ∈ R := by
+    contract.OrderL inst 1 (contract.TRulesV5 inst.toLiberties bs irr permits kills) = {some true} := by
+  have hall : ∀ R ∈ contract.TRulesV5 inst.toLiberties bs irr permits kills, some true ∈ R := by
     intro R hR
     simp only [Contract.TRulesV5, List.mem_cons, List.not_mem_nil, or_false] at hR
     rcases hR with rfl | rfl | rfl
-    · exact Contract.mem_paternalismRules_of_free inst.toLiberties fun _ _ => Or.inl rfl
+    · exact Contract.mem_paternalismRules_of_free inst.toLiberties fun _ _ => Or.inl (by decide)
     · exact hp
     · exact hk
   ext l
   constructor
   · intro h
     have hw := Contract.orderL_justifiedWithin h ⟨true, Set.mem_univ _, hall⟩
-    cases l
+    rcases l with _ | _ | _
+    · exact absurd (Contract.superior_of_paretoBetter true_paretoBetter_none) (hw.2.2 true (Set.mem_univ _) hall)
     · exact absurd (hw.2.1 _ (by simp [Contract.TRulesV5])) (bad_law_not_rules bs irr)
     · exact Set.mem_singleton _
   · intro h
@@ -436,7 +474,7 @@ theorem orderLV5_eq (bs irr : Bool → B → Unit → Prop) (permits kills : Boo
     subst h
     refine Contract.mem_stepFloor (Contract.justifiedRules_of_justified good_law_justified hall)
       good_law_veiled ?_ good_law_checkedC good_law_v2.equal_rights ?_
-    · exact fun _ _ h => absurd (Or.inl rfl) h
+    · exact fun _ _ h => absurd (Or.inl (by decide)) h
     · exact fun s b => (welfare_true s b).ge
 
 end Lex.Model

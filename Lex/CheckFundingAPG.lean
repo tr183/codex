@@ -59,8 +59,8 @@ theorem unchecked_not_justifiedAPG_of_gap (R : ChecksOrder.EventRemedy C l l') (
 theorem unchecked_not_keptAPG_of_gap (R : ChecksOrder.EventRemedy C l l') (hf : l' ∈ C.feasible)
     (hp : R.Progressive) (hw : R.Worth) (hg : C.NoMoreNature cap l' l) {S : Set C.Law}
     (hS : ∀ m ∈ S, C.JustifiedAPG cap m) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    l ∉ OrderOfDecision C A S compt lift t :=
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    l ∉ OrderOfDecision C A S compt t :=
   fun h => unchecked_not_justifiedAPG_of_gap R hf hp hw hg (hS l h.1)
 
 theorem unchecked_not_justifiedAPG_of_natureFree (R : ChecksOrder.EventRemedy C l l') (hf : l' ∈ C.feasible)
@@ -70,9 +70,9 @@ theorem unchecked_not_justifiedAPG_of_natureFree (R : ChecksOrder.EventRemedy C 
 theorem unchecked_not_keptAPG_of_natureFree (R : ChecksOrder.EventRemedy C l l') (hf : l' ∈ C.feasible)
     (hp : R.Progressive) (hw : R.Worth) (hl : C.NatureFree cap l) {S : Set C.Law}
     (hS : ∀ m ∈ S, C.JustifiedAPG cap m) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    l ∉ OrderOfDecision C A S compt lift t :=
-  unchecked_not_keptAPG_of_gap R hf hp hw (noMoreNature_of_natureFree hl) hS A compt lift t
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    l ∉ OrderOfDecision C A S compt t :=
+  unchecked_not_keptAPG_of_gap R hf hp hw (noMoreNature_of_natureFree hl) hS A compt t
 
 theorem unchecked_not_justifiedAPG_of_sep (R : ChecksOrder.EventRemedy C l l') (hf : l' ∈ C.feasible)
     (hp : R.Progressive) (hw : R.Worth) (hs : C.Separating) : ¬ C.JustifiedAPG cap l :=
@@ -118,8 +118,8 @@ theorem unchecked_not_justifiedAPG_of_progressiveAPG (R : ChecksOrder.EventRemed
 theorem unchecked_not_keptAPG_of_progressiveAPG (R : ChecksOrder.EventRemedy C l l')
     (hf : l' ∈ C.feasible) (hp : ProgressiveAPG C cap l l') (hw : R.Worth) {S : Set C.Law}
     (hS : ∀ m ∈ S, C.JustifiedAPG cap m) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) :
-    l ∉ OrderOfDecision C A S compt lift t :=
+    (compt : C.State → W.Being → Prop) (t : ℝ) :
+    l ∉ OrderOfDecision C A S compt t :=
   fun h => unchecked_not_justifiedAPG_of_progressiveAPG R hf hp hw (hS l h.1)
 
 end General
@@ -150,8 +150,8 @@ theorem unchecked_not_justifiedAPG_cmI (cap : world.Being → Prop) (hc0 : 0 < c
 theorem od_justifiedAPG (cap : world.Being → Prop) (hc0 : 0 < c) (hc2 : c ≤ 1 / 2) (h4 : 4 * c < H)
     (A : ((cmI H c hH hc).State → world.Being → ℝ) → (cmI H c hH hc).State → world.Being → ℝ)
     (compt : (cmI H c hH hc).State → world.Being → Prop)
-    (lift : (cmI H c hH hc).Law → world.Being → world.Liberty → (cmI H c hH hc).Law) (t : ℝ) :
-    OrderOfDecision (cmI H c hH hc) A {L | (cmI H c hH hc).JustifiedAPG cap L} compt lift t = {rev} := by
+    (t : ℝ) :
+    OrderOfDecision (cmI H c hH hc) A {L | (cmI H c hH hc).JustifiedAPG cap L} compt t = {rev} := by
   have : {L | (cmI H c hH hc).JustifiedAPG cap L} = ({rev} : Set LawI) := by
     ext L; simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]; exact justifiedAPG_iff cap hc0 hc2 h4 L
   rw [this]

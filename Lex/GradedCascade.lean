@@ -318,7 +318,7 @@ theorem argmax_veilGrade (hfin : C.feasible.Finite) (hne : C.feasible.Nonempty) 
 
 noncomputable def grades (C : Contract W) (I : Institutions C) (t : ℝ) (V : Finset W.Being) : List (C.Law → ℝ) :=
   [veilGrade C, ind (VPOn C C.feasible), ind (WFSOn C C.feasible I.competent I.lift),
-    ind (CheckedCOn C C.feasible I.holder I.toControl), ind (fun l => EqualRightsAmong C (Alike C l) l),
+    ind (CheckedCOn C C.feasible I.holder I.toControl), ind (fun l => EqualRightsAmong C (AlikeV C) l),
     ind (Floor C t), ind (Unbeaten C V (cascadeOn C I t C.feasible))]
 
 noncomputable def gcOn (C : Contract W) (I : Institutions C) (t : ℝ) (V : Finset W.Being) (M : Set C.Law) :
@@ -356,7 +356,7 @@ theorem gcOn_menu (I : Institutions C) (t : ℝ) (V : Finset W.Being) (hfin : C.
 noncomputable def grades11 (C : Contract W) (I : Institutions C) (t : ℝ) (minW : C.Law → ℝ) (V : Finset W.Being) :
     List (C.Law → ℝ) :=
   [veilGrade C, ind (VPOn C (JustOn C C.feasible)), ind (WFSOn C C.feasible I.competent I.lift),
-    ind (CheckedCOn C C.feasible I.holder I.toControl), ind (fun l => EqualRightsAmong C (Alike C l) l),
+    ind (CheckedCOn C C.feasible I.holder I.toControl), ind (fun l => EqualRightsAmong C (AlikeV C) l),
     fun l => min (minW l) t] ++
   [ind (· ∈ step6Smith (Lex.ChoiceConsistency.Beats C V) (floorFix C t minW (f4On C I C.feasible)))]
 
@@ -372,7 +372,7 @@ theorem gc11On_feasible (I : Institutions C) (t : ℝ) (minW : C.Law → ℝ) (V
     (hfin : C.feasible.Finite) (hne : C.feasible.Nonempty) :
     gc11On C I t minW V C.feasible = fixedOn C I t minW V C.feasible := by
   have h5 : gradedOn [veilGrade C, ind (VPOn C (JustOn C C.feasible)), ind (WFSOn C C.feasible I.competent I.lift),
-      ind (CheckedCOn C C.feasible I.holder I.toControl), ind (fun l => EqualRightsAmong C (Alike C l) l),
+      ind (CheckedCOn C C.feasible I.holder I.toControl), ind (fun l => EqualRightsAmong C (AlikeV C) l),
       fun l => min (minW l) t] C.feasible = floorFix C t minW (f4On C I C.feasible) := by
     unfold floorFix f4On s1In
     simp only [gradedOn, argmaxOn_ind, argmax_veilGrade hfin hne, filterOr_eq_fallback]

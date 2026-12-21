@@ -6,17 +6,17 @@ open Contract MinCascade MenuModels
 
 variable {W : World} {C : Contract W}
 variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ}
-  {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ} {a b : C.Law}
+  {compt : C.State → W.Being → Prop} {t : ℝ} {a b : C.Law}
 
 def PassesMore (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
-    (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (t : ℝ) (a b : C.Law) : Prop :=
+    (compt : C.State → W.Being → Prop) (t : ℝ) (a b : C.Law) : Prop :=
   (SufferingTest C A S a ∧ ¬ SufferingTest C A S b) ∨
-    (WeighedFreedomStrict C compt lift a ∧ ¬ WeighedFreedomStrict C compt lift b) ∨
+    (FreedomTest C compt a ∧ ¬ FreedomTest C compt b) ∨
     (RightsTest C a ∧ ¬ RightsTest C b) ∨ (Floor C t a ∧ ¬ Floor C t b)
 
-theorem kept_of_passesMore (h : PassesMore C A {a, b} compt lift t a b) :
-    a ∈ OrderOfDecision C A {a, b} compt lift t := by
-  rw [od_eq_of_results (SufferingTest C A {a, b}) (WeighedFreedomStrict C compt lift) (RightsTest C) (Floor C t)
+theorem kept_of_passesMore (h : PassesMore C A {a, b} compt t a b) :
+    a ∈ OrderOfDecision C A {a, b} compt t := by
+  rw [od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTest C) (Floor C t)
     (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   refine ⟨Or.inl rfl, fun c hc hout => ?_⟩
   rcases hc with rfl | rfl
@@ -28,9 +28,9 @@ theorem kept_of_passesMore (h : PassesMore C A {a, b} compt lift t a b) :
     · exact h2 (hr h1)
     · exact h2 (hfl h1)
 
-theorem both_of_cross (hab : PassesMore C A {a, b} compt lift t a b)
-    (hba : PassesMore C A {a, b} compt lift t b a) :
-    OrderOfDecision C A {a, b} compt lift t = {a, b} := by
+theorem both_of_cross (hab : PassesMore C A {a, b} compt t a b)
+    (hba : PassesMore C A {a, b} compt t b a) :
+    OrderOfDecision C A {a, b} compt t = {a, b} := by
   apply Set.Subset.antisymm
   · intro x hx
     simp only [OrderOfDecision, undom, Set.mem_ofPred_eq] at hx

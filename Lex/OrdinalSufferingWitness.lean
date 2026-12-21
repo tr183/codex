@@ -130,10 +130,10 @@ section Sole
 variable {W : World} {C : Contract W}
 
 theorem od_sole_floor {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law}
-    {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ} {m : C.Law}
-    (hm : m ∈ S) (hall : ∀ P ∈ odTests C A S compt lift t, P m) (honly : ∀ l ∈ S, Floor C t l → l = m) :
-    OrderOfDecision C A S compt lift t = {m} := by
-  have hF : Floor C t ∈ odTests C A S compt lift t := (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl)))
+    {compt : C.State → W.Being → Prop} {t : ℝ} {m : C.Law}
+    (hm : m ∈ S) (hall : ∀ P ∈ odTests C A S compt t, P m) (honly : ∀ l ∈ S, Floor C t l → l = m) :
+    OrderOfDecision C A S compt t = {m} := by
+  have hF : Floor C t ∈ odTests C A S compt t := (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl)))
   ext l
   simp only [OrderOfDecision, undom, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
@@ -259,13 +259,33 @@ theorem sustainable_nine (hg : g₁ - d₁ = 9) : Sustainable.SustainableLevel (
   Sustainable.sustainable_of_pair (a := ban) (b := act) (Set.ext fun l => by cases l <;> simp)
     (floor_ban hg) (floor_act hg) (by norm_num)
 
-theorem hyps (hg : g₁ - d₁ = 9) {lift : Bool → B → Unit → Bool} (hlift : ∀ p x, lift ban p x = act) :
-    (∀ p x, ¬ (C g₁ d₁ h0 h1 hd).free ban p x → lift ban p x ∈ (C g₁ d₁ h0 h1 hd).feasible → lift ban p x = act) ∧
+theorem exactLift_act {p : B} {x : Unit} (hx : ¬ (C g₁ d₁ h0 h1 hd).free ban p x) :
+    ExactLift (C g₁ d₁ h0 h1 hd) ban p x act := by
+  have hp : p = 0 := by
+    by_contra hne
+    exact hx (show freeR ban p from fun h => hne h.2)
+  subst hp
+  refine ⟨fun h => Bool.noConfusion h.1, fun c y hc => ?_, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl,
+    fun _ => rfl, fun _ => rfl, fun _ => Iff.rfl⟩
+  have hc0 : c ≠ 0 := fun h => hc ⟨h, Subsingleton.elim _ _⟩
+  show freeR act c ↔ freeR ban c
+  exact iff_of_true (fun h => Bool.noConfusion h.1) (fun h => hc0 h.2)
+
+theorem provisionsComplete : ProvisionsComplete (C g₁ d₁ h0 h1 hd) := by
+  intro l₁ _ l₂ _ hs
+  have e : l₁ = l₂ := by
+    have h := hs.free_eq 0 ()
+    change freeR l₁ 0 ↔ freeR l₂ 0 at h
+    cases l₁ <;> cases l₂ <;> simp_all [freeR]
+  rw [e]
+
+theorem hyps (hg : g₁ - d₁ = 9) :
+    (∀ p x, ¬ (C g₁ d₁ h0 h1 hd).free ban p x → ExactLift (C g₁ d₁ h0 h1 hd) ban p x act) ∧
     (∀ p x, ¬ (C g₁ d₁ h0 h1 hd).free ban p x →
       ∀ s, (C g₁ d₁ h0 h1 hd).welfare ban s p ≤ (C g₁ d₁ h0 h1 hd).welfare act s p) ∧
     (∀ x y, (C g₁ d₁ h0 h1 hd).free act x y) ∧
     (RightsTest (C g₁ d₁ h0 h1 hd) ban ↔ RightsTest (C g₁ d₁ h0 h1 hd) act) := by
-  refine ⟨fun p x _ _ => hlift p x, fun p x hx s => ?_, fun x y => ?_, iff_of_true (rights _ _) (rights _ _)⟩
+  refine ⟨fun p x hx => exactLift_act hx, fun p x hx s => ?_, fun x y => ?_, iff_of_true (rights _ _) (rights _ _)⟩
   · have hp : p = 0 := by
       by_contra hne
       exact hx (show freeR ban p from fun h => hne h.2)
@@ -290,33 +310,32 @@ theorem strict_le (s x : B) : strict.suffering ban s x ≤ strict.suffering act 
 theorem strict_lt : ∃ s x, strict.suffering ban s x < strict.suffering act s x :=
   ⟨0, 1, by show suff 1 ban 1 < suff 1 act 1; simp [suff]⟩
 
-theorem two_readings {compt : B → B → Prop} {lift : Bool → B → Unit → Bool} (hlift : ∀ p x, lift ban p x = act) :
-    OrderOfDecision loss id {ban, act} compt lift 9 = {act} ∧
-      OrderOfDecision strict id {ban, act} compt lift 9 = {ban, act} := by
+theorem two_readings {compt : B → B → Prop} :
+    OrderOfDecision loss id {ban, act} compt 9 = {act} ∧
+      OrderOfDecision strict id {ban, act} compt 9 = {ban, act} := by
   have hgL : (9 : ℝ) - 0 = 9 := by norm_num
   have hgS : (10 : ℝ) - 1 = 9 := by norm_num
-  obtain ⟨hl, hh, hfb, hR⟩ := hyps (h0 := by norm_num) (h1 := by norm_num) (hd := le_rfl) hgL hlift
-  obtain ⟨hl', hh', hfb', hR'⟩ := hyps (h0 := by norm_num) (h1 := by norm_num) (hd := by norm_num) hgS hlift
-  have tL := OrdinalSuffering.two_completions (C := loss) (compt := compt) (lift := lift) (t := 9)
-    hl hh (util_ban hgL) hfb hR ((floor_act hgL 9).2 le_rfl)
-  have tS := OrdinalSuffering.two_completions (C := strict) (compt := compt) (lift := lift) (t := 9)
-    hl' hh' (util_ban hgS) hfb' hR' ((floor_act hgS 9).2 le_rfl)
+  obtain ⟨hl, hh, hfb, hR⟩ := hyps (h0 := by norm_num) (h1 := by norm_num) (hd := le_rfl) hgL
+  obtain ⟨hl', hh', hfb', hR'⟩ := hyps (h0 := by norm_num) (h1 := by norm_num) (hd := by norm_num) hgS
+  have tL := OrdinalSuffering.two_completions (C := loss) (compt := compt) (t := 9)
+    hl (Set.mem_univ _) provisionsComplete hh (util_ban hgL) hfb hR ((floor_act hgL 9).2 le_rfl)
+  have tS := OrdinalSuffering.two_completions (C := strict) (compt := compt) (t := 9)
+    hl' (Set.mem_univ _) provisionsComplete hh' (util_ban hgS) hfb' hR' ((floor_act hgS 9).2 le_rfl)
   have nL : ¬ Floor loss 9 ban := fun h => by have := (floor_ban hgL 9).1 h; norm_num at this
   have nS : ¬ Floor strict 9 ban := fun h => by have := (floor_ban hgS 9).1 h; norm_num at this
   exact ⟨(tL.1 loss_negS).2 nL, (tS.2 strict_le strict_lt).2 nS⟩
 
-theorem two_readings_low {compt : B → B → Prop} {lift : Bool → B → Unit → Bool} (hlift : ∀ p x, lift ban p x = act)
-    {t : ℝ} (ht : t ≤ 8) :
-    OrderOfDecision loss id {ban, act} compt lift t = {ban, act} ∧
-      OrderOfDecision strict id {ban, act} compt lift t = {ban} := by
+theorem two_readings_low {compt : B → B → Prop} {t : ℝ} (ht : t ≤ 8) :
+    OrderOfDecision loss id {ban, act} compt t = {ban, act} ∧
+      OrderOfDecision strict id {ban, act} compt t = {ban} := by
   have hgL : (9 : ℝ) - 0 = 9 := by norm_num
   have hgS : (10 : ℝ) - 1 = 9 := by norm_num
-  obtain ⟨hl, hh, hfb, hR⟩ := hyps (h0 := by norm_num) (h1 := by norm_num) (hd := le_rfl) hgL hlift
-  obtain ⟨hl', hh', hfb', hR'⟩ := hyps (h0 := by norm_num) (h1 := by norm_num) (hd := by norm_num) hgS hlift
-  have tL := OrdinalSuffering.two_completions (C := loss) (compt := compt) (lift := lift) (t := t)
-    hl hh (util_ban hgL) hfb hR ((floor_act hgL t).2 (by linarith))
-  have tS := OrdinalSuffering.two_completions (C := strict) (compt := compt) (lift := lift) (t := t)
-    hl' hh' (util_ban hgS) hfb' hR' ((floor_act hgS t).2 (by linarith))
+  obtain ⟨hl, hh, hfb, hR⟩ := hyps (h0 := by norm_num) (h1 := by norm_num) (hd := le_rfl) hgL
+  obtain ⟨hl', hh', hfb', hR'⟩ := hyps (h0 := by norm_num) (h1 := by norm_num) (hd := by norm_num) hgS
+  have tL := OrdinalSuffering.two_completions (C := loss) (compt := compt) (t := t)
+    hl (Set.mem_univ _) provisionsComplete hh (util_ban hgL) hfb hR ((floor_act hgL t).2 (by linarith))
+  have tS := OrdinalSuffering.two_completions (C := strict) (compt := compt) (t := t)
+    hl' (Set.mem_univ _) provisionsComplete hh' (util_ban hgS) hfb' hR' ((floor_act hgS t).2 (by linarith))
   exact ⟨(tL.1 loss_negS).1 ((floor_ban hgL t).2 ht), (tS.2 strict_le strict_lt).1 ((floor_ban hgS t).2 ht)⟩
 
 end TwoReadings
@@ -464,39 +483,59 @@ theorem floor_only (l : L) (hf : Floor (C ds h) (183 / 20) l) : l = 2 := by
   · have := this.2; norm_num [welf] at this
   · rfl
 
-theorem freedom {compt : B → B → Prop} {lift : L → B → Unit → L} (hlift : ∀ l p x, lift l p x = 1) (l : L)
-    (hl : l ≠ 1) : WeighedFreedomStrict (C ds h) compt lift l := by
-  obtain ⟨a0, a1, b0, b1, c0, c1⟩ := welf_vals
-  refine PairModels.freedom_pass (b := 1) (fun p x _ _ => hlift l p x) (fun p x hx s => ?_) (lt_welf ?_)
-  · have hp : p = 0 := by
-      by_contra hne
-      exact hx (show freeS l p from fun h => hne h.2)
-    rw [w_eq, w_eq, hp]
-    fin_cases l
-    · norm_num [welf]
-    · exact absurd rfl hl
-    · norm_num [welf]
-  · simp only [id]
-    fin_cases l
-    · norm_num [welf]
-    · exact absurd rfl hl
-    · norm_num [welf]
+theorem exactLift_eq_act {l l' : L} {p : B} {x : Unit} (hx : ¬ (C ds h).free l p x)
+    (he : ExactLift (C ds h) l p x l') : l' = 1 := by
+  have hp : p = 0 := by
+    by_contra hne
+    exact hx (show freeS l p from fun h => hne h.2)
+  have hf : freeS l' p := he.frees
+  by_contra hne
+  exact hf ⟨hne, hp⟩
 
-theorem od_settle_goods {compt : B → B → Prop} {lift : L → B → Unit → L} (hlift : ∀ l p x, lift l p x = 1) :
-    OrderOfDecision (C 0 le_rfl) id {l : L | (C 0 le_rfl).Justified l} compt lift (183 / 20) = {2} := by
+theorem freedom {compt : B → B → Prop} (l : L) (hl : l ≠ 1) : FreedomTest (C ds h) compt l := by
+  obtain ⟨a0, a1, b0, b1, c0, c1⟩ := welf_vals
+  intro p x hx l' _ he
+  obtain rfl := exactLift_eq_act hx he
+  have hp : p = 0 := by
+    by_contra hne
+    exact hx (show freeS l p from fun h => hne h.2)
+  have e : judged (C ds h) compt l 1 p = (C ds h).welfare 1 := by
+    funext s c
+    unfold judged
+    split_ifs with hc
+    · rw [hc.1]
+      refine max_eq_left ?_
+      rw [w_eq, w_eq, hp]
+      fin_cases l
+      · norm_num [welf]
+      · exact absurd rfl hl
+      · norm_num [welf]
+    · rfl
+  rw [e]
+  have hv : ∀ᶠ T in Filter.atTop, (C ds h).value T id 1 < (C ds h).value T id l := by
+    refine lt_welf ?_
+    simp only [id]
+    fin_cases l
+    · norm_num [welf]
+    · exact absurd rfl hl
+    · norm_num [welf]
+  exact hv
+
+theorem od_settle_goods {compt : B → B → Prop} :
+    OrderOfDecision (C 0 le_rfl) id {l : L | (C 0 le_rfl).Justified l} compt (183 / 20) = {2} := by
   rw [justified_eq]
   refine od_sole_floor (Or.inr rfl) (fun P hP => ?_) (fun l _ hf => floor_only l hf)
   rcases (PairModels.mem_odTests _).1 hP with rfl | rfl | rfl | rfl
   · refine PairModels.suff_pass fun l' _ s x => ?_
     show suff 0 2 x ≤ suff 0 l' x
     unfold suff; split_ifs <;> norm_num
-  · exact freedom hlift 2 (by decide)
+  · exact freedom 2 (by decide)
   · exact rights _ _
   · obtain ⟨-, -, -, -, c0, c1⟩ := welf_vals
     exact (floor_iff' _ _).2 (by rw [c0, c1]; norm_num)
 
-theorem od_settle_direct (hds : 0 < ds) {compt : B → B → Prop} {lift : L → B → Unit → L} :
-    OrderOfDecision (C ds hds.le) id {l : L | (C ds hds.le).Justified l} compt lift (183 / 20) = {0, 2} := by
+theorem od_settle_direct (hds : 0 < ds) {compt : B → B → Prop} :
+    OrderOfDecision (C ds hds.le) id {l : L | (C ds hds.le).Justified l} compt (183 / 20) = {0, 2} := by
   obtain ⟨a0, a1, b0, b1, c0, c1⟩ := welf_vals
   rw [justified_eq]
   have s0 : SufferingTest (C ds hds.le) id {0, 2} 0 := PairModels.suff_pass fun l' _ s x => by

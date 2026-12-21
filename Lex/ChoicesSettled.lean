@@ -153,11 +153,18 @@ noncomputable abbrev spec (a : ℝ) (h0 : 0 ≤ a) (h3 : a ≤ 3) : Spec (Fin 2)
 variable (a : ℝ) (h0 : 0 ≤ a) (h3 : a ≤ 3)
 
 noncomputable abbrev soc : Contract (world (spec a h0 h3).kind) :=
-  { contract (spec a h0 h3) with free := fun l _ _ => l = false }
+  { contract (spec a h0 h3) with free := fun l c _ => l = false ∨ c ≠ .inr 0 }
 
 noncomputable def inst : Institutions (soc a h0 h3) where
   lift _ _ _ := false
-  isLift := ⟨fun _ _ _ => rfl, fun _ _ _ _ _ _ => rfl⟩
+  isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
+  exact l b x hx _ := by
+    cases l
+    · exact absurd (Or.inl rfl) hx
+    · obtain rfl : b = .inr 0 := by by_contra h; exact hx (Or.inr h)
+      exact ⟨Or.inl rfl, fun c y h => iff_of_true (Or.inl rfl) (Or.inr fun e => h ⟨e, Subsingleton.elim _ _⟩),
+        fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ => rfl, fun _ => rfl, fun _ => Iff.rfl⟩
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   competent _ _ := True
   holder _ := .inl 0
   holder_actor _ := by simp [kindX]
@@ -195,7 +202,7 @@ theorem confinement_fails_weighing :
 
 theorem fines_pass_weighing :
     WeighedFreedomStrict (soc a h0 h3) (inst a h0 h3).competent (inst a h0 h3).lift false :=
-  weighedFreedomStrict_of_free fun _ _ => rfl
+  weighedFreedomStrict_of_free fun _ _ => Or.inl rfl
 
 theorem fines_fail (ha : a < 2) : ¬ ProtectsExAnte (contract (spec a h0 h3)) false := by
   refine not_protectsExAnte (spec a h0 h3) (l := false) (l' := true) (s := 0) (x := 1) ?_ ?_ ?_

@@ -5,7 +5,7 @@ namespace Lex.TransferFamilies
 open Contract MenuModels
 
 variable {W : World} {C : Contract W} {S : Set C.Law} {compt : C.State → W.Being → Prop}
-  {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ} (fam : C.Law → Prop)
+  {t : ℝ} (fam : C.Law → Prop)
 
 def Same (a b : C.Law) : Prop := (fam a ↔ fam b)
 
@@ -72,16 +72,15 @@ theorem outdone_rep {s f r fl : C.Law → Prop} (Y : Set C.Law) {a b₀ : C.Law}
   · intro h
     exact ⟨b₀, hb₀, h⟩
 
-structure TwoFamilies (S : Set C.Law) (compt : C.State → W.Being → Prop)
-    (lift : C.Law → W.Being → W.Liberty → C.Law) : Prop where
+structure TwoFamilies (S : Set C.Law) (compt : C.State → W.Being → Prop) : Prop where
   neg : ∀ a ∈ S, ∀ b ∈ S, Same fam a b → negS C a = negS C b
   noExcuse : ∀ a ∈ S, ∀ b ∈ S, ¬ Same fam a b → ¬ ExcusedV C id a b
-  free : ∀ a ∈ S, ∀ b ∈ S, Same fam a b → (WeighedFreedomStrict C compt lift a ↔ WeighedFreedomStrict C compt lift b)
+  free : ∀ a ∈ S, ∀ b ∈ S, Same fam a b → (FreedomTest C compt a ↔ FreedomTest C compt b)
   rights : ∀ a ∈ S, ∀ b ∈ S, Same fam a b → (RightsTest C a ↔ RightsTest C b)
 
 variable {fam}
 
-theorem TwoFamilies.suff (H : TwoFamilies fam S compt lift) {a b : C.Law} (ha : a ∈ S) (hb : b ∈ S)
+theorem TwoFamilies.suff (H : TwoFamilies fam S compt) {a b : C.Law} (ha : a ∈ S) (hb : b ∈ S)
     (hab : Same fam a b) : SufferingTest C id S a ↔ SufferingTest C id S b := by
   constructor
   · intro h l hl hsup
@@ -99,12 +98,12 @@ theorem TwoFamilies.suff (H : TwoFamilies fam S compt lift) {a b : C.Law} (ha : 
         rw [← H.neg a ha b hb hab]; exact hsup
       exact absurd (h l hl hsup') (H.noExcuse b hb l hl fun e => hla (e.symm.trans hab.symm))
 
-theorem family_od (H : TwoFamilies fam S compt lift) (a : C.Law) :
-    a ∈ OrderOfDecision C id S compt lift t ↔
+theorem family_od (H : TwoFamilies fam S compt) (a : C.Law) :
+    a ∈ OrderOfDecision C id S compt t ↔
       a ∈ S ∧ (Floor C t a ∨ ∀ b ∈ S, Same fam b a → ¬ Floor C t b) ∧
-        ∀ b ∈ S, ¬ Same fam b a → ¬ Outdoes (SufferingTest C id S) (WeighedFreedomStrict C compt lift)
+        ∀ b ∈ S, ¬ Same fam b a → ¬ Outdoes (SufferingTest C id S) (FreedomTest C compt)
           (RightsTest C) (Floor C t) a b := by
-  rw [od_eq_of_results (SufferingTest C id S) (WeighedFreedomStrict C compt lift) (RightsTest C) (Floor C t)
+  rw [od_eq_of_results (SufferingTest C id S) (FreedomTest C compt) (RightsTest C) (Floor C t)
     (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   constructor
   · rintro ⟨ha, h⟩
@@ -123,11 +122,11 @@ theorem family_od (H : TwoFamilies fam S compt lift) (a : C.Law) :
       · exact h b hb hba this.1
     · exact hx b hb hba hd
 
-theorem family_od_pair (H : TwoFamilies fam S compt lift) {a b₀ : C.Law} (ha : a ∈ S) (hb₀ : b₀ ∈ S)
+theorem family_od_pair (H : TwoFamilies fam S compt) {a b₀ : C.Law} (ha : a ∈ S) (hb₀ : b₀ ∈ S)
     (hab : ¬ Same fam a b₀) (hrep : Floor C t b₀ ↔ ∃ b ∈ S, Same fam b b₀ ∧ Floor C t b) :
-    a ∈ OrderOfDecision C id S compt lift t ↔
+    a ∈ OrderOfDecision C id S compt t ↔
       (Floor C t a ∨ ∀ b ∈ S, Same fam b a → ¬ Floor C t b) ∧
-        a ∈ OrderOfDecision C id {a, b₀} compt lift t := by
+        a ∈ OrderOfDecision C id {a, b₀} compt t := by
   have hsa : SufferingTest C id S a ↔ SufferingTest C id {a, b₀} a :=
     (suff_family fam H.neg H.noExcuse ha hb₀ hab).trans (suff_pair fam H.noExcuse ha hb₀ hab).symm
   have hba : ¬ Same fam b₀ a := fun h => hab h.symm
@@ -140,7 +139,7 @@ theorem family_od_pair (H : TwoFamilies fam S compt lift) {a b₀ : C.Law} (ha :
 
   set Y := {b | b ∈ S ∧ Same fam b b₀}
   have hcY : ∀ b ∈ Y, (SufferingTest C id S b ↔ SufferingTest C id S b₀) ∧
-      (WeighedFreedomStrict C compt lift b ↔ WeighedFreedomStrict C compt lift b₀) ∧
+      (FreedomTest C compt b ↔ FreedomTest C compt b₀) ∧
         (RightsTest C b ↔ RightsTest C b₀) := fun b hb =>
     ⟨H.suff hb.1 hb₀ hb.2, H.free b hb.1 b₀ hb₀ hb.2, H.rights b hb.1 b₀ hb₀ hb.2⟩
   have hrepY : Floor C t b₀ ↔ ∃ b ∈ Y, Floor C t b := by
@@ -148,12 +147,12 @@ theorem family_od_pair (H : TwoFamilies fam S compt lift) {a b₀ : C.Law} (ha :
     constructor
     · rintro ⟨b, hb, hs, hf⟩; exact ⟨b, ⟨hb, hs⟩, hf⟩
     · rintro ⟨b, ⟨hb, hs⟩, hf⟩; exact ⟨b, hb, hs, hf⟩
-  have hrepOut := outdone_rep (s := SufferingTest C id S) (f := WeighedFreedomStrict C compt lift)
+  have hrepOut := outdone_rep (s := SufferingTest C id S) (f := FreedomTest C compt)
     (r := RightsTest C) (fl := Floor C t) (a := a) Y ⟨hb₀, (Iff.rfl : fam b₀ ↔ fam b₀)⟩ hcY hrepY
 
-  have hpair : a ∈ OrderOfDecision C id {a, b₀} compt lift t ↔
-      ¬ Outdoes (SufferingTest C id S) (WeighedFreedomStrict C compt lift) (RightsTest C) (Floor C t) a b₀ := by
-    rw [od_eq_of_results (S := {a, b₀}) (SufferingTest C id S) (WeighedFreedomStrict C compt lift) (RightsTest C)
+  have hpair : a ∈ OrderOfDecision C id {a, b₀} compt t ↔
+      ¬ Outdoes (SufferingTest C id S) (FreedomTest C compt) (RightsTest C) (Floor C t) a b₀ := by
+    rw [od_eq_of_results (S := {a, b₀}) (SufferingTest C id S) (FreedomTest C compt) (RightsTest C)
       (Floor C t) (fun l hl => by
         rcases hl with rfl | hl
         · exact hsa.symm
@@ -175,8 +174,8 @@ theorem family_od_pair (H : TwoFamilies fam S compt lift) {a b₀ : C.Law} (ha :
   · rintro ⟨hfl, hx⟩
     exact ⟨ha, hfl, fun b hb hbn hd => hx (hrepOut.1 ⟨b, ⟨hb, iff_of_two hbn hab⟩, hd⟩)⟩
 
-theorem family_od_single (H : TwoFamilies fam S compt lift) (hone : ∀ a ∈ S, ∀ b ∈ S, Same fam a b) (a : C.Law) :
-    a ∈ OrderOfDecision C id S compt lift t ↔
+theorem family_od_single (H : TwoFamilies fam S compt) (hone : ∀ a ∈ S, ∀ b ∈ S, Same fam a b) (a : C.Law) :
+    a ∈ OrderOfDecision C id S compt t ↔
       a ∈ S ∧ (Floor C t a ∨ ∀ b ∈ S, ¬ Floor C t b) := by
   rw [family_od H a]
   constructor

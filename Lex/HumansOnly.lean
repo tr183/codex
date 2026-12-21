@@ -136,7 +136,13 @@ elab "xfer " t:term : tactic => do
 end Transfer
 
 noncomputable def instH : Institutions contractH :=
-  { instC with isLift := ⟨instC.isLift.1, instC.isLift.2⟩ }
+  { instC with
+    isLift := ⟨instC.isLift.1, instC.isLift.2⟩
+    exact := fun l b x hx hf =>
+      let e := instC.exact l b x hx hf
+      ⟨e.frees, e.free_else, e.holds_eq, e.checks_eq, e.needs_eq, e.assigned_eq, e.inForce_eq⟩
+    feasible_of_exact := fun l b x hl hx l' hl' e => instC.feasible_of_exact l b x hl hx l' hl'
+      ⟨e.frees, e.free_else, e.holds_eq, e.checks_eq, e.needs_eq, e.assigned_eq, e.inForce_eq⟩ }
 
 theorem kind_humanWorld (b : ℕ × Bool) : humanWorld.kind b = .human ∨ humanWorld.kind b = .merged := by
   rcases b with ⟨n, _ | _⟩
@@ -195,7 +201,7 @@ theorem checkPremiseH : Checks.CheckPremiseC contractH instH.holder instH.toCont
       progressiveH l hl⟩
 
 theorem premisesV3H : Derived.PremisesV3 contractH instH lStar where
-  equal_rights := by xfer V3.premisesV3.equal_rights
+  equal_rights := by xfer V3.premiseAmong contractH.AlikeV
   measures_matter := by xfer V3.premisesV3.measures_matter
   checks := checkPremiseH
   reassign := by xfer V3.premisesV3.reassign

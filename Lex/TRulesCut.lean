@@ -152,11 +152,18 @@ noncomputable abbrev spec : Spec (Fin 3) where
   budget l _ := by cases l <;> simp [Fin.sum_univ_three] <;> norm_num
 
 noncomputable abbrev soc : Contract (world spec.kind) :=
-  { contract spec with free := fun l _ _ => l = false }
+  { contract spec with free := fun l c _ => l = false ∨ c ≠ .inr 0 }
 
 noncomputable def inst : Institutions soc where
   lift _ _ _ := false
-  isLift := ⟨fun _ _ _ => rfl, fun _ _ _ _ _ _ => rfl⟩
+  isLift := ⟨fun _ _ _ => Or.inl rfl, fun _ _ _ _ _ _ => Or.inl rfl⟩
+  exact l b x hx _ := by
+    cases l
+    · exact absurd (Or.inl rfl) hx
+    · obtain rfl : b = .inr 0 := by by_contra h; exact hx (Or.inr h)
+      exact ⟨Or.inl rfl, fun c y h => iff_of_true (Or.inl rfl) (Or.inr fun e => h ⟨e, Subsingleton.elim _ _⟩),
+        fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ => rfl, fun _ => rfl, fun _ => Iff.rfl⟩
+  feasible_of_exact _ _ _ _ _ _ _ _ := Set.mem_univ _
   competent _ _ := True
   holder _ := .inl 0
   holder_actor _ := by simp [kindX]
@@ -231,7 +238,7 @@ theorem conf_fails_weighing : ¬ WeighedFreedomStrict soc inst.competent inst.li
   norm_num [Suffering.val, Fin.sum_univ_two, Fin.sum_univ_three]
 
 theorem fines_pass_weighing : WeighedFreedomStrict soc inst.competent inst.lift false :=
-  weighedFreedomStrict_of_free fun _ _ => rfl
+  weighedFreedomStrict_of_free fun _ _ => Or.inl rfl
 
 theorem conflict : Conflict (J soc) (VeiledProtects soc) (WeighedFreedomStrict soc inst.competent inst.lift) := by
   refine ⟨⟨true, justified_all true, conf_passes_veiled⟩, ⟨false, justified_all false, fines_pass_weighing⟩, ?_⟩
@@ -388,7 +395,7 @@ variable {W : World} {C : Contract W} {permits : C.Law → Prop} {lP lB : C.Law}
 
 theorem consented_admitted10 (hj : C.Justified lP) (hc : ∀ l' ∈ C.feasible, ConsentExcused C lP l')
     {I : Institutions C} {t : ℝ} (h1 : WeighedFreedomStrict C I.competent I.lift lP)
-    (h2 : CheckedC C I.holder I.toControl lP) (h3 : EqualRightsAmong C (Alike C lP) lP) (h4 : Floor C t lP) :
+    (h2 : CheckedC C I.holder I.toControl lP) (h3 : EqualRightsAmong C (AlikeV C) lP) (h4 : Floor C t lP) :
     lP ∈ OrderL C I t (TRules C permits) :=
   mem_orderL_tRules hj (veiledProtects_of_consent hc) h1 h2 h3 h4
 
@@ -398,7 +405,7 @@ theorem consented_excluded9 (hp : permits lP) (hex : ∃ l' ∈ C.feasible, ¬ p
 
 theorem consented_verdict_changes (hj : C.Justified lP) (hc : ∀ l' ∈ C.feasible, ConsentExcused C lP l')
     {I : Institutions C} {t : ℝ} (h1 : WeighedFreedomStrict C I.competent I.lift lP)
-    (h2 : CheckedC C I.holder I.toControl lP) (h3 : EqualRightsAmong C (Alike C lP) lP) (h4 : Floor C t lP)
+    (h2 : CheckedC C I.holder I.toControl lP) (h3 : EqualRightsAmong C (AlikeV C) lP) (h4 : Floor C t lP)
     (hp : permits lP) (hex : ∃ l' ∈ C.feasible, ¬ permits l') :
     lP ∈ OrderL C I t (TRules C permits) ∧ lP ∉ OrderL C I t (TRulesV9 C permits) :=
   ⟨consented_admitted10 hj hc h1 h2 h3 h4, consented_excluded9 hp hex⟩

@@ -697,12 +697,12 @@ namespace Completion
 
 variable {W : World} {β Ω : Type*}
 
-def features (c : Completion W β) : Set β := c.π '' c.C.OrderOfDecision c.A c.J c.compt c.lift c.t
+def features (c : Completion W β) : Set β := c.π '' c.C.OrderOfDecision c.A c.J c.compt c.t
 
 variable {Ωk : Set Ω} {c : Ω → Completion W β}
 
 theorem odRequired_all_iff {Q : Set β} :
-    (∀ ω ∈ Ωk, (c ω).C.ODRequired (c ω).A (c ω).J (c ω).compt (c ω).lift (c ω).t (fun l => (c ω).π l ∈ Q)) ↔
+    (∀ ω ∈ Ωk, (c ω).C.ODRequired (c ω).A (c ω).J (c ω).compt (c ω).t (fun l => (c ω).π l ∈ Q)) ↔
       possible Ωk (fun ω => (c ω).features) ⊆ Q := by
   rw [← required_all_iff]
   refine forall₂_congr fun ω _ => ?_
@@ -710,7 +710,7 @@ theorem odRequired_all_iff {Q : Set β} :
   exact image_subset_iff.symm
 
 theorem odProhibited_all_iff {Q : Set β} :
-    (∀ ω ∈ Ωk, (c ω).C.ODProhibited (c ω).A (c ω).J (c ω).compt (c ω).lift (c ω).t (fun l => (c ω).π l ∈ Q)) ↔
+    (∀ ω ∈ Ωk, (c ω).C.ODProhibited (c ω).A (c ω).J (c ω).compt (c ω).t (fun l => (c ω).π l ∈ Q)) ↔
       Disjoint (possible Ωk (fun ω => (c ω).features)) Q := by
   rw [← prohibited_all_iff]
   refine forall₂_congr fun ω _ => ?_
@@ -721,7 +721,7 @@ theorem odProhibited_all_iff {Q : Set β} :
   · intro h l hl hq; exact h ⟨l, hl, rfl⟩ hq
 
 theorem odPermitted_all_iff {v : β} :
-    (∀ ω ∈ Ωk, (c ω).C.ODPermitted (c ω).A (c ω).J (c ω).compt (c ω).lift (c ω).t (fun l => (c ω).π l = v)) ↔
+    (∀ ω ∈ Ωk, (c ω).C.ODPermitted (c ω).A (c ω).J (c ω).compt (c ω).t (fun l => (c ω).π l = v)) ↔
       v ∈ guaranteed Ωk (fun ω => (c ω).features) := by
   rw [← permittedValue_all_iff]
   refine forall₂_congr fun ω _ => ?_
@@ -729,14 +729,14 @@ theorem odPermitted_all_iff {v : β} :
   exact Iff.rfl
 
 theorem odExactRange_all_iff {R : Set β} :
-    (∀ ω ∈ Ωk, (c ω).C.ODExactRange (c ω).A (c ω).J (c ω).compt (c ω).lift (c ω).t (c ω).π R) ↔
+    (∀ ω ∈ Ωk, (c ω).C.ODExactRange (c ω).A (c ω).J (c ω).compt (c ω).t (c ω).π R) ↔
       possible Ωk (fun ω => (c ω).features) ⊆ R ∧ R ⊆ guaranteed Ωk (fun ω => (c ω).features) := by
   rw [← exactRange_all_iff]
   rfl
 
 theorem not_identified_of_od_pair {ω₁ ω₂ : Ω} (h₁ : ω₁ ∈ Ωk) (h₂ : ω₂ ∈ Ωk) {l : (c ω₁).C.Law}
-    (hl : l ∈ (c ω₁).C.OrderOfDecision (c ω₁).A (c ω₁).J (c ω₁).compt (c ω₁).lift (c ω₁).t)
-    (hno : ∀ l' ∈ (c ω₂).C.OrderOfDecision (c ω₂).A (c ω₂).J (c ω₂).compt (c ω₂).lift (c ω₂).t,
+    (hl : l ∈ (c ω₁).C.OrderOfDecision (c ω₁).A (c ω₁).J (c ω₁).compt (c ω₁).t)
+    (hno : ∀ l' ∈ (c ω₂).C.OrderOfDecision (c ω₂).A (c ω₂).J (c ω₂).compt (c ω₂).t,
       (c ω₂).π l' ≠ (c ω₁).π l) :
     ¬ Identified Ωk (fun ω => (c ω).features) ∧ (c ω₁).π l ∈ gap Ωk (fun ω => (c ω).features) := by
   have hv₂ : (c ω₁).π l ∉ (c ω₂).features := by

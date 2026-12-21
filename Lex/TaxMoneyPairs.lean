@@ -43,11 +43,11 @@ theorem not_above_of_justified_pair (hfin : C.feasible.Finite) {a b : C.Law}
 
 section Pair
 
-variable {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {a b : C.Law}
+variable {compt : C.State → W.Being → Prop} {a b : C.Law}
 
 theorem od_all_tie {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {t : ℝ}
-    (h : ∀ P ∈ odTests C A {a, b} compt lift t, (P a ↔ P b)) :
-    OrderOfDecision C A {a, b} compt lift t = {a, b} :=
+    (h : ∀ P ∈ odTests C A {a, b} compt t, (P a ↔ P b)) :
+    OrderOfDecision C A {a, b} compt t = {a, b} :=
   PairModels.od_tie h
 
 variable {g d : C.Law → C.State → W.Being → ℝ} {σ : ℝ → ℝ} {θ : ℝ}
@@ -56,16 +56,16 @@ theorem od_money_above (hD : Step1Goods.Deprivation C g d σ θ) (hd : ∀ s x, 
     (hg : ∀ s x, g a s x = g b s x ∨ (θ ≤ g a s x ∧ θ ≤ g b s x)) (hfra : ∀ x y, C.free a x y)
     (hfrb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ RightsTest C b) {ma mb : ℝ}
     (hfa : ∀ t, Floor C t a ↔ t ≤ ma) (hfb : ∀ t, Floor C t b ↔ t ≤ mb) :
-    (ma < mb → OrderOfDecision C id {a, b} compt lift mb = {b}) ∧
-      (ma = mb → OrderOfDecision C id {a, b} compt lift mb = {a, b}) := by
+    (ma < mb → OrderOfDecision C id {a, b} compt mb = {b}) ∧
+      (ma = mb → OrderOfDecision C id {a, b} compt mb = {a, b}) := by
   refine ⟨fun hlt => ?_, fun heq => ?_⟩
   · have hg' : ∀ s x, g b s x = g a s x ∨ (θ ≤ g b s x ∧ θ ≤ g a s x) := fun s x =>
       (hg s x).elim (fun h => Or.inl h.symm) (fun h => Or.inr ⟨h.2, h.1⟩)
-    have key := (PairModels.money_plain_above (compt := compt) (lift := lift) (t := mb) hD
+    have key := (PairModels.money_plain_above (compt := compt) (t := mb) hD
       (fun s x => (hd s x).symm) hg' hfrb hfra hR.symm).2 ((hfb mb).2 le_rfl)
       (fun h => absurd ((hfa mb).1 h) (not_le.2 hlt))
     rw [Set.pair_comm]; exact key
-  · exact (PairModels.money_plain_above (compt := compt) (lift := lift) (t := mb) hD hd hg hfra hfrb hR).1
+  · exact (PairModels.money_plain_above (compt := compt) (t := mb) hD hd hg hfra hfrb hR).1
       (iff_of_true ((hfa mb).2 heq.ge) ((hfb mb).2 le_rfl))
 
 theorem od_money_below (hD : Step1Goods.Deprivation C g d σ θ) (hd : ∀ s x, d a s x = d b s x)
@@ -73,12 +73,12 @@ theorem od_money_below (hD : Step1Goods.Deprivation C g d σ θ) (hd : ∀ s x, 
     (hfra : ∀ x y, C.free a x y) (hR : RightsTest C a ↔ RightsTest C b)
     (hx : ¬ PrefersP C (C.welfare b) (C.welfare a)) {ma mb : ℝ}
     (hfa : ∀ t, Floor C t a ↔ t ≤ ma) (hfb : ∀ t, Floor C t b ↔ t ≤ mb) :
-    (mb ≤ ma → OrderOfDecision C id {a, b} compt lift ma = {a}) ∧
-      (ma < mb → OrderOfDecision C id {a, b} compt lift mb = {a, b}) := by
+    (mb ≤ ma → OrderOfDecision C id {a, b} compt ma = {a}) ∧
+      (ma < mb → OrderOfDecision C id {a, b} compt mb = {a, b}) := by
   refine ⟨fun hle => ?_, fun hlt => ?_⟩
-  · exact (PairModels.money_plain_below (compt := compt) (lift := lift) (t := ma) hD hd hsafe hdep hfra hR hx).1
+  · exact (PairModels.money_plain_below (compt := compt) (t := ma) hD hd hsafe hdep hfra hR hx).1
       (Or.inl ((hfa ma).2 le_rfl))
-  · exact (PairModels.money_plain_below (compt := compt) (lift := lift) (t := mb) hD hd hsafe hdep hfra hR hx).2
+  · exact (PairModels.money_plain_below (compt := compt) (t := mb) hD hd hsafe hdep hfra hR hx).2
       ((hfb mb).2 le_rfl) (fun h => absurd ((hfa mb).1 h) (not_le.2 hlt))
 
 theorem floor_common_low {o : ℝ} {s₀ : C.State} {x₀ : W.Being} (ha0 : C.welfare a s₀ x₀ = o)
@@ -98,13 +98,13 @@ theorem od_money_common_low (hD : Step1Goods.Deprivation C g d σ θ) (hd : ∀ 
     {x₀ : W.Being} (ha0 : C.welfare a s₀ x₀ = o) (hb0 : C.welfare b s₀ x₀ = o)
     (ha : ∀ s x, o ≤ C.welfare a s x) (hb : ∀ s x, o ≤ C.welfare b s x) (t : ℝ) :
     ((∀ s x, g a s x = g b s x ∨ (θ ≤ g a s x ∧ θ ≤ g b s x)) → (∀ x y, C.free b x y) →
-        OrderOfDecision C id {a, b} compt lift t = {a, b}) ∧
+        OrderOfDecision C id {a, b} compt t = {a, b}) ∧
       ((∀ s x, g a s x < g b s x → θ ≤ g a s x) → (∃ s x, σ (g a s x) < σ (g b s x)) →
-        ¬ PrefersP C (C.welfare b) (C.welfare a) → OrderOfDecision C id {a, b} compt lift t = {a}) := by
+        ¬ PrefersP C (C.welfare b) (C.welfare a) → OrderOfDecision C id {a, b} compt t = {a}) := by
   have htie := floor_tie_common_low ha0 hb0 ha hb t
   refine ⟨fun hg hfrb => ?_, fun hsafe hdep hx => ?_⟩
-  · exact (PairModels.money_plain_above (compt := compt) (lift := lift) (t := t) hD hd hg hfra hfrb hR).1 htie
-  · refine (PairModels.money_plain_below (compt := compt) (lift := lift) (t := t) hD hd hsafe hdep hfra hR hx).1 ?_
+  · exact (PairModels.money_plain_above (compt := compt) (t := t) hD hd hg hfra hfrb hR).1 htie
+  · refine (PairModels.money_plain_below (compt := compt) (t := t) hD hd hsafe hdep hfra hR hx).1 ?_
     by_cases h : Floor C t a
     · exact Or.inl h
     · exact Or.inr fun hb' => h (htie.2 hb')
@@ -119,20 +119,20 @@ theorem superiorP_asymm {w w' : C.State → W.Being → ℝ} (h : SuperiorP C w 
 
 section Curb
 
-variable {compt : C.State → W.Being → Prop} {lift : C.Law → W.Being → W.Liberty → C.Law} {t : ℝ} {a b : C.Law}
+variable {compt : C.State → W.Being → Prop} {t : ℝ} {a b : C.Law}
 
-theorem curb_exhaustive {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : lift a p x = b)
+theorem curb_exhaustive {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x) (hl : ExactLift C a p x b)
     (hf : b ∈ C.feasible) (hfb : ∀ x y, C.free b x y) (hR : RightsTest C a ↔ RightsTest C b)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b)
     (hab : ¬ PrefersP C (C.welfare a) (C.welfare b)) (hba : ¬ PrefersP C (C.welfare b) (C.welfare a)) :
     (¬ SuperiorP C (negS C a) (negS C b) →
-      ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt lift t = {b}) ∧
-        (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt lift t = {a, b})) ∧
-    (SuperiorP C (negS C a) (negS C b) → OrderOfDecision C id {a, b} compt lift t = {a, b}) := by
-  refine ⟨fun hn => ?_, fun hS => OrdinalSuffering.curb_protect_conflict_sup hx hl hf hfb hS hba hu⟩
+      ((Floor C t b ∨ ¬ Floor C t a) → OrderOfDecision C id {a, b} compt t = {b}) ∧
+        (Floor C t a → ¬ Floor C t b → OrderOfDecision C id {a, b} compt t = {a, b})) ∧
+    (SuperiorP C (negS C a) (negS C b) → OrderOfDecision C id {a, b} compt t = {a, b}) := by
+  refine ⟨fun hn => ?_, fun hS => OrdinalSuffering.curb_protect_conflict_sup (hl := hl) (hf := hf) hx hfb hS hba hu⟩
   by_cases hS : SuperiorP C (negS C b) (negS C a)
   · exact OrdinalSuffering.curb_harm_sup hfb hR hS hab
-  · exact OrdinalSuffering.curb_neither_free hx hl hf hfb hR hn hS hu
+  · exact OrdinalSuffering.curb_neither_free (hl := hl) (hf := hf) hx hfb hR hn hS hu
 
 end Curb
 

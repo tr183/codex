@@ -36,8 +36,8 @@ def StepsKeep (C : Contract W) (I : Institutions C) (t : ℝ) (R : Set C.Law) : 
     ∀ l ∈ stepSuffering C {l | C.Justified l}, ¬ WeighedFreedomStrict C I.competent I.lift l) ∧
   ((∀ l ∈ R, CheckedC C I.holder I.toControl l) ∨
     ∀ l ∈ stepFreedom C I {l | C.Justified l}, ¬ CheckedC C I.holder I.toControl l) ∧
-  ((∀ l ∈ R, EqualRightsAmong C (Alike C l) l) ∨
-    ∀ l ∈ stepChecks C I {l | C.Justified l}, ¬ EqualRightsAmong C (Alike C l) l) ∧
+  ((∀ l ∈ R, EqualRightsAmong C (AlikeV C) l) ∨
+    ∀ l ∈ stepChecks C I {l | C.Justified l}, ¬ EqualRightsAmong C (AlikeV C) l) ∧
   ((∀ l ∈ R, Floor C t l) ∨ ∀ l ∈ stepRights C I {l | C.Justified l}, ¬ Floor C t l)
 
 theorem subset_cascade_iff {I : Institutions C} {t : ℝ} {R : Set C.Law} :
@@ -59,7 +59,7 @@ theorem subset_cascade_iff {I : Institutions C} {t : ℝ} {R : Set C.Law} :
 
 theorem stepsKeep_of_all {I : Institutions C} {t : ℝ} {R : Set C.Law} (h0 : ∀ l ∈ R, VeiledProtects C l)
     (h1 : ∀ l ∈ R, WeighedFreedomStrict C I.competent I.lift l) (h2 : ∀ l ∈ R, CheckedC C I.holder I.toControl l)
-    (h3 : ∀ l ∈ R, EqualRightsAmong C (Alike C l) l) (h4 : ∀ l ∈ R, Floor C t l) : StepsKeep C I t R :=
+    (h3 : ∀ l ∈ R, EqualRightsAmong C (AlikeV C) l) (h4 : ∀ l ∈ R, Floor C t l) : StepsKeep C I t R :=
   ⟨Or.inl h0, Or.inl h1, Or.inl h2, Or.inl h3, Or.inl h4⟩
 
 theorem family_subset_cascade_iff {I : Institutions C} {t : ℝ} {F R : Set C.Law}
