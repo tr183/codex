@@ -58,7 +58,7 @@ theorem od_pair_both_of_alike (A : (C.State → W.Being → ℝ) → C.State →
     (compt : C.State → W.Being → Prop) {t : ℝ} {a b : C.Law}
     (hS : SufferingTest C A {a, b} a ↔ SufferingTest C A {a, b} b)
     (hF : FreedomTest C compt a ↔ FreedomTest C compt b)
-    (hR : RightsTest C a ↔ RightsTest C b) (hfl : Floor C t a ↔ Floor C t b) :
+    (hR : RightsTestR C A a ↔ RightsTestR C A b) (hfl : Floor C t a ↔ Floor C t b) :
     C.OrderOfDecision A {a, b} compt t = {a, b} := by
   apply undom_pair_of_alike
   intro Q hQ
@@ -74,7 +74,7 @@ theorem od_pair_both_of_bystander (A : (C.State → W.Being → ℝ) → C.State
     (hce : c ≤ e) (hz : z ≤ c) (ha : ∀ t, Floor C t a ↔ t ≤ min c z) (hb : ∀ t, Floor C t b ↔ t ≤ min e z)
     (hS : SufferingTest C A {a, b} a ↔ SufferingTest C A {a, b} b)
     (hF : FreedomTest C compt a ↔ FreedomTest C compt b)
-    (hR : RightsTest C a ↔ RightsTest C b) (t : ℝ) :
+    (hR : RightsTestR C A a ↔ RightsTestR C A b) (t : ℝ) :
     C.OrderOfDecision A {a, b} compt t = {a, b} :=
   od_pair_both_of_alike A compt hS hF hR (floor_alike_of_low hce hz ha hb t)
 

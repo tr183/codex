@@ -813,7 +813,7 @@ noncomputable abbrev mk (L : Type) (feas : Set L) (w : L → S4 → B5 → ℝ) 
       chance := chance5, chance_pos := fun b => by unfold chance5; split_ifs <;> norm_num, standing := chance5,
       standing_split := fun L => by simp, copies_equal := fun b b' h => by rw [show b = b' from h]
       persons_equal := fun b b' hb hb' => by fin_cases b <;> fin_cases b' <;> simp_all [kind5, chance5]
-      animal_lower := fun b b' hb hb' => by fin_cases b <;> fin_cases b' <;> simp_all [kind5, chance5] }
+      animal_lower := fun b b' hb hb' => by apply le_of_lt; fin_cases b <;> fin_cases b' <;> simp_all [kind5, chance5] }
     (.table w fun _ _ _ h => (h trivial).elim) (.best _ _ act pay hact hmax)
     { Assemble.Institutions.basic (F := feas) (nd := ∅) with
       Measure := Empty, inForce := fun _ _ => False, without := fun _ m => m.elim,

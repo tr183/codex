@@ -796,7 +796,7 @@ noncomputable abbrev contract (ι : Type) [Inhabited ι] [DecidableEq ι] (g : �
     simp
   copies_equal _ _ _ := rfl
   persons_equal _ _ _ _ := rfl
-  animal_lower b _ h _ := by exfalso; by_cases h' : b.2 = 0 <;> simp [h'] at h
+  animal_lower b _ h _ := by apply le_of_lt; exfalso; by_cases h' : b.2 = 0 <;> simp [h'] at h
   welfare l s b := w l s (g b.1)
   suffering l s b := 1 - w l s (g b.1)
   share _ _ _ := 0

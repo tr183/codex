@@ -750,7 +750,7 @@ noncomputable abbrev econ (L : Type) (w : L → Fin 4 → B3 → ℝ) (hw : ∀ 
         · exact ⟨⟨0, by unfold badM; decide⟩, ⟨1, by unfold badM; decide⟩⟩
         · exact ⟨⟨1, by unfold badM; decide⟩, ⟨0, by unfold badM; decide⟩⟩
       standing_split := fun L => by simp
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp_all [kindM] }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp_all [kindM] }
     (.offset w 100 1000 (fun l s b => by linarith [(hw l s b).1]) (by norm_num) fun l s _ _ g _ => by
       have h1 : ∑ b ∈ g, (w l s b + 100) ≤ ∑ b ∈ g, (300 : ℝ) :=
         Finset.sum_le_sum fun b _ => by linarith [(hw l s b).2]

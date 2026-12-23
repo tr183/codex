@@ -189,7 +189,7 @@ variable {W : World} (C : Contract W)
 
 def odT (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law) (compt : C.State → W.Being → Prop)
     (t : ℝ) : Fin 4 → C.Law → Prop :=
-  ![SufferingTest C A S, FreedomTest C compt, RightsTest C, Floor C t]
+  ![SufferingTest C A S, FreedomTest C compt, RightsTestR C A, Floor C t]
 
 theorem odTests_eq_ofFn (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
     (compt : C.State → W.Being → Prop) (t : ℝ) :
@@ -245,10 +245,10 @@ variable (C)
 theorem deletion_eq (Rej : C.Law → C.Law → Prop) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
     (compt : C.State → W.Being → Prop) (holder : C.Office → W.Being)
     (K : Control C) (t : ℝ) :
-    undom [SufferingTest C A (JBy C Rej), FreedomTest C compt, CheckedBy C Rej holder K, RightsTest C,
+    undom [SufferingTest C A (JBy C Rej), FreedomTest C compt, CheckedBy C Rej holder K, RightsTestR C A,
       Floor C t] (JBy C Rej) = OrderOfDecision C A (JBy C Rej) compt t :=
   StepsMin.undom_erase_const [SufferingTest C A (JBy C Rej), FreedomTest C compt]
-    [RightsTest C, Floor C t] (CheckedBy C Rej holder K)
+    [RightsTestR C A, Floor C t] (CheckedBy C Rej holder K)
     fun _ ha _ hb => iff_of_true (checkedBy_of_mem ha) (checkedBy_of_mem hb)
 
 theorem JBy_superior : JBy C C.Superior = StepOrder.J C := rfl
@@ -283,14 +283,14 @@ variable (C)
 theorem deletionG (cap : W.Being → Prop) (compt : C.State → W.Being → Prop)
     (lift : C.Law → W.Being → W.Liberty → C.Law) (holder : C.Office → W.Being) (K : Control C) (t : ℝ) :
     undom [sufferingG C cap (JG C cap), FreedomTest C compt, CheckedBy C (C.SuperiorAPG cap) holder K,
-      RightsTest C, Floor C t] (JG C cap) = orderG C cap compt lift t :=
+      RightsTestR C (C.apgProfile cap), Floor C t] (JG C cap) = orderG C cap compt lift t :=
   deletion_eq C (C.SuperiorAPG cap) (C.apgProfile cap) compt holder K t
 
 theorem deletionAcross {Θ : Type*} (M : Finset Θ) (p : Θ → C.State → ℝ)
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop)
     (holder : C.Office → W.Being) (K : Control C) (t : ℝ) :
     undom [SufferingTest C A (JBy C (AdmittedPriors.Beats C M p)), FreedomTest C compt,
-      CheckedBy C (AdmittedPriors.Beats C M p) holder K, RightsTest C, Floor C t] (JBy C (AdmittedPriors.Beats C M p)) =
+      CheckedBy C (AdmittedPriors.Beats C M p) holder K, RightsTestR C A, Floor C t] (JBy C (AdmittedPriors.Beats C M p)) =
       OrderOfDecision C A (JBy C (AdmittedPriors.Beats C M p)) compt t :=
   deletion_eq C _ A compt holder K t
 
@@ -543,7 +543,7 @@ def swap01 : SwapOf IC 0 1 where
     cases l <;> fin_cases c <;> simp [mir, Indivisible.H, Equiv.swap_apply_def]
   power_act _ _ _ _ := rfl
 
-theorem alike01 : AlikeV IC 0 1 := ⟨by show chanceW 0 = chanceW 1; simp [chanceW], ⟨swap01⟩⟩
+theorem alike01 : AlikeV IC 0 1 := alikeV_of_swapOf (by show chanceW 0 = chanceW 1; simp [chanceW]) swap01
 
 theorem tfV (compt : (IC).State → (world Indivisible.cap).Being → Prop) (l : Indivisible.Law) :
     FreedomTest IC compt l :=
@@ -552,12 +552,12 @@ theorem tfV (compt : (IC).State → (world Indivisible.cap).Being → Prop) (l :
 theorem rights_lotV : RightsTest IC .lot := fun _ _ _ hb hb' _ => iff_of_true hb.2 hb'.2
 
 theorem not_rights_uV : ¬ RightsTest IC .u :=
-  not_rightsTest_of_alike IC (r := 0) alike01 ⟨rfl, Or.inl rfl⟩ ⟨rfl, Or.inr rfl⟩ rfl
+  not_rightsTest_of_alike IC (r := 0) (AlikeReading.AlikeR.alikeAt alike01 Indivisible.justified_u.1) ⟨rfl, Or.inl rfl⟩ ⟨rfl, Or.inr rfl⟩ rfl
     (by show ¬ ((1 : Fin 4) = 0); decide)
 
 theorem step4_needed_of
     (A : ((IC).State → (world Indivisible.cap).Being → ℝ) → (IC).State → (world Indivisible.cap).Being → ℝ)
-    (compt : (IC).State → (world Indivisible.cap).Being → Prop)
+    (hal : AlikeR IC A 0 1) (compt : (IC).State → (world Indivisible.cap).Being → Prop)
     (t : ℝ) :
     Indivisible.Law.u ∈ undom [SufferingTest IC A (StepOrder.J IC), FreedomTest IC compt, Floor IC t] (StepOrder.J IC) ∧
       Indivisible.Law.u ∉ OrderOfDecision IC A (StepOrder.J IC) compt t := by
@@ -567,13 +567,15 @@ theorem step4_needed_of
     · exact su_all A _ _
     · exact tfV compt _
     · exact (StepsMin.Ind.floor_iff t _).2 ((StepsMin.Ind.floor_iff t b).1 hPb)
-  · refine h.2 .lot Indivisible.justified_lot ⟨fun P hP hPu => ?_, RightsTest IC,
-      List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)), rights_lotV, not_rights_uV⟩
+  · refine h.2 .lot Indivisible.justified_lot ⟨fun P hP hPu => ?_, RightsTestR IC A,
+      List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)), rights_lotV.toR,
+      AlikeReading.not_rightsTestR_of_alike (r := 0) (hal.alikeAt Indivisible.justified_u.1)
+        ⟨rfl, Or.inl rfl⟩ ⟨rfl, Or.inr rfl⟩ rfl (by show ¬ ((1 : Fin 4) = 0); decide)⟩
     simp only [odTests, List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl | rfl | rfl
     · exact su_all A _ _
     · exact tfV compt _
-    · exact rights_lotV
+    · exact rights_lotV.toR
     · exact (StepsMin.Ind.floor_iff t _).2 ((StepsMin.Ind.floor_iff t _).1 hPu)
 
 theorem step4_needed_bot (compt : (IC).State → (world Indivisible.cap).Being → Prop)
@@ -581,7 +583,8 @@ theorem step4_needed_bot (compt : (IC).State → (world Indivisible.cap).Being �
     Indivisible.Law.u ∈ undom [sufferingG IC (fun _ => False) (JG IC (fun _ => False)),
         FreedomTest IC compt, Floor IC t] (JG IC (fun _ => False)) ∧
       Indivisible.Law.u ∉ orderG IC (fun _ => False) compt lift t := by
-  have h := step4_needed_of ((IC).apgProfile (fun _ => False)) compt t
+  have h := step4_needed_of ((IC).apgProfile (fun _ => False))
+    (by rw [show (IC).apgProfile (fun _ => False) = id from funext apgProfile_bot]; exact alike01) compt t
   rw [← JG_bot] at h
   exact h
 
@@ -601,7 +604,8 @@ theorem step4_needed_sep (cap : (world Indivisible.cap).Being → Prop)
     Indivisible.Law.u ∈ undom [sufferingG IC cap (JG IC cap), FreedomTest IC compt, Floor IC t]
         (JG IC cap) ∧
       Indivisible.Law.u ∉ orderG IC cap compt lift t := by
-  have h := step4_needed_of ((IC).apgProfile cap) compt t
+  have h := step4_needed_of ((IC).apgProfile cap)
+    (by rw [show (IC).apgProfile cap = id from funext (apgProfile_of_sep sep cap)]; exact alike01) compt t
   rw [← JG_of_sep sep cap] at h
   exact h
 

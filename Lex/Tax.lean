@@ -1313,7 +1313,7 @@ noncomputable abbrev econU (L : Type) (F : Set L) (w : L → Fin 2 → B3 → �
         · exact ⟨⟨0, by unfold badM; decide⟩, ⟨1, by unfold badM; decide⟩⟩
         · exact ⟨⟨0, by unfold badM; decide⟩, ⟨1, by unfold badM; decide⟩⟩
         · exact ⟨⟨1, by unfold badM; decide⟩, ⟨0, by unfold badM; decide⟩⟩
-      standing_split := fun L => by simp, animal_lower := fun _ _ h _ => by cases h }
+      standing_split := fun L => by simp, animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     (.table w fun _ _ _ h => absurd trivial h)
 
 theorem econU_value {L : Type} {F : Set L} {w : L → Fin 2 → B3 → ℝ} {T : ℕ} (hT : 1 ≤ T) (φ : ℝ → ℝ) (l : L) :

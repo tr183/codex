@@ -34,7 +34,7 @@ noncomputable def swap01 : SwapOf NC (0 : Fin 4) (1 : Fin 4) where
     exact iff_of_eq (by congr!)
   power_act _ _ _ _ := rfl
 
-theorem alike01 : AlikeV NC (0 : Fin 4) (1 : Fin 4) := ⟨by simp [chanceW], ⟨swap01⟩⟩
+theorem alike01 : AlikeV NC (0 : Fin 4) (1 : Fin 4) := alikeV_of_swapOf (by simp [chanceW]) swap01
 
 abbrev only0 : Finset (Fin 4) := {0}
 

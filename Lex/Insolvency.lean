@@ -578,7 +578,7 @@ noncomputable abbrev mk3 (L : Type) (F : Set L) (w : L → Fin 3 → B → ℝ) 
       bad_possible := fun b _ => ⟨⟨b, rfl⟩, ⟨b + 1, by show ¬ (b + 1 = b); fin_cases b <;> decide⟩⟩
       standing_split := fun L => by
         rw [show (Finance.Models.world.finite_lineage L).toFinset = {L} by ext x; simp, Finset.sum_singleton]
-      animal_lower := fun _ _ h _ => by cases h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     { welfare := w, suffering := fun l s b => max (-w l s b) 0, share := fun l s b => max (w l s b) 0
       good := fun _ x _ => x, env := fun l s _ n => if n = 0 then ∑ b, max (w l s b) 0 else 0
       use := fun l s _ n => if n = 0 then ∑ b, max (w l s b) 0 else 0, regen := fun _ x => x

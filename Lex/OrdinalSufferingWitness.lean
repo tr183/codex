@@ -55,7 +55,7 @@ noncomputable abbrev closed (S : Data β) : Contract (world β) :=
       some_bad := fun s => ⟨s, rfl⟩
       some_good := fun s => ⟨(exists_ne s).choose, trivial, (exists_ne s).choose_spec⟩
       bad_possible := fun b _ => ⟨⟨b, rfl⟩, ⟨(exists_ne b).choose, fun h => (exists_ne b).choose_spec h.symm⟩⟩
-      animal_lower := fun _ _ hb _ => by cases hb }
+      animal_lower := fun _ _ hb _ => by apply le_of_lt; cases hb }
     { welfare := fun l _ b => S.g l b + 0 - S.d l b, suffering := fun l _ b => S.d l b, share := fun l _ b => S.g l b
       good := fun _ x e => x + e, env := fun _ _ _ _ => 0, use := fun _ _ _ _ => S.cap
       regen := fun _ x => x + S.cap

@@ -116,7 +116,7 @@ structure Frame where
   standing_split : ∀ L, ∑ b ∈ (W.finite_lineage L).toFinset, ch b = st L
   copies_equal : ∀ b b', W.lineage b = W.lineage b' → ch b = ch b'
   persons_equal : ∀ b b', W.kind b ≠ .animal → W.kind b' ≠ .animal → st (W.lineage b) = st (W.lineage b')
-  animal_lower : ∀ b b', W.kind b = .animal → W.kind b' = .human → st (W.lineage b) < st (W.lineage b')
+  animal_lower : ∀ b b', W.kind b = .animal → W.kind b' = .human → st (W.lineage b) ≤ st (W.lineage b')
 
 noncomputable abbrev contractOf (F : Frame) : Contract F.W :=
   Assemble.assemble LawS {l | l.animal ≠ 2}
@@ -256,6 +256,7 @@ noncomputable abbrev F₁ : Frame where
     fin_cases i <;> fin_cases i' <;> simp_all [linS, chS]
   persons_equal _ _ _ _ := rfl
   animal_lower b _ hb _ := by
+    apply le_of_lt
     obtain ⟨n, i⟩ := b
     change kindS i = .animal at hb
     unfold kindS at hb
@@ -1144,6 +1145,7 @@ noncomputable abbrev F₂ : Frame where
   copies_equal _ _ _ := rfl
   persons_equal _ _ _ _ := rfl
   animal_lower b _ hb _ := by
+    apply le_of_lt
     obtain ⟨n, _ | _⟩ := b <;> simp at hb
 
 noncomputable abbrev C₂ : Contract recWorld := contractOf F₂

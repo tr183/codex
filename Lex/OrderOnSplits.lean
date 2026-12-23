@@ -22,7 +22,7 @@ theorem sufferingTest_of_negS_eq (C : Contract W) (A : (C.State → W.Being → 
 
 theorem orderOfDecision_of_floor_tie (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
     (S : Set C.Law) (compt : C.State → W.Being → Prop) (t : ℝ)
-    (h3 : ∀ l ∈ S, SufferingTest C A S l ∧ FreedomTest C compt l ∧ RightsTest C l)
+    (h3 : ∀ l ∈ S, SufferingTest C A S l ∧ FreedomTest C compt l ∧ RightsTestR C A l)
     (hfl : ∀ a ∈ S, ∀ b ∈ S, (Floor C t a ↔ Floor C t b)) :
     OrderOfDecision C A S compt t = S := by
   refine PermitOD.orderOfDecision_eq_of_tie C A S compt t fun P hP a ha b hb => ?_
@@ -38,7 +38,7 @@ theorem orderOfDecision_of_floor_tie (C : Contract W) (A : (C.State → W.Being 
 theorem orderOfDecision_of_floor_alone (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
     (compt : C.State → W.Being → Prop) (t : ℝ) {a b : C.Law}
     (h3 : ∀ l ∈ ({a, b} : Set C.Law),
-      SufferingTest C A {a, b} l ∧ FreedomTest C compt l ∧ RightsTest C l)
+      SufferingTest C A {a, b} l ∧ FreedomTest C compt l ∧ RightsTestR C A l)
     (ha : Floor C t a) (hb : ¬ Floor C t b) :
     OrderOfDecision C A {a, b} compt t = {a} := by
   have ma : a ∈ ({a, b} : Set C.Law) := Or.inl rfl
@@ -88,7 +88,7 @@ theorem uninsurable_floor (l : Bool) (t : ℝ) : Floor cU t l ↔ t ≤ 0 := by
 
 theorem uninsurable_three (compt : cU.State → sw.Being → Prop)
     (A : (cU.State → sw.Being → ℝ) → cU.State → sw.Being → ℝ) (l : Bool) :
-    SufferingTest cU A ({true, false} : Set Bool) l ∧ FreedomTest cU compt l ∧ RightsTest cU l := by
+    SufferingTest cU A ({true, false} : Set Bool) l ∧ FreedomTest cU compt l ∧ RightsTestR cU A l := by
   refine ⟨sufferingTest_of_negS_eq cU A fun l' _ => ?_, freedomTest_of_free cU (fun _ _ => trivial),
     fun _ _ _ _ _ _ => Iff.rfl⟩
   funext s b
@@ -204,7 +204,7 @@ theorem heir_floor_false (t : ℝ) : Floor cD t false ↔ t ≤ 0 := by
 
 theorem heir_three (compt : cD.State → sw.Being → Prop)
     (A : (cD.State → sw.Being → ℝ) → cD.State → sw.Being → ℝ) (l : Bool) :
-    SufferingTest cD A ({true, false} : Set Bool) l ∧ FreedomTest cD compt l ∧ RightsTest cD l := by
+    SufferingTest cD A ({true, false} : Set Bool) l ∧ FreedomTest cD compt l ∧ RightsTestR cD A l := by
   refine ⟨sufferingTest_of_negS_eq cD A fun l' _ => ?_, freedomTest_of_free cD (fun _ _ => trivial),
     fun _ _ _ _ _ _ => Iff.rfl⟩
   funext s b

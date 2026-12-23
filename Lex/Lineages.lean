@@ -630,7 +630,7 @@ noncomputable abbrev con (L : Type) (σ : L → Fin 4 → B → ℝ) (hσ : ∀ 
         rw [show (world.finite_lineage L).toFinset = Finset.univ.filter (fun b => linM b = L) by ext b; simp]
         exact linM_split L
       copies_equal := fun b b' h => by fin_cases b <;> fin_cases b' <;> simp_all [linM, chanceM]
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp_all [kindM] }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp_all [kindM] }
     (.pain σ hσ fun _ _ _ h => absurd trivial h)
     (N := .basic (free := fun l b _ => free l b) (chk := False) (nd := ∅))
 
@@ -805,7 +805,7 @@ noncomputable abbrev indepM : Contract world :=
         rw [show (world.finite_lineage L).toFinset = Finset.univ.filter (fun b => linM b = L) by ext b; simp]
         exact linM_split L
       copies_equal := fun b b' h => by fin_cases b <;> fin_cases b' <;> simp_all [linM, chanceM]
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp_all [kindM] }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp_all [kindM] }
     { welfare := fun _ _ _ => 0, suffering := fun _ _ _ => 0, share := fun _ _ _ => 0, good := fun _ x e => x + e
       env := fun _ _ _ _ => 0, use := fun _ _ _ _ => 0, regen := fun _ x => x, welfare_eq := fun _ _ _ => by simp
       good_mono_share := fun _ _ _ _ h => by simpa using h, good_mono_env := fun _ _ _ _ h => by simpa using h

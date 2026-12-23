@@ -1037,7 +1037,7 @@ structure Spec (W : World) where
   persons_equal : ∀ b b', W.kind b ≠ .animal → W.kind b' ≠ .animal →
     standing (W.lineage b) = standing (W.lineage b')
   animal_lower : ∀ b b', W.kind b = .animal → W.kind b' = .human →
-    standing (W.lineage b) < standing (W.lineage b')
+    standing (W.lineage b) ≤ standing (W.lineage b')
 
 noncomputable abbrev Spec.contract {W : World} (S : Spec W) : Contract W :=
   Assemble.assemble S.Law S.feasible
@@ -1172,7 +1172,7 @@ noncomputable abbrev specA (w : ℝ) (hw : 0 ≤ w) : Spec worldA where
   standing_split L := by simp
   copies_equal b b' h := by rw [show b = b' from h]
   persons_equal b b' hb hb' := by fin_cases b <;> fin_cases b' <;> simp_all [kindA, chanceA]
-  animal_lower b b' hb hb' := by fin_cases b <;> fin_cases b' <;> simp_all [kindA, chanceA] <;> norm_num
+  animal_lower b b' hb hb' := by apply le_of_lt; fin_cases b <;> fin_cases b' <;> simp_all [kindA, chanceA] <;> norm_num
 
 noncomputable abbrev contractA (w : ℝ) (hw : 0 ≤ w) : Contract worldA := (specA w hw).contract
 
@@ -1352,7 +1352,7 @@ noncomputable abbrev specB (wf : Bool → Fin 2 → Fin 2 → ℝ) (h0 : ∀ l s
   standing_split L := by simp
   copies_equal _ _ _ := rfl
   persons_equal _ _ _ _ := rfl
-  animal_lower _ _ h _ := by simp at h
+  animal_lower _ _ h _ := by apply le_of_lt; simp at h
 
 theorem uptoB {T : ℕ} (hT : 1 ≤ T) : worldB.upto T = Finset.univ := by
   ext b
@@ -1521,7 +1521,7 @@ noncomputable abbrev specC : Spec worldC where
     exact lineageC_split L
   copies_equal b b' h := by fin_cases b <;> fin_cases b' <;> simp_all [lineageC, chanceC]
   persons_equal _ _ _ _ := rfl
-  animal_lower b _ hb _ := by fin_cases b <;> simp_all [kindC]
+  animal_lower b _ hb _ := by apply le_of_lt; fin_cases b <;> simp_all [kindC]
 
 noncomputable abbrev contractC : Contract worldC := specC.contract
 
@@ -1625,7 +1625,7 @@ noncomputable abbrev specD : Spec worldD where
   standing_split L := by simp
   copies_equal _ _ _ := rfl
   persons_equal _ _ _ _ := rfl
-  animal_lower _ _ h _ := by simp at h
+  animal_lower _ _ h _ := by apply le_of_lt; simp at h
 
 noncomputable abbrev contractD : Contract worldD := specD.contract
 

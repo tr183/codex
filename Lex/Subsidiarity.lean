@@ -498,7 +498,7 @@ noncomputable abbrev mk (E : Fin 2 → Fin 2 → Place → ℝ) (hE : ∀ l s p,
     { State := Fin 2, states := Finset.univ, bad := fun s b => b = s, some_bad := fun s => ⟨s, rfl⟩
       some_good := fun s => ⟨1 - s, trivial, by fin_cases s <;> decide⟩
       bad_possible := fun b _ => ⟨⟨b, rfl⟩, ⟨1 - b, by fin_cases b <;> decide⟩⟩
-      standing_split := fun L => by simp, animal_lower := fun _ _ h _ => by cases h }
+      standing_split := fun L => by simp, animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     { welfare := fun l s b => 0 + E l s (placeOf b) - 0, suffering := fun _ _ _ => 0, share := fun _ _ _ => 0
       good := fun _ x e => x + e, env := fun l s p _ => E l s p, use := fun _ _ _ _ => 1
       regen := fun _ x => x + 1, welfare_eq := fun _ _ _ => rfl

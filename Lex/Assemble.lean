@@ -27,7 +27,7 @@ structure Veil (W : World) where
   persons_equal : ∀ b b', W.kind b ≠ .animal → W.kind b' ≠ .animal →
     standing (W.lineage b) = standing (W.lineage b') := by intros; rfl
   animal_lower : ∀ b b', W.kind b = .animal → W.kind b' = .human →
-    standing (W.lineage b) < standing (W.lineage b')
+    standing (W.lineage b) ≤ standing (W.lineage b')
 
 theorem Veil.lt_two_mul_filter (V : Veil W) (b : W.Being) (hb : W.actor b) (p : V.State → Prop)
     {_ : DecidablePred p} (hp : ∀ s, p s) :

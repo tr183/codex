@@ -190,10 +190,10 @@ theorem od_pair_both_iff (a b : C.Law) (hab : a ≠ b) :
 
 theorem rights_floor {a b : C.Law} (hs : SufferingTest C A {a, b} a ↔ SufferingTest C A {a, b} b)
     (hf : FreedomTest C compt a ↔ FreedomTest C compt b)
-    (ha : RightsTest C a) (hb : ¬ RightsTest C b) :
+    (ha : RightsTestR C A a) (hb : ¬ RightsTestR C A b) :
     ((Floor C t a ∨ ¬ Floor C t b) → OrderOfDecision C A {a, b} compt t = {a}) ∧
       (Floor C t b → ¬ Floor C t a → OrderOfDecision C A {a, b} compt t = {a, b}) := by
-  have rT : RightsTest C ∈ odTests C A {a, b} compt t :=
+  have rT : RightsTestR C A ∈ odTests C A {a, b} compt t :=
     (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inl rfl)))
   have flT : Floor C t ∈ odTests C A {a, b} compt t :=
     (PairModels.mem_odTests C).2 (Or.inr (Or.inr (Or.inr rfl)))
@@ -299,7 +299,7 @@ theorem od_highest_guarantee (hfin : C.feasible.Finite) (ht : Sustainable.Sustai
       (SufferingTest C A {k | C.Justified k} a ↔ SufferingTest C A {k | C.Justified k} b))
     (hf : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k},
       (FreedomTest C compt a ↔ FreedomTest C compt b))
-    (hr : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, (RightsTest C a ↔ RightsTest C b)) :
+    (hr : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, (RightsTestR C A a ↔ RightsTestR C A b)) :
     OrderOfDecision C A {k | C.Justified k} compt t = {l | C.Justified l ∧ Floor C t l} := by
   rw [MenuModels.menu_floor_only hs hf hr]
   obtain ⟨l₀, hj₀, hf₀⟩ := Sustainable.exists_justified_floor hfin ht.1
@@ -317,7 +317,7 @@ theorem od_all_kept (hfin : C.feasible.Finite) (ht : Sustainable.SustainableLeve
       (SufferingTest C A {k | C.Justified k} a ↔ SufferingTest C A {k | C.Justified k} b))
     (hf : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k},
       (FreedomTest C compt a ↔ FreedomTest C compt b))
-    (hr : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, (RightsTest C a ↔ RightsTest C b))
+    (hr : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, (RightsTestR C A a ↔ RightsTestR C A b))
     (hall : ∀ l, C.Justified l → Floor C t l) :
     OrderOfDecision C A {k | C.Justified k} compt t = {k | C.Justified k} := by
   rw [od_highest_guarantee hfin ht hs hf hr]

@@ -30,7 +30,7 @@ noncomputable abbrev cu : Contract world :=
       some_bad := fun s => ⟨if s = 0 then 0 else 1, by fin_cases s <;> decide⟩
       some_good := fun s => ⟨if s = 0 then 1 else 0, trivial, by fin_cases s <;> decide⟩
       bad_possible := fun b _ => by fin_cases b <;> decide
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp [kindT] at hb }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp [kindT] at hb }
     { welfare := fun _ _ b => shareT b + 1 - 0, suffering := fun _ _ _ => 0
       share := fun _ _ b => shareT b, good := fun _ x e => x + e, env := fun _ _ _ _ => 1, use := fun _ _ _ _ => 1
       regen := fun _ x => x + 1, suffering_nonneg := fun _ _ _ => le_rfl

@@ -71,7 +71,7 @@ noncomputable abbrev build {n : ℕ} (L S A : Type) [Fintype S] [Nonempty S]
     exact Finset.card_eq_one.2 ⟨L, by ext; simp⟩
   copies_equal _ _ _ := rfl
   persons_equal _ _ _ _ := rfl
-  animal_lower _ _ h _ := by cases h
+  animal_lower _ _ h _ := by apply le_of_lt; cases h
   welfare l s b := -σ l s b
   suffering := σ
   share _ _ _ := 0
@@ -478,7 +478,7 @@ noncomputable abbrev mk (L : Type) (feas : Set L) (w : L → S → B → ℝ) (f
       chance := ch, chance_pos := fun b => by unfold ch; split_ifs <;> norm_num, standing := ch
       standing_split := fun L => by simp, copies_equal := fun b b' h => by rw [show b = b' from h]
       persons_equal := fun b b' hb hb' => by fin_cases b <;> fin_cases b' <;> simp_all [kindF, ch]
-      animal_lower := fun b b' hb hb' => by fin_cases b <;> fin_cases b' <;> simp_all [kindF, ch] <;> norm_num }
+      animal_lower := fun b b' hb hb' => by apply le_of_lt; fin_cases b <;> fin_cases b' <;> simp_all [kindF, ch] <;> norm_num }
     (.table w fun _ _ _ h => (h trivial).elim)
     (N := { free := fr, Measure := Empty, without := fun _ m => m.elim, needs := fun _ _ => ∅ })
 
@@ -566,7 +566,7 @@ noncomputable abbrev mk (L : Type) (F : Set L) (w : L → Fin 3 → B → ℝ) :
           ext x
           simp
         rw [h, Finset.sum_singleton]
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp_all [kindK] }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp_all [kindK] }
     { welfare := w, suffering := fun l s b => max (-w l s b) 0, share := fun l s b => max (w l s b) 0
       good := fun _ x _ => x, env := fun l s _ n => if n = 0 then ∑ b, max (w l s b) 0 else 0
       use := fun l s _ n => if n = 0 then ∑ b, max (w l s b) 0 else 0, regen := fun _ x => x
@@ -797,7 +797,7 @@ noncomputable abbrev econS (L : Type) (F : Set L) (w : L → Fin 3 → B3 → �
           ext x
           simp
         rw [h, Finset.sum_singleton]
-      animal_lower := fun _ _ h _ => by cases h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     (.table w fun _ _ _ h => absurd trivial h)
 
 theorem econS_badMinority {L : Type} {F : Set L} {w : L → Fin 3 → B3 → ℝ} : BadMinority (econS L F w) :=
@@ -1054,6 +1054,7 @@ noncomputable abbrev con (L : Type) (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) (
       persons_equal := fun b b' hb hb' => by
         fin_cases b <;> fin_cases b' <;> simp_all [kindM, chanceM]
       animal_lower := fun b b' hb hb' => by
+        apply le_of_lt
         fin_cases b <;> fin_cases b' <;> simp_all [kindM, chanceM] }
     { welfare := fun l s b => γ l s b + E l s - σ l s b, suffering := σ, share := γ, good := fun _ x e => x + e
       env := fun l s _ _ => E l s, use := fun _ _ _ _ => 4, regen := fun _ x => x + 4, suffering_nonneg := hσ
@@ -1522,7 +1523,7 @@ noncomputable abbrev mk (w : Bool → Fin 4 → Fin 4 → ℝ) (fr : Bool → Fi
       standing_split := fun L => by
         simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Nat.cast_eq_one]
         exact Finset.card_eq_one.2 ⟨L, by ext; simp⟩
-      animal_lower := fun _ _ h _ => by cases h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     (.table w fun _ _ _ h => (h trivial).elim)
     (N := { free := fr, Measure := Empty, without := fun _ m => m.elim, needs := fun _ _ => ∅ })
 
@@ -1595,7 +1596,7 @@ noncomputable abbrev spaceC (L : Type) (F : Set L) (w : L → Fin 4 → B4 → �
     { State := Fin 4, states := Finset.univ, bad := Worlds.oneBad 4, some_bad := Worlds.oneBad_some_bad
       some_good := fun s => (Worlds.oneBad_some_good (by norm_num) s).imp fun _ hb => ⟨trivial, hb⟩
       bad_possible := fun b _ => Worlds.oneBad_possible (by norm_num) b
-      standing_split := fun L => by simp, animal_lower := fun _ _ h _ => by cases h }
+      standing_split := fun L => by simp, animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     (.table w fun _ _ _ h => absurd trivial h)
     (N := { Level := Fin 3, Task := Fin 3, smaller := fun j k => j ≠ 2 ∧ k = 2, scope := scopeS
             affected := affectedS, able := fun j t => affectedS t ⊆ scopeS j, assigned := asg

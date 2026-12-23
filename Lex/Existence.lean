@@ -134,7 +134,7 @@ noncomputable abbrev Spec.contract (σ : Spec) : Contract world :=
         · exact ⟨⟨0, by simp [badE]⟩, ⟨1, by simp [badE]⟩⟩
         · exact ⟨⟨1, by simp [badE]⟩, ⟨0, by simp [badE]⟩⟩
         · exact ⟨⟨1, by simp [badE]⟩, ⟨0, by simp [badE]⟩⟩
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp_all [kindE] }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp_all [kindE] }
     { welfare := fun l s b => σ.share l s b - σ.suffering l s b, suffering := σ.suffering, share := σ.share
       good := fun _ x _ => x, env := fun l _ _ n => σ.envp.env l n, use := fun l _ _ n => σ.envp.use l n
       regen := fun _ => σ.envp.regen, suffering_nonneg := σ.suffering_nonneg, welfare_eq := fun _ _ _ => rfl

@@ -1165,7 +1165,7 @@ noncomputable abbrev court (n : ℕ) (luck : Fin (n + 1) → ℝ) (hluck : ∀ z
       standing_split := fun L => by
         simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Nat.cast_eq_one]
         exact Finset.card_eq_one.2 ⟨L, by ext; simp⟩
-      animal_lower := fun _ _ h _ => by cases h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     (.pain σ hσ fun _ _ _ h => absurd trivial h)
     { Action := Unit, act := fun _ _ _ => ()
       payoffIf := fun l s b x => if x = () then -σ l s b else -σ l s b - 1

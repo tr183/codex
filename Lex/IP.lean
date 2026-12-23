@@ -881,7 +881,7 @@ noncomputable abbrev polC (Θ : Type) (F : Set (Θ × Box)) (cr : B4) (ret : Θ 
         · exact ⟨⟨1, by unfold badM; decide⟩, ⟨0, by unfold badM; decide⟩⟩
         · exact ⟨⟨0, by unfold badM; decide⟩, ⟨1, by unfold badM; decide⟩⟩
         · exact ⟨⟨1, by unfold badM; decide⟩, ⟨0, by unfold badM; decide⟩⟩
-      animal_lower := fun b _ h _ => by fin_cases b <;> simp [kindM] at h }
+      animal_lower := fun b _ h _ => by apply le_of_lt; fin_cases b <;> simp [kindM] at h }
     (.offset (fun l _ b => l.2.1 b) 100 2000 (fun l _ b => by linarith [(l.2.2 b).1]) (by norm_num)
       fun l _ _ _ g _ => by
         have h1 : ∑ b ∈ g, (l.2.1 b + 100) ≤ ∑ b ∈ g, (500 : ℝ) :=

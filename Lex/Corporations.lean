@@ -781,7 +781,7 @@ noncomputable abbrev mk (wf : Bool → Fin 2 → Fin 2 → ℝ) (h0 : ∀ l s b,
     { State := Fin 2, states := Finset.univ, bad := fun s b => s = b, some_bad := fun s => ⟨s, rfl⟩
       some_good := fun s => ⟨if s = 0 then 1 else 0, trivial, by fin_cases s <;> decide⟩
       bad_possible := fun b _ => ⟨⟨b, rfl⟩, ⟨if b = 0 then 1 else 0, by fin_cases b <;> decide⟩⟩
-      animal_lower := fun _ _ h _ => by simp at h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; simp at h }
     { welfare := fun l s b => wf l s b, suffering := fun _ _ _ => 0, share := fun l s b => wf l s b
       good := fun _ x _ => x, env := fun _ _ _ _ => 0, use := fun _ _ _ _ => 100, regen := fun _ x => x + 100
       welfare_eq := fun _ _ _ => by simp, good_mono_share := fun _ _ => fun _ _ h => h

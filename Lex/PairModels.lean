@@ -13,7 +13,7 @@ variable {W : World} (C : Contract W)
 theorem mem_odTests {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law}
     {compt : C.State → W.Being → Prop} {P : C.Law → Prop} :
     P ∈ odTests C A S compt t ↔
-      P = SufferingTest C A S ∨ P = FreedomTest C compt ∨ P = RightsTest C ∨ P = Floor C t := by
+      P = SufferingTest C A S ∨ P = FreedomTest C compt ∨ P = RightsTestR C A ∨ P = Floor C t := by
   simp [odTests]
 
 variable {C}
@@ -126,11 +126,8 @@ theorem freedom_pass {compt : C.State → W.Being → Prop}
 theorem rights_all {l : C.Law} (h : ∀ x r, C.holds l x r) : RightsTest C l :=
   CascadePlain.equalRights_of_holds h _
 
-theorem rights_iff_of_same {a b : C.Law} (hh : ∀ x r, C.holds a x r ↔ C.holds b x r) :
-    RightsTest C a ↔ RightsTest C b := by
-  constructor
-  · intro h r x y cx cy hxy; rw [← hh, ← hh]; exact h r x y cx cy hxy
-  · intro h r x y cx cy hxy; rw [hh, hh]; exact h r x y cx cy hxy
+theorem rights_iff_of_same {a b : C.Law} (hh : ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hal : AlikeReading.TiedAlike C id a b) : RightsTest C a ↔ RightsTest C b := AlikeReading.rightsTestR_congr hh hal
 
 theorem rights_iff_of_all {a b : C.Law} (ha : ∀ x r, C.holds a x r) (hb : ∀ x r, C.holds b x r) :
     RightsTest C a ↔ RightsTest C b :=

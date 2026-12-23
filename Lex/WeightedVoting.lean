@@ -1368,7 +1368,7 @@ noncomputable abbrev wqContract : Contract wqWorld :=
       standing_split := fun L => by
         have : (Set.toFinite {b : Fin 2 | b = L}).toFinset = {L} := by ext; simp
         simp
-      animal_lower := fun _ _ h _ => by simp at h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; simp at h }
     { welfare := fun θ s v => (1 + outM θ s v) - 1 - 0, suffering := fun _ _ _ => 0
       share := fun θ s v => 1 + outM θ s v, good := fun _ sh _ => sh - 1, env := fun _ _ _ _ => 0
       use := fun _ _ _ _ => 2, regen := fun _ x => x + 2, welfare_eq := fun _ _ _ => rfl

@@ -16,7 +16,7 @@ variable {W : World} (C : Contract W)
 theorem orderOfDecision_freedom_first (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
     (compt : C.State → W.Being → Prop) (t : ℝ) :
     MinCascade.undom [Contract.FreedomTest C compt, Contract.SufferingTest C A S,
-        Contract.RightsTest C, Contract.Floor C t] S
+        AlikeReading.RightsTestR C A, Contract.Floor C t] S
       = C.OrderOfDecision A S compt t := by
   unfold Contract.OrderOfDecision Contract.odTests
   exact undom_perm (List.Perm.swap _ _ _) S

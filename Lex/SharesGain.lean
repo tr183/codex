@@ -491,7 +491,7 @@ noncomputable abbrev contract : Contract world :=
       bad_possible := fun b _ => ⟨⟨b, rfl⟩, ⟨b + 1, by show ¬ (b + 1 = b); fin_cases b <;> decide⟩⟩
       standing_split := fun L => by
         rw [show (world.finite_lineage L).toFinset = {L} by ext x; simp, Finset.sum_singleton]
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp_all [kindM] }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp_all [kindM] }
     { welfare := fun l s b => l.1 s b, suffering := fun _ _ _ => 0, share := fun l s b => l.1 s b
       good := fun _ x _ => x, env := fun l s _ n => if n = 0 then 3 else 3 - ∑ b, l.1 s b
       use := fun l s _ n => if n = 0 then ∑ b, l.1 s b else 0, regen := fun _ x => x

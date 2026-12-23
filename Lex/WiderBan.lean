@@ -21,13 +21,13 @@ theorem suffering_iff (hw : C.welfare l₁ = C.welfare lB) (hs : C.suffering l�
   rw [hn, hw]
 
 theorem same_tests (ha : ¬ C.free lB a x) (hl₁ : ExactLift C lB a x l₁) (hf₁ : l₁ ∈ C.feasible)
-    (hw : C.welfare l₁ = C.welfare lB) (hs : C.suffering l₁ = C.suffering lB) (hF : ¬ FreedomTest C compt l₁) :
-    ∀ P ∈ odTests C A S compt t, (P lB ↔ P l₁) := by
+    (hw : C.welfare l₁ = C.welfare lB) (hs : C.suffering l₁ = C.suffering lB) (hF : ¬ FreedomTest C compt l₁)
+    (hT : AlikeReading.TiedAlike C A l₁ lB) : ∀ P ∈ odTests C A S compt t, (P lB ↔ P l₁) := by
   intro P hP
   rcases (PairModels.mem_odTests C).1 hP with rfl | rfl | rfl | rfl
   · exact suffering_iff hw hs
   · exact iff_of_false (fails_of_idle_lift ha hl₁ hf₁ hw) hF
-  · exact (PairModels.rights_iff_of_same hl₁.holds_eq).symm
+  · exact (AlikeReading.rightsTestR_congr hl₁.holds_eq hT).symm
   · unfold Floor; rw [hw]
 
 theorem kept_iff_of_tests {l l' : C.Law} (hl : l ∈ S) (hl' : l' ∈ S)
@@ -43,17 +43,18 @@ theorem kept_iff_of_tests {l l' : C.Law} (hl : l ∈ S) (hl' : l' ∈ S)
 
 theorem kept_together (ha : ¬ C.free lB a x) (hl₁ : ExactLift C lB a x l₁) (hf₁ : l₁ ∈ C.feasible)
     (hw : C.welfare l₁ = C.welfare lB) (hs : C.suffering l₁ = C.suffering lB) (hB : lB ∈ S) (h₁ : l₁ ∈ S)
-    (hF : ¬ FreedomTest C compt l₁) :
+    (hF : ¬ FreedomTest C compt l₁) (hT : AlikeReading.TiedAlike C A l₁ lB) :
     lB ∈ OrderOfDecision C A S compt t ↔ l₁ ∈ OrderOfDecision C A S compt t :=
-  kept_iff_of_tests hB h₁ (same_tests ha hl₁ hf₁ hw hs hF)
+  kept_iff_of_tests hB h₁ (same_tests ha hl₁ hf₁ hw hs hF hT)
 
 theorem wider_kept_iff (ha : ¬ C.free lB a x) (hl₁ : ExactLift C lB a x l₁) (hf₁ : l₁ ∈ C.feasible)
-    (hw : C.welfare l₁ = C.welfare lB) (hs : C.suffering l₁ = C.suffering lB) (hB : lB ∈ S) (h₁ : l₁ ∈ S) :
+    (hw : C.welfare l₁ = C.welfare lB) (hs : C.suffering l₁ = C.suffering lB) (hB : lB ∈ S) (h₁ : l₁ ∈ S)
+    (hT : AlikeReading.TiedAlike C A l₁ lB) :
     lB ∈ OrderOfDecision C A S compt t ↔
       l₁ ∈ OrderOfDecision C A S compt t ∧ ¬ FreedomTest C compt l₁ := by
   by_cases hF : FreedomTest C compt l₁
-  · exact iff_of_false (MarketGaps.idle_bound_dropped ha hl₁ hf₁ h₁ hw hs hF) fun h => h.2 hF
-  · rw [kept_together ha hl₁ hf₁ hw hs hB h₁ hF]
+  · exact iff_of_false (MarketGaps.idle_bound_dropped ha hl₁ hf₁ h₁ hw hs hT hF) fun h => h.2 hF
+  · rw [kept_together ha hl₁ hf₁ hw hs hB h₁ hF hT]
     exact ⟨fun h => ⟨h, hF⟩, fun h => h.1⟩
 
 theorem justified_iff (hB : lB ∈ C.feasible) (hf₁ : l₁ ∈ C.feasible) (hw : C.welfare l₁ = C.welfare lB) :
@@ -65,8 +66,8 @@ theorem justified_iff (hB : lB ∈ C.feasible) (hf₁ : l₁ ∈ C.feasible) (hw
     fun h => ⟨hB, fun l' hl' hs => h.2 l' hl' ((hsup l').1 hs)⟩⟩
 
 theorem others_unchanged (ha : ¬ C.free lB a x) (hl₁ : ExactLift C lB a x l₁) (hf₁ : l₁ ∈ C.feasible)
-    (hw : C.welfare l₁ = C.welfare lB) (hs : C.suffering l₁ = C.suffering lB) (h₁ : l₁ ∈ S) {l : C.Law}
-    (hl : l ≠ lB) :
+    (hw : C.welfare l₁ = C.welfare lB) (hs : C.suffering l₁ = C.suffering lB) (h₁ : l₁ ∈ S)
+    (hT : AlikeReading.TiedAlike C A l₁ lB) {l : C.Law} (hl : l ≠ lB) :
     l ∈ OrderOfDecision C A S compt t ↔ l ∈ OrderOfDecision C A (S \ {lB}) compt t := by
   have hne : l₁ ≠ lB := fun e => ha (by have := hl₁.frees; rwa [e] at this)
   have h₁' : l₁ ∈ S \ {lB} := ⟨h₁, hne⟩
@@ -94,7 +95,7 @@ theorem others_unchanged (ha : ¬ C.free lB a x) (hl₁ : ExactLift C lB a x l�
       rcases (PairModels.mem_odTests C).1 hQ with rfl | rfl | rfl | rfl
       · exact (suffering_iff hw hs).1 hq
       · exact absurd hq (fails_of_idle_lift ha hl₁ hf₁ hw)
-      · exact (PairModels.rights_iff_of_same hl₁.holds_eq).2 hq
+      · exact (AlikeReading.rightsTestR_congr hl₁.holds_eq hT).2 hq
       · intro s b; rw [hw]; exact hq s b
     exact ⟨fun Q hQ hk => hle Q hQ (h1 Q hQ hk), P, hP, hle P hP h2, h3⟩
   constructor
@@ -168,9 +169,10 @@ theorem verdict (compt : cA.State → world.Being → Prop) (t : ℝ)
     funext s b
     show max (-(w (true, false) s b)) 0 = max (-(w (false, false) s b)) 0
     simp [w]
-  refine ⟨same_tests (not_free_zero false) (lift_zero false) (Set.mem_univ _) same hs (narrow_fails compt),
+  refine ⟨same_tests (not_free_zero false) (lift_zero false) (Set.mem_univ _) same hs (narrow_fails compt)
+      (AlikeReading.TiedAlike.of_uniform fun _ _ _ _ _ => Iff.rfl),
     kept_together (not_free_zero false) (lift_zero false) (Set.mem_univ _) same hs (Set.mem_univ _) (Set.mem_univ _)
-      (narrow_fails compt), fun ht => ?_⟩
+      (narrow_fails compt) (AlikeReading.TiedAlike.of_uniform fun _ _ _ _ _ => Iff.rfl), fun ht => ?_⟩
   have hS : ∀ l, SufferingTest cA id Set.univ l := fun l =>
     OrderOnSplits.sufferingTest_of_negS_eq cA id fun l' _ => by rw [no_suffering, no_suffering]
   rw [od_menu (lF := (true, true)) (Set.mem_univ _) free_all (hS _) (rights _)

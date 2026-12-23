@@ -693,7 +693,7 @@ noncomputable abbrev mk (L : Type) (F : Set L) (w : L → Fin 2 → Fin 2 → �
       standing_split := fun x => by
         simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Nat.cast_eq_one]
         exact Finset.card_eq_one.2 ⟨x, by ext; simp⟩
-      animal_lower := fun _ _ h _ => by cases h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     { welfare := fun l s b => w l s b, suffering := fun l s b => -w l s b, share := fun _ _ _ => 0
       good := fun _ x e => x + e, env := fun _ _ _ _ => 0, use := fun _ _ _ _ => 0, regen := fun _ x => x
       suffering_nonneg := fun l s b => by show 0 ≤ -w l s b; linarith [hw l s b]

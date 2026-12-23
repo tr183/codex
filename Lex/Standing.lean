@@ -203,6 +203,7 @@ noncomputable abbrev etWorld (α β : ℝ) (hα0 : 0 < α) (hα1 : α < 1) (hβ0
   persons_equal b b' hb hb' := by
     rcases hb with rfl | rfl <;> rcases hb' with rfl | rfl <;> simp [etChance]
   lower b b' hb hb' := by
+    apply le_of_lt
     rcases hb' with rfl | rfl <;> fin_cases b <;> simp_all [etChance]
 
 section ETModel
@@ -333,6 +334,7 @@ noncomputable abbrev con (L : Type) (α β : ℝ) (hα0 : 0 < α) (hα1 : α < 1
       persons_equal := fun b b' hb hb' => by
         fin_cases b <;> fin_cases b' <;> simp_all [kindM, chanceM]
       animal_lower := fun b b' hb hb' => by
+        apply le_of_lt
         fin_cases b <;> fin_cases b' <;> simp_all [kindM, chanceM] }
     { welfare := fun l _ b => g l b, suffering := fun _ _ _ => 0, share := fun l _ b => g l b
       good := fun _ x e => x + e, env := fun _ _ _ _ => 0, use := fun _ _ _ _ => 5, regen := fun _ x => x + 5

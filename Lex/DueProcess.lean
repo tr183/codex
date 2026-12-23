@@ -958,7 +958,7 @@ noncomputable abbrev mk {n : ℕ} (L S A : Type) [Fintype S] [Nonempty S] [Decid
       standing_split := fun L => by
         simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Nat.cast_eq_one]
         exact Finset.card_eq_one.2 ⟨L, by ext; simp⟩
-      animal_lower := fun _ _ h _ => by cases h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     (.pain σ σ_nonneg fun _ _ _ h => absurd trivial h)
     { Action := A, act := act
       payoffIf := fun l s b x => if x = act l s b then -σ l s b else -σ l s b - 1

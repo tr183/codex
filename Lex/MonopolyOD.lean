@@ -54,7 +54,7 @@ theorem mon_floor : (Floor cMon t false ↔ t ≤ 3) ∧ (Floor cMon t true ↔ 
 theorem mon_tests : (∀ l : Bool, FreedomTest cMon compt l ∧ RightsTest cMon l) ∧
     SufferingTest cMon id {false, true} false ∧ ¬ SufferingTest cMon id {false, true} true ∧
     (Floor cMon t true → Floor cMon t false) :=
-  ⟨fun l => ⟨freedomTest_of_free cMon (l := l) fun _ _ => trivial, PairModels.rights_all (l := l) fun _ _ => trivial⟩,
+  ⟨fun l => ⟨freedomTest_of_free cMon (l := l) fun _ _ => trivial, PairModels.rights_all (C := cMon) (l := l) fun _ _ => trivial⟩,
     mon_suff.1, mon_suff.2, fun h => mon_floor.1.2 (by linarith [mon_floor.2.1 h])⟩
 
 theorem mon_od : OrderOfDecision cMon id {l | cMon.Justified l} compt t = {false} := by

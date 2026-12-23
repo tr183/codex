@@ -16,10 +16,10 @@ theorem dom_iff {x y : C.Law} :
     Dom (odTests C A {a, b} compt t) x y ↔
       ((SufferingTest C A {a, b} x → SufferingTest C A {a, b} y) ∧
         (FreedomTest C compt x → FreedomTest C compt y) ∧
-        (RightsTest C x → RightsTest C y) ∧ (Floor C t x → Floor C t y)) ∧
+        (RightsTestR C A x → RightsTestR C A y) ∧ (Floor C t x → Floor C t y)) ∧
       ((SufferingTest C A {a, b} y ∧ ¬ SufferingTest C A {a, b} x) ∨
         (FreedomTest C compt y ∧ ¬ FreedomTest C compt x) ∨
-        (RightsTest C y ∧ ¬ RightsTest C x) ∨ (Floor C t y ∧ ¬ Floor C t x)) := by
+        (RightsTestR C A y ∧ ¬ RightsTestR C A x) ∨ (Floor C t y ∧ ¬ Floor C t x)) := by
   simp only [Dom, odTests, List.mem_cons, List.mem_nil_iff, or_false, forall_eq_or_imp, forall_eq,
     exists_eq_or_imp, exists_eq_left]
 
@@ -71,7 +71,7 @@ theorem od_eq_both (ha : a ∈ OrderOfDecision C A {a, b} compt t)
   · exact hb
 
 theorem two_bits (sa : SufferingTest C A {a, b} a) (sb : SufferingTest C A {a, b} b)
-    (hR : RightsTest C a ↔ RightsTest C b) :
+    (hR : RightsTestR C A a ↔ RightsTestR C A b) :
     (a ∈ OrderOfDecision C A {a, b} compt t ↔
       ¬ ((FreedomTest C compt a → FreedomTest C compt b) ∧ (Floor C t a → Floor C t b) ∧
         ((FreedomTest C compt b ∧ ¬ FreedomTest C compt a) ∨
@@ -85,7 +85,7 @@ theorem two_bits (sa : SufferingTest C A {a, b} a) (sb : SufferingTest C A {a, b
   generalize FreedomTest C compt b = fb
   generalize Floor C t a = la
   generalize Floor C t b = lb
-  generalize RightsTest C b = rb
+  generalize RightsTestR C A b = rb
   constructor <;> constructor <;> intro h hh <;> apply h <;> tauto
 
 def domB (sx fx lx sy fy ly : Bool) : Bool :=
@@ -94,11 +94,11 @@ def domB (sx fx lx sy fy ly : Bool) : Bool :=
 theorem od_bool {sa sb fa fb la lb : Bool} (hsa : SufferingTest C A {a, b} a ↔ sa = true)
     (hsb : SufferingTest C A {a, b} b ↔ sb = true) (hfa : FreedomTest C compt a ↔ fa = true)
     (hfb : FreedomTest C compt b ↔ fb = true) (hla : Floor C t a ↔ la = true)
-    (hlb : Floor C t b ↔ lb = true) (hR : RightsTest C a ↔ RightsTest C b) :
+    (hlb : Floor C t b ↔ lb = true) (hR : RightsTestR C A a ↔ RightsTestR C A b) :
     (a ∈ OrderOfDecision C A {a, b} compt t ↔ domB sa fa la sb fb lb = false) ∧
     (b ∈ OrderOfDecision C A {a, b} compt t ↔ domB sb fb lb sa fa la = false) := by
   rw [mem_left_iff, mem_right_iff, dom_iff, dom_iff, hsa, hsb, hfa, hfb, hla, hlb, hR]
-  generalize RightsTest C b = r
+  generalize RightsTestR C A b = r
   cases sa <;> cases sb <;> cases fa <;> cases fb <;> cases la <;> cases lb <;> simp [domB]
 
 theorem bitT {P : Prop} (h : P) : P ↔ true = true := iff_of_true h rfl
@@ -158,7 +158,7 @@ open OrdinalSuffering
 
 theorem crossing_kept_curb_conc {g o x : ℝ} (sa : SufferingTest C A {a, b} a) (sb : SufferingTest C A {a, b} b)
     (fa : FreedomTest C compt a) (fb : FreedomTest C compt b)
-    (hR : RightsTest C a ↔ RightsTest C b) (lb : Floor C t b) (la : Floor C t a ↔ o ≤ g - x) :
+    (hR : RightsTestR C A a ↔ RightsTestR C A b) (lb : Floor C t b) (la : Floor C t a ↔ o ≤ g - x) :
     (g - x < o → OrderOfDecision C A {a, b} compt t = {b}) ∧
       (o ≤ g - x → OrderOfDecision C A {a, b} compt t = {a, b}) := by
   refine ⟨fun ho => ?_, fun ho => ?_⟩
@@ -169,7 +169,7 @@ theorem crossing_kept_curb_conc {g o x : ℝ} (sa : SufferingTest C A {a, b} a) 
 
 theorem crossing_kept_curb_spread {g o x : ℝ} (sa : SufferingTest C A {a, b} a) (sb : SufferingTest C A {a, b} b)
     (fa : ¬ FreedomTest C compt a) (fb : FreedomTest C compt b)
-    (hR : RightsTest C a ↔ RightsTest C b) (la : Floor C t a) (lb : Floor C t b ↔ o ≤ g - x) :
+    (hR : RightsTestR C A a ↔ RightsTestR C A b) (la : Floor C t a) (lb : Floor C t b ↔ o ≤ g - x) :
     (g - x < o → OrderOfDecision C A {a, b} compt t = {a, b}) ∧
       (o ≤ g - x → OrderOfDecision C A {a, b} compt t = {b}) := by
   refine ⟨fun ho => ?_, fun ho => ?_⟩
@@ -180,10 +180,10 @@ theorem crossing_kept_curb_spread {g o x : ℝ} (sa : SufferingTest C A {a, b} a
 
 theorem rescue_kept {r c o : ℝ} (sa : SufferingTest C A {a, b} a) (sb : ¬ SufferingTest C A {a, b} b)
     (fa : FreedomTest C compt a) (fb : FreedomTest C compt b)
-    (ra : RightsTest C a) (rb : RightsTest C b) (la : Floor C t a ↔ o ≤ r - c) (lb : Floor C t b) :
+    (ra : RightsTestR C A a) (rb : RightsTestR C A b) (la : Floor C t a ↔ o ≤ r - c) (lb : Floor C t b) :
     (r - c < o → OrderOfDecision C A {a, b} compt t = {a, b}) ∧
       (o ≤ r - c → OrderOfDecision C A {a, b} compt t = {a}) := by
-  have hR : RightsTest C a ↔ RightsTest C b := iff_of_true ra rb
+  have hR : RightsTestR C A a ↔ RightsTestR C A b := iff_of_true ra rb
   refine ⟨fun ho => ?_, fun ho => ?_⟩
   · have k := od_bool (bitT sa) (bitF sb) (bitT fa) (bitT fb) (bitF fun h => (not_le.2 ho) (la.1 h)) (bitT lb) hR
     exact od_eq_both (k.1.2 (by decide)) (k.2.2 (by decide))
@@ -192,14 +192,14 @@ theorem rescue_kept {r c o : ℝ} (sa : SufferingTest C A {a, b} a) (sb : ¬ Suf
 
 theorem raise_kept_alone (sa : SufferingTest C A {a, b} a) (sb : ¬ SufferingTest C A {a, b} b)
     (hF : FreedomTest C compt b → FreedomTest C compt a)
-    (hR : RightsTest C a ↔ RightsTest C b) (hL : Floor C t b → Floor C t a) :
+    (hR : RightsTestR C A a ↔ RightsTestR C A b) (hL : Floor C t b → Floor C t a) :
     OrderOfDecision C A {a, b} compt t = {a} := by
   refine od_eq_left (mem_left_iff.2 fun h => sb ((dom_iff.1 h).1.1 sa)) fun h => mem_right_iff.1 h ?_
   exact dom_iff.2 ⟨⟨fun _ => sa, hF, hR.2, hL⟩, Or.inl ⟨sa, sb⟩⟩
 
 theorem entity_kept {e p : C.Law} (se : SufferingTest C A {e, p} e) (hle : Floor C t e)
     (hF : FreedomTest C compt p → FreedomTest C compt e)
-    (hR : RightsTest C e ↔ RightsTest C p) :
+    (hR : RightsTestR C A e ↔ RightsTestR C A p) :
     ((¬ SufferingTest C A {e, p} p ∨ (FreedomTest C compt e ∧ ¬ FreedomTest C compt p) ∨
         ¬ Floor C t p) → OrderOfDecision C A {e, p} compt t = {e}) ∧
       ((SufferingTest C A {e, p} p ∧ (FreedomTest C compt e ↔ FreedomTest C compt p) ∧

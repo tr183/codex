@@ -1,3 +1,4 @@
+import Lex.AlikeBase
 import Lex.EqualRightsAPG
 import Lex.CoreAPGCases
 import Lex.CoreOD
@@ -228,7 +229,23 @@ def swap01 (c : ℝ) : SwapOf (C c) 0 1 where
     fin_cases l <;> fin_cases x <;> simp [H, Equiv.swap_apply_def]
   power_act _ _ _ _ := rfl
 
-theorem alike01 (c : ℝ) : AlikeV (C c) 0 1 := ⟨hch c, ⟨swap01 c⟩⟩
+theorem alike01 (c : ℝ) : AlikeV (C c) 0 1 := alikeV_of_swapOf (hch c) (swap01 c)
+
+theorem _root_.Lex.AlikeReading.costlyDraw_conduct (c : ℝ) (s t : Fin 2 × Fin 2) :
+    (C c).conduct t = (C c).conduct s ↔ t.1 = s.1 :=
+  CoreAPGCases.conduct_eq_iff (F := Set.univ) (wt := tab c) s t
+
+theorem _root_.Lex.AlikeReading.costlyDraw_alikeR (c : ℝ) {cap : Fin 2 → Prop} (h : cap 0 ↔ cap 1) :
+    AlikeR (C c) ((C c).apgProfile cap) (0 : Fin 2) (1 : Fin 2) := by
+  classical
+  refine AlikeReading.alikeR_apg_of_swapOf (hch c) (swap01 c) (fun s t => ?_) h
+  refine (AlikeReading.costlyDraw_conduct c s t).trans (Iff.trans ?_ (AlikeReading.costlyDraw_conduct c _ _).symm)
+  exact (Equiv.injective _).eq_iff.symm
+
+theorem not_rightsR_fixed (c : ℝ) : ¬ RightsTestR (C c) ((C c).apgProfile capAll) 0 :=
+  AlikeReading.not_rightsTestR_of_alike (r := ()) ((AlikeReading.costlyDraw_alikeR c Iff.rfl).alikeAt (Set.mem_univ _)) trivial
+    trivial
+    (Or.inr (Or.inl ⟨rfl, rfl⟩)) (by simp [H])
 
 theorem both_justified {c : ℝ} (hc0 : 0 < c) (hc : c < 10) :
     (C c).JustifiedAPG capAll 0 ∧ (C c).JustifiedAPG capAll 1 := by
@@ -296,12 +313,13 @@ theorem rights_draw (c : ℝ) : RightsTest (C c) 1 :=
   fun _ _ _ _ _ _ => iff_of_true (Or.inl rfl) (Or.inl rfl)
 
 theorem not_rights_fixed (c : ℝ) : ¬ RightsTest (C c) 0 :=
-  not_rightsTest_of_alike (C c) (r := ()) (alike01 c) trivial trivial (Or.inr (Or.inl ⟨rfl, rfl⟩))
+  not_rightsTest_of_alike (C c) (r := ()) (AlikeReading.AlikeR.alikeAt (alike01 c) (Set.mem_univ _)) trivial trivial (Or.inr (Or.inl ⟨rfl, rfl⟩))
     (by simp [H])
 
 theorem not_rights_fixed1 (c : ℝ) : ¬ RightsTest (C c) 2 :=
   fun h => by
-    have := (h () 0 1 trivial trivial (alike01 c)).2 (Or.inr (Or.inr ⟨rfl, rfl⟩))
+    have := (h () 0 1 trivial trivial
+      (AlikeReading.AlikeR.alikeAt (alike01 c) (Set.mem_univ _))).2 (Or.inr (Or.inr ⟨rfl, rfl⟩))
     simp [H] at this
 
 theorem rights_decides {c : ℝ} (hc0 : 0 < c) (hc : c < 10) (compt : (C c).State → Fin 2 → Prop)
@@ -324,15 +342,15 @@ theorem rights_decides {c : ℝ} (hc0 : 0 < c) (hc : c < 10) (compt : (C c).Stat
     rcases hP with rfl | rfl | rfl | rfl
     · exact su _
     · exact tf _
-    · exact rights_draw c
+    · exact (rights_draw c).toR
     · exact fl b _ hPb
-  · refine h.2 1 j1 ⟨fun P hP hP0 => ?_, RightsTest (C c),
-      List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)), rights_draw c, not_rights_fixed c⟩
+  · refine h.2 1 j1 ⟨fun P hP hP0 => ?_, RightsTestR (C c) ((C c).apgProfile capAll),
+      List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)), (rights_draw c).toR, not_rightsR_fixed c⟩
     simp only [odTests, List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl | rfl | rfl
     · exact su _
     · exact tf _
-    · exact rights_draw c
+    · exact (rights_draw c).toR
     · exact fl 0 1 hP0
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl | rfl

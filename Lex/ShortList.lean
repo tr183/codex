@@ -243,9 +243,9 @@ variable {W : World} (C : Contract W)
 def SuffAtt (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (l' l : C.Law) : Prop :=
   SuperiorP C (A (negS C l')) (A (negS C l)) ∧ ¬ ExcusedV C A l l'
 
-def odLocal (compt : C.State → W.Being → Prop) (t : ℝ) :
+def odLocal (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop) (t : ℝ) :
     Fin 3 → C.Law → Prop :=
-  ![FreedomTest C compt, RightsTest C, Floor C t]
+  ![FreedomTest C compt, RightsTestR C A, Floor C t]
 
 theorem sufferingTest_iff (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law) (l : C.Law) :
     SufferingTest C A S l ↔ ShortList.PassS (SuffAtt C A) S l := by
@@ -258,7 +258,7 @@ theorem sufferingTest_iff (A : (C.State → W.Being → ℝ) → C.State → W.B
 
 theorem odTests_eq (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
     (compt : C.State → W.Being → Prop) (t : ℝ) :
-    C.odTests A S compt t = ShortList.tests (SuffAtt C A) (odLocal C compt t) S := by
+    C.odTests A S compt t = ShortList.tests (SuffAtt C A) (odLocal C A compt t) S := by
   have hs : SufferingTest C A S = ShortList.PassS (SuffAtt C A) S :=
     funext fun l => propext (sufferingTest_iff C A S l)
   unfold odTests ShortList.tests odLocal
@@ -267,7 +267,7 @@ theorem odTests_eq (A : (C.State → W.Being → ℝ) → C.State → W.Being �
 
 theorem orderOfDecision_eq_perm (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
     (compt : C.State → W.Being → Prop) (t : ℝ) :
-    C.OrderOfDecision A S compt t = ShortList.Perm (SuffAtt C A) (odLocal C compt t) S := by
+    C.OrderOfDecision A S compt t = ShortList.Perm (SuffAtt C A) (odLocal C A compt t) S := by
   unfold OrderOfDecision ShortList.Perm
   rw [odTests_eq]
 

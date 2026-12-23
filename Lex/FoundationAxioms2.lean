@@ -556,9 +556,46 @@ def swapOf_relabel (hfeas : ∀ l, ρ.act l ∈ C.feasible ↔ l ∈ C.feasible)
       _ = C.power l st d (.inl (ρ.σ (Equiv.swap b b' (ρ.σ.symm c)))) := ρ.power_act _ _ _ _
       _ = _ := by rw [Equiv.swap_apply_apply]; rfl
 
+open Classical in
+
+theorem alikeR_relabel {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ}
+    (hA : ∀ w s b, A (fun s b => w s (ρ.σ b)) s b = A w s (ρ.σ b))
+    (hfeas : ∀ l, ρ.act l ∈ C.feasible ↔ l ∈ C.feasible) {b b' : W.Being}
+    (h : Contract.AlikeR C A b b') : Contract.AlikeR C A (ρ.σ b) (ρ.σ b') := by
+  obtain ⟨h1, h2, ⟨m⟩⟩ := h
+  have hw : ∀ l, C.welfare (ρ.act l) = fun s b => C.welfare l s (ρ.σ b) := fun l => by
+    funext s b; exact ρ.welfare_act l s b
+  have hn : ∀ l, Contract.negS C (ρ.act l) = fun s b => Contract.negS C l s (ρ.σ b) := fun l => by
+    funext s b; exact congrArg Neg.neg (ρ.suffering_act l s b)
+  have obs : ∀ l s c, (AlikeReading.obsE C (ρ.act l) s c, AlikeReading.obsJ C A (ρ.act l) s c) =
+      (AlikeReading.obsE C l s (ρ.σ c), AlikeReading.obsJ C A l s (ρ.σ c)) := fun l s c => by
+    simp only [AlikeReading.obsE, AlikeReading.obsJ, hw, hn, hA, ρ.suffering_act, ρ.power_act]
+  have e : ∀ c, Equiv.swap (ρ.σ b) (ρ.σ b') c = ρ.σ (Equiv.swap b b' (ρ.σ.symm c)) := fun c => by
+    rw [Equiv.swap_apply_apply]; rfl
+  have k : ∀ l l' : C.Law, AlikeReading.ObsLaw (fun l s c => (AlikeReading.obsE C l s c, AlikeReading.obsJ C A l s c))
+      (fun l s c => (AlikeReading.obsE C l s c, AlikeReading.obsJ C A l s c)) (Equiv.swap b b') m.γ (ρ.act l) (ρ.act l') →
+      AlikeReading.ObsLaw (fun l s c => (AlikeReading.obsE C l s c, AlikeReading.obsJ C A l s c))
+      (fun l s c => (AlikeReading.obsE C l s c, AlikeReading.obsJ C A l s c)) (Equiv.swap (ρ.σ b) (ρ.σ b')) m.γ l l' :=
+    fun l l' k => ⟨fun c r => by
+        have := k.holds (ρ.σ.symm c) r
+        rw [ρ.holds_act, ρ.holds_act, Equiv.apply_symm_apply] at this
+        rw [e]; exact this,
+      fun s s' hs c => by
+        have := k.obs s s' hs (ρ.σ.symm c)
+        rw [obs, obs, Equiv.apply_symm_apply] at this
+        rw [e]; exact this⟩
+  refine ⟨by rw [ρ.chance_σ, ρ.chance_σ]; exact h1, fun r => by rw [ρ.capable_σ, ρ.capable_σ]; exact h2 r,
+    ⟨⟨m.γ, m.nonneg, m.left, m.right, fun l hl => ?_, fun l hl => ?_⟩⟩⟩
+  · obtain ⟨l', hl', h⟩ := m.fwd _ ((hfeas l).2 hl)
+    refine ⟨ρ.act.symm l', by rw [← hfeas, Equiv.apply_symm_apply]; exact hl', k _ _ ?_⟩
+    rw [Equiv.apply_symm_apply]; exact h
+  · obtain ⟨l', hl', h⟩ := m.bwd _ ((hfeas l).2 hl)
+    refine ⟨ρ.act.symm l', by rw [← hfeas, Equiv.apply_symm_apply]; exact hl', k _ _ ?_⟩
+    rw [Equiv.apply_symm_apply]; exact h
+
 theorem alikeV_relabel (hfeas : ∀ l, ρ.act l ∈ C.feasible ↔ l ∈ C.feasible) {b b' : W.Being}
     (h : Contract.AlikeV C b b') : Contract.AlikeV C (ρ.σ b) (ρ.σ b') :=
-  ⟨by rw [ρ.chance_σ, ρ.chance_σ]; exact h.1, ⟨swapOf_relabel ρ hfeas h.2.some⟩⟩
+  alikeR_relabel ρ (fun _ _ _ => rfl) hfeas h
 
 theorem alikeV_relabel_symm (hfeas : ∀ l, ρ.act l ∈ C.feasible ↔ l ∈ C.feasible) {b b' : W.Being}
     (h : Contract.AlikeV C b b') : Contract.AlikeV C (ρ.σ.symm b) (ρ.σ.symm b') :=

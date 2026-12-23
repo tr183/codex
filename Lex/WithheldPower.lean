@@ -83,10 +83,10 @@ variable {C : Contract W} {prov : C.Law → Provision W}
 theorem mem_od_pair_four :
     a ∈ OrderOfDecision C A {a, b} compt t ↔
       (SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b ∨ FreedomTest C compt a ∧ ¬ FreedomTest C compt b ∨
-        RightsTest C a ∧ ¬ RightsTest C b ∨ Floor C t a ∧ ¬ Floor C t b) ∨
+        RightsTestR C A a ∧ ¬ RightsTestR C A b ∨ Floor C t a ∧ ¬ Floor C t b) ∨
       ((SufferingTest C A {a, b} b → SufferingTest C A {a, b} a) ∧ (FreedomTest C compt b → FreedomTest C compt a) ∧
-        (RightsTest C b → RightsTest C a) ∧ (Floor C t b → Floor C t a)) := by
-  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTest C) (Floor C t)
+        (RightsTestR C A b → RightsTestR C A a) ∧ (Floor C t b → Floor C t a)) := by
+  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTestR C A) (Floor C t)
     (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl), ← outdone_iff]
   constructor
   · exact fun h => h.2 b (Or.inr rfl)
@@ -100,19 +100,19 @@ theorem mem_od_pair_four :
 theorem mem_od_pair_four' :
     b ∈ OrderOfDecision C A {a, b} compt t ↔
       (SufferingTest C A {a, b} b ∧ ¬ SufferingTest C A {a, b} a ∨ FreedomTest C compt b ∧ ¬ FreedomTest C compt a ∨
-        RightsTest C b ∧ ¬ RightsTest C a ∨ Floor C t b ∧ ¬ Floor C t a) ∨
+        RightsTestR C A b ∧ ¬ RightsTestR C A a ∨ Floor C t b ∧ ¬ Floor C t a) ∨
       ((SufferingTest C A {a, b} a → SufferingTest C A {a, b} b) ∧ (FreedomTest C compt a → FreedomTest C compt b) ∧
-        (RightsTest C a → RightsTest C b) ∧ (Floor C t a → Floor C t b)) := by
+        (RightsTestR C A a → RightsTestR C A b) ∧ (Floor C t a → Floor C t b)) := by
   have h := mem_od_pair_four (A := A) (compt := compt) (t := t) (a := b) (b := a)
   rwa [Set.pair_comm b a] at h
 
-theorem mem_od_pair (hF : FreedomTest C compt a ↔ FreedomTest C compt b) (hR : RightsTest C a ↔ RightsTest C b) :
+theorem mem_od_pair (hF : FreedomTest C compt a ↔ FreedomTest C compt b) (hR : RightsTestR C A a ↔ RightsTestR C A b) :
     a ∈ OrderOfDecision C A {a, b} compt t ↔
       (SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b) ∨ (Floor C t a ∧ ¬ Floor C t b) ∨
         ((SufferingTest C A {a, b} b → SufferingTest C A {a, b} a) ∧ (Floor C t b → Floor C t a)) := by
   rw [mem_od_pair_four]; exact tie_iff hF hR
 
-theorem mem_od_pair' (hF : FreedomTest C compt a ↔ FreedomTest C compt b) (hR : RightsTest C a ↔ RightsTest C b) :
+theorem mem_od_pair' (hF : FreedomTest C compt a ↔ FreedomTest C compt b) (hR : RightsTestR C A a ↔ RightsTestR C A b) :
     b ∈ OrderOfDecision C A {a, b} compt t ↔
       (SufferingTest C A {a, b} b ∧ ¬ SufferingTest C A {a, b} a) ∨ (Floor C t b ∧ ¬ Floor C t a) ∨
         ((SufferingTest C A {a, b} a → SufferingTest C A {a, b} b) ∧ (Floor C t a → Floor C t b)) := by
@@ -159,7 +159,7 @@ def SparesMore (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State �
 theorem SparesMore.not_symm (h : SparesMore C A a b) : ¬ SparesMore C A b a := ConstRangesPairs.superiorP_asymm h
 
 theorem verdict (hne : a ≠ b) (hF : FreedomTest C compt a ↔ FreedomTest C compt b)
-    (hR : RightsTest C a ↔ RightsTest C b) (hs : Split C A a b) :
+    (hR : RightsTestR C A a ↔ RightsTestR C A b) (hs : Split C A a b) :
     (OrderOfDecision C A {a, b} compt t = {a} ↔
       (SparesMore C A a b ∧ (Floor C t b → Floor C t a)) ∨
         (¬ SparesMore C A a b ∧ ¬ SparesMore C A b a ∧ Floor C t a ∧ ¬ Floor C t b)) ∧
@@ -182,7 +182,8 @@ theorem verdict (hne : a ≠ b) (hF : FreedomTest C compt a ↔ FreedomTest C co
   exact or_congr Iff.rfl ⟨fun h => ⟨h.2.1, h.1, h.2.2⟩, fun h => ⟨h.2.1, h.1, h.2.2⟩⟩
 
 theorem verdict_ex_post (hne : a ≠ b) (ha : ∀ x y, C.free a x y) (hb : ∀ x y, C.free b x y)
-    (hh : ∀ x r, C.holds a x r ↔ C.holds b x r) (h1 : ¬ PrefersP C (C.welfare a) (C.welfare b))
+    (hh : ∀ x r, C.holds a x r ↔ C.holds b x r) (hT : AlikeReading.TiedAlike C id a b)
+    (h1 : ¬ PrefersP C (C.welfare a) (C.welfare b))
     (h2 : ¬ PrefersP C (C.welfare b) (C.welfare a)) :
     (OrderOfDecision C id {a, b} compt t = {a} ↔
       (SuperiorP C (negS C a) (negS C b) ∧ (Floor C t b → Floor C t a)) ∨
@@ -197,11 +198,11 @@ theorem verdict_ex_post (hne : a ≠ b) (ha : ∀ x y, C.free a x y) (hb : ∀ x
         (SuperiorP C (negS C b) (negS C a) ∧ Floor C t a ∧ ¬ Floor C t b) ∨
         (¬ SuperiorP C (negS C a) (negS C b) ∧ ¬ SuperiorP C (negS C b) (negS C a) ∧
           (Floor C t a ↔ Floor C t b))) :=
-  verdict hne (iff_of_true (freedomTest_of_free C ha) (freedomTest_of_free C hb)) (PairModels.rights_iff_of_same hh)
+  verdict hne (iff_of_true (freedomTest_of_free C ha) (freedomTest_of_free C hb)) (AlikeReading.rightsTestR_congr hh hT)
     ⟨h1, h2⟩
 
 theorem verdict_sustainable {ma mb : ℝ} (hne : a ≠ b) (hF : FreedomTest C compt a ↔ FreedomTest C compt b)
-    (hR : RightsTest C a ↔ RightsTest C b) (hs : Split C A a b) (hma : ∀ u : ℝ, Floor C u a ↔ u ≤ ma)
+    (hR : RightsTestR C A a ↔ RightsTestR C A b) (hs : Split C A a b) (hma : ∀ u : ℝ, Floor C u a ↔ u ≤ ma)
     (hmb : ∀ u : ℝ, Floor C u b ↔ u ≤ mb) :
     (¬ SparesMore C A a b → ¬ SparesMore C A b a →
       (OrderOfDecision C A {a, b} compt (max ma mb) = {a} ↔ mb < ma) ∧
@@ -230,7 +231,7 @@ theorem verdict_sustainable {ma mb : ℝ} (hne : a ≠ b) (hF : FreedomTest C co
 
 theorem withheld_verdict {who : W.Being → Prop} (hne : a ≠ b)
     (hRead : K56Liberty.ForbidReading C fun l => (prov l).forbids) (hb : ∀ x y, ¬ (prov b).forbids x y)
-    (hw : prov a = withhold (prov b) who) (hR : RightsTest C a ↔ RightsTest C b) (hs : Split C A a b) :
+    (hw : prov a = withhold (prov b) who) (hR : RightsTestR C A a ↔ RightsTestR C A b) (hs : Split C A a b) :
     (OrderOfDecision C A {a, b} compt t = {a} ↔
       (SparesMore C A a b ∧ (Floor C t b → Floor C t a)) ∨
         (¬ SparesMore C A a b ∧ ¬ SparesMore C A b a ∧ Floor C t a ∧ ¬ Floor C t b)) ∧

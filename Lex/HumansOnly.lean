@@ -72,7 +72,7 @@ noncomputable abbrev contractH : Contract humanWorld :=
       show chanceA b = chanceA b'
       rcases b with ⟨n, _ | _⟩ <;> rcases b' with ⟨n', _ | _⟩ <;> simp_all [lineageH, chanceA]
     persons_equal := fun _ _ _ _ => rfl
-    animal_lower := fun b _ hb _ => by rcases b with ⟨n, _ | _⟩ <;> simp [kindH] at hb }
+    animal_lower := fun b _ hb _ => by apply le_of_lt; rcases b with ⟨n, _ | _⟩ <;> simp [kindH] at hb }
 
 section Transfer
 open Lean Meta Elab Tactic
@@ -394,7 +394,7 @@ abbrev worldR : World :=
 noncomputable abbrev C₁R : Contract worldR :=
   { C₁ with
     persons_equal := fun _ _ _ _ => rfl
-    animal_lower := fun b _ hb _ => by fin_cases b <;> simp [kindR] at hb }
+    animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp [kindR] at hb }
 
 noncomputable def recountR : Population.Recount C₁R C₂ := { Population.RecountModel.recount with }
 
@@ -481,7 +481,7 @@ theorem justified_reweigh_iff (hN : NoAnimals W) (hG : Contract.CopiesShareGen W
     (hsplit : ∀ L, ∑ b ∈ (W.finite_lineage L).toFinset, c b = σ L)
     (hcop : ∀ b b', W.lineage b = W.lineage b' → c b = c b')
     (hpers : ∀ b b', W.kind b ≠ .animal → W.kind b' ≠ .animal → σ (W.lineage b) = σ (W.lineage b'))
-    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) < σ (W.lineage b')) (l : C.Law) :
+    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) ≤ σ (W.lineage b')) (l : C.Law) :
     (Contract.reweigh C c σ hpos hsplit hcop hpers hlow).Justified l ↔ C.Justified l :=
   General.justified_iff_of_superior_iff (C := C) (C' := Contract.reweigh C c σ hpos hsplit hcop hpers hlow)
     (fun l => l) (fun l => ⟨l, rfl⟩) (fun _ => Iff.rfl)

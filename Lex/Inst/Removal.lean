@@ -85,7 +85,7 @@ noncomputable abbrev cr : Contract world :=
       some_bad := fun s => ⟨if s.1 then 4 else 0, by rcases s with ⟨_ | _, _ | _⟩ <;> decide⟩
       some_good := fun s => ⟨if s.1 then 0 else 4, trivial, by rcases s with ⟨_ | _, _ | _⟩ <;> decide⟩
       bad_possible := fun b _ => by fin_cases b <;> decide
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp [kindT] at hb }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp [kindT] at hb }
     { welfare := fun l s b => shareM l s b + 1 - sufM l s b, suffering := sufM
       share := shareM, good := fun _ x e => x + e, env := fun _ _ _ _ => 1, use := fun _ _ _ _ => 1
       regen := fun _ x => x + 1, suffering_nonneg := fun l s b => by unfold sufM; split_ifs <;> norm_num

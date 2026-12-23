@@ -101,7 +101,7 @@ structure Contract (W : World) where
   persons_equal : ∀ b b', W.kind b ≠ .animal → W.kind b' ≠ .animal →
     standing (W.lineage b) = standing (W.lineage b')
   animal_lower : ∀ b b', W.kind b = .animal → W.kind b' = .human →
-    standing (W.lineage b) < standing (W.lineage b')
+    standing (W.lineage b) ≤ standing (W.lineage b')
 
   welfare : Law → State → W.Being → ℝ
   suffering : Law → State → W.Being → ℝ
@@ -699,6 +699,8 @@ def EqualRightsAmong (C : Contract W) (alike : W.Being → W.Being → Prop) (l 
 def Alike (C : Contract W) (l : C.Law) (b b' : W.Being) : Prop :=
   C.chance b = C.chance b' ∧ ∀ s d, C.power l s d (.inl b) = C.power l s d (.inl b')
 
+def negS (C : Contract W) (l : C.Law) : C.State → W.Being → ℝ := fun s b => - C.suffering l s b
+
 open Classical in
 
 structure SwapOf (C : Contract W) (b b' : W.Being) where
@@ -712,7 +714,299 @@ structure SwapOf (C : Contract W) (b b' : W.Being) where
   holds_act : ∀ l c r, C.holds (act l) c r ↔ C.holds l (Equiv.swap b b' c) r
   power_act : ∀ l s d c, C.power (act l) (τ s) d (.inl c) = C.power l s d (.inl (Equiv.swap b b' c))
 
-def AlikeV (C : Contract W) (b b' : W.Being) : Prop := C.chance b = C.chance b' ∧ Nonempty (SwapOf C b b')
+end Contract
+
+namespace AlikeReading
+
+open Contract
+
+variable {W : World} {X Y : Type*}
+
+structure ObsLaw {C C' : Contract W} (O : C.Law → C.State → W.Being → X) (O' : C'.Law → C'.State → W.Being → X)
+    (π : Equiv.Perm W.Being) (γ : C.State → C'.State → ℝ) (l : C.Law) (l' : C'.Law) : Prop where
+  holds : ∀ c r, C'.holds l' c r ↔ C.holds l (π c) r
+  obs : ∀ s s', 0 < γ s s' → ∀ c, O' l' s' c = O l s (π c)
+
+structure ObsMatch {C C' : Contract W} (O : C.Law → C.State → W.Being → X) (O' : C'.Law → C'.State → W.Being → X)
+    (π : Equiv.Perm W.Being) where
+  γ : C.State → C'.State → ℝ
+  nonneg : ∀ s s', 0 ≤ γ s s'
+  left : ∀ s, ∑ s' ∈ C'.states, γ s s' = C.prob s
+  right : ∀ s', ∑ s ∈ C.states, γ s s' = C'.prob s'
+  fwd : ∀ l ∈ C.feasible, ∃ l' ∈ C'.feasible, ObsLaw O O' π γ l l'
+  bwd : ∀ l' ∈ C'.feasible, ∃ l ∈ C.feasible, ObsLaw O O' π γ l l'
+
+namespace ObsMatch
+
+variable {C C' C'' : Contract W} {O : C.Law → C.State → W.Being → X} {O' : C'.Law → C'.State → W.Being → X}
+  {O'' : C''.Law → C''.State → W.Being → X} {π ρ : Equiv.Perm W.Being}
+
+theorem sum_eq (m : ObsMatch O O' π) {f : C.State → ℝ} {g : C'.State → ℝ}
+    (h : ∀ s s', 0 < m.γ s s' → g s' = f s) :
+    ∑ s' ∈ C'.states, C'.prob s' * g s' = ∑ s ∈ C.states, C.prob s * f s := by
+  simp only [← m.right, ← m.left, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun s' _ => ?_
+  rcases (m.nonneg s s').eq_or_lt with h0 | h0
+  · rw [← h0, zero_mul, zero_mul]
+  · rw [h s s' h0]
+
+theorem exists_left (m : ObsMatch O O' π) (s' : C'.State) : ∃ s, 0 < m.γ s s' := by
+  by_contra h
+  push Not at h
+  have := m.right s'
+  rw [Finset.sum_eq_zero fun s _ => le_antisymm (h s) (m.nonneg s s')] at this
+  exact (C'.prob_pos s').ne this
+
+open Classical in
+
+noncomputable def refl (O : C.Law → C.State → W.Being → X) : ObsMatch O O (Equiv.refl _) where
+  γ s s' := if s' = s then C.prob s else 0
+  nonneg s s' := by split_ifs; exacts [(C.prob_pos s).le, le_rfl]
+  left s := by rw [Finset.sum_ite_eq' C.states s fun _ => C.prob s, ite_eq_left (C.mem_states _)]
+  right s' := by
+    rw [Finset.sum_ite_eq C.states s' fun s => C.prob s, ite_eq_left (C.mem_states _)]
+  fwd l hl := ⟨l, hl, fun _ _ => Iff.rfl, fun s s' hs c => by
+    obtain rfl : s' = s := by by_contra h; rw [ite_eq_right h] at hs; exact lt_irrefl _ hs
+    rfl⟩
+  bwd l hl := ⟨l, hl, fun _ _ => Iff.rfl, fun s s' hs c => by
+    obtain rfl : s' = s := by by_contra h; rw [ite_eq_right h] at hs; exact lt_irrefl _ hs
+    rfl⟩
+
+def symm (m : ObsMatch O O' π) : ObsMatch O' O π.symm where
+  γ s' s := m.γ s s'
+  nonneg _ _ := m.nonneg _ _
+  left := m.right
+  right := m.left
+  fwd l' hl' := by
+    obtain ⟨l, hl, h⟩ := m.bwd l' hl'
+    exact ⟨l, hl, fun c r => by simpa using (h.holds (π.symm c) r).symm,
+      fun s s' hs c => by simpa using (h.obs s' s hs (π.symm c)).symm⟩
+  bwd l hl := by
+    obtain ⟨l', hl', h⟩ := m.fwd l hl
+    exact ⟨l', hl', fun c r => by simpa using (h.holds (π.symm c) r).symm,
+      fun s s' hs c => by simpa using (h.obs s' s hs (π.symm c)).symm⟩
+
+noncomputable def glue (m : ObsMatch O O' π) (n : ObsMatch O' O'' ρ) (s : C.State) (s'' : C''.State) : ℝ :=
+  ∑ s' ∈ C'.states, m.γ s s' * n.γ s' s'' / C'.prob s'
+
+theorem glue_pos (m : ObsMatch O O' π) (n : ObsMatch O' O'' ρ) {s : C.State} {s'' : C''.State}
+    (h : 0 < glue m n s s'') : ∃ s', 0 < m.γ s s' ∧ 0 < n.γ s' s'' := by
+  by_contra hn
+  push Not at hn
+  refine h.ne' (Finset.sum_eq_zero fun s' _ => ?_)
+  rcases (m.nonneg s s').eq_or_lt with h0 | h0
+  · rw [← h0]; simp
+  · rw [le_antisymm (hn s' h0) (n.nonneg s' s'')]; simp
+
+noncomputable def trans (m : ObsMatch O O' π) (n : ObsMatch O' O'' ρ) : ObsMatch O O'' (ρ.trans π) where
+  γ := glue m n
+  nonneg s s'' := Finset.sum_nonneg fun s' _ =>
+    div_nonneg (mul_nonneg (m.nonneg _ _) (n.nonneg _ _)) (C'.prob_pos s').le
+  left s := by
+    unfold glue
+    rw [Finset.sum_comm, ← m.left s]
+    refine Finset.sum_congr rfl fun s' _ => ?_
+    rw [← Finset.sum_div, ← Finset.mul_sum, n.left, mul_div_assoc, div_self (C'.prob_pos s').ne', mul_one]
+  right s'' := by
+    unfold glue
+    rw [Finset.sum_comm, ← n.right s'']
+    refine Finset.sum_congr rfl fun s' _ => ?_
+    rw [← Finset.sum_div, ← Finset.sum_mul, m.right, mul_comm, mul_div_assoc, div_self (C'.prob_pos s').ne', mul_one]
+  fwd l hl := by
+    obtain ⟨l', hl', h⟩ := m.fwd l hl
+    obtain ⟨l'', hl'', h'⟩ := n.fwd l' hl'
+    refine ⟨l'', hl'', fun c r => (h'.holds c r).trans (h.holds (ρ c) r), fun s s'' hs c => ?_⟩
+    obtain ⟨s', h1, h2⟩ := glue_pos m n hs
+    exact (h'.obs s' s'' h2 c).trans (h.obs s s' h1 (ρ c))
+  bwd l'' hl'' := by
+    obtain ⟨l', hl', h'⟩ := n.bwd l'' hl''
+    obtain ⟨l, hl, h⟩ := m.bwd l' hl'
+    refine ⟨l, hl, fun c r => (h'.holds c r).trans (h.holds (ρ c) r), fun s s'' hs c => ?_⟩
+    obtain ⟨s', h1, h2⟩ := glue_pos m n hs
+    exact (h'.obs s' s'' h2 c).trans (h.obs s s' h1 (ρ c))
+
+def map (f : X → Y) (m : ObsMatch O O' π) : ObsMatch (fun l s c => f (O l s c)) (fun l s c => f (O' l s c)) π where
+  γ := m.γ
+  nonneg := m.nonneg
+  left := m.left
+  right := m.right
+  fwd l hl := by
+    obtain ⟨l', hl', h⟩ := m.fwd l hl
+    exact ⟨l', hl', h.holds, fun s s' hs c => congrArg f (h.obs s s' hs c)⟩
+  bwd l' hl' := by
+    obtain ⟨l, hl, h⟩ := m.bwd l' hl'
+    exact ⟨l, hl, h.holds, fun s s' hs c => congrArg f (h.obs s s' hs c)⟩
+
+end ObsMatch
+
+variable {C : Contract W}
+
+open Classical in
+
+def AlikeO (O : C.Law → C.State → W.Being → X) (b b' : W.Being) : Prop :=
+  C.chance b = C.chance b' ∧ (∀ r, W.capable b r ↔ W.capable b' r) ∧ Nonempty (ObsMatch O O (Equiv.swap b b'))
+
+section Equivalence
+
+variable {O : C.Law → C.State → W.Being → X}
+
+open Classical in
+theorem alikeO_refl (b : W.Being) : AlikeO O b b :=
+  ⟨rfl, fun _ => Iff.rfl, ⟨by rw [Equiv.swap_self]; exact ObsMatch.refl O⟩⟩
+
+open Classical in
+theorem AlikeO.symm {b b' : W.Being} (h : AlikeO O b b') : AlikeO O b' b :=
+  ⟨h.1.symm, fun r => (h.2.1 r).symm, ⟨by rw [Equiv.swap_comm]; exact h.2.2.some⟩⟩
+
+open Classical in
+theorem AlikeO.trans {a b c : W.Being} (h : AlikeO O a b) (h' : AlikeO O b c) : AlikeO O a c := by
+  refine ⟨h.1.trans h'.1, fun r => (h.2.1 r).trans (h'.2.1 r), ?_⟩
+  by_cases hab : a = b
+  · subst hab; exact h'.2.2
+  by_cases hac : a = c
+  · subst hac; exact (alikeO_refl a).2.2
+  obtain ⟨m⟩ := h.2.2
+  obtain ⟨n⟩ := h'.2.2
+  have e : (Equiv.swap b c).trans ((Equiv.swap a b).trans (Equiv.swap b c)) = Equiv.swap a c := by
+    ext x
+    simp only [Equiv.trans_apply, Equiv.swap_apply_def]
+    split_ifs <;> simp_all
+  exact ⟨by rw [← e]; exact (n.trans m).trans n⟩
+
+theorem alikeO_equivalence (O : C.Law → C.State → W.Being → X) : Equivalence (AlikeO O) :=
+  ⟨alikeO_refl, AlikeO.symm, AlikeO.trans⟩
+
+theorem AlikeO.map (f : X → Y) {b b' : W.Being} (h : AlikeO O b b') : AlikeO (fun l s c => f (O l s c)) b b' :=
+  ⟨h.1, h.2.1, h.2.2.map (ObsMatch.map f)⟩
+
+open Classical in
+
+theorem alikeO_congr {C' : Contract W} {O' : C'.Law → C'.State → W.Being → X} (hc : ∀ b, C.chance b = C'.chance b)
+    (m : ObsMatch O O' (Equiv.refl _)) (b b' : W.Being) : AlikeO O b b' ↔ AlikeO O' b b' := by
+  constructor
+  · rintro ⟨h1, h2, ⟨n⟩⟩
+    exact ⟨by rw [← hc, ← hc, h1], h2, ⟨(m.symm.trans n).trans m⟩⟩
+  · rintro ⟨h1, h2, ⟨n⟩⟩
+    exact ⟨by rw [hc, hc, h1], h2, ⟨(m.trans n).trans m.symm⟩⟩
+
+end Equivalence
+
+def obsE (C : Contract W) (l : C.Law) (s : C.State) (c : W.Being) : (ℝ × ℝ) × (Domain → ℝ) :=
+  ((C.welfare l s c, C.suffering l s c), fun d => C.power l s d (.inl c))
+
+def obsJ (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (l : C.Law) (s : C.State)
+    (c : W.Being) : ℝ × ℝ :=
+  (A (C.welfare l) s c, A (negS C l) s c)
+
+def AlikeR (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) : W.Being → W.Being → Prop :=
+  AlikeO fun l s c => (obsE C l s c, obsJ C A l s c)
+
+theorem alikeR_equivalence (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) :
+    Equivalence (AlikeR C A) := alikeO_equivalence _
+
+variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ}
+
+theorem AlikeR.exPost {b b' : W.Being} (h : AlikeR C A b b') : AlikeR C id b b' :=
+  AlikeO.map (fun p : ((ℝ × ℝ) × (Domain → ℝ)) × (ℝ × ℝ) => (p.1, (p.1.1.1, -p.1.1.2))) h
+
+open Classical in
+
+theorem alikeR_id_of_swapOf {b b' : W.Being} (hc : C.chance b = C.chance b') (σ : SwapOf C b b') :
+    AlikeR C id b b' := by
+  have p : ∀ s s', (0 : ℝ) < (if s' = σ.τ s then C.prob s else 0) → s' = σ.τ s := fun s s' h => by
+    by_contra hn; rw [ite_eq_right hn] at h; exact lt_irrefl _ h
+  have k : ∀ l, ObsLaw (fun l s c => (obsE C l s c, obsJ C id l s c)) (fun l s c => (obsE C l s c, obsJ C id l s c))
+      (Equiv.swap b b') (fun s s' => if s' = σ.τ s then C.prob s else 0) l (σ.act l) := fun l =>
+    ⟨σ.holds_act l, fun s s' hs c => by
+      rw [p s s' hs]
+      simp only [obsE, obsJ, negS, id, σ.welfare_act, σ.suffering_act, σ.power_act]⟩
+  refine ⟨hc, σ.capable_σ, ⟨⟨fun s s' => if s' = σ.τ s then C.prob s else 0, fun s s' => ?_, fun s => ?_, fun s' => ?_,
+    fun l hl => ⟨σ.act l, (σ.feasible_act l).2 hl, k l⟩, fun l' hl' => ⟨σ.act.symm l', ?_, ?_⟩⟩⟩⟩
+  · split_ifs; exacts [(C.prob_pos s).le, le_rfl]
+  · rw [Finset.sum_ite_eq' C.states (σ.τ s) fun _ => C.prob s, ite_eq_left (C.mem_states _)]
+  · rw [Finset.sum_eq_single (σ.τ.symm s') (fun s _ hs => ite_eq_right fun h => hs (by rw [h]; simp))
+      fun h => absurd (C.mem_states _) h, ite_eq_left (by simp), ← σ.prob_τ, Equiv.apply_symm_apply]
+  · rw [← σ.feasible_act, Equiv.apply_symm_apply]; exact hl'
+  · have := k (σ.act.symm l'); rwa [Equiv.apply_symm_apply] at this
+
+structure Coupling (C : Contract W) where
+  γ : C.State → C.State → ℝ
+  nonneg : ∀ s s', 0 ≤ γ s s'
+  left : ∀ s, ∑ s' ∈ C.states, γ s s' = C.prob s
+  right : ∀ s', ∑ s ∈ C.states, γ s s' = C.prob s'
+
+open Classical in
+
+def CounterpartO (O : C.Law → C.State → W.Being → X) (b b' : W.Being) (l l' : C.Law) : Prop :=
+  ∃ m : Coupling C, ObsLaw O O (Equiv.swap b b') m.γ l l'
+
+def AlikeAtO (O : C.Law → C.State → W.Being → X) (l : C.Law) (b b' : W.Being) : Prop :=
+  C.chance b = C.chance b' ∧ (∀ r, W.capable b r ↔ W.capable b' r) ∧ ∃ l' ∈ C.feasible, CounterpartO O b b' l l'
+
+def AlikeAt (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (l : C.Law) :
+    W.Being → W.Being → Prop := AlikeAtO (fun l s c => (obsE C l s c, obsJ C A l s c)) l
+
+theorem AlikeAtO.map (f : X → Y) {O : C.Law → C.State → W.Being → X} {l : C.Law} {b b' : W.Being}
+    (h : AlikeAtO O l b b') : AlikeAtO (fun l s c => f (O l s c)) l b b' := by
+  obtain ⟨h1, h2, k, hk, m, hm⟩ := h
+  exact ⟨h1, h2, k, hk, m, hm.holds, fun s s' hs c => congrArg f (hm.obs s s' hs c)⟩
+
+theorem AlikeR.alikeAt {b b' : W.Being} (h : AlikeR C A b b') {l : C.Law} (hl : l ∈ C.feasible) : AlikeAt C A l b b' := by
+  obtain ⟨h1, h2, ⟨m⟩⟩ := h
+  obtain ⟨k, hk, hm⟩ := m.fwd l hl
+  exact ⟨h1, h2, k, hk, ⟨m.γ, m.nonneg, m.left, m.right⟩, hm⟩
+
+theorem AlikeAt.exPost {l : C.Law} {b b' : W.Being} (h : AlikeAt C A l b b') : AlikeAt C id l b b' :=
+  AlikeAtO.map (fun p : ((ℝ × ℝ) × (Domain → ℝ)) × (ℝ × ℝ) => (p.1, (p.1.1.1, -p.1.1.2))) h
+
+def RightsTestR (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (l : C.Law) : Prop :=
+  EqualRightsAmong C (AlikeAt C A l) l
+
+theorem rightsTestR_of_id {l : C.Law} (h : RightsTestR C id l) : RightsTestR C A l :=
+  fun r b b' hb hb' hal => h r b b' hb hb' hal.exPost
+
+def TiedAlike (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (a b : C.Law) : Prop :=
+  ∀ r x y, W.capable x r → W.capable y r → ¬ (C.holds a x r ↔ C.holds a y r) → (AlikeAt C A a x y ↔ AlikeAt C A b x y)
+
+theorem TiedAlike.of_uniform {a b : C.Law}
+    (h : ∀ r x y, W.capable x r → W.capable y r → (C.holds a x r ↔ C.holds a y r)) : TiedAlike C A a b :=
+  fun r x y hx hy hn => absurd (h r x y hx hy) hn
+
+theorem rightsTestR_congr {a b : C.Law} (h : ∀ x r, C.holds a x r ↔ C.holds b x r) (hal : TiedAlike C A a b) :
+    RightsTestR C A a ↔ RightsTestR C A b := by
+  constructor
+  · intro ha r x y hx hy hxy
+    rw [← h, ← h]
+    by_contra hn
+    exact hn (ha r x y hx hy ((hal r x y hx hy hn).2 hxy))
+  · intro hb r x y hx hy hxy
+    by_contra hn
+    exact hn (by rw [h, h]; exact hb r x y hx hy ((hal r x y hx hy hn).1 hxy))
+
+theorem not_rightsTestR_of_alike {l : C.Law} {r : W.Right} {b b' : W.Being} (hal : AlikeAt C A l b b')
+    (hb : W.capable b r) (hb' : W.capable b' r) (h : C.holds l b r) (h' : ¬ C.holds l b' r) : ¬ RightsTestR C A l :=
+  fun hR => h' ((hR r b b' hb hb' hal).1 h)
+
+theorem rightsTestR_of_same_holds {l : C.Law}
+    (h : ∀ r b b', W.capable b r → W.capable b' r → (C.holds l b r ↔ C.holds l b' r)) : RightsTestR C A l :=
+  fun r b b' hb hb' _ => h r b b' hb hb'
+
+end AlikeReading
+
+namespace Contract
+
+export AlikeReading (AlikeR AlikeAt RightsTestR)
+
+variable {W : World} {C : Contract W}
+
+def AlikeV (C : Contract W) (b b' : W.Being) : Prop := AlikeReading.AlikeR C id b b'
+
+theorem alikeV_of_swapOf {b b' : W.Being} (hc : C.chance b = C.chance b') (σ : SwapOf C b b') : AlikeV C b b' :=
+  AlikeReading.alikeR_id_of_swapOf hc σ
+
+theorem _root_.Lex.AlikeReading.AlikeR.alikeV {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {b b' : W.Being}
+    (h : AlikeReading.AlikeR C A b b') : AlikeV C b b' := AlikeReading.AlikeR.exPost h
 
 def CheckedH (C : Contract W) (holder : C.Office → W.Being) (l : C.Law) : Prop :=
   (∀ o, ∃ o', holder o' ≠ holder o ∧ C.checks l o' o) ∧
@@ -760,8 +1054,6 @@ theorem PrefersP.apply {C : Contract W} {w w' : C.State → W.Being → ℝ} (h 
 theorem PrefersP.of_forall {C : Contract W} {w w' : C.State → W.Being → ℝ}
     (h : ∀ T φ, Chooser φ → valueP C T φ w' ≤ valueP C T φ w) : PrefersP C w w' :=
   Filter.Eventually.of_forall fun T φ hφ => h T φ hφ
-
-def negS (C : Contract W) (l : C.Law) : C.State → W.Being → ℝ := fun s b => - C.suffering l s b
 
 def VPrefers (C : Contract W) (l l' : C.Law) : Prop := PrefersP C (negS C l) (negS C l')
 
@@ -4611,7 +4903,7 @@ structure OpenWorld (K : Type) where
   standing_split : ∀ L, ∑ b ∈ (finite_lineage L).toFinset, chance b = standing L
   copies_equal : ∀ b b', lineage b = lineage b' → chance b = chance b'
   persons_equal : ∀ b b', person b → person b' → standing (lineage b) = standing (lineage b')
-  lower : ∀ b b', ¬ person b → person b' → standing (lineage b) < standing (lineage b')
+  lower : ∀ b b', ¬ person b → person b' → standing (lineage b) ≤ standing (lineage b')
 
 namespace OpenWorld
 
@@ -4628,13 +4920,13 @@ theorem listed_persons_equal {b b' : O.Being} {k k' : Kind} (hb : O.listed (O.ki
   O.persons_equal b b' ((O.person_listed b k hb).2 hk) ((O.person_listed b' k' hb').2 hk')
 
 theorem listed_animal_lower {a h : O.Being} (ha : O.listed (O.kind a) = some .animal)
-    (hh : O.listed (O.kind h) = some .human) : O.standing (O.lineage a) < O.standing (O.lineage h) :=
+    (hh : O.listed (O.kind h) = some .human) : O.standing (O.lineage a) ≤ O.standing (O.lineage h) :=
   O.lower a h (fun hp => (O.person_listed a .animal ha).1 hp rfl)
     ((O.person_listed h .human hh).2 (by decide))
 
 theorem unlisted_by_class {b h : O.Being} (hh : O.person h) :
     (O.person b → O.standing (O.lineage b) = O.standing (O.lineage h)) ∧
-      (¬ O.person b → O.standing (O.lineage b) < O.standing (O.lineage h)) :=
+      (¬ O.person b → O.standing (O.lineage b) ≤ O.standing (O.lineage h)) :=
   ⟨fun hb => O.persons_equal b h hb hh, fun hb => O.lower b h hb hh⟩
 
 def ofCore {W : World} (C : Contract W) {h : W.Being} (hh : W.kind h = .human) : OpenWorld Kind where
@@ -4805,7 +5097,7 @@ def reweigh (C : Contract W) (c : W.Being → ℝ) (σ : W.Lineage → ℝ) (hpo
     (hsplit : ∀ L, ∑ b ∈ (W.finite_lineage L).toFinset, c b = σ L)
     (hcop : ∀ b b', W.lineage b = W.lineage b' → c b = c b')
     (hpers : ∀ b b', W.kind b ≠ .animal → W.kind b' ≠ .animal → σ (W.lineage b) = σ (W.lineage b'))
-    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) < σ (W.lineage b')) :
+    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) ≤ σ (W.lineage b')) :
     Contract W :=
   { C with
     chance := c
@@ -4820,7 +5112,7 @@ theorem protectsExAnte_reweigh (c : W.Being → ℝ) (σ : W.Lineage → ℝ) (h
     (hsplit : ∀ L, ∑ b ∈ (W.finite_lineage L).toFinset, c b = σ L)
     (hcop : ∀ b b', W.lineage b = W.lineage b' → c b = c b')
     (hpers : ∀ b b', W.kind b ≠ .animal → W.kind b' ≠ .animal → σ (W.lineage b) = σ (W.lineage b'))
-    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) < σ (W.lineage b'))
+    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) ≤ σ (W.lineage b'))
     (l : C.Law) :
     Contract.ProtectsExAnte (reweigh C c σ hpos hsplit hcop hpers hlow) l ↔ Contract.ProtectsExAnte C l :=
   Iff.rfl
@@ -4829,7 +5121,7 @@ theorem relieves_reweigh (c : W.Being → ℝ) (σ : W.Lineage → ℝ) (hpos : 
     (hsplit : ∀ L, ∑ b ∈ (W.finite_lineage L).toFinset, c b = σ L)
     (hcop : ∀ b b', W.lineage b = W.lineage b' → c b = c b')
     (hpers : ∀ b b', W.kind b ≠ .animal → W.kind b' ≠ .animal → σ (W.lineage b) = σ (W.lineage b'))
-    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) < σ (W.lineage b'))
+    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) ≤ σ (W.lineage b'))
     (l l' : C.Law) (a : W.Being) :
     Relieves (reweigh C c σ hpos hsplit hcop hpers hlow) l' l a ↔ Relieves C l' l a :=
   ⟨fun h => ⟨h.1, h.2, h.3, h.4⟩, fun h => ⟨h.1, h.2, h.3, h.4⟩⟩
@@ -5560,9 +5852,9 @@ theorem ByCapacity.core_person_cap (hK : ByCapacity C cap w) (hw : StrictMono w)
   exact hw.injective e
 
 theorem ByCapacity.core_animal_cap (hK : ByCapacity C cap w) (hw : StrictMono w) {h a : W.Being} (hh : W.kind h = .human)
-    (ha : W.kind a = .animal) : cap a < cap h := by
+    (ha : W.kind a = .animal) : cap a ≤ cap h := by
   have e := C.animal_lower a h ha hh
-  rwa [hK.standing_eq, hK.standing_eq, hw.lt_iff_lt] at e
+  rwa [hK.standing_eq, hK.standing_eq, hw.le_iff_le] at e
 
 theorem World.not_animal_of_not_body {b : W.Being} (hb : W.substrate b ≠ .body) : W.kind b ≠ .animal := by
   intro ha
@@ -5589,7 +5881,7 @@ structure Weighting (W : World) where
   split : ∀ L, ∑ b ∈ (W.finite_lineage L).toFinset, c b = σ L
   cop : ∀ b b', W.lineage b = W.lineage b' → c b = c b'
   pers : ∀ b b', W.kind b ≠ .animal → W.kind b' ≠ .animal → σ (W.lineage b) = σ (W.lineage b')
-  low : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) < σ (W.lineage b')
+  low : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) ≤ σ (W.lineage b')
 
 namespace Weighting
 
@@ -5694,7 +5986,7 @@ noncomputable def scaleAnimals (C : Contract W) (ε : ℝ) (hε0 : 0 < ε) (hε1
     unfold factor
     rw [ite_eq_right hb, ite_eq_right hb', C.persons_equal b b' hb hb']
   low b b' hb hb' := by
-    show ∑ x ∈ (W.finite_lineage (W.lineage b)).toFinset, factor ε x * C.chance x <
+    show ∑ x ∈ (W.finite_lineage (W.lineage b)).toFinset, factor ε x * C.chance x ≤
       ∑ x ∈ (W.finite_lineage (W.lineage b')).toFinset, factor ε x * C.chance x
     have hb'' : W.kind b' ≠ .animal := by rw [hb']; decide
     rw [sum_lineage_factor, sum_lineage_factor]
@@ -7540,24 +7832,37 @@ def ExcusedV (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
 def SufferingTest (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law) (l : C.Law) : Prop :=
   ∀ l' ∈ S, SuperiorP C (A (negS C l')) (A (negS C l)) → ExcusedV C A l l'
 
-def RightsTest (l : C.Law) : Prop := EqualRightsAmong C (AlikeV C) l
+def RightsTest (l : C.Law) : Prop := AlikeReading.RightsTestR C id l
 
-theorem not_rightsTest_of_alike {l : C.Law} {r : W.Right} {b b' : W.Being} (hal : AlikeV C b b')
+theorem rightsTestR_id : AlikeReading.RightsTestR C id = RightsTest C := rfl
+
+variable {C} in
+
+theorem RightsTest.toR {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {l : C.Law} (h : RightsTest C l) :
+    AlikeReading.RightsTestR C A l := AlikeReading.rightsTestR_of_id h
+
+theorem not_rightsTest_of_alike {l : C.Law} {r : W.Right} {b b' : W.Being} (hal : AlikeAt C id l b b')
     (hb : W.capable b r) (hb' : W.capable b' r) (h : C.holds l b r) (h' : ¬ C.holds l b' r) : ¬ RightsTest C l :=
   fun hR => h' ((hR r b b' hb hb' hal).1 h)
 
-theorem not_alikeV_of_isEmpty {b b' : W.Being} (h : IsEmpty (SwapOf C b b')) : ¬ AlikeV C b b' :=
-  fun ⟨_, ⟨σ⟩⟩ => h.false σ
+theorem not_alikeV_of_isEmpty {b b' : W.Being}
+    (h : IsEmpty (AlikeReading.ObsMatch (AlikeReading.obsE C) (AlikeReading.obsE C)
+      (@Equiv.swap _ (fun _ _ => Classical.propDecidable _) b b'))) : ¬ AlikeV C b b' :=
+  fun ⟨_, _, ⟨m⟩⟩ => h.false (m.map Prod.fst)
 
 open Classical in
 
 theorem not_alikeV_of_fixed_power {b b' : W.Being} (pw : C.State → Domain → W.Being → ℝ)
-    (hpw : ∀ l s d c, C.power l s d (.inl c) = pw s d c) (hconst : ∀ s s' d c, pw s d c = pw s' d c)
-    (hdiff : ∃ s d, pw s d b ≠ pw s d b') [Inhabited C.Law] : ¬ AlikeV C b b' := by
-  rintro ⟨_, ⟨σ⟩⟩
+    (hpw : ∀ l ∈ C.feasible, ∀ s d c, C.power l s d (.inl c) = pw s d c) (hconst : ∀ s s' d c, pw s d c = pw s' d c)
+    (hdiff : ∃ s d, pw s d b ≠ pw s d b') (hne : C.feasible.Nonempty) : ¬ AlikeV C b b' := by
+  rintro ⟨_, _, ⟨m⟩⟩
   obtain ⟨s, d, hd⟩ := hdiff
-  have := σ.power_act default s d b
-  rw [hpw, hpw, Equiv.swap_apply_left, hconst (σ.τ s) s] at this
+  obtain ⟨l, hl⟩ := hne
+  obtain ⟨l', hl', h⟩ := m.fwd l hl
+  obtain ⟨s', hs⟩ := m.symm.exists_left s
+  have := congrFun (congrArg (·.1.2) (h.obs s s' hs b)) d
+  simp only [AlikeReading.obsE] at this
+  rw [hpw l' hl', hpw l hl, Equiv.swap_apply_left, hconst s' s] at this
   exact hd this
 
 theorem ExactLift.same {l l₁ l₂ : C.Law} {b : W.Being} {x : W.Liberty} (h₁ : ExactLift C l b x l₁)
@@ -7615,7 +7920,7 @@ theorem not_alikeV_of_chance {b b' : W.Being} (h : C.chance b ≠ C.chance b') :
 
 theorem not_alikeV_of_capable {b b' : W.Being} {r : W.Right} (h : W.capable b r) (h' : ¬ W.capable b' r) :
     ¬ AlikeV C b b' :=
-  fun ⟨_, ⟨σ⟩⟩ => h' ((σ.capable_σ r).1 h)
+  fun hal => h' ((hal.2.1 r).1 h)
 
 open Classical in
 
@@ -7630,7 +7935,7 @@ def SwapOf.refl (b : W.Being) : SwapOf C b b where
   holds_act _ _ _ := by simp
   power_act _ _ _ _ := by simp
 
-theorem alikeV_refl (b : W.Being) : AlikeV C b b := ⟨rfl, ⟨SwapOf.refl C b⟩⟩
+theorem alikeV_refl (b : W.Being) : AlikeV C b b := AlikeReading.alikeO_refl b
 
 theorem equalRightsAmong_mono {al al' : W.Being → W.Being → Prop} (hle : ∀ b b', al' b b' → al b b') {l : C.Law}
     (h : EqualRightsAmong C al l) : EqualRightsAmong C al' l :=
@@ -7643,7 +7948,7 @@ theorem rightsTest_of_same_holds {l : C.Law} (h : ∀ r b b', W.capable b r → 
 def odTests (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
     (compt : C.State → W.Being → Prop) (t : ℝ) :
     List (C.Law → Prop) :=
-  [SufferingTest C A S, FreedomTest C compt, RightsTest C, Floor C t]
+  [SufferingTest C A S, FreedomTest C compt, AlikeReading.RightsTestR C A, Floor C t]
 
 def OrderOfDecision (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
     (compt : C.State → W.Being → Prop) (t : ℝ) : Set C.Law :=

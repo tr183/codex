@@ -30,7 +30,7 @@ noncomputable abbrev econU3 (L : Type) (F : Set L) (w : L → B3 → ℝ) : Cont
   standing_split := fun L => by simp
   copies_equal := fun _ _ _ => rfl
   persons_equal := fun _ _ _ _ => rfl
-  animal_lower := fun _ _ h _ => by cases h
+  animal_lower := fun _ _ h _ => by apply le_of_lt; cases h
   welfare l _ b := w l b
   suffering l _ b := max (-w l b) 0
   share l _ b := max (w l b) 0
@@ -275,7 +275,7 @@ noncomputable abbrev court (n : ℕ) (luck : Fin (n + 1) → ℝ) (hluck : ∀ z
     exact Finset.card_eq_one.2 ⟨L, by ext; simp⟩
   copies_equal _ _ _ := rfl
   persons_equal _ _ _ _ := rfl
-  animal_lower _ _ h _ := by cases h
+  animal_lower _ _ h _ := by apply le_of_lt; cases h
   welfare l s b := -σ l s b
   suffering := σ
   share _ _ _ := 0

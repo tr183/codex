@@ -17,7 +17,7 @@ variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S 
 
 theorem od_eq_of_results (s f r fl : C.Law → Prop)
     (hs : ∀ l ∈ S, (SufferingTest C A S l ↔ s l)) (hf : ∀ l ∈ S, (FreedomTest C compt l ↔ f l))
-    (hr : ∀ l ∈ S, (RightsTest C l ↔ r l)) (hfl : ∀ l ∈ S, (Floor C t l ↔ fl l)) :
+    (hr : ∀ l ∈ S, (RightsTestR C A l ↔ r l)) (hfl : ∀ l ∈ S, (Floor C t l ↔ fl l)) :
     OrderOfDecision C A S compt t = {a | a ∈ S ∧ ∀ b ∈ S, ¬ Outdoes s f r fl a b} := by
   have key : ∀ a ∈ S, ∀ b ∈ S, (Dom (odTests C A S compt t) a b ↔ Outdoes s f r fl a b) := by
     intro a ha b hb
@@ -35,9 +35,9 @@ theorem od_eq_of_results (s f r fl : C.Law → Prop)
 
 theorem od_floor_congr {t' : ℝ} (h : ∀ l ∈ S, (Floor C t l ↔ Floor C t' l)) :
     OrderOfDecision C A S compt t = OrderOfDecision C A S compt t' := by
-  rw [od_eq_of_results (SufferingTest C A S) (FreedomTest C compt) (RightsTest C) (Floor C t)
+  rw [od_eq_of_results (SufferingTest C A S) (FreedomTest C compt) (RightsTestR C A) (Floor C t)
       (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl),
-    od_eq_of_results (t := t') (SufferingTest C A S) (FreedomTest C compt) (RightsTest C) (Floor C t)
+    od_eq_of_results (t := t') (SufferingTest C A S) (FreedomTest C compt) (RightsTestR C A) (Floor C t)
       (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun l hl => (h l hl).symm)]
 
 theorem od_regions (m : C.Law → ℝ) (hm : ∀ l ∈ S, ∀ t : ℝ, (Floor C t l ↔ t ≤ m l)) {t' : ℝ}
@@ -47,9 +47,9 @@ theorem od_regions (m : C.Law → ℝ) (hm : ∀ l ∈ S, ∀ t : ℝ, (Floor C 
 
 theorem od_floor_idle (h : ∀ a ∈ S, ∀ b ∈ S, (Floor C t a ↔ Floor C t b)) :
     OrderOfDecision C A S compt t =
-      undom [SufferingTest C A S, FreedomTest C compt, RightsTest C] S := by
+      undom [SufferingTest C A S, FreedomTest C compt, RightsTestR C A] S := by
   unfold OrderOfDecision odTests
-  rw [undom_congr (Qs := [Floor C t, SufferingTest C A S, FreedomTest C compt, RightsTest C])
+  rw [undom_congr (Qs := [Floor C t, SufferingTest C A S, FreedomTest C compt, RightsTestR C A])
     (fun P => by simp only [List.mem_cons, List.mem_nil_iff, or_false]; tauto) S]
   exact undom_cons_const _ _ h
 
@@ -67,10 +67,10 @@ theorem od_of_top {l₀ : C.Law} (h₀ : l₀ ∈ S) (hall : ∀ P ∈ odTests C
 
 theorem menu_floor_only (hs : ∀ a ∈ S, ∀ b ∈ S, (SufferingTest C A S a ↔ SufferingTest C A S b))
     (hf : ∀ a ∈ S, ∀ b ∈ S, (FreedomTest C compt a ↔ FreedomTest C compt b))
-    (hr : ∀ a ∈ S, ∀ b ∈ S, (RightsTest C a ↔ RightsTest C b)) :
+    (hr : ∀ a ∈ S, ∀ b ∈ S, (RightsTestR C A a ↔ RightsTestR C A b)) :
     OrderOfDecision C A S compt t = step S (Floor C t) := by
   unfold OrderOfDecision odTests
-  refine undom_eq_step_of_single [SufferingTest C A S, FreedomTest C compt, RightsTest C]
+  refine undom_eq_step_of_single [SufferingTest C A S, FreedomTest C compt, RightsTestR C A]
     (Floor C t) fun P hP => ?_
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at hP
   rcases hP with rfl | rfl | rfl
@@ -82,16 +82,18 @@ theorem suff_const (hs : ∀ a ∈ S, ∀ b ∈ S, negS C a = negS C b) {l : C.L
   OrderOnSplits.sufferingTest_of_negS_eq C A fun l' hl' => hs l' hl' l hl
 
 theorem menu_floor_only_of (hs : ∀ a ∈ S, ∀ b ∈ S, negS C a = negS C b) (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
-    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : ∀ a ∈ S, ∀ b ∈ S, AlikeReading.TiedAlike C A a b) :
     OrderOfDecision C A S compt t = step S (Floor C t) :=
   menu_floor_only (fun _ ha _ hb => iff_of_true (suff_const hs ha) (suff_const hs hb))
     (fun a ha b hb => iff_of_true (freedomTest_of_free C (hfree a ha)) (freedomTest_of_free C (hfree b hb)))
-    (fun a ha b hb => PairModels.rights_iff_of_same (hh a ha b hb))
+    (fun a ha b hb => AlikeReading.rightsTestR_congr (hh a ha b hb) (hT a ha b hb))
 
 theorem menu_twins (hw : ∀ a ∈ S, ∀ b ∈ S, C.welfare a = C.welfare b) (hs : ∀ a ∈ S, ∀ b ∈ S, negS C a = negS C b)
-    (hfree : ∀ l ∈ S, ∀ x y, C.free l x y) (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    (hfree : ∀ l ∈ S, ∀ x y, C.free l x y) (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : ∀ a ∈ S, ∀ b ∈ S, AlikeReading.TiedAlike C A a b) :
     OrderOfDecision C A S compt t = S := by
-  rw [menu_floor_only_of hs hfree hh]
+  rw [menu_floor_only_of hs hfree hh hT]
   ext l
   simp only [step, Set.mem_ofPred_eq]
   refine ⟨fun h => h.1, fun hl => ⟨hl, ?_⟩⟩
@@ -104,7 +106,8 @@ theorem menu_twins_curb (hw : ∀ a ∈ S, ∀ b ∈ S, C.welfare a = C.welfare 
     (hs : ∀ a ∈ S, ∀ b ∈ S, negS C a = negS C b) (hfr : ∀ a ∈ S, ∀ b ∈ S, ∀ p x, C.free a p x ↔ C.free b p x)
     (hlift : ∀ a ∈ S, ∀ b ∈ S, ∀ p x, ¬ C.free b p x → ∀ l' ∈ C.feasible, ExactLift C b p x l' →
       ∃ l'' ∈ C.feasible, ExactLift C a p x l'' ∧ C.welfare l'' = C.welfare l')
-    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : ∀ a ∈ S, ∀ b ∈ S, AlikeReading.TiedAlike C A a b) :
     OrderOfDecision C A S compt t = S := by
   have hf : ∀ a ∈ S, ∀ b ∈ S,
       (FreedomTest C compt a → FreedomTest C compt b) := by
@@ -121,20 +124,21 @@ theorem menu_twins_curb (hw : ∀ a ∈ S, ∀ b ∈ S, C.welfare a = C.welfare 
   rcases (PairModels.mem_odTests C).1 hP with rfl | rfl | rfl | rfl
   · exact iff_of_true (suff_const hs ha) (suff_const hs hb)
   · exact ⟨hf a ha b hb, hf b hb a ha⟩
-  · exact PairModels.rights_iff_of_same (hh a ha b hb)
+  · exact AlikeReading.rightsTestR_congr (hh a ha b hb) (hT a ha b hb)
   · unfold Floor; rw [hw a ha b hb]
 
 theorem menu_money_above {g d : C.Law → C.State → W.Being → ℝ} {σ : ℝ → ℝ} {θ : ℝ}
     (hD : Step1Goods.Deprivation C g d σ θ) (hd : ∀ a ∈ S, ∀ b ∈ S, ∀ s x, d a s x = d b s x)
     (hg : ∀ a ∈ S, ∀ b ∈ S, ∀ s x, g a s x = g b s x ∨ (θ ≤ g a s x ∧ θ ≤ g b s x))
-    (hfree : ∀ l ∈ S, ∀ x y, C.free l x y) (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    (hfree : ∀ l ∈ S, ∀ x y, C.free l x y) (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : ∀ a ∈ S, ∀ b ∈ S, AlikeReading.TiedAlike C A a b) :
     OrderOfDecision C A S compt t = step S (Floor C t) :=
-  menu_floor_only_of (fun a ha b hb => PairModels.dep_negS_eq hD (hd a ha b hb) (hg a ha b hb)) hfree hh
+  menu_floor_only_of (fun a ha b hb => PairModels.dep_negS_eq hD (hd a ha b hb) (hg a ha b hb)) hfree hh hT
 
 theorem menu_freer {b : C.Law} (hb : b ∈ S) (hfb : ∀ x y, C.free b x y)
     (hcurb : ∀ a ∈ S, a ≠ b → ∃ p x, ¬ C.free a p x ∧ ExactLift C a p x b)
     (hfeas : b ∈ C.feasible) (hu : ∀ a ∈ S, ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b)
-    (hs : ∀ a ∈ S, ∀ c ∈ S, negS C a = negS C c) (hR : ∀ a ∈ S, ∀ c ∈ S, (RightsTest C a ↔ RightsTest C c)) :
+    (hs : ∀ a ∈ S, ∀ c ∈ S, negS C a = negS C c) (hR : ∀ a ∈ S, ∀ c ∈ S, (RightsTestR C A a ↔ RightsTestR C A c)) :
     OrderOfDecision C A S compt t = {a | a ∈ S ∧ (a = b ∨ (Floor C t a ∧ ¬ Floor C t b))} := by
   have hfr : ∀ a ∈ S, (FreedomTest C compt a ↔ a = b) := by
     intro a ha
@@ -144,7 +148,7 @@ theorem menu_freer {b : C.Law} (hb : b ∈ S) (hfb : ∀ x y, C.free b x y)
       obtain ⟨p, x, hx, hl⟩ := hcurb a ha hne
       exact PairModels.freedom_fail hx hl hfeas (hu a ha) h
     · rintro rfl; exact freedomTest_of_free C hfb
-  rw [od_eq_of_results (fun _ => True) (· = b) (fun _ => RightsTest C b) (Floor C t)
+  rw [od_eq_of_results (fun _ => True) (· = b) (fun _ => RightsTestR C A b) (Floor C t)
     (fun l hl => iff_of_true (suff_const hs hl) trivial) hfr (fun l hl => hR l hl b hb) (fun _ _ => Iff.rfl)]
   ext a
   simp only [Set.mem_ofPred_eq]

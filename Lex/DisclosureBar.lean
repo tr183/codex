@@ -49,8 +49,13 @@ theorem free_all (h : PrivateBar C lB lD a d x O) (c : W.Being) (y : W.Liberty) 
   · refine (h.lift.free_else c y e).2 ?_
     by_contra hn; exact e (h.only c y hn)
 
-theorem rights_tie (h : PrivateBar C lB lD a d x O) : RightsTest C lB ↔ RightsTest C lD :=
-  (PairModels.rights_iff_of_same h.lift.holds_eq).symm
+theorem rights_tie (h : PrivateBar C lB lD a d x O) (hT : AlikeReading.TiedAlike C id lD lB) :
+    RightsTest C lB ↔ RightsTest C lD :=
+  (PairModels.rights_iff_of_same h.lift.holds_eq hT).symm
+
+theorem rights_tieR (h : PrivateBar C lB lD a d x O) (hT : AlikeReading.TiedAlike C A lD lB) :
+    RightsTestR C A lB ↔ RightsTestR C A lD :=
+  (AlikeReading.rightsTestR_congr h.lift.holds_eq hT).symm
 
 theorem change_eq (h : PrivateBar C lB lD a d x O) : ∀ᶠ T in atTop, GroupLift.change C T lB lD =
     ∑ c ∈ O, C.chance c * gain C lB lD c + C.chance a * gain C lB lD a + C.chance d * gain C lB lD d := by
@@ -122,13 +127,14 @@ theorem passes_iff_of_chance (h : PrivateBar C lB lD a d x O) (ha : C.chance a =
     mul_lt_mul_iff_right₀ (C.chance_pos d)]
   unfold gain; rw [neg_sub]
 
-theorem verdict_of_fails (h : PrivateBar C lB lD a d x O) (hF : ¬ FreedomTest C compt lB) :
+theorem verdict_of_fails (h : PrivateBar C lB lD a d x O) (hT : AlikeReading.TiedAlike C A lD lB)
+    (hF : ¬ FreedomTest C compt lB) :
     lD ∈ OrderOfDecision C A {lB, lD} compt t ∧
       (lB ∈ OrderOfDecision C A {lB, lD} compt t ↔
         (SparesMore C A lB lD ∧ ¬ PrefersP C (A (C.welfare lD)) (A (C.welfare lB))) ∨
           (Floor C t lB ∧ ¬ Floor C t lD)) := by
   have hFD : FreedomTest C compt lD := freedomTest_of_free C h.free_all
-  have hR := h.rights_tie
+  have hR := h.rights_tieR hT
   refine ⟨mem_od_pair_four'.2 (Or.inl (Or.inr (Or.inl ⟨hFD, hF⟩))), ?_⟩
   have hD : ¬ SufferingTest C A {lB, lD} lD ↔
       SparesMore C A lB lD ∧ ¬ PrefersP C (A (C.welfare lD)) (A (C.welfare lB)) := by
@@ -156,7 +162,8 @@ theorem split_of_passes (h : PrivateBar C lB lD a d x O) (hF : FreedomTest C com
     nlinarith [mul_nonneg (C.chance_pos a).le hn]
   refine ⟨fun hp => hr ⟨hp, id, chooser_id, hu⟩, not_prefersP_of_util hu⟩
 
-theorem verdict_of_passes (h : PrivateBar C lB lD a d x O) (hF : FreedomTest C compt lB) (hs : Split C A lB lD) :
+theorem verdict_of_passes (h : PrivateBar C lB lD a d x O) (hT : AlikeReading.TiedAlike C A lD lB)
+    (hF : FreedomTest C compt lB) (hs : Split C A lB lD) :
     (OrderOfDecision C A {lB, lD} compt t = {lB} ↔
       (SparesMore C A lB lD ∧ (Floor C t lD → Floor C t lB)) ∨
         (¬ SparesMore C A lB lD ∧ ¬ SparesMore C A lD lB ∧ Floor C t lB ∧ ¬ Floor C t lD)) ∧
@@ -167,14 +174,15 @@ theorem verdict_of_passes (h : PrivateBar C lB lD a d x O) (hF : FreedomTest C c
       (SparesMore C A lB lD ∧ Floor C t lD ∧ ¬ Floor C t lB) ∨ (SparesMore C A lD lB ∧ Floor C t lB ∧ ¬ Floor C t lD) ∨
         (¬ SparesMore C A lB lD ∧ ¬ SparesMore C A lD lB ∧ (Floor C t lB ↔ Floor C t lD))) :=
   verdict (fun e => h.barred (by rw [e]; exact h.lift.frees))
-    (iff_of_true hF (freedomTest_of_free C h.free_all)) h.rights_tie hs
+    (iff_of_true hF (freedomTest_of_free C h.free_all)) (h.rights_tieR hT) hs
 
 end PrivateBar
 
 theorem office_verdict {prov : C.Law → SettledReadings.Provision W} {lN lP : C.Law}
     {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {compt : C.State → W.Being → Prop} {t : ℝ} (hne : lN ≠ lP)
     (hRead : K56Liberty.ForbidReading C fun l => (prov l).forbids) (hN : ∀ b x, ¬ (prov lN).forbids b x)
-    (hP : ∀ b x, ¬ (prov lP).forbids b x) (hh : ∀ b r, C.holds lN b r ↔ C.holds lP b r) (hs : Split C A lN lP) :
+    (hP : ∀ b x, ¬ (prov lP).forbids b x) (hh : ∀ b r, C.holds lN b r ↔ C.holds lP b r)
+    (hT : AlikeReading.TiedAlike C A lN lP) (hs : Split C A lN lP) :
     (FreedomTest C compt lN ∧ FreedomTest C compt lP) ∧
     (OrderOfDecision C A {lN, lP} compt t = {lN} ↔
       (SparesMore C A lN lP ∧ (Floor C t lP → Floor C t lN)) ∨
@@ -189,7 +197,7 @@ theorem office_verdict {prov : C.Law → SettledReadings.Provision W} {lN lP : C
     freedomTest_of_free C (SettledReadings.curtails_nothing_of prov hRead hN)
   have h2 : FreedomTest C compt lP :=
     freedomTest_of_free C (SettledReadings.curtails_nothing_of prov hRead hP)
-  exact ⟨⟨h1, h2⟩, verdict hne (iff_of_true h1 h2) (PairModels.rights_iff_of_same hh) hs⟩
+  exact ⟨⟨h1, h2⟩, verdict hne (iff_of_true h1 h2) (AlikeReading.rightsTestR_congr hh hT) hs⟩
 
 section Tax
 
@@ -199,7 +207,7 @@ variable {lP lS : C.Law} {A : (C.State → W.Being → ℝ) → C.State → W.Be
   {t : ℝ}
 
 theorem tax_secrecy_iff (hne : lS ≠ lP) (hF : FreedomTest C compt lS ↔ FreedomTest C compt lP)
-    (hR : RightsTest C lS ↔ RightsTest C lP) (hs : Split C A lS lP) :
+    (hR : RightsTestR C A lS ↔ RightsTestR C A lP) (hs : Split C A lS lP) :
     (∀ l, X41_4 lS l ↔ l ∈ OrderOfDecision C A {lS, lP} compt t) ↔
       (SparesMore C A lS lP ∧ (Floor C t lP → Floor C t lS)) ∨
         (¬ SparesMore C A lS lP ∧ ¬ SparesMore C A lP lS ∧ Floor C t lS ∧ ¬ Floor C t lP) := by
@@ -209,14 +217,14 @@ theorem tax_secrecy_iff (hne : lS ≠ lP) (hF : FreedomTest C compt lS ↔ Freed
   · intro h l; rw [h]; exact Iff.rfl
 
 theorem publication_alone_iff (hne : lS ≠ lP) (hF : FreedomTest C compt lS ↔ FreedomTest C compt lP)
-    (hR : RightsTest C lS ↔ RightsTest C lP) (hs : Split C A lS lP) :
+    (hR : RightsTestR C A lS ↔ RightsTestR C A lP) (hs : Split C A lS lP) :
     OrderOfDecision C A {lS, lP} compt t = {lP} ↔
       (SparesMore C A lP lS ∧ (Floor C t lS → Floor C t lP)) ∨
         (¬ SparesMore C A lS lP ∧ ¬ SparesMore C A lP lS ∧ Floor C t lP ∧ ¬ Floor C t lS) :=
   (verdict hne hF hR hs).2.1
 
 theorem tax_both_iff (hne : lS ≠ lP) (hF : FreedomTest C compt lS ↔ FreedomTest C compt lP)
-    (hR : RightsTest C lS ↔ RightsTest C lP) (hs : Split C A lS lP) :
+    (hR : RightsTestR C A lS ↔ RightsTestR C A lP) (hs : Split C A lS lP) :
     OrderOfDecision C A {lS, lP} compt t = {lS, lP} ↔
       (SparesMore C A lS lP ∧ Floor C t lP ∧ ¬ Floor C t lS) ∨ (SparesMore C A lP lS ∧ Floor C t lS ∧ ¬ Floor C t lP) ∨
         (¬ SparesMore C A lS lP ∧ ¬ SparesMore C A lP lS ∧ (Floor C t lS ↔ Floor C t lP)) :=
@@ -291,6 +299,9 @@ theorem spares (hH : 0 < H) : SparesMore (cD 0 H g v) id false true := by
   rw [e, negS_eq]
   exact superiorP_of_le (fun s b => min_le_right _ _) ⟨(0 : Fin 3), (1 : Fin 5), by simp [w, hH]⟩
 
+theorem tied : AlikeReading.TiedAlike (cD B H g v) id true false :=
+  AlikeReading.TiedAlike.of_uniform fun _ _ _ _ _ => Iff.rfl
+
 theorem not_all_prefer (hH : 0 < H) (hg : 0 ≤ g) (hv : 0 ≤ v) :
     ¬ PrefersP (cD 0 H g v) ((cD 0 H g v).welfare true) ((cD 0 H g v).welfare false) := by
   intro h
@@ -306,7 +317,7 @@ theorem verdict_both (hH : 0 < H) (hg : 0 ≤ g) (hv : 0 ≤ v) {compt : (cD 0 H
     OrderOfDecision (cD 0 H g v) id {false, true} compt t = {false, true} := by
   have hF : ¬ FreedomTest (cD 0 H g v) compt false := fun h' => by
     have := (passes_iff hc).1 h'; rw [max_eq_left hg] at this; linarith
-  have hv' := bar.verdict_of_fails (A := id) (t := t) hF
+  have hv' := bar.verdict_of_fails (A := id) (t := t) tied hF
   exact (od_pair_eq Bool.false_ne_true).2.2.2 ⟨hv'.2.2 (Or.inl ⟨spares hH, not_all_prefer hH hg hv⟩), hv'.1⟩
 
 theorem verdict_bar {compt : (cD 2 (7 / 2) 0 1).State → world.Being → Prop} (hc : ∀ s, compt s (0 : Fin 5)) (t : ℝ) :
@@ -329,7 +340,7 @@ theorem verdict_bar {compt : (cD 2 (7 / 2) 0 1).State → world.Being → Prop} 
     show SuperiorP (cD 2 (7 / 2) 0 1) (negS (cD 2 (7 / 2) 0 1) false) (negS (cD 2 (7 / 2) 0 1) true)
     rw [e, negS_eq]
     exact superiorP_of_le (fun s b => min_le_right _ _) ⟨(0 : Fin 3), (1 : Fin 5), by simp [w]; norm_num⟩
-  refine ⟨hr, (bar.verdict_of_passes hF (bar.split_of_passes hF hr)).1.2 (Or.inl ⟨hsp, fun h s b => ?_⟩)⟩
+  refine ⟨hr, (bar.verdict_of_passes tied hF (bar.split_of_passes hF hr)).1.2 (Or.inl ⟨hsp, fun h s b => ?_⟩)⟩
   have h1 : t ≤ w 2 (7 / 2) 0 1 true 0 1 := h (0 : Fin 3) (1 : Fin 5)
   have h2 : t ≤ 0 := by simp [w] at h1; linarith
   refine h2.trans ?_
@@ -343,7 +354,7 @@ theorem verdict_high (hH : 0 ≤ H) (hB : H ≤ B) (hg : 0 ≤ g) (hv : 0 ≤ v)
     intro l s b; unfold w; split_ifs <;> linarith
   have hF : ¬ FreedomTest (cD B H g v) compt false := fun h' => by
     have := (passes_iff hc).1 h'; rw [max_eq_left hg] at this; linarith
-  have hv' := bar.verdict_of_fails (A := id) (t := t) hF
+  have hv' := bar.verdict_of_fails (A := id) (t := t) tied hF
   have e : ∀ l, negS (cD B H g v) l = fun _ _ => 0 := fun l => negS_zero (hw l)
   refine (od_pair_eq Bool.false_ne_true).2.1.2 ⟨hv'.1, fun hk => ?_⟩
   rcases hv'.2.1 hk with h1 | h1

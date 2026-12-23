@@ -16,7 +16,7 @@ theorem σJ_nonneg (l : Bool × Bool) (s : Fin 4) (b : B) : 0 ≤ σJ l s b := b
 noncomputable abbrev CJ : Contract HumansOnly.RecountH.worldR :=
   { Lineages.M.con (Bool × Bool) σJ σJ_nonneg (fun _ _ => True) with
     persons_equal := fun _ _ _ _ => rfl
-    animal_lower := fun b _ hb _ => by fin_cases b <;> simp [HumansOnly.RecountH.kindR] at hb }
+    animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp [HumansOnly.RecountH.kindR] at hb }
 
 def σ₂J (l : Bool × Bool) (s : Fin 4) (b : Fin 4) : ℝ := σ₂ l.1 s b + (if l.2 then 1 else 2)
 

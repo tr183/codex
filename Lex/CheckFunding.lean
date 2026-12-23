@@ -146,7 +146,7 @@ noncomputable abbrev cmI (H c : ℝ) (hH : 0 ≤ H) (hc : 0 ≤ c) : Contract wo
       some_bad := fun s => ⟨if s.1 then 0 else 2, by rcases s with ⟨_ | _, _ | _⟩ <;> decide⟩
       some_good := fun s => ⟨if s.1 then 2 else 0, trivial, by rcases s with ⟨_ | _, _ | _⟩ <;> decide⟩
       bad_possible := fun b _ => by fin_cases b <;> decide
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp [kindT] at hb }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp [kindT] at hb }
     { welfare := fun L s b => shareT b + 1 - sufferingT H c L.2 L.1 s b
       suffering := fun L s b => sufferingT H c L.2 L.1 s b
       share := fun _ _ b => shareT b, good := fun _ x e => x + e, env := fun _ _ _ _ => 1, use := fun _ _ _ _ => 1

@@ -259,7 +259,7 @@ theorem stepP5_reweigh (c : W.Being → ℝ) (σ : W.Lineage → ℝ) (hpos : �
     (hsplit : ∀ L, ∑ b ∈ (W.finite_lineage L).toFinset, c b = σ L)
     (hcop : ∀ b b', W.lineage b = W.lineage b' → c b = c b')
     (hpers : ∀ b b', W.kind b ≠ .animal → W.kind b' ≠ .animal → σ (W.lineage b) = σ (W.lineage b'))
-    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) < σ (W.lineage b'))
+    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) ≤ σ (W.lineage b'))
     (S : Set C.Law) : filterOr (reweigh C c σ hpos hsplit hcop hpers hlow) S
       (ProtectsExAnte (reweigh C c σ hpos hsplit hcop hpers hlow)) = filterOr C S (ProtectsExAnte C) := by
   ext l
@@ -276,7 +276,7 @@ theorem standing_start_idle (c : W.Being → ℝ) (σ : W.Lineage → ℝ) (hpos
     (hsplit : ∀ L, ∑ b ∈ (W.finite_lineage L).toFinset, c b = σ L)
     (hcop : ∀ b b', W.lineage b = W.lineage b' → c b = c b')
     (hpers : ∀ b b', W.kind b ≠ .animal → W.kind b' ≠ .animal → σ (W.lineage b) = σ (W.lineage b'))
-    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) < σ (W.lineage b'))
+    (hlow : ∀ b b', W.kind b = .animal → W.kind b' = .human → σ (W.lineage b) ≤ σ (W.lineage b'))
     {lA lB : C.Law}
     (hJ : {l | C.Justified l} = {lA, lB})
     (hJ' : {l | (reweigh C c σ hpos hsplit hcop hpers hlow).Justified l} = {lA, lB})

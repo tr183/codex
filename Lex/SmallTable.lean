@@ -13,7 +13,7 @@ noncomputable abbrev mk {Law : Type} (w : Law → Fin 3 → Fin 5 → ℝ) (free
       some_bad := fun s => ⟨if s = 0 then 0 else 1, by fin_cases s <;> decide⟩
       some_good := fun s => ⟨if s = 0 then 1 else 0, trivial, by fin_cases s <;> decide⟩
       bad_possible := fun b _ => by fin_cases b <;> decide
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp [kindT] at hb }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp [kindT] at hb }
     (Assemble.Economy.table w fun _ _ _ h => absurd trivial h)
     (N := { free := fun l b _ => free l b })
 

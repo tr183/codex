@@ -265,7 +265,7 @@ theorem orderOfDecision_eq_of_const
   Discover.undom_eq_of_const h
 
 theorem orderOfDecision_eq_suffering
-    (h : ∀ P ∈ [FreedomTest C compt, RightsTest C, Floor C t], ∀ a ∈ J, ∀ b ∈ J, (P a ↔ P b)) :
+    (h : ∀ P ∈ [FreedomTest C compt, RightsTestR C A, Floor C t], ∀ a ∈ J, ∀ b ∈ J, (P a ↔ P b)) :
     C.OrderOfDecision A J compt t =
       {a | a ∈ J ∧ (C.SufferingTest A J a ∨ ∀ b ∈ J, ¬ C.SufferingTest A J b)} :=
   Discover.undom_cons_of_const h

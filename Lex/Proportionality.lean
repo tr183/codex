@@ -156,7 +156,7 @@ noncomputable abbrev duoContract (L : Type) (feas : Set L) (w : L → Fin 2 → 
     { State := Fin 2, states := univ, bad := fun s b => b = s, some_bad := fun s => ⟨s, rfl⟩
       some_good := fun s => ⟨s + 1, trivial, fin2_add_one_ne s⟩
       bad_possible := fun b _ => ⟨⟨b, rfl⟩, b + 1, fun h => fin2_add_one_ne b h.symm⟩
-      animal_lower := fun _ _ h _ => by simp at h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; simp at h }
     (.table (fun l _ b => w l b) fun _ _ _ h => absurd trivial h)
     (N := { Measure := M, inForce := inF, without := wo, without_feasible := hwo, checks := fun _ _ _ => False
             needs := fun _ _ => ∅, affected := fun _ => ∅ })
@@ -506,7 +506,7 @@ noncomputable abbrev contract : Contract duo :=
       bad := fun s b => b = s.1, some_bad := fun s => ⟨s.1, rfl⟩
       some_good := fun s => ⟨s.1 + 1, trivial, fin2_add_one_ne s.1⟩
       bad_possible := fun b _ => ⟨⟨(b, none), rfl⟩, (b + 1, none), fun h => fin2_add_one_ne b h.symm⟩
-      animal_lower := fun _ _ h _ => by simp at h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; simp at h }
     (.table (fun L s b => P.wel L.1 s b) fun _ _ _ h => absurd trivial h)
     { Action := Fin (n + 1)
       act := fun L s b => if b = s.1 then P.offense L.1 s else 0

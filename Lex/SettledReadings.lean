@@ -157,7 +157,8 @@ theorem rights_drops_out {S : Set C.Law} (hS : ∀ l ∈ S, General C l)
       MinCascade.undom [Contract.SufferingTest C A S, Contract.FreedomTest C compt, Contract.Floor C t] S := by
   unfold Contract.OrderOfDecision Contract.odTests
   have h := StepsMin.undom_erase_const [Contract.SufferingTest C A S, Contract.FreedomTest C compt]
-    [Contract.Floor C t] (Contract.RightsTest C) (S := S) (rights_const_of_general hS)
+    [Contract.Floor C t] (AlikeReading.RightsTestR C A) (S := S) (fun a ha b hb =>
+      iff_of_true (rightsTest_of_general (hS a ha)).toR (rightsTest_of_general (hS b hb)).toR)
   simpa using h
 
 theorem piercing_rights_const {shield pierce : C.Law} (hs : General C shield) (hp : General C pierce) :

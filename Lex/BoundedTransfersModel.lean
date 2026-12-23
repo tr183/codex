@@ -56,6 +56,7 @@ noncomputable abbrev contractB : Contract animalWorld :=
       persons_equal := fun b b' hb hb' => by
         rcases b with ⟨n, _ | _⟩ <;> rcases b' with ⟨n', _ | _⟩ <;> simp_all [kindA, chanceA]
       animal_lower := fun b b' hb hb' => by
+        apply le_of_lt
         rcases b with ⟨n, _ | _⟩ <;> rcases b' with ⟨n', _ | _⟩ <;> simp [kindA] at hb hb'
         norm_num [chanceA] }
     { welfare := fun l s b => 2 + min (shareB l s b) 2 - 0, suffering := fun _ _ _ => 0, share := shareB

@@ -553,7 +553,7 @@ noncomputable abbrev econ (E : Economy) : Contract earthWorld :=
         omega⟩
       bad_possible := fun b _ => ⟨⟨⟨b % 2, Nat.mod_lt _ (by norm_num)⟩, rfl⟩,
         ⟨⟨(b + 1) % 2, Nat.mod_lt _ (by norm_num)⟩, (fun k : ℕ => show ¬ k % 2 = (k + 1) % 2 by omega) b⟩⟩
-      animal_lower := fun _ _ h _ => by simp at h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; simp at h }
     { welfare := fun l _ b => E.G (E.share l b) (envE E l .earth b) - 0, suffering := fun _ _ _ => 0
       share := fun l _ b => E.share l b, good := fun _ x e => E.G x e, env := fun l _ p n => envE E l p n
       use := fun l _ p n => if p = .earth then E.use l n else 0, regen := fun p => if p = .earth then E.R else id
@@ -1272,6 +1272,7 @@ noncomputable abbrev animalVeil : Assemble.Veil animalWorld where
   persons_equal b b' hb hb' := by
     rcases b with ⟨n, _ | _⟩ <;> rcases b' with ⟨n', _ | _⟩ <;> simp_all [kindA, chanceA]
   animal_lower b b' hb hb' := by
+    apply le_of_lt
     rcases b with ⟨n, _ | _⟩ <;> rcases b' with ⟨n', _ | _⟩ <;> simp [kindA] at hb hb'
     norm_num [chanceA]
 
@@ -1603,7 +1604,7 @@ noncomputable abbrev lineC (L : Type) (F : Set L) (w : L → Fin 3 → ℕ → �
     { State := Fin 3, states := univ, bad := bad3, some_bad := fun s => ⟨s.val, bad3_self s⟩
       some_good := fun s => ⟨s.val + 1, trivial, not_bad3_succ s⟩
       bad_possible := fun b _ => ⟨⟨_, bad3_mod b⟩, ⟨_, not_bad3_mod_succ b⟩⟩
-      animal_lower := fun _ _ h _ => by cases h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     { welfare := fun l s n => w l s n, suffering := fun l s n => max (-w l s n) 0, share := fun _ _ _ => 0
       good := fun _ x e => x + e, env := fun l s _ n => max (w l s n) 0
       use := fun l s _ n => max (w l s n) 0 + B - max (w l s (n + 1)) 0, regen := fun _ x => x + B

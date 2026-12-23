@@ -436,9 +436,9 @@ theorem od_freer_alone {ι : Type*} {I : Finset ι} {b : ι → W.Being} {x : ι
   ((od_two_laws hs hfree hR).1 (fails_of_sum hI hx hl hf hsum)).1 hfl
 
 theorem od_menu {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law} (hF : lF ∈ S)
-    (hfree : ∀ b x, C.free lF b x) (hs : SufferingTest C A S lF) (hr : RightsTest C lF) (hfl : Floor C t lF) :
+    (hfree : ∀ b x, C.free lF b x) (hs : SufferingTest C A S lF) (hr : RightsTestR C A lF) (hfl : Floor C t lF) :
     OrderOfDecision C A S compt t =
-      {a | a ∈ S ∧ SufferingTest C A S a ∧ FreedomTest C compt a ∧ RightsTest C a ∧ Floor C t a} := by
+      {a | a ∈ S ∧ SufferingTest C A S a ∧ FreedomTest C compt a ∧ RightsTestR C A a ∧ Floor C t a} := by
   rw [MenuModels.od_of_top hF fun P hP => ?_]
   · ext a
     simp only [Set.mem_ofPred_eq, odTests, List.mem_cons, List.mem_nil_iff, or_false, forall_eq_or_imp, forall_eq]
@@ -446,7 +446,7 @@ theorem od_menu {A : (C.State → W.Being → ℝ) → C.State → W.Being → �
     exacts [hs, freedomTest_of_free C hfree, hr, hfl]
 
 theorem freer_mem_od {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law} (hF : lF ∈ S)
-    (hfree : ∀ b x, C.free lF b x) (hs : SufferingTest C A S lF) (hr : RightsTest C lF) (hfl : Floor C t lF) :
+    (hfree : ∀ b x, C.free lF b x) (hs : SufferingTest C A S lF) (hr : RightsTestR C A lF) (hfl : Floor C t lF) :
     lF ∈ OrderOfDecision C A S compt t := by
   rw [od_menu hF hfree hs hr hfl]
   exact ⟨hF, hs, freedomTest_of_free C hfree, hr, hfl⟩
@@ -523,7 +523,7 @@ noncomputable abbrev cE : Contract world :=
       some_bad := fun s => ⟨if s = 0 then 0 else 1, by fin_cases s <;> decide⟩
       some_good := fun s => ⟨if s = 0 then 1 else 0, trivial, by fin_cases s <;> decide⟩
       bad_possible := fun b _ => by fin_cases b <;> decide
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp [kindT] at hb }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp [kindT] at hb }
     (Assemble.Economy.offset w 2 20 (fun l s b => by linarith [w_ge l s b]) (by norm_num) fun l s _ _ g _ => by
       calc ∑ b ∈ g, (w l s b + 2) ≤ ∑ b : Fin 5, (w l s b + 2) :=
             Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ g) fun b _ _ => by linarith [w_ge l s b]

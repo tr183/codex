@@ -125,7 +125,7 @@ def Jset (ρ : ℝ) : Set ℝ := {x | (xC ρ).Justified x}
 
 def OtherTestsTie (ρ : ℝ) (A : ((xC ρ).State → sw.Being → ℝ) → (xC ρ).State → sw.Being → ℝ)
     (compt : (xC ρ).State → sw.Being → Prop) : Prop :=
-  ∀ P ∈ [SufferingTest (xC ρ) A (Jset ρ), FreedomTest (xC ρ) compt, RightsTest (xC ρ)],
+  ∀ P ∈ [SufferingTest (xC ρ) A (Jset ρ), FreedomTest (xC ρ) compt, RightsTestR (xC ρ) A],
     ∀ a ∈ Jset ρ, ∀ b ∈ Jset ρ, P a → P b
 
 theorem permitted_iff {ρ : ℝ} (h0 : 0 < ρ) (h1 : ρ < 1) {A compt} (htie : OtherTestsTie ρ A compt)
@@ -136,7 +136,7 @@ theorem permitted_iff {ρ : ℝ} (h0 : 0 < ρ) (h1 : ρ < 1) {A compt} (htie : O
     ⟨e ρ, (justified_iff h0 h1 _).2 ⟨(e_pos h0).le, le_rfl⟩, (floor_greatest h0).1⟩
   have hOD : (xC ρ).OrderOfDecision A (Jset ρ) compt (hX ρ) =
       MinCascade.undom ([SufferingTest (xC ρ) A (Jset ρ), FreedomTest (xC ρ) compt,
-        RightsTest (xC ρ)] ++ [Floor (xC ρ) (hX ρ)]) (Jset ρ) := rfl
+        RightsTestR (xC ρ) A] ++ [Floor (xC ρ) (hX ρ)]) (Jset ρ) := rfl
   rw [hOD, undom_append_tied htie hne]
   show (xC ρ).Justified x ∧ Floor (xC ρ) (hX ρ) x ↔ _
   rw [justified_iff h0 h1, floor_iff, div_le_iff₀ h0]

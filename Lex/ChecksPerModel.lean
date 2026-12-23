@@ -19,7 +19,7 @@ theorem deletion_in_model (q : C.State → ℝ) (A : (C.State → W.Being → �
     (compt : C.State → W.Being → Prop) (holder : C.Office → W.Being)
     (K : Control C) (t : ℝ) :
     undom [SufferingTest C A (JBy C (AdmittedPriors.SuperiorP C q)), FreedomTest C compt,
-      CheckedBy C (AdmittedPriors.SuperiorP C q) holder K, RightsTest C, Floor C t]
+      CheckedBy C (AdmittedPriors.SuperiorP C q) holder K, RightsTestR C A, Floor C t]
         (JBy C (AdmittedPriors.SuperiorP C q)) =
       OrderOfDecision C A (JBy C (AdmittedPriors.SuperiorP C q)) compt t :=
   deletion_eq C _ A compt holder K t
@@ -47,10 +47,10 @@ theorem deletion_each_of_unsplit (M : Finset Θ) (p : Θ → C.State → ℝ)
     (holder : C.Office → W.Being) (K : Control C) (t : ℝ)
     (hu : ∀ l ∈ JBy C (AdmittedPriors.Beats C M p), ∀ θ ∈ M, AdmittedPriors.JustifiedP C (p θ) l) :
     undom [SufferingTest C A (JBy C (AdmittedPriors.Beats C M p)), FreedomTest C compt,
-      CheckedEach C M p holder K, RightsTest C, Floor C t] (JBy C (AdmittedPriors.Beats C M p)) =
+      CheckedEach C M p holder K, RightsTestR C A, Floor C t] (JBy C (AdmittedPriors.Beats C M p)) =
       OrderOfDecision C A (JBy C (AdmittedPriors.Beats C M p)) compt t :=
   StepsMin.undom_erase_const [SufferingTest C A (JBy C (AdmittedPriors.Beats C M p)), FreedomTest C compt]
-    [RightsTest C, Floor C t] (CheckedEach C M p holder K)
+    [RightsTestR C A, Floor C t] (CheckedEach C M p holder K)
     fun _ ha _ hb => iff_of_true (checkedEach_of_justified_every (hu _ ha))
       (checkedEach_of_justified_every (hu _ hb))
 
@@ -184,9 +184,9 @@ theorem per_model_not_idle (A : (C.State → Fin 2 → ℝ) → C.State → Fin 
     (t : ℝ) :
     (0 : Fin 3) ∈ OrderOfDecision C A (JBy C (AdmittedPriors.Beats C M p)) compt t ∧
       (0 : Fin 3) ∉ undom [SufferingTest C A (JBy C (AdmittedPriors.Beats C M p)), FreedomTest C compt,
-        CheckedEach C M p holder K, RightsTest C, Floor C t] (JBy C (AdmittedPriors.Beats C M p)) := by
+        CheckedEach C M p holder K, RightsTestR C A, Floor C t] (JBy C (AdmittedPriors.Beats C M p)) := by
   have tf : ∀ l, FreedomTest C compt l := fun _ => freedomTest_of_free _ fun _ _ => trivial
-  have rr : ∀ l, RightsTest C l := fun _ => rightsTest_of_same_holds _ fun _ _ _ _ _ => iff_of_true trivial trivial
+  have rr : ∀ l, RightsTestR C A l := fun _ => AlikeReading.rightsTestR_of_same_holds fun _ _ _ _ _ => iff_of_true trivial trivial
   have fl : ∀ l l', Floor C t l → Floor C t l' := fun l l' h => (floor_iff t l').2 ((floor_iff t l).1 h)
   refine ⟨⟨justified_all 0, fun b _ => StepsMin.not_dom_of_all fun P hP hPb => ?_⟩, fun h => ?_⟩
   · simp only [odTests, List.mem_cons, List.not_mem_nil, or_false] at hP

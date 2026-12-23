@@ -45,10 +45,12 @@ noncomputable def instM (lam : ℝ) : Institutions (CLM lam) :=
 
 theorem alikeVM (lam : ℝ) : Contract.AlikeV (CLM lam) = Contract.AlikeV (CL lam) := by
   funext b b'
-  exact propext ⟨fun ⟨h, ⟨σ⟩⟩ => ⟨h, ⟨⟨σ.act, σ.τ, σ.prob_τ, σ.capable_σ, σ.feasible_act, σ.welfare_act,
-      σ.suffering_act, σ.holds_act, σ.power_act⟩⟩⟩,
-    fun ⟨h, ⟨σ⟩⟩ => ⟨h, ⟨⟨σ.act, σ.τ, σ.prob_τ, σ.capable_σ, σ.feasible_act, σ.welfare_act,
-      σ.suffering_act, σ.holds_act, σ.power_act⟩⟩⟩⟩
+  exact propext ⟨fun ⟨h, hc, ⟨m⟩⟩ => ⟨h, hc, ⟨⟨m.γ, m.nonneg, m.left, m.right,
+      fun l hl => (m.fwd l hl).imp fun _ k => ⟨k.1, k.2.holds, k.2.obs⟩,
+      fun l hl => (m.bwd l hl).imp fun _ k => ⟨k.1, k.2.holds, k.2.obs⟩⟩⟩⟩,
+    fun ⟨h, hc, ⟨m⟩⟩ => ⟨h, hc, ⟨⟨m.γ, m.nonneg, m.left, m.right,
+      fun l hl => (m.fwd l hl).imp fun _ k => ⟨k.1, k.2.holds, k.2.obs⟩,
+      fun l hl => (m.bwd l hl).imp fun _ k => ⟨k.1, k.2.holds, k.2.obs⟩⟩⟩⟩⟩
 
 theorem stepFloorM (lam t : ℝ) (S : Set LawT) :
     Contract.stepFloor (CLM lam) (instM lam) t S = Contract.stepFloor (CL lam) (instT lam) t S := by

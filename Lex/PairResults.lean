@@ -12,11 +12,11 @@ def PassesMore (C : Contract W) (A : (C.State → W.Being → ℝ) → C.State �
     (compt : C.State → W.Being → Prop) (t : ℝ) (a b : C.Law) : Prop :=
   (SufferingTest C A S a ∧ ¬ SufferingTest C A S b) ∨
     (FreedomTest C compt a ∧ ¬ FreedomTest C compt b) ∨
-    (RightsTest C a ∧ ¬ RightsTest C b) ∨ (Floor C t a ∧ ¬ Floor C t b)
+    (RightsTestR C A a ∧ ¬ RightsTestR C A b) ∨ (Floor C t a ∧ ¬ Floor C t b)
 
 theorem kept_of_passesMore (h : PassesMore C A {a, b} compt t a b) :
     a ∈ OrderOfDecision C A {a, b} compt t := by
-  rw [od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTest C) (Floor C t)
+  rw [od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTestR C A) (Floor C t)
     (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   refine ⟨Or.inl rfl, fun c hc hout => ?_⟩
   rcases hc with rfl | rfl

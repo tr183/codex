@@ -366,7 +366,7 @@ theorem block_both_parties [Nonempty C.State] (hP : ProvisionsComplete C) {lB l�
 theorem idle_bound_dropped {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law} {t : ℝ}
     {lB l₁ : C.Law} {a : W.Being} {x : W.Liberty} (ha : ¬ C.free lB a x) (hl₁ : ExactLift C lB a x l₁)
     (hf₁ : l₁ ∈ C.feasible) (hS : l₁ ∈ S) (hw : C.welfare l₁ = C.welfare lB) (hs : C.suffering l₁ = C.suffering lB)
-    (hF : FreedomTest C compt l₁) : lB ∉ OrderOfDecision C A S compt t := by
+    (hT : AlikeReading.TiedAlike C A l₁ lB) (hF : FreedomTest C compt l₁) : lB ∉ OrderOfDecision C A S compt t := by
   rintro ⟨-, hn⟩
   have hns : negS C l₁ = negS C lB := by unfold negS; rw [hs]
   refine hn l₁ hS ⟨fun P hP h => ?_, FreedomTest C compt, (PairModels.mem_odTests C).2 (Or.inr (Or.inl rfl)), hF,
@@ -378,7 +378,7 @@ theorem idle_bound_dropped {A : (C.State → W.Being → ℝ) → C.State → W.
     unfold ExcusedV at this ⊢
     rwa [hw]
   · exact hF
-  · exact (PairModels.rights_iff_of_same hl₁.holds_eq).2 h
+  · exact (AlikeReading.rightsTestR_congr hl₁.holds_eq hT).2 h
   · intro s b
     rw [hw]; exact h s b
 
@@ -414,7 +414,7 @@ noncomputable abbrev cT : Contract world :=
       some_bad := fun s => ⟨if s = 0 then 0 else 1, by fin_cases s <;> decide⟩
       some_good := fun s => ⟨if s = 0 then 1 else 0, trivial, by fin_cases s <;> decide⟩
       bad_possible := fun b _ => by fin_cases b <;> decide
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp [kindT] at hb }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp [kindT] at hb }
     (Assemble.Economy.offset w 3 20 (fun l s b => by linarith [w_ge l s b]) (by norm_num) fun l s _ _ g _ => by
       calc ∑ b ∈ g, (w l s b + 3) ≤ ∑ b : Fin 5, (w l s b + 3) :=
             Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ g) fun b _ _ => by linarith [w_ge l s b]
@@ -474,7 +474,8 @@ theorem verdict (compt : cT.State → world.Being → Prop) :
   rcases (PairModels.mem_odTests cT).1 hP with rfl | rfl | rfl | rfl
   · exact (PairModels.suff_eq id (C := cT) (a := (true, false)) (b := (false, false)) rfl).1
   · exact hp
-  · exact (PairModels.rights_iff_of_same (C := cT) (a := (true, false)) (b := (false, false)) fun _ _ => Iff.rfl).2 hh
+  · exact (AlikeReading.rightsTestR_congr (C := cT) (a := (true, false)) (b := (false, false)) (fun _ _ => Iff.rfl)
+      (AlikeReading.TiedAlike.of_uniform fun _ _ _ _ _ => Iff.rfl)).2 hh
   · intro s b; rw [hw]; exact hh s b
 
 end TwoParties

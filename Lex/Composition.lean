@@ -995,7 +995,7 @@ variable {W : World} (C : Contract W)
 theorem orderOfDecision_tied (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
     (compt : C.State → W.Being → Prop) (t : ℝ)
     (hF : ∀ a ∈ S, ∀ b ∈ S, C.FreedomTest compt a → C.FreedomTest compt b)
-    (hR : ∀ a ∈ S, ∀ b ∈ S, C.RightsTest a → C.RightsTest b) :
+    (hR : ∀ a ∈ S, ∀ b ∈ S, AlikeReading.RightsTestR C A a → AlikeReading.RightsTestR C A b) :
     C.OrderOfDecision A S compt t = MinCascade.undom [C.SufferingTest A S, C.Floor t] S := by
   ext a
   simp only [Contract.OrderOfDecision, MinCascade.undom, MinCascade.Dom, Contract.odTests, Set.mem_ofPred_eq,
@@ -1029,7 +1029,7 @@ theorem orderOfDecision_eq_perm [DecidableEq C.Law] (rej : C.Law → C.Law → P
     (t : ℝ) (N : Finset C.Law)
     (hF : ∀ a ∈ (odTests C rej A t).J N, ∀ b ∈ (odTests C rej A t).J N,
       C.FreedomTest compt a → C.FreedomTest compt b)
-    (hR : ∀ a ∈ (odTests C rej A t).J N, ∀ b ∈ (odTests C rej A t).J N, C.RightsTest a → C.RightsTest b) :
+    (hR : ∀ a ∈ (odTests C rej A t).J N, ∀ b ∈ (odTests C rej A t).J N, AlikeReading.RightsTestR C A a → AlikeReading.RightsTestR C A b) :
     C.OrderOfDecision A (↑((odTests C rej A t).J N) : Set C.Law) compt t =
       ↑((odTests C rej A t).Perm N) := by
   rw [orderOfDecision_tied C A _ compt t (fun a ha b hb => hF a ha b hb) (fun a ha b hb => hR a ha b hb)]

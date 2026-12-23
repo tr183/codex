@@ -91,7 +91,7 @@ noncomputable abbrev natC (L : Type) (F : Set L) (w : L → Ω → B4 → ℝ) :
         obtain ⟨ω⟩ := ‹Nonempty Ω›
         obtain ⟨⟨s, hs⟩, ⟨s', hs'⟩⟩ := Worlds.oneBad_possible (n := 4) (by norm_num) b
         exact ⟨⟨(s, ω), hs⟩, ⟨(s', ω), hs'⟩⟩
-      standing_split := fun L => by simp, animal_lower := fun _ _ h _ => by cases h }
+      standing_split := fun L => by simp, animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     (.table (fun l s b => w l s.2 b) fun _ _ _ h => absurd trivial h)
 
 noncomputable def mean (f : Ω → ℝ) : ℝ := (∑ ω, q ω * f ω) / ∑ ω, q ω
@@ -509,7 +509,7 @@ section Levels
 
 def OtherTestsTie (C : Contract sw) (A : (C.State → sw.Being → ℝ) → C.State → sw.Being → ℝ) (S : Set C.Law)
     (compt : C.State → sw.Being → Prop) : Prop :=
-  ∀ P ∈ [SufferingTest C A S, FreedomTest C compt, RightsTest C], ∀ a ∈ S, ∀ b ∈ S, P a → P b
+  ∀ P ∈ [SufferingTest C A S, FreedomTest C compt, RightsTestR C A], ∀ a ∈ S, ∀ b ∈ S, P a → P b
 
 theorem undom_append_none {α : Type*} {Ps : List (α → Prop)} {Fl : α → Prop} {S : Set α}
     (hc : ∀ P ∈ Ps, ∀ a ∈ S, ∀ b ∈ S, P a → P b) (hno : ∀ b ∈ S, ¬ Fl b) :
@@ -525,11 +525,11 @@ variable {C : Contract sw} {A : (C.State → sw.Being → ℝ) → C.State → s
 
 theorem od_met (htie : OtherTestsTie C A S compt) {t : ℝ} (hne : ∃ b ∈ S, Floor C t b) :
     C.OrderOfDecision A S compt t = {a | a ∈ S ∧ Floor C t a} :=
-  X29Cycle.undom_append_tied (Ps := [SufferingTest C A S, FreedomTest C compt, RightsTest C]) htie hne
+  X29Cycle.undom_append_tied (Ps := [SufferingTest C A S, FreedomTest C compt, RightsTestR C A]) htie hne
 
 theorem od_none (htie : OtherTestsTie C A S compt) {t : ℝ} (hno : ∀ b ∈ S, ¬ Floor C t b) :
     C.OrderOfDecision A S compt t = S :=
-  undom_append_none (Ps := [SufferingTest C A S, FreedomTest C compt, RightsTest C]) htie hno
+  undom_append_none (Ps := [SufferingTest C A S, FreedomTest C compt, RightsTestR C A]) htie hno
 
 def Greatest (C : Contract sw) (S : Set C.Law) (h : ℝ) : Prop :=
   (∃ l ∈ S, Floor C h l) ∧ ∀ l ∈ S, ∀ t, Floor C t l → t ≤ h

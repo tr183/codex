@@ -16,9 +16,10 @@ variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {co
 
 theorem menu_at_sustainable {S : Set C.Law} (ht : Sustainable.SustainableOn C S t)
     (hs : ∀ a ∈ S, ∀ b ∈ S, negS C a = negS C b) (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
-    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : ∀ a ∈ S, ∀ b ∈ S, AlikeReading.TiedAlike C A a b) :
     OrderOfDecision C A S compt t = {l | l ∈ S ∧ Floor C t l} := by
-  rw [MenuModels.menu_floor_only_of hs hfree hh]
+  rw [MenuModels.menu_floor_only_of hs hfree hh hT]
   obtain ⟨l₀, hl₀, hf₀⟩ := ht.1
   ext l
   simp only [step, Set.mem_ofPred_eq]
@@ -31,9 +32,10 @@ theorem menu_at_sustainable {S : Set C.Law} (ht : Sustainable.SustainableOn C S 
 
 theorem menu_all_iff {S : Set C.Law} (ht : Sustainable.SustainableOn C S t)
     (hs : ∀ a ∈ S, ∀ b ∈ S, negS C a = negS C b) (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
-    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    (hh : ∀ a ∈ S, ∀ b ∈ S, ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : ∀ a ∈ S, ∀ b ∈ S, AlikeReading.TiedAlike C A a b) :
     OrderOfDecision C A S compt t = S ↔ ∀ l ∈ S, Floor C t l := by
-  rw [menu_at_sustainable ht hs hfree hh]
+  rw [menu_at_sustainable ht hs hfree hh hT]
   constructor
   · intro h l hl
     have : l ∈ {l | l ∈ S ∧ Floor C t l} := by rw [h]; exact hl
@@ -45,9 +47,10 @@ theorem menu_all_iff {S : Set C.Law} (ht : Sustainable.SustainableOn C S t)
 theorem range_at_sustainable (hfin : C.feasible.Finite) (ht : Sustainable.SustainableLevel C t)
     (hs : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, negS C a = negS C b)
     (hfree : ∀ l ∈ {k | C.Justified k}, ∀ x y, C.free l x y)
-    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, AlikeReading.TiedAlike C A a b) :
     OrderOfDecision C A {k | C.Justified k} compt t = {l | C.Justified l ∧ Floor C t l} := by
-  rw [MenuModels.menu_floor_only_of hs hfree hh]
+  rw [MenuModels.menu_floor_only_of hs hfree hh hT]
   obtain ⟨l₀, hj₀, hf₀⟩ := Sustainable.exists_justified_floor hfin ht.1
   ext l
   simp only [step, Set.mem_ofPred_eq]
@@ -62,18 +65,20 @@ theorem range_kept_highest (hfin : C.feasible.Finite) (ht : Sustainable.Sustaina
     (hs : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, negS C a = negS C b)
     (hfree : ∀ l ∈ {k | C.Justified k}, ∀ x y, C.free l x y)
     (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, AlikeReading.TiedAlike C A a b)
     {l : C.Law} (hl : l ∈ OrderOfDecision C A {k | C.Justified k} compt t) :
     ∀ l' ∈ C.feasible, ∀ t', Floor C t' l' → Floor C t' l := by
-  rw [range_at_sustainable hfin ht hs hfree hh] at hl
+  rw [range_at_sustainable hfin ht hs hfree hh hT] at hl
   exact ht.highest hl.2
 
 theorem range_all_iff (hfin : C.feasible.Finite) (ht : Sustainable.SustainableLevel C t)
     (hs : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, negS C a = negS C b)
     (hfree : ∀ l ∈ {k | C.Justified k}, ∀ x y, C.free l x y)
-    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, AlikeReading.TiedAlike C A a b) :
     OrderOfDecision C A {k | C.Justified k} compt t = {k | C.Justified k} ↔
       ∀ l, C.Justified l → Floor C t l := by
-  rw [range_at_sustainable hfin ht hs hfree hh]
+  rw [range_at_sustainable hfin ht hs hfree hh hT]
   constructor
   · intro h l hl
     have : l ∈ {l | C.Justified l ∧ Floor C t l} := by rw [h]; exact hl
@@ -86,9 +91,10 @@ theorem range_drops_lower (hfin : C.feasible.Finite) (ht : Sustainable.Sustainab
     (hs : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, negS C a = negS C b)
     (hfree : ∀ l ∈ {k | C.Justified k}, ∀ x y, C.free l x y)
     (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, AlikeReading.TiedAlike C A a b)
     {l : C.Law} {s : C.State} {x : W.Being} (hlow : C.welfare l s x < t) :
     l ∉ OrderOfDecision C A {k | C.Justified k} compt t := by
-  rw [range_at_sustainable hfin ht hs hfree hh]
+  rw [range_at_sustainable hfin ht hs hfree hh hT]
   exact fun h => absurd (h.2 s x) (not_le.2 hlow)
 
 theorem range_money_above {g d : C.Law → C.State → W.Being → ℝ} {σ : ℝ → ℝ} {θ : ℝ}
@@ -97,10 +103,11 @@ theorem range_money_above {g d : C.Law → C.State → W.Being → ℝ} {σ : �
     (hg : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ s x,
       g a s x = g b s x ∨ (θ ≤ g a s x ∧ θ ≤ g b s x))
     (hfree : ∀ l ∈ {k | C.Justified k}, ∀ x y, C.free l x y)
-    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    (hh : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : ∀ a ∈ {k | C.Justified k}, ∀ b ∈ {k | C.Justified k}, AlikeReading.TiedAlike C A a b) :
     OrderOfDecision C A {k | C.Justified k} compt t = {l | C.Justified l ∧ Floor C t l} :=
   range_at_sustainable hfin ht (fun a ha b hb => PairModels.dep_negS_eq hD (hd a ha b hb) (hg a ha b hb))
-    hfree hh
+    hfree hh hT
 
 end Range
 
@@ -145,14 +152,14 @@ theorem suff_pair_neither {a b : C.Law} (hab : ¬ SuperiorP C (A (negS C a)) (A 
 theorem curb_pair_kept {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x)
     (hl : ExactLift C a p x b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b)
-    (hh : ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    (hh : ∀ x r, C.holds a x r ↔ C.holds b x r) (hT : AlikeReading.TiedAlike C A a b) :
     OrderOfDecision C A {a, b} compt t =
       {l | l = b ∨ (l = a ∧ ((SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b) ∨
         (Floor C t a ∧ ¬ Floor C t b)))} := by
   have fa : ¬ FreedomTest C compt a := PairModels.freedom_fail hx hl hfb hu
   have fb : FreedomTest C compt b := freedomTest_of_free C hfree
-  have hr : RightsTest C a ↔ RightsTest C b := PairModels.rights_iff_of_same hh
-  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTest C)
+  have hr : RightsTestR C A a ↔ RightsTestR C A b := AlikeReading.rightsTestR_congr hh hT
+  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTestR C A)
     (Floor C t) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   ext l
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, MenuModels.Outdoes]
@@ -183,11 +190,11 @@ theorem curb_pair_kept {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W.Libert
 theorem curb_pair_sustainable {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x)
     (hl : ExactLift C a p x b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
     (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b)
-    (hh : ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hh : ∀ x r, C.holds a x r ↔ C.holds b x r) (hT : AlikeReading.TiedAlike C A a b)
     {ma mb : ℝ} (hfa : ∀ t, Floor C t a ↔ t ≤ ma) (hfb' : ∀ t, Floor C t b ↔ t ≤ mb) :
     a ∈ OrderOfDecision C A {a, b} compt (max ma mb) ↔
       ((SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b) ∨ mb < ma) := by
-  rw [curb_pair_kept hne hx hl hfb hfree hu hh]
+  rw [curb_pair_kept hne hx hl hfb hfree hu hh hT]
   simp only [Set.mem_ofPred_eq, hfa, hfb']
   constructor
   · rintro (h | ⟨-, h | ⟨-, h2⟩⟩)
@@ -200,12 +207,13 @@ theorem curb_pair_sustainable {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W
         fun h' => absurd (le_trans (le_max_left _ _) h') (not_le.2 h)⟩⟩
 
 theorem free_pair_kept {a b : C.Law} (fa : FreedomTest C compt a)
-    (fb : FreedomTest C compt b) (hh : ∀ x r, C.holds a x r ↔ C.holds b x r) :
+    (fb : FreedomTest C compt b) (hh : ∀ x r, C.holds a x r ↔ C.holds b x r)
+    (hT : AlikeReading.TiedAlike C A a b) :
     a ∈ OrderOfDecision C A {a, b} compt t ↔
       ¬ ((SufferingTest C A {a, b} a → SufferingTest C A {a, b} b) ∧ (Floor C t a → Floor C t b) ∧
         ((SufferingTest C A {a, b} b ∧ ¬ SufferingTest C A {a, b} a) ∨ (Floor C t b ∧ ¬ Floor C t a))) := by
-  have hr : RightsTest C a ↔ RightsTest C b := PairModels.rights_iff_of_same hh
-  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTest C)
+  have hr : RightsTestR C A a ↔ RightsTestR C A b := AlikeReading.rightsTestR_congr hh hT
+  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTestR C A)
     (Floor C t) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, MenuModels.Outdoes, true_or, true_and]
   constructor
@@ -296,7 +304,8 @@ theorem division_equal_alone [Nonempty C.State] {L : ℝ → C.Law} {a d : W.Bei
     (hrest : ∀ x, e / 2 ≤ x → x ≤ e → ∀ s b, b ≠ a → b ≠ d → u + e / 2 ≤ C.welfare (L x) s b)
     (hs : ∀ l ∈ L '' Set.Icc (e / 2) e, ∀ l' ∈ L '' Set.Icc (e / 2) e, negS C l = negS C l')
     (hfree : ∀ l ∈ L '' Set.Icc (e / 2) e, ∀ x y, C.free l x y)
-    (hh : ∀ l ∈ L '' Set.Icc (e / 2) e, ∀ l' ∈ L '' Set.Icc (e / 2) e, ∀ x r, C.holds l x r ↔ C.holds l' x r) :
+    (hh : ∀ l ∈ L '' Set.Icc (e / 2) e, ∀ l' ∈ L '' Set.Icc (e / 2) e, ∀ x r, C.holds l x r ↔ C.holds l' x r)
+    (hT : ∀ l ∈ L '' Set.Icc (e / 2) e, ∀ l' ∈ L '' Set.Icc (e / 2) e, AlikeReading.TiedAlike C A l l') :
     Sustainable.SustainableOn C (L '' Set.Icc (e / 2) e) (u + e / 2) ∧
       OrderOfDecision C A (L '' Set.Icc (e / 2) e) compt (u + e / 2) = {L (e / 2)} := by
   obtain ⟨s₀⟩ := (inferInstance : Nonempty C.State)
@@ -320,7 +329,7 @@ theorem division_equal_alone [Nonempty C.State] {L : ℝ → C.Law} {a d : W.Bei
     rw [h.d_gets x (by linarith) h2 s₀] at this
     linarith
   refine ⟨hS, ?_⟩
-  rw [menu_at_sustainable hS hs hfree hh]
+  rw [menu_at_sustainable hS hs hfree hh hT]
   ext l
   simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor

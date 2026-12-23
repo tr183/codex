@@ -79,7 +79,7 @@ noncomputable abbrev con {E : Type} [Fintype E] [DecidableEq E] [Nonempty E] (q 
         rw [show (world.finite_lineage L).toFinset = Finset.univ.filter (fun b => linM b = L) by ext b; simp]
         exact linM_split L
       copies_equal := fun b b' h => by fin_cases b <;> fin_cases b' <;> simp_all [linM, chanceM]
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp_all [kindM] }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp_all [kindM] }
     (.pain (σM aS pen vS harm) (σM_nonneg ha hp hv hh) fun _ _ _ h => absurd trivial h)
 
 noncomputable def trial {E : Type} [Fintype E] [DecidableEq E] [Nonempty E] (q : Fin 2 × E → ℝ)

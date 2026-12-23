@@ -576,9 +576,9 @@ section Rights
 
 variable {W : World} {C : Contract W}
 
-theorem rightsTest_congr {l l' : C.Law} (hh : ∀ b r, C.holds l b r ↔ C.holds l' b r) :
-    RightsTest C l ↔ RightsTest C l' := by
-  simp only [RightsTest, EqualRightsAmong, hh]
+theorem rightsTest_congr {l l' : C.Law} (hh : ∀ b r, C.holds l b r ↔ C.holds l' b r)
+    (hT : AlikeReading.TiedAlike C id l l') : RightsTest C l ↔ RightsTest C l' :=
+  AlikeReading.rightsTestR_congr hh hT
 
 end Rights
 

@@ -501,7 +501,7 @@ theorem od_eq_image (h : Menu C law n₁ n₂ lam u v G L) (A : (C.State → W.B
     (compt : C.State → W.Being → Prop) {phi : Prop} (hphi : ∀ s, FreedomTest C compt (law (true, s)) ↔ phi) :
     OrderOfDecision C A {k | C.Justified k} compt (wtstar n₁ n₂ lam u v G L) =
       law '' undom (wtests n₁ n₂ lam u v G L (fun m => SufferingTest C A {k | C.Justified k} (law m))
-        (fun m => RightsTest C (law m)) phi) (wJm n₁ n₂ lam u v G L) := by
+        (fun m => RightsTestR C A (law m)) phi) (wJm n₁ n₂ lam u v G L) := by
   have hJ : {k | C.Justified k} = law '' wJm n₁ n₂ lam u v G L := by
     ext k
     constructor
@@ -521,11 +521,11 @@ theorem od_eq_image (h : Menu C law n₁ n₂ lam u v G L) (A : (C.State → W.B
   have e : ∀ S : Set C.Law, S = law '' wJm n₁ n₂ lam u v G L →
       OrderOfDecision C A S compt (wtstar n₁ n₂ lam u v G L) =
         law '' undom (wtests n₁ n₂ lam u v G L (fun m => SufferingTest C A S (law m))
-          (fun m => RightsTest C (law m)) phi) (wJm n₁ n₂ lam u v G L) := by
+          (fun m => RightsTestR C A (law m)) phi) (wJm n₁ n₂ lam u v G L) := by
     intro S hSe
     unfold OrderOfDecision odTests
-    rw [show undom [SufferingTest C A S, FreedomTest C compt, RightsTest C, Floor C (wtstar n₁ n₂ lam u v G L)] S =
-      undom [SufferingTest C A S, FreedomTest C compt, RightsTest C, Floor C (wtstar n₁ n₂ lam u v G L)]
+    rw [show undom [SufferingTest C A S, FreedomTest C compt, RightsTestR C A, Floor C (wtstar n₁ n₂ lam u v G L)] S =
+      undom [SufferingTest C A S, FreedomTest C compt, RightsTestR C A, Floor C (wtstar n₁ n₂ lam u v G L)]
         (law '' wJm n₁ n₂ lam u v G L) from congrArg _ hSe, undom_image, hF, hQ]
     rfl
   exact e _ hJ
@@ -540,13 +540,20 @@ theorem suff_tie (h : Menu C law n₁ n₂ lam u v G L) (A : (C.State → W.Bein
     exact h.suff m' ((h.justified_iff m').1 hk') a ha
   exact fun a ha b hb => iff_of_true (key a ha) (key b hb)
 
-theorem rights_tie (h : Menu C law n₁ n₂ lam u v G L) :
+theorem rights_tie (h : Menu C law n₁ n₂ lam u v G L) (hT : ∀ a b, AlikeReading.TiedAlike C id (law a) (law b)) :
     ∀ a ∈ wJm n₁ n₂ lam u v G L, ∀ b ∈ wJm n₁ n₂ lam u v G L, (RightsTest C (law a) ↔ RightsTest C (law b)) :=
-  fun a _ b _ => PairModels.rights_iff_of_same fun x r => h.holds a b x r
+  fun a _ b _ => PairModels.rights_iff_of_same (fun x r => h.holds a b x r) (hT a b)
+
+theorem rights_tieR (h : Menu C law n₁ n₂ lam u v G L) (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ)
+    (hT : ∀ a b, AlikeReading.TiedAlike C A (law a) (law b)) :
+    ∀ a ∈ wJm n₁ n₂ lam u v G L, ∀ b ∈ wJm n₁ n₂ lam u v G L,
+      (RightsTestR C A (law a) ↔ RightsTestR C A (law b)) :=
+  fun a _ b _ => AlikeReading.rightsTestR_congr (fun x r => h.holds a b x r) (hT a b)
 
 theorem verdict (h : Menu C law n₁ n₂ lam u v G L) (hn₁ : 0 < n₁) (hn₂ : 0 < n₂) (hl : 1 < lam)
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop)
-    (hp : ∀ s, FreedomTest C compt (law (true, s))) :
+    (hp : ∀ s, FreedomTest C compt (law (true, s)))
+    (hT : ∀ a b, AlikeReading.TiedAlike C A (law a) (law b)) :
     (wgF n₁ n₂ lam u v < wgR n₁ n₂ lam u v G L →
       OrderOfDecision C A {k | C.Justified k} compt (wtstar n₁ n₂ lam u v G L) =
         {law (wRstar n₁ n₂ lam u v G L)}) ∧
@@ -556,14 +563,15 @@ theorem verdict (h : Menu C law n₁ n₂ lam u v G L) (hn₁ : 0 < n₁) (hn₂
       OrderOfDecision C A {k | C.Justified k} compt (wtstar n₁ n₂ lam u v G L) =
         {law (wFstar n₁ n₂ lam u v), law (wRstar n₁ n₂ lam u v G L)}) := by
   rw [h.od_eq_image A compt (phi := True) fun s => iff_of_true (hp s) trivial,
-    od_top_w hn₁ hn₂ hl trivial (h.suff_tie A) h.rights_tie]
+    od_top_w hn₁ hn₂ hl trivial (h.suff_tie A) (h.rights_tieR A hT)]
   obtain ⟨h1, h2, h3⟩ := top_set (u := u) (v := v) (G := G) (L := L) hn₁ hn₂ hl
   exact ⟨fun e => by rw [h1 e, Set.image_singleton], fun e => by rw [h2 e, Set.image_singleton], fun e => by
     rw [h3 e, Set.image_pair]⟩
 
 theorem verdict_fails (h : Menu C law n₁ n₂ lam u v G L) (hn₁ : 0 < n₁) (hn₂ : 0 < n₂) (hl : 1 < lam)
     (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (compt : C.State → W.Being → Prop)
-    (hp : ∀ s, ¬ FreedomTest C compt (law (true, s))) :
+    (hp : ∀ s, ¬ FreedomTest C compt (law (true, s)))
+    (hT : ∀ a b, AlikeReading.TiedAlike C A (law a) (law b)) :
     (wgR n₁ n₂ lam u v G L ≤ wgF n₁ n₂ lam u v →
       OrderOfDecision C A {k | C.Justified k} compt (wtstar n₁ n₂ lam u v G L) = {law (wFstar n₁ n₂ lam u v)}) ∧
     (wgF n₁ n₂ lam u v < wgR n₁ n₂ lam u v G L →
@@ -571,8 +579,8 @@ theorem verdict_fails (h : Menu C law n₁ n₂ lam u v G L) (hn₁ : 0 < n₁) 
         insert (law (wRstar n₁ n₂ lam u v G L)) {k | C.Justified k ∧ ∃ s, law (false, s) = k}) := by
   rw [h.od_eq_image A compt (phi := False) fun s => iff_of_false (hp s) not_false]
   refine ⟨fun e => ?_, fun e => ?_⟩
-  · rw [od_fails_le_w hn₁ hn₂ hl e not_false (h.suff_tie A) h.rights_tie, Set.image_singleton]
-  · rw [od_fails_lt_w hn₁ hn₂ hl e not_false (h.suff_tie A) h.rights_tie, Set.image_insert_eq]
+  · rw [od_fails_le_w hn₁ hn₂ hl e not_false (h.suff_tie A) (h.rights_tieR A hT), Set.image_singleton]
+  · rw [od_fails_lt_w hn₁ hn₂ hl e not_false (h.suff_tie A) (h.rights_tieR A hT), Set.image_insert_eq]
     congr 1
     ext k
     constructor
@@ -628,13 +636,18 @@ theorem menu (hu : 0 ≤ u) (hv : 0 ≤ v) (hG : 0 ≤ u + G) (hL : 0 ≤ v - L)
     intro m hm m' hm'
     rw [key m hm, key m' hm']
 
+theorem tied {wf : Law → Fin 3 → Fin 5 → ℝ} {free : Law → Fin 5 → Prop}
+    (A : ((SmallTable.mk wf free).State → world.Being → ℝ) → (SmallTable.mk wf free).State → world.Being → ℝ)
+    (a b : Law) : AlikeReading.TiedAlike (SmallTable.mk wf free) A a b :=
+  AlikeReading.TiedAlike.of_uniform fun _ _ _ _ _ => Iff.rfl
+
 theorem both (A : ((SmallTable.mk (w 4 2 3 1)).State → world.Being → ℝ) →
       (SmallTable.mk (w 4 2 3 1)).State → world.Being → ℝ)
     (compt : (SmallTable.mk (w 4 2 3 1)).State → world.Being → Prop) :
     OrderOfDecision (SmallTable.mk (w 4 2 3 1)) A {k | (SmallTable.mk (w 4 2 3 1)).Justified k} compt
         (wtstar 2 3 2 4 2 3 1) = {(wFstar 2 3 2 4 2 : Law), wRstar 2 3 2 4 2 3 1} :=
   ((menu (by norm_num) (by norm_num) (by norm_num) (by norm_num) fun _ _ => trivial).verdict (by norm_num) (by norm_num)
-    (by norm_num) A compt fun _ => freedomTest_of_free _ fun _ _ => trivial).2.2
+    (by norm_num) A compt (fun _ => freedomTest_of_free _ fun _ _ => trivial) (tied _)).2.2
     ((first_eq_iff_w (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2 (by norm_num))
 
 noncomputable abbrev cR (u v G L : ℝ) : Contract world :=
@@ -663,7 +676,7 @@ theorem freer_alone (A : ((cR 0 8 3 4).State → world.Being → ℝ) → (cR 0 
   have e : wgF 2 3 2 0 8 = wgR 2 3 2 0 8 3 4 :=
     (third_eq_iff_w (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2 (by norm_num)
   exact ⟨e, ((menu (by norm_num) (by norm_num) (by norm_num) (by norm_num) fun _ _ _ => rfl).verdict_fails (by norm_num)
-    (by norm_num) (by norm_num) A compt (restriction_fails (by norm_num) compt)).1 e.ge⟩
+    (by norm_num) (by norm_num) A compt (restriction_fails (by norm_num) compt) (tied _)).1 e.ge⟩
 
 theorem both_forms (A : ((cR 0 4 1 1).State → world.Being → ℝ) → (cR 0 4 1 1).State → world.Being → ℝ)
     (compt : (cR 0 4 1 1).State → world.Being → Prop) :
@@ -678,7 +691,7 @@ theorem both_forms (A : ((cR 0 4 1 1).State → world.Being → ℝ) → (cR 0 4
   have e : wgF 2 3 2 0 4 < wgR 2 3 2 0 4 1 1 := by unfold wgF wgR; linarith
   have hm := menu (u := 0) (v := 4) (G := 1) (L := 1) (free := fun m b => b = 2 → m.1 = false) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) fun _ _ _ => rfl
-  rw [(hm.verdict_fails (by norm_num) (by norm_num) (by norm_num) A compt (restriction_fails (by norm_num) compt)).2 e]
+  rw [(hm.verdict_fails (by norm_num) (by norm_num) (by norm_num) A compt (restriction_fails (by norm_num) compt) (tied _)).2 e]
   exact ⟨Or.inl rfl, Or.inr ⟨(hm.justified_iff _).2
     (free_zero_mem (by norm_num) (by norm_num) (by norm_num) (by norm_num)), 0, rfl⟩⟩
 

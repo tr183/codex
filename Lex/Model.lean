@@ -97,6 +97,7 @@ noncomputable abbrev contract : Contract world :=
       persons_equal := fun (b b' : B) hb hb' => by
         fin_cases b <;> fin_cases b' <;> simp_all [kindM, standingM]
       animal_lower := fun (b b' : B) hb hb' => by
+        apply le_of_lt
         fin_cases b <;> fin_cases b' <;> simp_all [kindM, standingM] <;> norm_num }
     { welfare := fun l _ b => 0 + envM l (placeM b) (genM b) - sufferingM l b
       suffering := fun l _ b => sufferingM l b, share := fun _ _ _ => 0, good := fun _ s e => s + e

@@ -66,7 +66,7 @@ theorem dom_of_all {A : (C.State → W.Being → ℝ) → C.State → W.Being �
 
 theorem dom_iff_suff {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law}
     {compt : C.State → W.Being → Prop} {t : ℝ}
-    (hfr : ∀ l, FreedomTest C compt l) (hr : ∀ l, RightsTest C l)
+    (hfr : ∀ l, FreedomTest C compt l) (hr : ∀ l, RightsTestR C A l)
     (hfl : ∀ a ∈ S, ∀ b ∈ S, (Floor C t a ↔ Floor C t b)) {a b : C.Law} (ha : a ∈ S) (hb : b ∈ S) :
     Dom (odTests C A S compt t) a b ↔ (SufferingTest C A S b ∧ ¬ SufferingTest C A S a) := by
   constructor
@@ -86,7 +86,7 @@ theorem dom_iff_suff {A : (C.State → W.Being → ℝ) → C.State → W.Being 
 
 theorem od_of_suff {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S : Set C.Law}
     {compt : C.State → W.Being → Prop} {t : ℝ}
-    (hfr : ∀ l, FreedomTest C compt l) (hr : ∀ l, RightsTest C l)
+    (hfr : ∀ l, FreedomTest C compt l) (hr : ∀ l, RightsTestR C A l)
     (hfl : ∀ a ∈ S, ∀ b ∈ S, (Floor C t a ↔ Floor C t b)) (a : C.Law) :
     a ∈ OrderOfDecision C A S compt t ↔
       a ∈ S ∧ (SufferingTest C A S a ∨ ∀ b ∈ S, ¬ SufferingTest C A S b) := by

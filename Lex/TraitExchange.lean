@@ -1,4 +1,5 @@
 import Lex.TraitThreshold
+import Lex.AlikeBase
 import Lex.PairModels
 import Lex.Inst.Restriction
 
@@ -19,21 +20,17 @@ theorem SwapOf.expWelfare_act {b b' : W.Being} (σ : SwapOf C b b') (l : C.Law) 
   refine Finset.sum_equiv σ.τ (fun s => iff_of_true (C.mem_states s) (C.mem_states _)) fun s _ => ?_
   rw [σ.prob_τ, σ.welfare_act, Equiv.swap_apply_right]
 
-open Classical in
+theorem AlikeV.symm {b b' : W.Being} (h : AlikeV C b b') : AlikeV C b' b := AlikeReading.AlikeO.symm h
 
-theorem AlikeV.symm {b b' : W.Being} (h : AlikeV C b b') : AlikeV C b' b := by
-  obtain ⟨hc, ⟨σ⟩⟩ := h
-  refine ⟨hc.symm, ⟨⟨σ.act, σ.τ, σ.prob_τ, fun r => (σ.capable_σ r).symm, σ.feasible_act, fun l s c => ?_,
-    fun l s c => ?_, fun l c r => ?_, fun l s d c => ?_⟩⟩⟩
-  · rw [σ.welfare_act, Equiv.swap_comm]
-  · rw [σ.suffering_act, Equiv.swap_comm]
-  · rw [σ.holds_act, Equiv.swap_comm]
-  · rw [σ.power_act, Equiv.swap_comm]
+open Classical in
 
 theorem AlikeV.exists_expWelfare {b b' : W.Being} (h : AlikeV C b b') {l : C.Law} (hl : l ∈ C.feasible) :
     ∃ l' ∈ C.feasible, C.expWelfare l' b' = C.expWelfare l b := by
-  obtain ⟨-, ⟨σ⟩⟩ := h
-  exact ⟨σ.act l, (σ.feasible_act l).2 hl, σ.expWelfare_act l⟩
+  obtain ⟨-, -, ⟨m⟩⟩ := h
+  obtain ⟨l', hl', k⟩ := m.fwd l hl
+  refine ⟨l', hl', m.sum_eq fun s s' hs => ?_⟩
+  have e : C.welfare l' s' b' = C.welfare l s _ := congrArg (·.1.1.1) (k.obs s s' hs b')
+  rw [e, Equiv.swap_apply_right]
 
 theorem not_alikeV_of_expWelfare {b b' : W.Being} {l : C.Law} (hl : l ∈ C.feasible)
     (h : ∀ l' ∈ C.feasible, C.expWelfare l' b' ≠ C.expWelfare l b) : ¬ AlikeV C b b' := fun ha => by
@@ -48,10 +45,11 @@ open Contract
 
 variable {W : World} {C : Contract W}
 
-theorem not_alikeV_of_wrongful {b b' : W.Being} {lT : C.Law} (hf : lT ∈ C.feasible) {w c pT pN : ℝ} (hc : c ≠ 0)
+theorem not_alikeAt_of_wrongful {b b' : W.Being} {lT : C.Law} {w c pT pN : ℝ} (hc : c ≠ 0)
     (hT1 : pT ≠ 1) (hne : pT ≠ pN) (hb : C.expWelfare lT b = w - (1 - pT) * c)
-    (hb' : ∀ l ∈ C.feasible, C.expWelfare l b' = w ∨ C.expWelfare l b' = w - (1 - pN) * c) : ¬ AlikeV C b b' := by
-  refine not_alikeV_of_expWelfare hf fun l' hl' e => ?_
+    (hb' : ∀ l ∈ C.feasible, C.expWelfare l b' = w ∨ C.expWelfare l b' = w - (1 - pN) * c) :
+    ¬ AlikeReading.AlikeAt C id lT b b' := by
+  refine AlikeReading.not_alikeAt_of_expWelfare fun l' hl' e => ?_
   rw [hb] at e
   rcases hb' l' hl' with h | h <;> rw [h] at e
   · have : (1 - pT) * c = 0 := by linarith
@@ -62,6 +60,11 @@ theorem not_alikeV_of_wrongful {b b' : W.Being} {lT : C.Law} (hf : lT ∈ C.feas
     rcases mul_eq_zero.1 this with h0 | h0
     · exact hne (by linarith)
     · exact hc h0
+
+theorem not_alikeV_of_wrongful {b b' : W.Being} {lT : C.Law} (hf : lT ∈ C.feasible) {w c pT pN : ℝ} (hc : c ≠ 0)
+    (hT1 : pT ≠ 1) (hne : pT ≠ pN) (hb : C.expWelfare lT b = w - (1 - pT) * c)
+    (hb' : ∀ l ∈ C.feasible, C.expWelfare l b' = w ∨ C.expWelfare l b' = w - (1 - pN) * c) : ¬ AlikeV C b b' := fun h =>
+  not_alikeAt_of_wrongful hc hT1 hne hb hb' (AlikeReading.AlikeR.alikeAt h hf)
 
 theorem targeting_passes_freedom_only_if {compt : C.State → W.Being → Prop} {lT lL : C.Law} {b : W.Being}
     {x : W.Liberty} {K : Case} (hR : Reduces C lT lL K) (hx : ¬ C.free lT b x) (hl : ExactLift C lT b x lL)
@@ -119,7 +122,7 @@ noncomputable abbrev cp : Contract world :=
       some_bad := fun s => ⟨if s = 0 then 0 else 1, by fin_cases s <;> decide⟩
       some_good := fun s => ⟨if s = 0 then 1 else 0, trivial, by fin_cases s <;> decide⟩
       bad_possible := fun b _ => by fin_cases b <;> decide
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp [kindT] at hb }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp [kindT] at hb }
     { welfare := fun l s b => 0 - loss l s b, suffering := fun l s b => loss l s b
       share := fun _ _ _ => 0, good := fun _ x _ => x, env := fun _ _ _ _ => 1, use := fun _ _ _ _ => 1
       regen := fun _ x => x + 1, suffering_nonneg := loss_nonneg
@@ -137,11 +140,14 @@ theorem expWelfare_eq (l : PLaw) (b : Fin 5) :
   simp only [Contract.expWelfare, Fin.sum_univ_three]
   ring
 
-theorem not_alike {b : Fin 5} (hb : b ≠ 1) : ¬ AlikeV cp (1 : Fin 5) b := by
-  refine not_alikeV_of_expWelfare (C := cp) (l := lT) (Set.mem_univ _) fun l' _ => ?_
+theorem not_alikeAt {b : Fin 5} (hb : b ≠ 1) : ¬ AlikeReading.AlikeAt cp id lT (1 : Fin 5) b := by
+  refine AlikeReading.not_alikeAt_of_expWelfare (C := cp) (l := lT) fun l' _ => ?_
   rw [expWelfare_eq, expWelfare_eq]
   obtain ⟨x, y⟩ := l'
   fin_cases b <;> cases x <;> cases y <;> simp [loss] at hb ⊢ <;> norm_num
+
+theorem not_alike {b : Fin 5} (hb : b ≠ 1) : ¬ AlikeV cp (1 : Fin 5) b := fun h =>
+  not_alikeAt hb (AlikeReading.AlikeR.alikeAt h (Set.mem_univ _))
 
 theorem rightsTest_targeting : RightsTest cp lT := by
   intro r b b' _ _ hal
@@ -149,10 +155,10 @@ theorem rightsTest_targeting : RightsTest cp lT := by
   · subst h
     by_cases h' : b' = 1
     · subst h'; exact Iff.rfl
-    · exact absurd hal (not_alike h')
+    · exact absurd hal (not_alikeAt h')
   · by_cases h' : b' = 1
     · subst h'
-      exact absurd hal.symm (not_alike h)
+      exact absurd (AlikeReading.AlikeAtO.symm hal) (not_alikeAt h)
     · exact iff_of_true ⟨fun _ => rfl, fun e => absurd e h⟩ ⟨fun _ => rfl, fun e => absurd e h'⟩
 
 theorem targeting_withholds : ¬ cp.holds lT (1 : Fin 5) () ∧ cp.holds lT (0 : Fin 5) () :=

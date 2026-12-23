@@ -164,7 +164,7 @@ noncomputable def swap01 : SwapOf IC 0 1 where
     cases l <;> fin_cases c <;> simp [Indivisible.H, Equiv.swap_apply_def]
   power_act _ _ _ _ := rfl
 
-theorem alikeV01 : AlikeV IC 0 1 := ⟨by show chanceW 0 = chanceW 1; simp [chanceW], ⟨swap01⟩⟩
+theorem alikeV01 : AlikeV IC 0 1 := alikeV_of_swapOf (by show chanceW 0 = chanceW 1; simp [chanceW]) swap01
 
 theorem not_rights_u : ¬ rights IC .u := by
   intro h

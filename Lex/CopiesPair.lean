@@ -651,7 +651,7 @@ noncomputable abbrev con (L : Type) (σ : L → Fin 4 → B → ℝ) (hσ : ∀ 
         rw [show (world.finite_lineage L).toFinset = Finset.univ.filter (fun b => linM b = L) by ext b; simp]
         exact chanceQ_split L
       copies_equal := fun b b' h => by fin_cases b <;> fin_cases b' <;> simp_all [linM, chanceQ]
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp_all [kindQ] }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp_all [kindQ] }
     (.pain σ hσ fun _ _ _ h => absurd trivial h)
     (N := .basic (chk := False) (nd := ∅))
 

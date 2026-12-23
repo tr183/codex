@@ -8,7 +8,7 @@ variable {W : World} {C : Contract W}
 
 theorem rightsTest_of_factor {l : C.Law} {Ty : Type*}
     (f : ℝ → Ty → W.Right → Prop) (pw : W.Being → Ty)
-    (hpw : ∀ b b', AlikeV C b b' → pw b = pw b')
+    (hpw : ∀ b b', AlikeReading.AlikeAt C id l b b' → pw b = pw b')
     (h : ∀ b r, C.holds l b r ↔ f (C.chance b) (pw b) r) : RightsTest C l := by
   intro r b b' _ _ hal
   rw [h b r, h b' r, hal.1, hpw b b' hal]
@@ -27,7 +27,7 @@ section Pair
 variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {compt : C.State → W.Being → Prop}
   {t : ℝ}
 
-theorem pair_kept_of_rights_tie {a b : C.Law} (hr : RightsTest C a ↔ RightsTest C b) :
+theorem pair_kept_of_rights_tie {a b : C.Law} (hr : RightsTestR C A a ↔ RightsTestR C A b) :
     a ∈ OrderOfDecision C A {a, b} compt t ↔
       ¬ ((SufferingTest C A {a, b} a → SufferingTest C A {a, b} b) ∧
         (FreedomTest C compt a → FreedomTest C compt b) ∧
@@ -35,7 +35,7 @@ theorem pair_kept_of_rights_tie {a b : C.Law} (hr : RightsTest C a ↔ RightsTes
         ((SufferingTest C A {a, b} b ∧ ¬ SufferingTest C A {a, b} a) ∨
           (FreedomTest C compt b ∧ ¬ FreedomTest C compt a) ∨
           (Floor C t b ∧ ¬ Floor C t a))) := by
-  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTest C)
+  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTestR C A)
     (Floor C t) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, MenuModels.Outdoes, true_or, true_and]
   constructor
@@ -54,12 +54,12 @@ theorem pair_kept_of_rights_tie {a b : C.Law} (hr : RightsTest C a ↔ RightsTes
       · exact absurd (hr.2 x) y
       · exact Or.inr (Or.inr h5)
 
-theorem pair_kept_of_rights_fail {a b : C.Law} (hb : RightsTest C b) (ha : ¬ RightsTest C a) :
+theorem pair_kept_of_rights_fail {a b : C.Law} (hb : RightsTestR C A b) (ha : ¬ RightsTestR C A a) :
     a ∈ OrderOfDecision C A {a, b} compt t ↔
       ((SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b) ∨
         (FreedomTest C compt a ∧ ¬ FreedomTest C compt b) ∨
         (Floor C t a ∧ ¬ Floor C t b)) := by
-  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTest C)
+  rw [MenuModels.od_eq_of_results (SufferingTest C A {a, b}) (FreedomTest C compt) (RightsTestR C A)
     (Floor C t) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, MenuModels.Outdoes, true_or, true_and]
   constructor
@@ -77,7 +77,7 @@ theorem pair_kept_of_rights_fail {a b : C.Law} (hb : RightsTest C b) (ha : ¬ Ri
 
 theorem curb_pair_kept_of_rights {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W.Liberty} (hx : ¬ C.free a p x)
     (hl : ExactLift C a p x b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
-    (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b) (hr : RightsTest C a ↔ RightsTest C b) :
+    (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b) (hr : RightsTestR C A a ↔ RightsTestR C A b) :
     OrderOfDecision C A {a, b} compt t =
       {l | l = b ∨ (l = a ∧ ((SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b) ∨
         (Floor C t a ∧ ¬ Floor C t b)))} := by
@@ -97,7 +97,7 @@ theorem curb_pair_kept_of_rights {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x 
       exact this ⟨hc.1, fun h => absurd h fa, hc.2, Or.inr (Or.inl ⟨fb, fa⟩)⟩
     · exact Or.inl (Set.mem_singleton_iff.1 hmem)
   · rintro (rfl | ⟨rfl, hk⟩)
-    · have hr' : RightsTest C l ↔ RightsTest C a := hr.symm
+    · have hr' : RightsTestR C A l ↔ RightsTestR C A a := hr.symm
       have := (pair_kept_of_rights_tie (A := A) (compt := compt) (t := t) (a := l) (b := a) hr').2
       rw [Set.pair_comm] at this
       refine this ?_
@@ -111,7 +111,7 @@ theorem curb_pair_kept_of_rights {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x 
 
 theorem curb_pair_sustainable_of_rights {a b : C.Law} (hne : a ≠ b) {p : W.Being} {x : W.Liberty}
     (hx : ¬ C.free a p x) (hl : ExactLift C a p x b) (hfb : b ∈ C.feasible) (hfree : ∀ q y, C.free b q y)
-    (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b) (hr : RightsTest C a ↔ RightsTest C b)
+    (hu : ∀ᶠ T in Filter.atTop, C.value T id a ≤ C.value T id b) (hr : RightsTestR C A a ↔ RightsTestR C A b)
     {ma mb : ℝ} (hfa : ∀ t, Floor C t a ↔ t ≤ ma) (hfb' : ∀ t, Floor C t b ↔ t ≤ mb) :
     a ∈ OrderOfDecision C A {a, b} compt (max ma mb) ↔
       ((SufferingTest C A {a, b} a ∧ ¬ SufferingTest C A {a, b} b) ∨ mb < ma) := by
@@ -128,7 +128,7 @@ theorem curb_pair_sustainable_of_rights {a b : C.Law} (hne : a ≠ b) {p : W.Bei
         fun h' => absurd (le_trans (le_max_left _ _) h') (not_le.2 h)⟩⟩
 
 theorem free_pair_kept_of_rights {a b : C.Law} (fa : FreedomTest C compt a)
-    (fb : FreedomTest C compt b) (hr : RightsTest C a ↔ RightsTest C b) :
+    (fb : FreedomTest C compt b) (hr : RightsTestR C A a ↔ RightsTestR C A b) :
     a ∈ OrderOfDecision C A {a, b} compt t ↔
       ¬ ((SufferingTest C A {a, b} a → SufferingTest C A {a, b} b) ∧ (Floor C t a → Floor C t b) ∧
         ((SufferingTest C A {a, b} b ∧ ¬ SufferingTest C A {a, b} a) ∨ (Floor C t b ∧ ¬ Floor C t a))) := by
@@ -174,7 +174,7 @@ section Menu
 variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {compt : C.State → W.Being → Prop}
   {t : ℝ}
 
-theorem menu_kept_of_rights {S : Set C.Law} (hr : ∀ l ∈ S, RightsTest C l) :
+theorem menu_kept_of_rights {S : Set C.Law} (hr : ∀ l ∈ S, RightsTestR C A l) :
     OrderOfDecision C A S compt t =
       {a | a ∈ S ∧ ∀ b ∈ S, ¬ MenuModels.Outdoes (SufferingTest C A S) (FreedomTest C compt)
         (fun _ => True) (Floor C t) a b} :=
@@ -183,7 +183,7 @@ theorem menu_kept_of_rights {S : Set C.Law} (hr : ∀ l ∈ S, RightsTest C l) :
 
 theorem menu_at_sustainable_of_rights {S : Set C.Law} (ht : Sustainable.SustainableOn C S t)
     (hs : ∀ a ∈ S, ∀ b ∈ S, negS C a = negS C b) (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
-    (hr : ∀ l ∈ S, RightsTest C l) :
+    (hr : ∀ l ∈ S, RightsTestR C A l) :
     OrderOfDecision C A S compt t = {l | l ∈ S ∧ Floor C t l} := by
   rw [MenuModels.menu_floor_only
     (fun a ha b hb => iff_of_true (MenuModels.suff_const hs ha) (MenuModels.suff_const hs hb))

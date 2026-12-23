@@ -624,7 +624,7 @@ noncomputable abbrev econ (L : Type) (F : Set L) (w : L → Fin 2 → B3 → ℝ
     simp
   copies_equal := fun _ _ _ => rfl
   persons_equal := fun _ _ _ _ => rfl
-  animal_lower := fun _ _ h _ => by cases h
+  animal_lower := fun _ _ h _ => by apply le_of_lt; cases h
   welfare := w
   suffering _ _ _ := 0
   share l s b := w l s b + 100
@@ -995,7 +995,7 @@ noncomputable abbrev econ3 (L : Type) (F : Set L) (w : L → Fin 3 → B3 → �
     simp
   copies_equal := fun _ _ _ => rfl
   persons_equal := fun _ _ _ _ => rfl
-  animal_lower := fun _ _ h _ => by cases h
+  animal_lower := fun _ _ h _ => by apply le_of_lt; cases h
   welfare := w
   suffering _ _ _ := 0
   share l s b := w l s b + 100

@@ -882,7 +882,7 @@ noncomputable abbrev colC (E : Environment.Economy) : Contract cw :=
     { State := Fin 3, states := univ, bad := bad3, some_bad := fun s => ⟨s.val, bad3_self s⟩
       some_good := fun s => ⟨s.val + 1, trivial, not_bad3_succ s⟩
       bad_possible := fun b _ => ⟨⟨_, bad3_mod b⟩, ⟨_, not_bad3_mod_succ b⟩⟩
-      animal_lower := fun _ _ h _ => by cases h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     { welfare := fun l _ n => E.G (cshare E l n) (cenv E l (cplace n) n) - 0, suffering := fun _ _ _ => 0
       share := fun l _ n => cshare E l n, good := fun _ x e => E.G x e, env := fun l _ p n => cenv E l p n
       use := fun l _ p n => cuse E l p n, regen := fun p => if p = .colony 0 then E.R else id

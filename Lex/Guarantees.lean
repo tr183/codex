@@ -432,7 +432,7 @@ variable {W : World} (C : Contract W)
 
 def odQ (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
     (compt : C.State → W.Being → Prop) : Fin 3 → C.Law → Prop :=
-  ![SufferingTest C A S, FreedomTest C compt, RightsTest C]
+  ![SufferingTest C A S, FreedomTest C compt, RightsTestR C A]
 
 theorem orderOfDecision_eq (A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ) (S : Set C.Law)
     (compt : C.State → W.Being → Prop) (t : ℝ) :

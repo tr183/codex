@@ -657,7 +657,7 @@ noncomputable abbrev cm (H c : ℝ) (hH : 0 ≤ H) (hc : 0 ≤ c) (r : Bool) : C
       some_bad := fun s => ⟨if s.1 then 0 else 2, by rcases s with ⟨_ | _, _ | _⟩ <;> decide⟩
       some_good := fun s => ⟨if s.1 then 2 else 0, trivial, by rcases s with ⟨_ | _, _ | _⟩ <;> decide⟩
       bad_possible := fun b _ => by fin_cases b <;> decide
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp [kindT] at hb }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp [kindT] at hb }
     { welfare := fun l s b => shareT b + 1 - sufferingT H c r l s b, suffering := fun l s b => sufferingT H c r l s b
       share := fun _ _ b => shareT b, good := fun _ x e => x + e, env := fun _ _ _ _ => 1, use := fun _ _ _ _ => 1
       regen := fun _ x => x + 1, suffering_nonneg := fun l s b => by unfold sufferingT; split_ifs <;> linarith

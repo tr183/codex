@@ -269,8 +269,8 @@ theorem chance_eq_iff_copies_eq {b b' : W.Being} (hb : W.kind b ≠ .animal) (hb
     have : (copies b : ℝ) * C.chance b = copies b * C.chance b' := by rw [h1, e, ← h2, hk]
     exact mul_left_cancel₀ q1.ne' this
 
-theorem chance_animal_lt {a i : W.Being} (ha : W.kind a = .animal) (hi : W.kind i = .human) (hsi : W.Single i) :
-    C.chance a < C.chance i := by
+theorem chance_animal_le {a i : W.Being} (ha : W.kind a = .animal) (hi : W.kind i = .human) (hsi : W.Single i) :
+    C.chance a ≤ C.chance i := by
   have h1 := copies_mul_chance (C := C) a
   have h2 := copies_mul_chance (C := C) i
   rw [copies_single (Or.inr ha), Nat.cast_one, one_mul] at h1
@@ -468,7 +468,7 @@ noncomputable abbrev contract (cap : B → Fin 2 → Prop) (L : Type) (F : Set L
       chance := chanceW, chance_pos := fun b => by fin_cases b <;> simp [chanceW]
       standing_split := standing_split_aux
       copies_equal := fun b b' h => by fin_cases b <;> fin_cases b' <;> simp_all [lineageW, chanceW]
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp [kindW] at hb }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp [kindW] at hb }
     { welfare := fun l s b => w l s b - 0, suffering := fun _ _ _ => 0, share := fun l s b => w l s b
       good := fun _ x _ => x, env := fun _ _ _ _ => 1, use := fun _ _ _ _ => 4, regen := fun _ x => x + 4
       welfare_eq := fun _ _ _ => rfl, good_mono_share := fun _ _ _ _ h => h

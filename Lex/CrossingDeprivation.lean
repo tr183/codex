@@ -30,12 +30,12 @@ variable {A : (C.State → W.Being → ℝ) → C.State → W.Being → ℝ} {S 
   {compt : C.State → W.Being → Prop} {t : ℝ}
 
 theorem menu_plain_iff (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
-    (hR : ∀ a ∈ S, ∀ b ∈ S, (RightsTest C a ↔ RightsTest C b)) (l : C.Law) :
+    (hR : ∀ a ∈ S, ∀ b ∈ S, (RightsTestR C A a ↔ RightsTestR C A b)) (l : C.Law) :
     l ∈ OrderOfDecision C A S compt t ↔
       l ∈ S ∧ ((SufferingTest C A S l ∧ Floor C t l) ∨
         ((¬ ∃ m ∈ S, SufferingTest C A S m ∧ Floor C t m) ∧
           (SufferingTest C A S l ∨ Floor C t l ∨ ¬ ∃ m ∈ S, SufferingTest C A S m ∨ Floor C t m))) := by
-  rw [MenuModels.od_eq_of_results (SufferingTest C A S) (fun _ => True) (RightsTest C) (Floor C t)
+  rw [MenuModels.od_eq_of_results (SufferingTest C A S) (fun _ => True) (RightsTestR C A) (Floor C t)
     (fun _ _ => Iff.rfl) (fun l hl => iff_true_intro (freedomTest_of_free (compt := compt) C (hfree l hl)))
     (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)]
   simp only [Set.mem_ofPred_eq, Set.mem_ofPred_eq]
@@ -64,7 +64,7 @@ theorem menu_plain_iff (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
   · rintro ⟨hl, h⟩
     refine ⟨hl, fun m hm hout => ?_⟩
     obtain ⟨⟨hs, -, -, hf⟩, hstr⟩ := hout
-    have hr : ¬ (RightsTest C m ∧ ¬ RightsTest C l) := fun ⟨h1, h2⟩ => h2 ((hR l hl m hm).2 h1)
+    have hr : ¬ (RightsTestR C A m ∧ ¬ RightsTestR C A l) := fun ⟨h1, h2⟩ => h2 ((hR l hl m hm).2 h1)
     have hfr : ¬ (True ∧ ¬ True) := fun ⟨_, h2⟩ => h2 trivial
     rcases h with ⟨hsl, hfl⟩ | ⟨hno, hor⟩
     · rcases hstr with ⟨-, h⟩ | h | h | ⟨-, h⟩
@@ -90,7 +90,7 @@ theorem menu_plain_iff (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
         · exact hnone ⟨m, hm, Or.inr hfm⟩
 
 theorem menu_plain_finite (hS : S.Finite) (hne : S.Nonempty) (hfree : ∀ l ∈ S, ∀ x y, C.free l x y)
-    (hR : ∀ a ∈ S, ∀ b ∈ S, (RightsTest C a ↔ RightsTest C b)) :
+    (hR : ∀ a ∈ S, ∀ b ∈ S, (RightsTestR C A a ↔ RightsTestR C A b)) :
     ((∃ m ∈ S, SufferingTest C A S m ∧ Floor C t m) →
         OrderOfDecision C A S compt t = {l | l ∈ S ∧ SufferingTest C A S l ∧ Floor C t l}) ∧
       ((¬ ∃ m ∈ S, SufferingTest C A S m ∧ Floor C t m) →

@@ -254,7 +254,7 @@ noncomputable abbrev mk (L : Type) (feas : Set L) (w : L → S4 → B3 → ℝ) 
       chance := chance3, chance_pos := fun b => by unfold chance3; split_ifs <;> norm_num, standing := chance3
       standing_split := fun L => by simp, copies_equal := fun b b' h => by rw [show b = b' from h]
       persons_equal := fun b b' hb hb' => by fin_cases b <;> fin_cases b' <;> simp_all [kind3, chance3]
-      animal_lower := fun b b' hb hb' => by fin_cases b <;> fin_cases b' <;> simp_all [kind3, chance3] }
+      animal_lower := fun b b' hb hb' => by apply le_of_lt; fin_cases b <;> fin_cases b' <;> simp_all [kind3, chance3] }
     (.table w fun _ _ _ h => (h trivial).elim)
     (N := { free := fr, Measure := Empty, without := fun _ m => m.elim, needs := fun _ _ => ∅ })
 

@@ -256,8 +256,8 @@ open Suffering hiding chooser_shift superior_iff_val sval svalue_eq vSuperior_if
 
 variable {W : World}
 
-theorem animal_chance_lt (C : Contract W) {a h : W.Being} (ha : W.kind a = .animal) (hh : W.kind h = .human)
-    (hca : copies a = 1) (hch : copies h = 1) : C.chance a < C.chance h := by
+theorem animal_chance_le (C : Contract W) {a h : W.Being} (ha : W.kind a = .animal) (hh : W.kind h = .human)
+    (hca : copies a = 1) (hch : copies h = 1) : C.chance a ≤ C.chance h := by
   rw [FoundationAxioms2.chance_eq_div C a, FoundationAxioms2.chance_eq_div C h, hca, hch]
   simpa using C.animal_lower a h ha hh
 

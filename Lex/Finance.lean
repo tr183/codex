@@ -906,7 +906,7 @@ noncomputable abbrev mk (S : Type) [Fintype S] (bad : S → B → Prop) (hsb : �
       bad_possible := fun b _ => hbp b
       standing_split := fun L => by
         rw [show (world.finite_lineage L).toFinset = {L} by ext x; simp, Finset.sum_singleton]
-      animal_lower := fun _ _ h _ => by cases h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     (.offset w 100 1000 (fun l s b => by linarith [(hw l s b).1]) (by norm_num) fun l s _ _ g _ => by
       have h1 : ∑ b ∈ g, (w l s b + 100) ≤ ∑ b ∈ g, (300 : ℝ) :=
         Finset.sum_le_sum fun b _ => by linarith [(hw l s b).2]

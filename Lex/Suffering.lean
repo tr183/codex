@@ -827,6 +827,7 @@ noncomputable abbrev contract (S : Spec B) : Contract (world S.kind) :=
       persons_equal := fun b b' hb hb' => by
         cases b <;> cases b' <;> simp_all [chanceX, kindX]
       animal_lower := fun b b' hb hb' => by
+        apply le_of_lt
         cases b <;> cases b' <;> simp_all [chanceX, kindX]
         exact S.animalChance_lt }
     { welfare := fun l s b => extX S.goods l s b + 0 - extX S.suffering l s b

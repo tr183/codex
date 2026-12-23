@@ -800,7 +800,7 @@ noncomputable abbrev mk (L : Type) (feas : Set L) (w : L → Fin 2 → B4 → �
       standing_split := fun L => by
         have : (world4.finite_lineage L).toFinset = {L} := by ext; simp
         rw [this, Finset.sum_singleton]
-      animal_lower := fun b _ hb _ => by fin_cases b <;> simp_all [kind4] }
+      animal_lower := fun b _ hb _ => by apply le_of_lt; fin_cases b <;> simp_all [kind4] }
     (.table w fun _ _ _ h => (h trivial).elim)
     (N := { free := fr, Measure := Empty, without := fun _ m => m.elim, needs := fun _ _ => ∅
             Level := Fin 3, Task := Fin 2, smaller := fun j k => j ≠ 2 ∧ k = 2, scope := scope4

@@ -429,9 +429,8 @@ theorem triage_protectsEnvForGood (hT : Suffering.Triage C) (hE : Environment.On
   rw [div_lt_iff₀ hμ] at hT'
   linarith [hb T]
 
-theorem oneEarth_no_animal_with_human (hE : Environment.OneEarth C) {b b' : W.Being} (hb : W.kind b = .animal)
-    (hb' : W.kind b' = .human) (hs' : W.Single b') : False := by
-  have h := C.animal_lower b b' hb hb'
+theorem oneEarth_animal_weight_eq (hE : Environment.OneEarth C) {b b' : W.Being} (hb : W.kind b = .animal)
+    (hs' : W.Single b') : C.standing (W.lineage b) = C.standing (W.lineage b') := by
   have h1 := Contract.copies_mul_chance (C := C) b
   have h2 := Contract.copies_mul_chance (C := C) b'
   rw [EqualRights.copies_single (Or.inr hb)] at h1
@@ -460,11 +459,12 @@ theorem premisesV2_forces {I : Institutions C} {l : C.Law} (hp : Derived.Premise
     (∀ l' ∈ C.feasible, (∀ o, ∃ o', I.holder o' ≠ I.holder o ∧ C.checks l' o' o) ∧
       (∀ a, C.coercive a → ∃ o o', I.holder o ≠ I.holder o' ∧ o ∈ C.needs l' a ∧ o' ∈ C.needs l' a)) ∧
     (∀ l' ∈ C.feasible, C.ProtectsEnvForGood l') ∧
-    (∀ b b' : W.Being, W.kind b = .animal → W.kind b' = .human → ¬ W.Single b') := by
+    (∀ b b' : W.Being, W.kind b = .animal → W.kind b' = .human → W.Single b' →
+      C.standing (W.lineage b) = C.standing (W.lineage b')) := by
   obtain ⟨e0, t, a, c, ρ, hP, hM, lS, hSf, hS⟩ := hp.environment
   exact ⟨fun _ hl' => triage_checks_vacuous hp.triage hp.checks hl',
     fun _ hl' => triage_protectsEnvForGood hp.triage hp.one_earth hP hM hSf hS hl',
-    fun _ _ hb hb' hs' => oneEarth_no_animal_with_human hp.one_earth hb hb' hs'⟩
+    fun _ _ hb _ hs' => oneEarth_animal_weight_eq hp.one_earth hb hs'⟩
 
 end Forces
 
@@ -600,6 +600,7 @@ noncomputable abbrev contractV : Contract animalWorld :=
       persons_equal := fun b b' hb hb' => by
         rcases b with ⟨n, _ | _⟩ <;> rcases b' with ⟨n', _ | _⟩ <;> simp_all [kindA, chanceA]
       animal_lower := fun b b' hb hb' => by
+        apply le_of_lt
         rcases b with ⟨n, _ | _⟩ <;> rcases b' with ⟨n', _ | _⟩ <;> simp [kindA] at hb hb'
         norm_num [chanceA] }
     { welfare := welfareV, suffering := sufV, share := fun _ _ _ => 0, good := fun _ _ e => e

@@ -134,7 +134,7 @@ noncomputable abbrev cAbs (jump : Bool) : Contract world :=
           ext x
           simp
         rw [h, Finset.sum_singleton]
-      animal_lower := fun _ _ h _ => by cases h }
+      animal_lower := fun _ _ h _ => by apply le_of_lt; cases h }
     (.table (fun _ _ _ => 0) fun _ _ _ h => absurd trivial h) (N := instAbs jump)
 
 theorem completions_agree :

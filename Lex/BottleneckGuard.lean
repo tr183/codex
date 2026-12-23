@@ -189,7 +189,7 @@ noncomputable abbrev gcon (w : Bool → Fin 2 × Fin 2 → ℝ) (hw : ∀ l s, w
       standing_split := fun L => by
         rw [show (GW.finite_lineage L).toFinset = {L} by ext b; simp]
         simp
-      animal_lower := fun b _ h _ => by exfalso; by_cases h' : b.2 = 0 <;> simp [h'] at h }
+      animal_lower := fun b _ h _ => by apply le_of_lt; exfalso; by_cases h' : b.2 = 0 <;> simp [h'] at h }
     { welfare := fun l s _ => w l s, suffering := fun l s _ => 1 - w l s, share := fun _ _ _ => 0
       good := fun _ x _ => x + 1, env := fun _ _ _ _ => 0, use := fun _ _ _ _ => 0, regen := fun _ x => x
       suffering_nonneg := fun l s _ => by linarith [hw l s], welfare_eq := fun _ _ _ => by ring
