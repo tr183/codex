@@ -281,17 +281,17 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.Clauses.Market_7` | Clauses checked against theorems: Chapter 5, Market failures, part 7. |
 | `Lex.Clauses.Market_8` | Clauses checked against theorems: Chapter 5, Market failures, part 8. |
 | `Lex.Clauses.Market_9` | Clauses checked against theorems: Chapter 5, Market failures, part 9. |
-| `Lex.Clauses.Qual.Annex_02a` | Annex (volume 13), the constitution: each entry's claim as a Prop, proved from its cited theorems. |
-| `Lex.Clauses.Qual.Annex_02b` | Annex (volume 13), the constitution: each entry's claim as a Prop, proved from its cited theorems. |
-| `Lex.Clauses.Qual.Annex_03` | Annex (volume 13), courts and procedure: each entry's claim as a Prop, proved from its cited theorems. |
-| `Lex.Clauses.Qual.Annex_04a` | Annex (volume 13), civil law: each entry's claim as a Prop, proved from its cited theorems. |
-| `Lex.Clauses.Qual.Annex_04b` | Annex (volume 13), civil law: each entry's claim as a Prop, proved from its cited theorems. |
-| `Lex.Clauses.Qual.Annex_05` | Annex (volume 13), criminal law: each entry's claim as a Prop, proved from its cited theorems. |
-| `Lex.Clauses.Qual.Annex_06a` | Annex (volume 13), laws against market failures: each entry's claim as a Prop, proved from its cited theorems. |
-| `Lex.Clauses.Qual.Annex_06b` | Annex (volume 13), laws against market failures: each entry's claim as a Prop, proved from its cited theorems. |
-| `Lex.Clauses.Qual.Annex_07` | Annex (volume 13), tax law: each entry's claim as a Prop, proved from its cited theorems. |
-| `Lex.Clauses.Qual.Annex_08` | Annex (volume 13), international and interplanetary law: each entry's claim as a Prop, proved from its cited theorems. |
-| `Lex.Clauses.Qual.Annex_S` | Annex (volume 13), laws the choosers split on: each entry's claim as a Prop, proved from its cited theorems. |
+| `Lex.Clauses.Qual.Annex_02a` | Annex (volume 13), the constitution: for each entry, the statements of the theorems it cites, joined as one Prop and proved from them; that they say what the entry says is read, not checked. |
+| `Lex.Clauses.Qual.Annex_02b` | Annex (volume 13), the constitution: for each entry, the statements of the theorems it cites, joined as one Prop and proved from them; that they say what the entry says is read, not checked. |
+| `Lex.Clauses.Qual.Annex_03` | Annex (volume 13), courts and procedure: for each entry, the statements of the theorems it cites, joined as one Prop and proved from them; that they say what the entry says is read, not checked. |
+| `Lex.Clauses.Qual.Annex_04a` | Annex (volume 13), civil law: for each entry, the statements of the theorems it cites, joined as one Prop and proved from them; that they say what the entry says is read, not checked. |
+| `Lex.Clauses.Qual.Annex_04b` | Annex (volume 13), civil law: for each entry, the statements of the theorems it cites, joined as one Prop and proved from them; that they say what the entry says is read, not checked. |
+| `Lex.Clauses.Qual.Annex_05` | Annex (volume 13), criminal law: for each entry, the statements of the theorems it cites, joined as one Prop and proved from them; that they say what the entry says is read, not checked. |
+| `Lex.Clauses.Qual.Annex_06a` | Annex (volume 13), laws against market failures: for each entry, the statements of the theorems it cites, joined as one Prop and proved from them; that they say what the entry says is read, not checked. |
+| `Lex.Clauses.Qual.Annex_06b` | Annex (volume 13), laws against market failures: for each entry, the statements of the theorems it cites, joined as one Prop and proved from them; that they say what the entry says is read, not checked. |
+| `Lex.Clauses.Qual.Annex_07` | Annex (volume 13), tax law: for each entry, the statements of the theorems it cites, joined as one Prop and proved from them; that they say what the entry says is read, not checked. |
+| `Lex.Clauses.Qual.Annex_08` | Annex (volume 13), international and interplanetary law: for each entry, the statements of the theorems it cites, joined as one Prop and proved from them; that they say what the entry says is read, not checked. |
+| `Lex.Clauses.Qual.Annex_S` | Annex (volume 13), laws the choosers split on: for each entry, the statements of the theorems it cites, joined as one Prop and proved from them; that they say what the entry says is read, not checked. |
 | `Lex.Clauses.Qual.Civil_1` | Qualitative clauses: Chapter 3, Civil, Articles V193 to V200 (associations). |
 | `Lex.Clauses.Qual.Civil_2` | Qualitative clauses: Chapter 3, Civil, Articles V188 to V192 (maritime law). |
 | `Lex.Clauses.Qual.Civil_3` | Qualitative clauses: Chapter 3, Civil, Articles V182 to V187 (succession). |
@@ -1078,6 +1078,21 @@ table below (for example Article K15(4)) are those of the volumes.
 | `Lex.WorstCorner` | How far a verdict on one article travels when the rest of the law moves each position within bounds. |
 | `Lex.WrongfulConvictions` | The least deterring fine where those who did not offend may also be convicted. |
 | `Lex.X29Cycle` | Transfers between bodies (Article X29(3)): the whole cycle on the deterministic extension. |
+
+## Release 33 (branch v2)
+
+Release 33 is a preview of v2, in progress, after release 32 on the same branch `v2`; `main` keeps release 19, the
+release the Zenodo record cites. It has no new Lean: no module is added, changed, removed or renamed, and the git tree
+of `Lex/` is that of release 32 (`7fb4ce02ac12ecaa2247fb0c78986ea6e2f0840b`). What is new is the text of the volumes,
+which is not in this repository. The articles named in the table above and in the section on release 32 keep their
+numbers.
+
+In the table above 11 subjects are put more exactly: each module `Lex.Clauses.Qual.Annex_...` joins, for each entry of
+volume 13, the statements of the theorems that the entry cites, and proves them from those theorems; that they say
+what the entry says is read, not checked by Lean.
+
+What follows on release 32 and on how the modules were verified holds for release 33 without change. `lakefile.toml`,
+`lake-manifest.json` and `lean-toolchain` are unchanged.
 
 ## Release 32 (branch v2)
 

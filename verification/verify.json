@@ -48676,5 +48676,20 @@
    "opaque": 6
   },
   "theorems": 54444
+ },
+ "release_33": {
+  "verdict": "the Lean files are those of release 32; nothing was compiled again",
+  "lex_tree": "7fb4ce02ac12ecaa2247fb0c78986ea6e2f0840b",
+  "parent": "913a812577ea4b139349c7be61d686d94fafcb7a",
+  "replaces": "nothing: the tree of release 32 stands",
+  "unchanged_files": "Lex/, audit/, scripts/, lakefile.toml, lake-manifest.json and lean-toolchain, as in release 32",
+  "modules": 1016,
+  "added": [],
+  "removed": [],
+  "renamed": [],
+  "changed": 0,
+  "records": "release_32's: the same files",
+  "declarations": 79904,
+  "theorems": 54444
  }
 }
