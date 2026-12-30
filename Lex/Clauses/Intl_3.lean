@@ -11,8 +11,6 @@ namespace Clauses
 
 section I63
 
-def I63_1 (_lam _A _t : ℝ) : Prop := True
-
 def I63_1_fix (lam A t : ℝ) : Prop := LambdaRatios.Passes lam (t * A - t ^ 2 / 2) (t * A - 3 * t ^ 2 / 2)
 
 theorem I63_1_fix_iff {lam A t : ℝ} (ht : 0 < t) (hA : 3 * t < 2 * A) :
@@ -20,13 +18,14 @@ theorem I63_1_fix_iff {lam A t : ℝ} (ht : 0 < t) (hA : 3 * t < 2 * A) :
   have hL : 0 < t * A - 3 * t ^ 2 / 2 := by nlinarith
   rw [I63_1_fix, LambdaRatios.passes_iff_lt_ratio hL, LambdaRatios.duty_ratio ht hA]
 
+def I63_1 (lam A t : ℝ) : Prop := I63_1_fix lam A t
+
+theorem I63_1_iff {lam A t : ℝ} (ht : 0 < t) (hA : 3 * t < 2 * A) :
+    I63_1 lam A t ↔ lam < (2 * A - t) / (2 * A - 3 * t) := I63_1_fix_iff ht hA
+
 theorem I63_1_gap {α pw t : ℝ} (ht : 0 < t) (hpw : 0 ≤ pw) (himp : 0 < α - 2 * pw - 2 * t) :
-    ¬ ∀ lam, LambdaRatios.Admitted lam → (I63_1 lam (α - pw) t ↔ I63_1_fix lam (α - pw) t) := by
-  intro h
-  refine LambdaRatios.duty_not_holds ht hpw himp fun lam hl => ?_
-  have := (h lam hl).1 trivial
-  unfold I63_1_fix at this
-  exact this
+    ¬ ∀ lam, LambdaRatios.Admitted lam → I63_1_fix lam (α - pw) t :=
+  fun h => LambdaRatios.duty_not_holds ht hpw himp fun lam hl => h lam hl
 
 def I63_2 (δ πP πD πM q : ℝ) : Prop := (1 - δ) * (πD - πP) < δ * q * (πM - πD)
 

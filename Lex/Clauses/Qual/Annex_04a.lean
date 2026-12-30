@@ -53,7 +53,10 @@ def E04_1_c3 : Prop :=
 def E04_1_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lo lq : C.Law) (A : ℝ → ℝ) (c Xs d : ℝ) (e : W.Being → ℝ) (κ : C.State → W.Being → ℝ), Lex.Property.Commons C G lo lq A c Xs d e κ → C.Superior lq lo
 
-def E04_1_c5 : Prop := type_of% @Lex.Property.proportional_quota_gt
+def E04_1_c5 : Prop :=
+  ∀ (A : ℝ → ℝ) (c Xs E ei : ℝ),
+    0 < E →
+      0 < ei → Lex.Property.surplus A c E < Lex.Property.surplus A c Xs → ei * (A E - c) < ei * Xs / E * (A Xs - c)
 
 def E04_1 : Prop :=
   E04_1_c1 ∧ E04_1_c2 ∧ E04_1_c3 ∧ E04_1_c4 ∧ E04_1_c5
@@ -90,7 +93,8 @@ def E04_3_c1 : Prop :=
 def E04_3_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lk lu : C.Law) (official : W.Being) (target : C.State → W.Being) (V : C.State → ℝ) (v : ℝ) (w : W.Being → ℝ), Lex.Property.Takings C G lk lu official target V v w → ∀ (w0 : ℝ), (∀ b ∈ G, w b = w0) → C.Superior lk lu
 
-def E04_3_c3 : Prop := type_of% @Lex.Property.compensation_efficient_iff
+def E04_3_c3 : Prop :=
+  ∀ (k v : ℝ), (∀ (V : ℝ), k < V ↔ v < V) ↔ k = v
 
 def E04_3_c4 : Prop :=
   ∀ (v : ℝ), 0 < v → ∃ V, 0 < V ∧ V < v
@@ -114,7 +118,13 @@ def E04_4_c1 : Prop :=
 def E04_4_c2 : Prop :=
   ∀ (V : ℝ) (c : ℝ → ℝ) (t : ℝ), ContinuousWithinAt c (Set.Iio t) t → Lex.Space.NoPreempt V c t → V - c t ≤ 0
 
-def E04_4_c3 : Prop := type_of% @Lex.Space.Race.not_justified
+def E04_4_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (lr : C.Law) (base : W.Being → ℝ)
+    (V : ℝ) (c : ℝ → ℝ) (win : C.State → W.Being) (t : C.State → ℝ) (e : C.State → W.Being → ℝ),
+    Lex.Space.Race C G lr base V c win t e →
+      ∀ la ∈ C.feasible,
+        (∀ (s : C.State), ∀ b ∈ G, base b < C.welfare la s b) →
+          (∀ (s : C.State), ∀ b ∉ G, C.welfare lr s b ≤ C.welfare la s b) → ¬C.Justified lr
 
 def E04_4_c4 : Prop :=
   ∀ (v b m : ℝ), Lex.Space.vickrey v b m ≤ Lex.Space.vickrey v v m
@@ -151,7 +161,20 @@ theorem E04_5_holds : E04_5 := by
   unfold E04_5
   exact ⟨(by unfold E04_5_c1; exact @Lex.PropertyII.leastReward_superior), (by unfold E04_5_c2; exact @Lex.PropertyII.searches_iff), (by unfold E04_5_c3; exact @Lex.PropertyII.noReward_not_justified), (by unfold E04_5_c4; exact @Lex.PropertyII.Models.discovery_consistent)⟩
 
-def E04_6_c1 : Prop := type_of% @Lex.Migrate.PropertyIIW.dearerAvoider_not_justified_W
+open scoped Classical in
+
+def E04_6_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] [inst : DecidableEq W.Being] (o bu : W.Being)
+    (lD lC : C.Law) (κ : C.State → ℝ) (a b L lam M : ℝ),
+    Lex.Contract.CostlyTransfers C ({o, bu} : Finset W.Being) lam →
+      0 ≤ lam →
+        lC ∈ C.feasible →
+          (∀ (s : C.State), ∀ c ∉ ({o, bu} : Finset W.Being), C.welfare lD s c ≤ C.welfare lC s c) →
+            (∀ (s : C.State), Lex.Contract.total C ({o, bu} : Finset W.Being) lD s = κ s - Lex.PropertyII.borne b L) →
+              (∀ (s : C.State), Lex.Contract.total C ({o, bu} : Finset W.Being) lC s = κ s - Lex.PropertyII.borne a L) →
+                (∀ (s : C.State), Lex.Contract.lossOf C ({o, bu} : Finset W.Being) lD lC s ≤ M) →
+                  Max.max (lam - 1) 0 * M < Lex.PropertyII.borne b L - Lex.PropertyII.borne a L →
+                    ¬Lex.Contract.Justified C lD
 
 def E04_6_c2 : Prop :=
   ∀ (aO kB L : ℝ), (if aO < kB then Lex.PropertyII.borne aO L else Lex.PropertyII.borne kB L) = Min.min (Lex.PropertyII.borne aO L) (Lex.PropertyII.borne kB L)
@@ -172,7 +195,20 @@ def E04_7_c1 : Prop :=
 def E04_7_c2 : Prop :=
   ∀ (n k kr R : ℝ), 0 ≤ n * (k - kr) - R ↔ R ≤ n * (k - kr)
 
-def E04_7_c3 : Prop := type_of% @Lex.Migrate.PropertyIIW.dearerAvoider_not_justified_W
+open scoped Classical in
+
+def E04_7_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] [inst : DecidableEq W.Being] (o bu : W.Being)
+    (lD lC : C.Law) (κ : C.State → ℝ) (a b L lam M : ℝ),
+    Lex.Contract.CostlyTransfers C ({o, bu} : Finset W.Being) lam →
+      0 ≤ lam →
+        lC ∈ C.feasible →
+          (∀ (s : C.State), ∀ c ∉ ({o, bu} : Finset W.Being), C.welfare lD s c ≤ C.welfare lC s c) →
+            (∀ (s : C.State), Lex.Contract.total C ({o, bu} : Finset W.Being) lD s = κ s - Lex.PropertyII.borne b L) →
+              (∀ (s : C.State), Lex.Contract.total C ({o, bu} : Finset W.Being) lC s = κ s - Lex.PropertyII.borne a L) →
+                (∀ (s : C.State), Lex.Contract.lossOf C ({o, bu} : Finset W.Being) lD lC s ≤ M) →
+                  Max.max (lam - 1) 0 * M < Lex.PropertyII.borne b L - Lex.PropertyII.borne a L →
+                    ¬Lex.Contract.Justified C lD
 
 def E04_7_c4 : Prop :=
   ∀ (R s0 s : ℝ), 0 ≤ R → 0 < s → ∃ N, ∀ (n : ℕ), N ≤ n → R + ↑n * s0 < Lex.CommercialFinance.chainCost s n
@@ -256,7 +292,20 @@ def E04_11_c3 : Prop :=
 def E04_11_c4 : Prop :=
   ∀ (ι : Type) (inst : DecidableEq ι) (A : Finset ι) (v : ι → ℝ) (i j : ι), i ∈ A → v i < v j → ∑ b ∈ A, v b < ∑ b ∈ A.erase i, v b + v j
 
-def E04_11_c5 : Prop := type_of% @Lex.DoubleDistortion.kaplow_shavell.{0}
+def E04_11_c5 : Prop :=
+  ∀ (Θ : Type) [inst : Fintype Θ] (v : Θ → ℝ → ℝ) (Y : Set ℝ) (w : Θ → ℝ) (E : ℝ)
+    (R : Lex.DoubleDistortion.Regime Θ) (bₑ : ℝ → ℝ),
+    0 < ∑ θ, w θ →
+      Lex.DoubleDistortion.SelfSelects v Y R →
+        Lex.DoubleDistortion.Budget w E R →
+          Lex.DoubleDistortion.burden w bₑ R.y < Lex.DoubleDistortion.burden w R.b R.y →
+            Lex.DoubleDistortion.SelfSelects v Y (Lex.DoubleDistortion.ksReplace w R bₑ) ∧
+              Lex.DoubleDistortion.Budget w E (Lex.DoubleDistortion.ksReplace w R bₑ) ∧
+                (Lex.DoubleDistortion.ksReplace w R bₑ).y = R.y ∧
+                  ∀ (θ : Θ),
+                    Lex.DoubleDistortion.util v R θ (R.y θ) <
+                      Lex.DoubleDistortion.util v (Lex.DoubleDistortion.ksReplace w R bₑ) θ
+                        ((Lex.DoubleDistortion.ksReplace w R bₑ).y θ)
 
 def E04_11_c6 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (Θ : Type) (inst : Fintype Θ) (G : Finset W.Being) (ty : W.Being → Θ) (v : Θ → ℝ → ℝ) (Y : Set ℝ) (w : Θ → ℝ) (E : ℝ) (Rules : Set (ℝ → ℝ)) (_inst : Nonempty C.State) (P : Lex.DoubleDistortion.TaxRule C G ty v Y w E Rules), G.Nonempty → ∀ (l : C.Law), Lex.DoubleDistortion.SelfSelects v Y (P.regime l) → Lex.DoubleDistortion.Budget w E (P.regime l) → ∀ (bₑ : ℝ → ℝ), bₑ ∈ Rules → Lex.DoubleDistortion.burden w bₑ (P.regime l).y < Lex.DoubleDistortion.burden w (P.regime l).b (P.regime l).y → ¬C.Justified l
@@ -264,9 +313,24 @@ def E04_11_c6 : Prop :=
 def E04_11_c7 : Prop :=
   ¬(Lex.Worlds.Space4.spaceC (Fin 3) Set.univ Lex.PropertyII.Models.wRent fun x x_1 => 2).Justified 1 ∧ Lex.BadMinority (Lex.Worlds.Space4.spaceC (Fin 3) Set.univ Lex.PropertyII.Models.wRent fun x x_1 => 2)
 
-def E04_11_c8 : Prop := type_of% @Lex.PropertyII.Models.rentControl_needs_transfers
+def E04_11_c8 : Prop :=
+  (Lex.Worlds.Space4.spaceC (Fin 3) {0, 1} Lex.PropertyII.Models.wRent fun x x_1 => 2).Justified 0 ∧
+    (Lex.Worlds.Space4.spaceC (Fin 3) {0, 1} Lex.PropertyII.Models.wRent fun x x_1 => 2).Justified 1
 
-def E04_11_c9 : Prop := type_of% @Lex.CounterCivil.rentCeiling_model
+def E04_11_c9 : Prop :=
+  (1 : ℝ) ≤ (3 : ℝ) ∧
+    (3 : ℝ) ≤ (9 : ℝ) ∧
+      (∃ (s : (Lex.CounterCivil.M Lex.CounterCivil.rcBase).State),
+          (Lex.CounterCivil.M Lex.CounterCivil.rcBase).welfare (Bool.true, (0 : Fin (3 : ℕ) → ℝ)) s
+                (0 : (Lex.Worlds.pers (3 : ℕ) Lex.CounterCivil.kd Lex.CounterCivil.kd_ne).Being) +
+              (Lex.CounterCivil.M Lex.CounterCivil.rcBase).welfare (Bool.true, (0 : Fin (3 : ℕ) → ℝ)) s
+                (1 : (Lex.Worlds.pers (3 : ℕ) Lex.CounterCivil.kd Lex.CounterCivil.kd_ne).Being) <
+            (Lex.CounterCivil.M Lex.CounterCivil.rcBase).welfare (Bool.false, (0 : Fin (3 : ℕ) → ℝ)) s
+                (0 : (Lex.Worlds.pers (3 : ℕ) Lex.CounterCivil.kd Lex.CounterCivil.kd_ne).Being) +
+              (Lex.CounterCivil.M Lex.CounterCivil.rcBase).welfare (Bool.false, (0 : Fin (3 : ℕ) → ℝ)) s
+                (1 : (Lex.Worlds.pers (3 : ℕ) Lex.CounterCivil.kd Lex.CounterCivil.kd_ne).Being)) ∧
+        ¬(Lex.CounterCivil.M Lex.CounterCivil.rcBase).Justified (Bool.true, (0 : Fin (3 : ℕ) → ℝ)) ∧
+          Lex.BadMinority (Lex.CounterCivil.M Lex.CounterCivil.rcBase)
 
 def E04_11 : Prop :=
   E04_11_c1 ∧ E04_11_c2 ∧ E04_11_c3 ∧ E04_11_c4 ∧ E04_11_c5 ∧ E04_11_c6 ∧ E04_11_c7 ∧ E04_11_c8 ∧ E04_11_c9
@@ -316,9 +380,36 @@ theorem E04_13_holds : E04_13 := by
   unfold E04_13
   exact ⟨(by unfold E04_13_c1; exact @Lex.PropertyII.TenureGain.not_justified), (by unfold E04_13_c2; exact @Lex.PropertyII.atWill_heldUp), (by unfold E04_13_c3; exact @Lex.PropertyII.atWill_evicts_too_often), (by unfold E04_13_c4; exact @Lex.PropertyII.indexed_invests_iff), (by unfold E04_13_c5; exact @Lex.PropertyII.Models.tenure_consistent)⟩
 
-def E04_14_c1 : Prop := type_of% @Lex.Migrate.CulturalPropertyW.stolenWork_owner_wins_reach
+open scoped Classical in
 
-def E04_14_c2 : Prop := type_of% @Lex.Migrate.PropertyIIW.dearerAvoider_not_justified_W
+def E04_14_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lam : ℝ) [Nonempty C.State] [inst : DecidableEq W.Being] (o bu : W.Being),
+    Lex.Contract.CostlyTransfers C ({o, bu} : Finset W.Being) lam →
+      1 ≤ lam →
+        ∀ (lKeep lReturn : C.Law),
+          lReturn ∈ C.feasible →
+            ∀ (κ : C.State → ℝ) (k a L M : ℝ),
+              (∀ (s : C.State), ∀ c ∉ ({o, bu} : Finset W.Being), C.welfare lKeep s c ≤ C.welfare lReturn s c) →
+                (∀ (s : C.State), Lex.Contract.total C ({o, bu} : Finset W.Being) lKeep s = κ s - Lex.PropertyII.borne a L) →
+                  (∀ (s : C.State), Lex.Contract.total C ({o, bu} : Finset W.Being) lReturn s = κ s - Lex.PropertyII.borne k L) →
+                    (∀ (s : C.State), Lex.Contract.lossOf C ({o, bu} : Finset W.Being) lKeep lReturn s ≤ M) →
+                      (lam - 1) * M < Lex.PropertyII.borne a L - Lex.PropertyII.borne k L →
+                        ¬Lex.Contract.Justified C lKeep
+
+open scoped Classical in
+
+def E04_14_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] [inst : DecidableEq W.Being] (o bu : W.Being)
+    (lD lC : C.Law) (κ : C.State → ℝ) (a b L lam M : ℝ),
+    Lex.Contract.CostlyTransfers C ({o, bu} : Finset W.Being) lam →
+      0 ≤ lam →
+        lC ∈ C.feasible →
+          (∀ (s : C.State), ∀ c ∉ ({o, bu} : Finset W.Being), C.welfare lD s c ≤ C.welfare lC s c) →
+            (∀ (s : C.State), Lex.Contract.total C ({o, bu} : Finset W.Being) lD s = κ s - Lex.PropertyII.borne b L) →
+              (∀ (s : C.State), Lex.Contract.total C ({o, bu} : Finset W.Being) lC s = κ s - Lex.PropertyII.borne a L) →
+                (∀ (s : C.State), Lex.Contract.lossOf C ({o, bu} : Finset W.Being) lD lC s ≤ M) →
+                  Max.max (lam - 1) 0 * M < Lex.PropertyII.borne b L - Lex.PropertyII.borne a L →
+                    ¬Lex.Contract.Justified C lD
 
 def E04_14 : Prop :=
   E04_14_c1 ∧ E04_14_c2
@@ -327,7 +418,21 @@ theorem E04_14_holds : E04_14 := by
   unfold E04_14
   exact ⟨(by unfold E04_14_c1; exact @Lex.Migrate.CulturalPropertyW.stolenWork_owner_wins_reach), (by unfold E04_14_c2; exact @Lex.Migrate.PropertyIIW.dearerAvoider_not_justified_W)⟩
 
-def E04_15_c1 : Prop := type_of% @Lex.Migrate.CulturalPropertyW.stolenWork_owner_wins_reach
+open scoped Classical in
+
+def E04_15_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lam : ℝ) [Nonempty C.State] [inst : DecidableEq W.Being] (o bu : W.Being),
+    Lex.Contract.CostlyTransfers C ({o, bu} : Finset W.Being) lam →
+      1 ≤ lam →
+        ∀ (lKeep lReturn : C.Law),
+          lReturn ∈ C.feasible →
+            ∀ (κ : C.State → ℝ) (k a L M : ℝ),
+              (∀ (s : C.State), ∀ c ∉ ({o, bu} : Finset W.Being), C.welfare lKeep s c ≤ C.welfare lReturn s c) →
+                (∀ (s : C.State), Lex.Contract.total C ({o, bu} : Finset W.Being) lKeep s = κ s - Lex.PropertyII.borne a L) →
+                  (∀ (s : C.State), Lex.Contract.total C ({o, bu} : Finset W.Being) lReturn s = κ s - Lex.PropertyII.borne k L) →
+                    (∀ (s : C.State), Lex.Contract.lossOf C ({o, bu} : Finset W.Being) lKeep lReturn s ≤ M) →
+                      (lam - 1) * M < Lex.PropertyII.borne a L - Lex.PropertyII.borne k L →
+                        ¬Lex.Contract.Justified C lKeep
 
 def E04_15 : Prop :=
   E04_15_c1
@@ -597,7 +702,14 @@ def E04_28_c10 : Prop :=
 def E04_28_c11 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (l : C.Law) (b : W.Being) (z : W.Liberty), ¬C.free l b z → lift l b z ∈ C.feasible → Lex.Lineages.ProtectsNoOne C compt l (lift l b z) b → ¬C.WeighedFreedomStrict compt lift l ∧ ¬C.ExAnteFreedomStrict compt lift l
 
-def E04_28_c12 : Prop := type_of% @Lex.Lineages.ban_not_in_order
+def E04_28_c12 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (I : Lex.Institutions C) (t : ℝ)
+    (bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop) (l : C.Law) (b : W.Being) (z : W.Liberty),
+    ¬C.free l b z →
+      I.lift l b z ∈ C.feasible →
+        Lex.Lineages.ProtectsNoOne C I.competent l (I.lift l b z) b →
+          (C.PaternalismRules I.toLiberties bySurrender irreversible ∩ C.feasible).Nonempty →
+            l ∉ C.Order I t bySurrender irreversible
 
 def E04_28_c13 : Prop :=
   Lex.Lineages.ProtectsNoOne Lex.ContractsII.Models.cO (fun x x_1 => True) Bool.false Bool.true 0 ∧ Lex.ContractsII.Models.cO.Justified Bool.false ∧ ¬Lex.ContractsII.Models.cO.Justified Bool.true ∧ Bool.false ∉ Lex.ContractsII.Models.cO.PaternalismRules (Lex.ContractsII.Models.oLib fun x x_1 => True) Lex.ContractsII.Models.noSur Lex.ContractsII.Models.noSur ∧ Lex.Contract.JustifiedWithin (Lex.ContractsII.Models.cO.PaternalismRules (Lex.ContractsII.Models.oLib fun x x_1 => True) Lex.ContractsII.Models.noSur Lex.ContractsII.Models.noSur) Bool.true ∧ Lex.BadMinority Lex.ContractsII.Models.cO
@@ -669,7 +781,12 @@ def E04_32_c1 : Prop :=
 def E04_32_c2 : Prop :=
   ∀ (X : Type) (inst : LinearOrder X) (inst_1 : OrderBot X) (c π q m : X → ℝ) (h : ℝ), StrictMono c → (∃ y, Lex.Torts.socialCost c π h y < Lex.Torts.socialCost c π h ⊥) → (∀ (x : X), q x ≤ 1 / 2) → ∀ (x : X), Lex.Minimizes (Lex.TortsII.prepCost c q m h) x → x = ⊥ ∧ ¬Lex.Torts.EfficientCare c π h x
 
-def E04_32_c3 : Prop := type_of% @Lex.TortsII.prep_above_activity
+def E04_32_c3 : Prop :=
+  ∀ (u : ℝ → ℝ) (S : Set ℝ) (a βh sE sP : ℝ),
+    0 < βh →
+      sE ∈ S →
+        sP ∈ S →
+          (∀ s ∈ S, u s - s * a ≤ u sE - sE * a) → (∀ s ∈ S, u s - s * (a + βh) ≤ u sP - sP * (a + βh)) → sP ≤ sE
 
 def E04_32_c4 : Prop :=
   Lex.Torts.EfficientCare Lex.TortsII.ocC Lex.TortsII.ocπ 4 Bool.false ∧ ¬Lex.Torts.EfficientCare Lex.TortsII.ocC Lex.TortsII.ocπ 4 Bool.true ∧ Lex.Minimizes (Lex.TortsII.prepCost Lex.TortsII.ocC Lex.TortsII.ocq Lex.TortsII.ocm 4) Bool.true ∧ ¬Lex.Minimizes (Lex.TortsII.prepCost Lex.TortsII.ocC Lex.TortsII.ocq Lex.TortsII.ocm 4) Bool.false ∧ Lex.Minimizes (Lex.TortsII.propCost Lex.TortsII.ocC Lex.TortsII.ocq Lex.TortsII.ocm 4) Bool.false
@@ -677,7 +794,8 @@ def E04_32_c4 : Prop :=
 def E04_32_c5 : Prop :=
   ∀ (X : Type) (c π q m : X → ℝ) (h : ℝ), (∀ (x : X), m x * q x = π x) → ∀ (x : X), Lex.Minimizes (Lex.TortsII.propCost c q m h) x ↔ Lex.Torts.EfficientCare c π h x
 
-def E04_32_c6 : Prop := type_of% @Lex.TortsII.lossOfChance
+def E04_32_c6 : Prop :=
+  ∀ (p₀ p₁ H : ℝ), 0 < H → 0 < p₀ - p₁ → p₀ - p₁ < 1 → (p₀ - p₁) * H < H ∧ 0 < (p₀ - p₁) * H
 
 def E04_32 : Prop :=
   E04_32_c1 ∧ E04_32_c2 ∧ E04_32_c3 ∧ E04_32_c4 ∧ E04_32_c5 ∧ E04_32_c6
@@ -692,9 +810,16 @@ def E04_33_c1 : Prop :=
 def E04_33_c2 : Prop :=
   ∀ (X : Type) (c π q : X → ℝ) (h β : ℝ), (∀ (x : X), 1 / 2 < q x) → Lex.TortsII.prepCost c q (fun x => π x + β) h = fun x => Lex.Torts.socialCost c π h x + β * h
 
-def E04_33_c3 : Prop := type_of% @Lex.TortsII.prep_above_activity
+def E04_33_c3 : Prop :=
+  ∀ (u : ℝ → ℝ) (S : Set ℝ) (a βh sE sP : ℝ),
+    0 < βh →
+      sE ∈ S →
+        sP ∈ S →
+          (∀ s ∈ S, u s - s * a ≤ u sE - sE * a) → (∀ s ∈ S, u s - s * (a + βh) ≤ u sP - sP * (a + βh)) → sP ≤ sE
 
-def E04_33_c4 : Prop := type_of% @Lex.TortsII.riskShare_efficient.{0}
+def E04_33_c4 : Prop :=
+  ∀ (X : Type) (σ : ℝ) (c π : X → ℝ) (h : ℝ),
+    0 < σ → ∀ (x : X), Lex.Minimizes (Lex.TortsII.rsCost σ c π h) x ↔ Lex.Torts.EfficientCare c π h x
 
 def E04_33 : Prop :=
   E04_33_c1 ∧ E04_33_c2 ∧ E04_33_c3 ∧ E04_33_c4
@@ -715,7 +840,8 @@ def E04_34_c3 : Prop :=
 def E04_34_c4 : Prop :=
   ∀ (θ h A B : ℝ), θ * h ≤ A → (1 - θ) * h ≤ B → Min.min (θ * h) A + Min.min ((1 - θ) * h) B = h ∧ Min.min h (A + B) = h
 
-def E04_34_c5 : Prop := type_of% @Lex.TortsII.contribution_insures
+def E04_34_c5 : Prop :=
+  ∀ (φ : ℝ → ℝ), Lex.Chooser φ → ∀ (θ w h : ℝ), 0 ≤ θ → θ ≤ 1 → θ * φ (w - h) + (1 - θ) * φ w ≤ φ (w - θ * h)
 
 def E04_34 : Prop :=
   E04_34_c1 ∧ E04_34_c2 ∧ E04_34_c3 ∧ E04_34_c4 ∧ E04_34_c5
@@ -730,9 +856,17 @@ def E04_35_c1 : Prop :=
 def E04_35_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (base : W.Being → ℝ) (X : Type) (inst : LinearOrder X) (inst_1 : OrderBot X) (c π : X → ℝ) (h : ℝ), 0 ≤ h → StrictMono c → (∃ y, Lex.Torts.socialCost c π h y < Lex.Torts.socialCost c π h ⊥) → ∀ (lJ lM : C.Law) (i : W.Being), W.actor i → ∀ (care : C.Action → X), Function.Surjective care → ∀ (r : C.State → ℝ), (∀ (s : C.State) (a : C.Action), C.payoffIf lJ s i a = r s - Lex.Torts.cappedCost c π h 0 (care a)) → (Lex.Torts.Reciprocal C G lJ base fun s => Lex.Torts.socialCost c π h (care (C.act lJ s i))) → ∀ (xs : X), Lex.Torts.EfficientCare c π h xs → Lex.Torts.Insured C G lM base (Lex.Torts.socialCost c π h xs) → (∀ (s : C.State), ∀ b ∉ G, C.welfare lM s b = C.welfare lJ s b) → G.Nonempty → lM ∈ C.feasible → C.Superior lM lJ ∧ ¬C.Justified lJ
 
-def E04_35_c3 : Prop := type_of% @Lex.TortsII.vicarious_restores.{0}
+def E04_35_c3 : Prop :=
+  ∀ (X : Type) (c π : X → ℝ) (h A : ℝ),
+    A < h →
+      ∀ (xA xs x : X),
+        Lex.Minimizes (Lex.Torts.cappedCost c π h A) xA →
+          Lex.Torts.EfficientCare c π h xs →
+            π xs ≤ π xA ∧ (Lex.Minimizes (fun y => c y + π y * h) x ↔ Lex.Torts.EfficientCare c π h x)
 
-def E04_35_c4 : Prop := type_of% @Lex.TortsII.selection_efficient.{0}
+def E04_35_c4 : Prop :=
+  ∀ (ι : Type) (w ρ : ι → ℝ) (h : ℝ) (i : ι),
+    Lex.Minimizes (fun j => w j + ρ j * h) i ↔ Lex.Torts.EfficientCare w ρ h i
 
 def E04_35 : Prop :=
   E04_35_c1 ∧ E04_35_c2 ∧ E04_35_c3 ∧ E04_35_c4
@@ -744,9 +878,15 @@ theorem E04_35_holds : E04_35 := by
 def E04_36_c1 : Prop :=
   ∀ (X : Type) (c π : X → ℝ) (h p D : ℝ), h < p * D → ∀ (x xs : X), Lex.Minimizes (fun y => c y + π y * (p * D)) x → Lex.Torts.EfficientCare c π h xs → π x ≤ π xs
 
-def E04_36_c2 : Prop := type_of% @Lex.TortsII.multiplier_restores.{0}
+def E04_36_c2 : Prop :=
+  ∀ (X : Type) (c π : X → ℝ) (h p : ℝ),
+    0 < p → ∀ (x : X), Lex.Minimizes (fun y => c y + π y * (p * (h / p))) x ↔ Lex.Torts.EfficientCare c π h x
 
-def E04_36_c3 : Prop := type_of% @Lex.TortsII.escape_more_risk.{0}
+def E04_36_c3 : Prop :=
+  ∀ (X : Type) (c π : X → ℝ) (h p : ℝ),
+    p < 1 →
+      0 < h →
+        ∀ (x xs : X), Lex.Minimizes (fun y => c y + π y * (p * h)) x → Lex.Torts.EfficientCare c π h xs → π xs ≤ π x
 
 def E04_36 : Prop :=
   E04_36_c1 ∧ E04_36_c2 ∧ E04_36_c3
@@ -755,11 +895,21 @@ theorem E04_36_holds : E04_36 := by
   unfold E04_36
   exact ⟨(by unfold E04_36_c1; exact @Lex.TortsII.overmultiplier_less_risk), (by unfold E04_36_c2; exact @Lex.TortsII.multiplier_restores), (by unfold E04_36_c3; exact @Lex.TortsII.escape_more_risk)⟩
 
-def E04_37_c1 : Prop := type_of% @Lex.TortsII.escape_more_risk.{0}
+def E04_37_c1 : Prop :=
+  ∀ (X : Type) (c π : X → ℝ) (h p : ℝ),
+    p < 1 →
+      0 < h →
+        ∀ (x xs : X), Lex.Minimizes (fun y => c y + π y * (p * h)) x → Lex.Torts.EfficientCare c π h xs → π xs ≤ π x
 
-def E04_37_c2 : Prop := type_of% @Lex.TortsII.multiplier_restores.{0}
+def E04_37_c2 : Prop :=
+  ∀ (X : Type) (c π : X → ℝ) (h p : ℝ),
+    0 < p → ∀ (x : X), Lex.Minimizes (fun y => c y + π y * (p * (h / p))) x ↔ Lex.Torts.EfficientCare c π h x
 
-def E04_37_c3 : Prop := type_of% @Lex.TortsII.multiplier_example
+def E04_37_c3 : Prop :=
+  Lex.Torts.EfficientCare Lex.TortsII.dmC Lex.TortsII.dmπ 10 Bool.true ∧
+    ¬Lex.Torts.EfficientCare Lex.TortsII.dmC Lex.TortsII.dmπ 10 Bool.false ∧
+      Lex.Minimizes (fun y => Lex.TortsII.dmC y + Lex.TortsII.dmπ y * (1 / 10 * 10)) Bool.false ∧
+        Lex.Minimizes (fun y => Lex.TortsII.dmC y + Lex.TortsII.dmπ y * (1 / 10 * (10 / (1 / 10)))) Bool.true
 
 def E04_37 : Prop :=
   E04_37_c1 ∧ E04_37_c2 ∧ E04_37_c3
@@ -768,7 +918,14 @@ theorem E04_37_holds : E04_37 := by
   unfold E04_37
   exact ⟨(by unfold E04_37_c1; exact @Lex.TortsII.escape_more_risk), (by unfold E04_37_c2; exact @Lex.TortsII.multiplier_restores), (by unfold E04_37_c3; exact @Lex.TortsII.multiplier_example)⟩
 
-def E04_38_c1 : Prop := type_of% @Lex.TortsII.offset_full
+def E04_38_c1 : Prop :=
+  ∀ (φ : ℝ → ℝ),
+    ConcaveOn ℝ Set.univ φ →
+      ∀ (p w h L I : ℝ),
+        0 ≤ p →
+          p ≤ 1 →
+            p * φ (w - h - L + I - p * I) + (1 - p) * φ (w - p * I) ≤
+              p * φ (w - h - L + (h + L) - p * (h + L)) + (1 - p) * φ (w - p * (h + L))
 
 def E04_38_c2 : Prop :=
   ∀ (φ : ℝ → ℝ), ConcaveOn ℝ Set.univ φ → ∀ (p y₁ y₀ I : ℝ), 0 ≤ p → p ≤ 1 → p * φ (y₁ + I - p * I) + (1 - p) * φ (y₀ - p * I) ≤ φ (p * y₁ + (1 - p) * y₀)
@@ -776,7 +933,8 @@ def E04_38_c2 : Prop :=
 def E04_38_c3 : Prop :=
   ∀ (X : Type) (c π : X → ℝ) (h₁ h₂ : ℝ), h₁ < h₂ → ∀ (x₁ x₂ : X), Lex.Minimizes (fun y => c y + π y * h₁) x₁ → Lex.Minimizes (fun y => c y + π y * h₂) x₂ → π x₂ ≤ π x₁
 
-def E04_38_c4 : Prop := type_of% @Lex.Torts.full_compensation
+def E04_38_c4 : Prop :=
+  ∀ (φ : ℝ → ℝ), Lex.Chooser φ → ∀ (p w h : ℝ), 0 ≤ p → 0 ≤ h → p * φ (w - h) + (1 - p) * φ w ≤ φ w
 
 def E04_38 : Prop :=
   E04_38_c1 ∧ E04_38_c2 ∧ E04_38_c3 ∧ E04_38_c4
@@ -791,7 +949,14 @@ def E04_39_c1 : Prop :=
 def E04_39_c2 : Prop :=
   ∀ (X : Type) (inst : LinearOrder X) (inst_1 : OrderBot X) (c π : X → ℝ) (h : ℝ), StrictMono c → (∃ y, Lex.Torts.socialCost c π h y < Lex.Torts.socialCost c π h ⊥) → ∀ (x xN : X), Lex.Minimizes c xN → ∀ (πb : ℝ), πb * h < π x * h → (Lex.Minimizes (fun y => c y + π y * h) x ↔ Lex.Torts.EfficientCare c π h x) ∧ (xN = ⊥ ∧ ¬Lex.Torts.EfficientCare c π h xN) ∧ c x + πb * h ≤ c x + πb * h ∧ c x + πb * h < c x + π x * h
 
-def E04_39_c3 : Prop := type_of% @Lex.TortsII.offset_full
+def E04_39_c3 : Prop :=
+  ∀ (φ : ℝ → ℝ),
+    ConcaveOn ℝ Set.univ φ →
+      ∀ (p w h L I : ℝ),
+        0 ≤ p →
+          p ≤ 1 →
+            p * φ (w - h - L + I - p * I) + (1 - p) * φ (w - p * I) ≤
+              p * φ (w - h - L + (h + L) - p * (h + L)) + (1 - p) * φ (w - p * (h + L))
 
 def E04_39 : Prop :=
   E04_39_c1 ∧ E04_39_c2 ∧ E04_39_c3
@@ -806,7 +971,15 @@ def E04_40_c1 : Prop :=
 def E04_40_c2 : Prop :=
   ∀ (φ : ℝ → ℝ), ConcaveOn ℝ Set.univ φ → ∀ (p w h L I : ℝ), 0 ≤ p → p ≤ 1 → p * (φ (w - h + I - p * I) - L) + (1 - p) * φ (w - p * I) ≤ p * (φ (w - h + h - p * h) - L) + (1 - p) * φ (w - p * h)
 
-def E04_40_c3 : Prop := type_of% @Lex.TortsII.irreplaceable_strict
+def E04_40_c3 : Prop :=
+  ∀ (φ : ℝ → ℝ),
+    StrictConcaveOn ℝ Set.univ φ →
+      ∀ (p w h L I : ℝ),
+        0 < p →
+          p < 1 →
+            I ≠ h →
+              p * (φ (w - h + I - p * I) - L) + (1 - p) * φ (w - p * I) <
+                p * (φ (w - h + h - p * h) - L) + (1 - p) * φ (w - p * h)
 
 def E04_40 : Prop :=
   E04_40_c1 ∧ E04_40_c2 ∧ E04_40_c3
@@ -827,7 +1000,15 @@ def E04_41_c3 : Prop :=
 def E04_41_c4 : Prop :=
   ∀ (u : ℝ → ℝ) (S : Set ℝ) (a b sN sE : ℝ), a < b → sN ∈ S → sE ∈ S → (∀ s ∈ S, u s - s * a ≤ u sN - sN * a) → (∀ s ∈ S, u s - s * b ≤ u sE - sE * b) → sE ≤ sN
 
-def E04_41_c5 : Prop := type_of% @Lex.Torts.activity_strict
+def E04_41_c5 : Prop :=
+  ∀ (u : ℝ → ℝ) (a b sN sE uN uE : ℝ),
+    a < b →
+      0 < sE →
+        0 ≤ sN →
+          HasDerivAt u uE sE →
+            HasDerivAt u uN sN →
+              (∀ (s : ℝ), 0 ≤ s → u s - s * a ≤ u sN - sN * a) →
+                (∀ (s : ℝ), 0 ≤ s → u s - s * b ≤ u sE - sE * b) → sE < sN ∧ u sN - sN * b < u sE - sE * b
 
 def E04_41 : Prop :=
   E04_41_c1 ∧ E04_41_c2 ∧ E04_41_c3 ∧ E04_41_c4 ∧ E04_41_c5
@@ -857,7 +1038,8 @@ def E04_42_c6 : Prop :=
 def E04_42_c7 : Prop :=
   ¬Lex.IP.Models.C1.Justified (Lex.IP.Models.ipL Lex.IP.Models.hg1 1)
 
-def E04_42_c8 : Prop := type_of% @Lex.IP.Models.n1_perpetual_justified
+def E04_42_c8 : Prop :=
+  Lex.IP.Models.CN1.Justified (Lex.IP.Models.ipL Lex.IP.Models.hgN1 1)
 
 def E04_42 : Prop :=
   E04_42_c1 ∧ E04_42_c2 ∧ E04_42_c3 ∧ E04_42_c4 ∧ E04_42_c5 ∧ E04_42_c6 ∧ E04_42_c7 ∧ E04_42_c8
@@ -878,7 +1060,13 @@ def E04_43_c3 : Prop :=
 def E04_43_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (base : C.State → ℝ) (ι : Type) (inst : Fintype ι) (wk : ι → Lex.IP.Work) (pol : (ι → ℝ) → C.Law) (policy : C.Law → ι → ℝ), Lex.IP.PolicyFamily C G {τ | ∀ (i : ι), τ i ∈ Set.Icc 0 1} pol policy (Lex.IP.Work.ruleTotal wk) base → C.Shareable G → ∀ (l : C.Law), C.Justified l → (∀ (i : ι), (wk i).UniqueOpt) → policy l = fun i => (wk i).least
 
-def E04_43_c5 : Prop := type_of% @Lex.IP.PolicyFamily.justified_anyway
+def E04_43_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (base : C.State → ℝ) (pol : ℝ → C.Law)
+    (policy : C.Law → ℝ) (wk : Lex.IP.Work),
+    Lex.IP.PolicyFamily C G (Set.Icc 0 1) pol policy wk.surplus base →
+      C.Shareable G →
+        ∀ (l : C.Law),
+          C.Justified l → 0 < wk.prof → 0 < wk.dwl → wk.cost ≤ wk.own → wk.cost < wk.val + wk.own → policy l = 0
 
 def E04_43 : Prop :=
   E04_43_c1 ∧ E04_43_c2 ∧ E04_43_c3 ∧ E04_43_c4 ∧ E04_43_c5
@@ -887,9 +1075,23 @@ theorem E04_43_holds : E04_43 := by
   unfold E04_43
   exact ⟨(by unfold E04_43_c1; exact @Lex.IP.Work.need_rule_optimal), (by unfold E04_43_c2; exact @Lex.IP.Work.need_rule_unique), (by unfold E04_43_c3; exact @Lex.IP.Work.anyway_no_right), (by unfold E04_43_c4; exact @Lex.IP.PolicyFamily.justified_need), (by unfold E04_43_c5; exact @Lex.IP.PolicyFamily.justified_anyway)⟩
 
-def E04_44_c1 : Prop := type_of% @Lex.IP.Work.optimal_rule_kind_blind.{0}
+def E04_44_c1 : Prop :=
+  ∀ (ι : Type) [inst : Fintype ι] (wk : ι → Lex.IP.Work),
+    (∀ (i : ι), (wk i).UniqueOpt) →
+      ∀ (τ : ι → ℝ),
+        (∀ (i : ι), 0 ≤ τ i) →
+          (∀ (τ' : ι → ℝ), (∀ (i : ι), 0 ≤ τ' i) → Lex.IP.Work.ruleTotal wk τ' ≤ Lex.IP.Work.ruleTotal wk τ) →
+            ∀ (i j : ι), wk i = wk j → τ i = τ j
 
-def E04_44_c2 : Prop := type_of% @Lex.IP.Work.kind_rule_beaten.{0}
+def E04_44_c2 : Prop :=
+  ∀ (ι : Type) [inst : Fintype ι] (wk : ι → Lex.IP.Work),
+    (∀ (i : ι), (wk i).UniqueOpt) →
+      ∀ (kd : ι → Lex.Kind) (κ : Lex.Kind → ℝ),
+        (∀ (k : Lex.Kind), 0 ≤ κ k) →
+          ∀ (i j : ι),
+            kd i = kd j →
+              (wk i).least ≠ (wk j).least →
+                (Lex.IP.Work.ruleTotal wk fun i => κ (kd i)) < Lex.IP.Work.ruleTotal wk fun i => (wk i).least
 
 def E04_44_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (base : C.State → ℝ) (ι : Type) (inst : Fintype ι) (wk : ι → Lex.IP.Work) (pol : (ι → ℝ) → C.Law) (policy : C.Law → ι → ℝ), Lex.IP.PolicyFamily C G {τ | ∀ (i : ι), τ i ∈ Set.Icc 0 1} pol policy (Lex.IP.Work.ruleTotal wk) base → C.Shareable G → ∀ (l : C.Law), C.Justified l → (∀ (i : ι), (wk i).UniqueOpt) → policy l = fun i => (wk i).least
@@ -1106,7 +1308,9 @@ def E04_55_c5 : Prop :=
 def E04_55_c6 : Prop :=
   ∀ (σ : Type) (S : Finset σ) (π : σ → ℝ), (∀ s ∈ S, 0 ≤ π s) → ∀ (v k : ℝ) (sf : σ → ℝ), (∃ s ∈ S, 0 < π s ∧ k < sf s) → (Lex.Contract.lot S π (fun z => Min.min z v) fun s => v + k - sf s) < Lex.Contract.lot S π (fun z => Min.min z v) fun x => v
 
-def E04_55_c7 : Prop := type_of% @Lex.Corporations.Models.priced_consistent
+def E04_55_c7 : Prop :=
+  Lex.Corporations.Priced Lex.Corporations.Models.cP {0} Bool.false Bool.true 10 1 2 Lex.Corporations.Models.rP ∧
+    Lex.Corporations.Models.cP.Superior Bool.true Bool.false
 
 def E04_55 : Prop :=
   E04_55_c1 ∧ E04_55_c2 ∧ E04_55_c3 ∧ E04_55_c4 ∧ E04_55_c5 ∧ E04_55_c6 ∧ E04_55_c7
@@ -1127,7 +1331,12 @@ def E04_56_c3 : Prop :=
 def E04_56_c4 : Prop :=
   ∀ (X : Type) (c q : X → ℝ) (h : ℝ) (x : X), Lex.Minimizes (fun y => c y + q y * h) x ↔ Lex.Corporations.EfficientCare c q h x
 
-def E04_56_c5 : Prop := type_of% @Lex.Corporations.Models.tort_consistent
+def E04_56_c5 : Prop :=
+  Lex.Corporations.Reciprocal Lex.Corporations.Models.cT Finset.univ Bool.false (fun x => 10)
+      (Lex.Corporations.socialCost Lex.Corporations.exCare Lex.Corporations.exProb 10 Bool.false) ∧
+    Lex.Corporations.Insured Lex.Corporations.Models.cT Finset.univ Bool.true (fun x => 10)
+        (Lex.Corporations.socialCost Lex.Corporations.exCare Lex.Corporations.exProb 10 Bool.true) ∧
+      ¬Lex.Corporations.Models.cT.Justified Bool.false
 
 def E04_56 : Prop :=
   E04_56_c1 ∧ E04_56_c2 ∧ E04_56_c3 ∧ E04_56_c4 ∧ E04_56_c5
@@ -1145,7 +1354,8 @@ def E04_57_c2 : Prop :=
 def E04_57_c3 : Prop :=
   ∀ (A D d : ℝ), 0 ≤ d → (Min.min (A - d) D = Min.min A D ↔ d = 0 ∨ d ≤ A - D)
 
-def E04_57_c4 : Prop := type_of% @Lex.CorporationsII.creditors_harmed_iff
+def E04_57_c4 : Prop :=
+  ∀ (A D d : ℝ), 0 ≤ d → (Min.min (A - d) D < Min.min A D ↔ 0 < d ∧ A - d < D)
 
 def E04_57 : Prop :=
   E04_57_c1 ∧ E04_57_c2 ∧ E04_57_c3 ∧ E04_57_c4
@@ -1160,7 +1370,8 @@ def E04_58_c1 : Prop :=
 def E04_58_c2 : Prop :=
   ∀ (v c σ P : ℝ), 0 < P → 0 < c → 0 < v → 0 < σ → Lex.CorporationsII.npSurplus v c σ P < Lex.CorporationsII.fpSurplus v c P
 
-def E04_58_c3 : Prop := type_of% @Lex.CorporationsII.hansmann_example
+def E04_58_c3 : Prop :=
+  Lex.CorporationsII.npSurplus 2 1 (1 / 4) 10 = 5 ∧ Lex.CorporationsII.fpSurplus 2 1 10 = 10
 
 def E04_58 : Prop :=
   E04_58_c1 ∧ E04_58_c2 ∧ E04_58_c3
@@ -1175,7 +1386,10 @@ def E04_59_c1 : Prop :=
 def E04_59_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lA lB lM : C.Law), Lex.CorporationsII.Menu C lA lB lM → (∃ s b, C.welfare lA s b < C.welfare lM s b) → lM ∈ C.feasible → ¬C.Justified lA
 
-def E04_59_c3 : Prop := type_of% @Lex.CorporationsII.Menu.not_justified_right
+def E04_59_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lA lB lM : C.Law),
+    Lex.CorporationsII.Menu C lA lB lM →
+      (∃ s b, C.welfare lB s b < C.welfare lM s b) → lM ∈ C.feasible → ¬C.Justified lB
 
 def E04_59 : Prop :=
   E04_59_c1 ∧ E04_59_c2 ∧ E04_59_c3
@@ -1193,9 +1407,19 @@ def E04_60_c2 : Prop :=
 def E04_60_c3 : Prop :=
   Lex.Maximizes (fun b => if b = Bool.true then 1 else 0) Bool.true ∧ ¬Lex.Maximizes (fun b => (if b = Bool.true then 1 else 0) + if b = Bool.true then 0 else 5) Bool.true
 
-def E04_60_c4 : Prop := type_of% @Lex.CorporationsII.weights_efficient_iff
+def E04_60_c4 : Prop :=
+  ∀ (wO wW : ℝ),
+    0 < wO →
+      0 < wW →
+        ((∀ (RO RW : Bool → ℝ) (a : Bool),
+            Lex.Maximizes (fun b => wO * RO b + wW * RW b) a → Lex.Maximizes (fun b => RO b + RW b) a) ↔
+          wO = wW)
 
-def E04_60_c5 : Prop := type_of% @Lex.CorporationsII.majoritarian_default_iff.{0}
+def E04_60_c5 : Prop :=
+  ∀ (ι : Type) [inst : DecidableEq ι] (J : Finset ι) (n : ι → ℝ) (κ : ℝ),
+    0 < κ →
+      ∀ (d d' : ι),
+        d ∈ J → d' ∈ J → (Lex.CorporationsII.optOut J n κ d ≤ Lex.CorporationsII.optOut J n κ d' ↔ n d' ≤ n d)
 
 def E04_60 : Prop :=
   E04_60_c1 ∧ E04_60_c2 ∧ E04_60_c3 ∧ E04_60_c4 ∧ E04_60_c5
@@ -1210,9 +1434,13 @@ def E04_61_c1 : Prop :=
 def E04_61_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (base : W.Being → ℝ) (X : Type) (c q : X → ℝ) (h : ℝ) (xA xs : X), Lex.Corporations.EfficientCare c q h xs → ¬Lex.Corporations.EfficientCare c q h xA → ∀ (lL lM : C.Law), Lex.Corporations.Reciprocal C G lL base (Lex.Corporations.socialCost c q h xA) → Lex.Corporations.Insured C G lM base (Lex.Corporations.socialCost c q h xs) → (∀ (s : C.State), ∀ b ∉ G, C.welfare lM s b = C.welfare lL s b) → ∀ (b0 : W.Being), b0 ∈ G → C.states.Nonempty → lM ∈ C.feasible → C.Superior lM lL ∧ ¬C.Justified lL
 
-def E04_61_c3 : Prop := type_of% @Lex.CorporationsII.unattached_more_risk.{0}
+def E04_61_c3 : Prop :=
+  ∀ (X : Type) (c q : X → ℝ) (h : ℝ),
+    0 < h → ∀ (xA xs : X), Lex.Minimizes c xA → Lex.Corporations.EfficientCare c q h xs → q xs ≤ q xA
 
-def E04_61_c4 : Prop := type_of% @Lex.CorporationsII.attached_efficient_iff.{0}
+def E04_61_c4 : Prop :=
+  ∀ (X : Type) (c q : X → ℝ) (h : ℝ) (x : X),
+    Lex.Minimizes (fun y => c y + q y * h) x ↔ Lex.Corporations.EfficientCare c q h x
 
 def E04_61 : Prop :=
   E04_61_c1 ∧ E04_61_c2 ∧ E04_61_c3 ∧ E04_61_c4
@@ -1221,7 +1449,24 @@ theorem E04_61_holds : E04_61 := by
   unfold E04_61
   exact ⟨(by unfold E04_61_c1; exact @Lex.CorporationsII.unattachedProgram_not_justified), (by unfold E04_61_c2; exact @Lex.Corporations.tortShield_not_justified), (by unfold E04_61_c3; exact @Lex.CorporationsII.unattached_more_risk), (by unfold E04_61_c4; exact @Lex.CorporationsII.attached_efficient_iff)⟩
 
-def E04_62_c1 : Prop := type_of% @Lex.Migrate.CorporationsIIIW.outcomeLiability_not_justified_W.{0}
+def E04_62_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lX lE : C.Law) (ι : Type) (I : Finset ι)
+    (base : C.State → ℝ) (v : C.State → ι → ℝ) (lam : ℝ) (go : C.State → ι → Prop),
+    C.Alloc G lX I base v go →
+      (C.Alloc G lE I base v fun s i => 0 < v s i) →
+        (∀ (s : C.State), ∀ b ∉ G, C.welfare lX s b ≤ C.welfare lE s b) →
+          C.CostlyTransfers G lam →
+            0 ≤ lam →
+              lE ∈ C.feasible →
+                (∀ (s : C.State),
+                    (lam - 1) * C.lossOf G lX lE s ≤
+                      ∑ i ∈ I, Lex.Contract.gated (0 < v s i) (v s i) -
+                        ∑ i ∈ I, Lex.Contract.gated (go s i) (v s i)) →
+                  (∃ s,
+                      (lam - 1) * C.lossOf G lX lE s <
+                        ∑ i ∈ I, Lex.Contract.gated (0 < v s i) (v s i) -
+                          ∑ i ∈ I, Lex.Contract.gated (go s i) (v s i)) →
+                    ¬C.Justified lX
 
 def E04_62_c2 : Prop :=
   ∀ (α : ℝ), 0 < α → ∀ (E Lx : ℝ), 0 < Lex.CorporationsIII.mgrGain α 0 E Lx ↔ 0 < E
@@ -1235,7 +1480,8 @@ def E04_62_c4 : Prop :=
 def E04_62_c5 : Prop :=
   ∀ (e r : ℝ), 0 ≤ e → 0 ≤ r → 0 ≤ Lex.CorporationsIII.reviewGain e r 0
 
-def E04_62_c6 : Prop := type_of% @Lex.CorporationsIII.Models.care_example
+def E04_62_c6 : Prop :=
+  Lex.CorporationsIII.mgrGain (1 / 10) (1 / 5) 1 1 < 0 ∧ 0 < Lex.CorporationsIII.mgrGain (1 / 10) 0 1 1
 
 def E04_62 : Prop :=
   E04_62_c1 ∧ E04_62_c2 ∧ E04_62_c3 ∧ E04_62_c4 ∧ E04_62_c5 ∧ E04_62_c6
@@ -1244,9 +1490,27 @@ theorem E04_62_holds : E04_62 := by
   unfold E04_62
   exact ⟨(by unfold E04_62_c1; exact @Lex.Migrate.CorporationsIIIW.outcomeLiability_not_justified_W), (by unfold E04_62_c2; exact @Lex.CorporationsIII.bjr_aligned), (by unfold E04_62_c3; exact @Lex.CorporationsIII.liability_overcautious), (by unfold E04_62_c4; exact @Lex.CorporationsIII.hindsight_review_harms), (by unfold E04_62_c5; exact @Lex.CorporationsIII.process_review_gain), (by unfold E04_62_c6; exact @Lex.CorporationsIII.Models.care_example)⟩
 
-def E04_63_c1 : Prop := type_of% @Lex.CorporationsIII.care_aligned_iff
+def E04_63_c1 : Prop :=
+  ∀ (α κ : ℝ), 0 < α → 0 ≤ κ → ((∀ (E Lx : ℝ), 0 ≤ Lx → (0 < Lex.CorporationsIII.mgrGain α κ E Lx ↔ 0 < E)) ↔ κ = 0)
 
-def E04_63_c2 : Prop := type_of% @Lex.Migrate.CorporationsIIIW.outcomeLiability_not_justified_W.{0}
+def E04_63_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lX lE : C.Law) (ι : Type) (I : Finset ι)
+    (base : C.State → ℝ) (v : C.State → ι → ℝ) (lam : ℝ) (go : C.State → ι → Prop),
+    C.Alloc G lX I base v go →
+      (C.Alloc G lE I base v fun s i => 0 < v s i) →
+        (∀ (s : C.State), ∀ b ∉ G, C.welfare lX s b ≤ C.welfare lE s b) →
+          C.CostlyTransfers G lam →
+            0 ≤ lam →
+              lE ∈ C.feasible →
+                (∀ (s : C.State),
+                    (lam - 1) * C.lossOf G lX lE s ≤
+                      ∑ i ∈ I, Lex.Contract.gated (0 < v s i) (v s i) -
+                        ∑ i ∈ I, Lex.Contract.gated (go s i) (v s i)) →
+                  (∃ s,
+                      (lam - 1) * C.lossOf G lX lE s <
+                        ∑ i ∈ I, Lex.Contract.gated (0 < v s i) (v s i) -
+                          ∑ i ∈ I, Lex.Contract.gated (go s i) (v s i)) →
+                    ¬C.Justified lX
 
 def E04_63 : Prop :=
   E04_63_c1 ∧ E04_63_c2
@@ -1258,9 +1522,13 @@ theorem E04_63_holds : E04_63 := by
 def E04_64_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lA lB lM : C.Law), Lex.CorporationsII.Menu C lA lB lM → (∃ s b, C.welfare lA s b < C.welfare lM s b) → lM ∈ C.feasible → ¬C.Justified lA
 
-def E04_64_c2 : Prop := type_of% @Lex.CorporationsII.Menu.not_justified_right
+def E04_64_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lA lB lM : C.Law),
+    Lex.CorporationsII.Menu C lA lB lM →
+      (∃ s b, C.welfare lB s b < C.welfare lM s b) → lM ∈ C.feasible → ¬C.Justified lB
 
-def E04_64_c3 : Prop := type_of% @Lex.CorporationsIII.care_aligned_iff
+def E04_64_c3 : Prop :=
+  ∀ (α κ : ℝ), 0 < α → 0 ≤ κ → ((∀ (E Lx : ℝ), 0 ≤ Lx → (0 < Lex.CorporationsIII.mgrGain α κ E Lx ↔ 0 < E)) ↔ κ = 0)
 
 def E04_64 : Prop :=
   E04_64_c1 ∧ E04_64_c2 ∧ E04_64_c3
@@ -1323,7 +1591,12 @@ def E04_68_c2 : Prop :=
 def E04_68_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lX lE : C.Law) (ι : Type) (I : Finset ι) (base : C.State → ℝ) (v : C.State → ι → ℝ) (lam : ℝ) (go ok : C.State → ι → Prop), C.Alloc G lX I base v go → C.Alloc G lE I base v ok → (∀ (s : C.State), ∀ b ∉ G, C.welfare lX s b ≤ C.welfare lE s b) → C.CostlyTransfers G lam → 0 ≤ lam → lE ∈ C.feasible → (∀ (s : C.State), (lam - 1) * C.lossOf G lX lE s ≤ HSub.hSub (α := ℝ) (∑ i ∈ I, Lex.Contract.gated (ok s i) (v s i)) (∑ i ∈ I, Lex.Contract.gated (go s i) (v s i))) → (∃ s, (lam - 1) * C.lossOf G lX lE s < HSub.hSub (α := ℝ) (∑ i ∈ I, Lex.Contract.gated (ok s i) (v s i)) (∑ i ∈ I, Lex.Contract.gated (go s i) (v s i))) → ¬C.Justified lX
 
-def E04_68_c4 : Prop := type_of% @Lex.CorporationsIII.selfish_board_drops
+def E04_68_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l : C.Law) (s : C.State) (b : W.Being),
+    W.actor b →
+      C.selfish s b →
+        ∀ (sue drop : C.Action) (x L : ℝ),
+          C.payoffIf l s b sue = x - L → C.payoffIf l s b drop = x → 0 < L → C.act l s b ≠ sue
 
 def E04_68 : Prop :=
   E04_68_c1 ∧ E04_68_c2 ∧ E04_68_c3 ∧ E04_68_c4
@@ -1341,7 +1614,8 @@ def E04_69_c2 : Prop :=
 def E04_69_c3 : Prop :=
   ∀ (θ V V' : ℝ), V < V' → θ * V < V' - (1 - θ) * V
 
-def E04_69_c4 : Prop := type_of% @Lex.CorporationsIII.unfair_price_waste
+def E04_69_c4 : Prop :=
+  ∀ (θ V P : ℝ), P < (1 - θ) * V → ∃ V' < V, θ * V < V' - P
 
 def E04_69 : Prop :=
   E04_69_c1 ∧ E04_69_c2 ∧ E04_69_c3 ∧ E04_69_c4
@@ -1359,7 +1633,8 @@ def E04_70_c2 : Prop :=
 def E04_70_c3 : Prop :=
   ∀ (p0 p1 k : ℝ), p0 < p1 → k ≤ (p1 - p0) * (k / (p1 - p0)) ∧ ∀ (B : ℝ), k ≤ (p1 - p0) * B → k / (p1 - p0) ≤ B
 
-def E04_70_c4 : Prop := type_of% @Lex.CorporationsIII.cap_blocks_effort
+def E04_70_c4 : Prop :=
+  ∀ (p0 p1 k cap : ℝ), p0 < p1 → cap < k / (p1 - p0) → (p1 - p0) * cap < k
 
 def E04_70 : Prop :=
   E04_70_c1 ∧ E04_70_c2 ∧ E04_70_c3 ∧ E04_70_c4

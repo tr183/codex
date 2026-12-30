@@ -36,12 +36,15 @@ theorem valid_meet {P : Set (ι → α)} {bA : ι → κ} {bB : ι → κ'} (hA 
   refine ⟨fun i => y (bB i) i, hB _ fun b => ⟨y b, hyP b, fun i hi => by simp only [hi]⟩, fun i hi => ?_⟩
   exact hyx (bB i) i (by simp [hi])
 
-theorem finest_unique {P : Set (ι → α)} {bA : ι → κ} {bB : ι → κ'} (a0 : κ) (b0 : κ') (hA : Valid P bA)
-    (hB : Valid P bB) (hAmin : ∀ c : ι → κ × κ', Valid P c → ∀ i j, c i = c j → bA i = bA j)
-    (hBmin : ∀ c : ι → κ × κ', Valid P c → ∀ i j, c i = c j → bB i = bB j) :
-    ∀ i j, bA i = bA j ↔ bB i = bB j := fun i j =>
-  ⟨fun h => hBmin (fun n => (bA n, b0)) (valid_of_coarser hA fun k => (k, b0)) i j (by simp [h]),
-    fun h => hAmin (fun n => (a0, bB n)) (valid_of_coarser hB fun k => (a0, k)) i j (by simp [h])⟩
+theorem finest_unique {P : Set (ι → α)} {bA : ι → κ} {bB : ι → κ'} (hA : Valid P bA) (hB : Valid P bB)
+    (hAmin : ∀ c : ι → κ', Valid P c → ∀ i j, bA i = bA j → c i = c j)
+    (hBmin : ∀ c : ι → κ, Valid P c → ∀ i j, bB i = bB j → c i = c j) : ∀ i j, bA i = bA j ↔ bB i = bB j :=
+  fun i j => ⟨hAmin bB hB i j, hBmin bA hA i j⟩
+
+example : ∀ i j : Fin 2, (i = j ↔ i.val = j.val) :=
+  finest_unique (P := (Set.univ : Set (Fin 2 → Bool))) (bA := fun i => i) (bB := fun i => i.val)
+    (fun _ _ => Set.mem_univ _) (fun _ _ => Set.mem_univ _) (fun c _ _ _ h => congrArg c h)
+    (fun c _ _ _ h => congrArg c (Fin.ext h))
 
 def Par : Set (Fin 3 → Bool) := {x | xor (x 0) (xor (x 1) (x 2)) = false}
 

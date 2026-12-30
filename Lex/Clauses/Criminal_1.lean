@@ -188,14 +188,18 @@ theorem R7_4_gap {lP lV : C.Law} {G : Finset W.Being} (P : CriminalGeneral.Preci
   · intro hne
     exact ⟨le_of_lt, fun h => lt_of_le_of_ne h hne⟩
 
-def R7_6 (_α _κ _H _n : ℝ) : Prop := True
-
 def R7_6_derived (α κ H n : ℝ) : Prop := α * κ * H ≤ n
 
-theorem R7_6_iff {α κ H n d : ℝ} (hd : 0 < d) (hα : α = 0) (hn : 0 ≤ n) :
-    R7_6 α κ H n ↔ α * κ * H * d ≤ n * d := by
-  rw [SingletonsII.mitior_iff hd, hα]
-  simp [R7_6, hn]
+def R7_6 (α κ H n : ℝ) : Prop := R7_6_derived α κ H n
+
+theorem R7_6_iff {α κ H n d : ℝ} (hd : 0 < d) : R7_6 α κ H n ↔ α * κ * H * d ≤ n * d :=
+  (SingletonsII.mitior_iff hd).symm
+
+theorem R7_6_unforeseen {κ H n : ℝ} (hn : 0 ≤ n) : R7_6 0 κ H n := by
+  show 0 * κ * H ≤ n
+  simpa using hn
+
+theorem R7_6_gap (α κ H n : ℝ) : ¬ R7_6 α κ H n ↔ n < α * κ * H := not_le
 
 end R7
 

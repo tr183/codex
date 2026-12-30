@@ -250,17 +250,20 @@ def V169_2 : Prop :=
 theorem V169_2_iff : V169_2 ↔ True :=
   iff_true_intro fun _ _ _ _ _ hl hG => MarketFailures.disclosure_gain hl hG
 
-def V169_3 (_g _k _h : ℝ) : Prop := True
-
 def V169_3_fix (_g k h : ℝ) : Prop := k ≤ h
 
 theorem V169_3_fix_iff {g k h : ℝ} (hk0 : 0 ≤ k) (hkg : k ≤ g) (hh : 0 < h) :
     V169_3_fix g k h ↔ (Freedom.Small.softM g k h).Superior .soft .nothing :=
   (Freedom.Small.soft_superior_nothing_iff hk0 hkg hh).symm
 
+def V169_3 (g k h : ℝ) : Prop := V169_3_fix g k h
+
+theorem V169_3_iff {g k h : ℝ} (hk0 : 0 ≤ k) (hkg : k ≤ g) (hh : 0 < h) :
+    V169_3 g k h ↔ (Freedom.Small.softM g k h).Superior .soft .nothing := V169_3_fix_iff hk0 hkg hh
+
 theorem V169_3_gap {g k h : ℝ} (hk0 : 0 ≤ k) (hkg : k ≤ g) (hh : 0 < h) :
-    (V169_3 g k h ↔ (Freedom.Small.softM g k h).Superior .soft .nothing) ↔ k ≤ h := by
-  rw [Freedom.Small.soft_superior_nothing_iff hk0 hkg hh, V169_3, true_iff]
+    ¬ (Freedom.Small.softM g k h).Superior .soft .nothing ↔ h < k := by
+  rw [Freedom.Small.soft_superior_nothing_iff hk0 hkg hh, not_le]
 
 def V169_4 (C : Contract W) : Prop :=
   ∀ (x y : W.Being) (lE lV : C.Law), Contracts.ConsentDefect C x y lE lV → x ≠ y → C.chance x = C.chance y →
@@ -315,16 +318,19 @@ def V171_2c (C : Contract W) : Prop :=
 theorem V171_2c_iff (C : Contract W) : V171_2c C ↔ True :=
   iff_true_intro fun _ _ _ _ h _ hb₀ _ hs₀ => h.superior hb₀ hs₀
 
-def V171_3 (_ε _e _φ _F _r : ℝ) : Prop := True
-
 def V171_3_fix (ε e φ F r : ℝ) : Prop := ε * e ≤ φ * F + (ε + φ) * r
 
 theorem V171_3_fix_iff (ε e φ F r : ℝ) : V171_3_fix ε e φ F r ↔ -(ε * e) + (φ * F + (ε + φ) * r) ≥ 0 :=
   ContractsII.finality_cheaper_iff.symm
 
+def V171_3 (ε e φ F r : ℝ) : Prop := V171_3_fix ε e φ F r
+
+theorem V171_3_iff (ε e φ F r : ℝ) : V171_3 ε e φ F r ↔ -(ε * e) + (φ * F + (ε + φ) * r) ≥ 0 :=
+  V171_3_fix_iff ε e φ F r
+
 theorem V171_3_gap (ε e φ F r : ℝ) :
-    (V171_3 ε e φ F r ↔ -(ε * e) + (φ * F + (ε + φ) * r) ≥ 0) ↔ ε * e ≤ φ * F + (ε + φ) * r := by
-  rw [ContractsII.finality_cheaper_iff, V171_3, true_iff]
+    ¬ -(ε * e) + (φ * F + (ε + φ) * r) ≥ 0 ↔ φ * F + (ε + φ) * r < ε * e := by
+  rw [ContractsII.finality_cheaper_iff, not_le]
 
 end V168
 

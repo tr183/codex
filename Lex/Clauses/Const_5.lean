@@ -114,8 +114,6 @@ end A80
 
 section A85
 
-def C85_4 (_π _G _a : ℝ) : Prop := True
-
 def C85_4_fix (π G a : ℝ) : Prop := a ≤ π * G ∧ 0 < π * G
 
 theorem C85_4_fix_iff (π G a : ℝ) :
@@ -130,6 +128,11 @@ theorem C85_4_fix_iff (π G a : ℝ) :
     · exact ⟨by linarith, h2⟩
     · exact ⟨h1.le, h2⟩
 
+def C85_4 (π G a : ℝ) : Prop := C85_4_fix π G a
+
+theorem C85_4_iff (π G a : ℝ) : C85_4 π G a ↔ (0 < π * G - a ∧ 0 < π * G) ∨ (a = π * G ∧ 0 < π * G) :=
+  C85_4_fix_iff π G a
+
 theorem C85_4_fix_of_worth {π G a : ℝ} (ha : 0 ≤ a) (h : 0 < π * G - a) : C85_4_fix π G a := by
   have h' := (Regulation.petition_worth_iff π G a).1 h
   exact ⟨h'.le, lt_of_le_of_lt ha h'⟩
@@ -138,30 +141,21 @@ theorem C85_4_fix_eq {π G a : ℝ} (he : a = π * G) (hp : 0 < π * G) :
     C85_4_fix π G a ∧ ¬ 0 < π * G - a :=
   ⟨⟨he.le, hp⟩, by rw [he, sub_self]; exact lt_irrefl 0⟩
 
-theorem C85_4_gap (π G a : ℝ) : (C85_4 π G a ∧ ¬ C85_4_fix π G a) ↔ (π * G < a ∨ π * G ≤ 0) := by
-  unfold C85_4 C85_4_fix
-  constructor
-  · rintro ⟨-, h⟩
-    by_contra hn
-    obtain ⟨h1, h2⟩ := not_or.1 hn
-    exact h ⟨not_lt.1 h1, not_le.1 h2⟩
-  · intro h
-    refine ⟨trivial, fun ⟨h1, h2⟩ => ?_⟩
-    rcases h with h | h <;> linarith
+theorem C85_4_gap (π G a : ℝ) : ¬ C85_4_fix π G a ↔ (π * G < a ∨ π * G ≤ 0) := by
+  unfold C85_4_fix
+  rw [not_and_or, not_le, not_lt]
 
 end A85
 
 section A86
-
-def C86_3_before (_R _qb _F : ℝ) : Prop := True
 
 def C86_3 (R qb F : ℝ) : Prop := qb * F < R
 
 theorem C86_3_iff (R qb F : ℝ) : C86_3 R qb F ↔ 0 < R - qb * F :=
   (Transitions.oneOff_better_iff R qb F).symm
 
-theorem C86_3_before_gap (R qb F : ℝ) : (C86_3_before R qb F ∧ ¬ 0 < R - qb * F) ↔ R ≤ qb * F :=
-  ⟨fun h => by linarith [not_lt.1 h.2], fun h => ⟨trivial, not_lt.2 (by linarith)⟩⟩
+theorem C86_3_before_gap (R qb F : ℝ) : ¬ 0 < R - qb * F ↔ R ≤ qb * F := by
+  rw [not_lt, sub_nonpos]
 
 end A86
 
@@ -246,19 +240,27 @@ section A94
 
 variable {W : World} {C : Contract W}
 
-def C94_2 : Prop := True
+def C94_2 (C : Contract W) (ind inc : W.Being) : Prop :=
+  ∀ (l l' : C.Law) (D : Elections.Drawing C l l'), D.E = (fun s => C.bad s ind) →
+    D.E' = (fun s => C.selfish s inc) → (∃ b, 0 < D.harm b) → C.Superior l l'
 
 theorem C94_2_iff {l l' : C.Law} (D : Elections.Drawing C l l') {ind inc : W.Being}
-    (hE : D.E = fun s => C.bad s ind) (hE' : D.E' = fun s => C.selfish s inc) {b₀ : W.Being} (hb₀ : 0 < D.harm b₀)
-    (hG3 : BadMinority C) (hind : W.actor ind) (hinc : W.actor inc) : C94_2 ↔ C.Superior l l' := by
-  rw [CoreExtElections.independent_superior_iff D hE hE' hb₀]
+    (hE : D.E = fun s => C.bad s ind) (hE' : D.E' = fun s => C.selfish s inc) {b₀ : W.Being} (hb₀ : 0 < D.harm b₀) :
+    C94_2 C ind inc ↔ Contract.pBad C ind < Contract.chanceOf C (fun s => C.selfish s inc) :=
+  ⟨fun h => (CoreExtElections.independent_superior_iff D hE hE' hb₀).1 (h l l' D hE hE' ⟨b₀, hb₀⟩),
+    fun h _ _ D' h1 h2 ⟨_, hb⟩ => (CoreExtElections.independent_superior_iff D' h1 h2 hb).2 h⟩
+
+theorem C94_2_holds {ind inc : W.Being} (hG3 : BadMinority C) (hind : W.actor ind) (hinc : W.actor inc) :
+    C94_2 C ind inc := by
+  rintro l l' D hE hE' ⟨b, hb⟩
+  rw [CoreExtElections.independent_superior_iff D hE hE' hb]
   have h1 := hG3.lt_half ind hind
   have h2 := Contract.selfish_gt_half (C := C) hinc
   have hm : Contract.mass C = ∑ s ∈ C.states, C.prob s := rfl
-  unfold C94_2
-  constructor
-  · intro _; linarith
-  · intro _; trivial
+  linarith
+
+example : C94_2 Elections.Models.drC (1 : Fin 3) (0 : Fin 3) :=
+  C94_2_holds (Worlds.Free.mk_badMinority (by norm_num) le_rfl) trivial trivial
 
 end A94
 
@@ -266,13 +268,27 @@ section A96
 
 variable {W : World} {C : Contract W}
 
-def C96_1 : Prop := True
+def C96_1 (pR pA g w κ : ℝ) : Prop := κ ≤ (pA - pR) * (g - w)
 
-theorem C96_1_iff {lR lA : C.Law} (E E' : Concentration.Exposure C) {g w : ℝ}
+theorem C96_1_iff {pR pA g w κ : ℝ} :
+    C96_1 pR pA g w κ ↔ Concentration.lv id pA g w ≤ Concentration.lv id pR (g - κ) (w - κ) := by
+  unfold C96_1
+  simp only [Concentration.lv, id]
+  constructor <;> intro h <;> nlinarith
+
+theorem C96_1_free {lR lA : C.Law} (E E' : Concentration.Exposure C) {g w : ℝ}
     (hR : E.Gives lR g w) (hA : E'.Gives lA g w) {q c β : ℝ} {m : ℕ} (hq : 1 / 2 ≤ q) (hq1 : q ≤ 1)
     (hc0 : 0 ≤ c) (hc : c ≤ 1) (hβ : 1 / 2 < β) (hE : E.p = 1 - Majority.jury q m)
-    (hE' : E'.p = 1 - (1 - β) * c) (hwg : w < g) : C96_1 ↔ C.Superior lR lA :=
-  ⟨fun _ => Elections.referendum_on_own_stake E E' hR hA hq hq1 hc0 hc hβ hE hE' hwg, fun _ => trivial⟩
+    (hE' : E'.p = 1 - (1 - β) * c) (hwg : w < g) : C96_1 E.p E'.p g w 0 ∧ C.Superior lR lA := by
+  refine ⟨?_, Elections.referendum_on_own_stake E E' hR hA hq hq1 hc0 hc hβ hE hE' hwg⟩
+  have hj := Majority.jury_ge hq hq1 m
+  have h1 : (1 - β) * c ≤ 1 / 2 := by nlinarith
+  unfold C96_1
+  rw [hE, hE']
+  exact mul_nonneg (by linarith) (by linarith)
+
+example : C96_1 (1 / 4) (1 / 2) 10 2 2 ∧ ¬ C96_1 (1 / 4) (1 / 2) 10 2 (5 / 2) := by
+  unfold C96_1; norm_num
 
 end A96
 

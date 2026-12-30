@@ -16,18 +16,18 @@ section A104
 
 variable {p θ aR H D : ℝ}
 
-def C104_1 (_p _θ _aR _H _D : ℝ) : Prop := True
-
 def C104_1_fix (p θ aR H D : ℝ) : Prop := D < p * (1 - p) * θ * (H - aR)
 
 theorem C104_1_fix_iff : C104_1_fix p θ aR H D ↔ Defence.expost p θ aR H < Defence.prior p aR H D :=
   Defence.prior_beats_expost_iff.symm
 
+def C104_1 (p θ aR H D : ℝ) : Prop := C104_1_fix p θ aR H D
+
+theorem C104_1_iff : C104_1 p θ aR H D ↔ Defence.expost p θ aR H < Defence.prior p aR H D := C104_1_fix_iff
+
 theorem C104_1_gap :
-    (C104_1 p θ aR H D ∧ ¬ Defence.expost p θ aR H < Defence.prior p aR H D) ↔
-      p * (1 - p) * θ * (H - aR) ≤ D := by
+    ¬ Defence.expost p θ aR H < Defence.prior p aR H D ↔ p * (1 - p) * θ * (H - aR) ≤ D := by
   rw [Defence.prior_beats_expost_iff, not_lt]
-  exact ⟨fun h => h.2, fun h => ⟨trivial, h⟩⟩
 
 end A104
 
@@ -46,18 +46,20 @@ section A115
 
 variable {ρ m : ℝ}
 
-def C115_3b (_ρ _m : ℝ) : Prop := True
-
 def C115_3b_fix (ρ m : ℝ) : Prop := ρ * m < 1 - ρ
 
 theorem C115_3b_fix_iff :
     C115_3b_fix ρ m ↔ CoreExtSilence.expressRate ρ m < CoreExtSilence.silenceRate ρ :=
   (CoreExtSilence.express_lower_iff ρ m).symm
 
+def C115_3b (ρ m : ℝ) : Prop := ρ < 1 / (1 + m)
+
+theorem C115_3b_iff (hm : 0 ≤ m) : C115_3b ρ m ↔ CoreExtSilence.expressRate ρ m < CoreExtSilence.silenceRate ρ :=
+  (CoreExtSilence.breakpoint hm).symm.trans C115_3b_fix_iff
+
 theorem C115_3b_gap :
-    (C115_3b ρ m ∧ ¬ CoreExtSilence.expressRate ρ m < CoreExtSilence.silenceRate ρ) ↔ 1 - ρ ≤ ρ * m := by
+    ¬ CoreExtSilence.expressRate ρ m < CoreExtSilence.silenceRate ρ ↔ 1 - ρ ≤ ρ * m := by
   rw [CoreExtSilence.express_lower_iff, not_lt]
-  exact ⟨fun h => h.2, fun h => ⟨trivial, h⟩⟩
 
 end A115
 

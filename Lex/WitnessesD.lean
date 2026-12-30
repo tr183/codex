@@ -257,16 +257,28 @@ theorem lot_panel_of_badMinority_nonvacuous :
     ∃ (W : World) (C : Contract W) (j : W.Being), BadMinority C ∧ W.actor j :=
   ⟨_, V3.contractV, (0, false), V3.badMinority, rfl⟩
 
-open Joint in
-
-theorem discharge_required_rules_nonvacuous :
-    ∃ (W : World) (C : Contract W) (I : Institutions C) (t : ℝ)
-      (bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop) (permits kills : C.Law → Prop) (l : C.Law),
-      l ∈ C.OrderL I t (C.TRulesV5 I.toLiberties bySurrender irreversible permits kills) ∧
-      ∃ l' ∈ C.feasible, l' ∈ C.PaternalismRules I.toLiberties bySurrender irreversible ∧ ¬ permits l' ∧ ¬ kills l' :=
-  ⟨_, V3.contractV, V3.instV, 2, fun _ _ _ => False, fun _ _ _ => False, V4.permitsV, V5.killsV, V3.lStar,
-    V5.star_mem_orderL, V3.lStar, Set.mem_univ _, V5.paternalism_bites.2 _ V5.star_mem_orderL,
-    V5.torture_bites.2 _ V5.star_mem_orderL, V5.sacrifice_bites.2 _ V5.star_mem_orderL⟩
+theorem discharge_superior_nonvacuous :
+    ∃ (W : World) (C : Contract W) (D : Finset W.Being) (lN lD : C.Law) (t : W.Being → ℝ) (b₀ : W.Being)
+      (s₀ : C.State), Contract.Cut C D lN lD t ∧ b₀ ∈ D ∧ C.welfare lN s₀ b₀ < t b₀ := by
+  let w : Bool → Fin 3 → Fin 3 → ℝ := fun l s b =>
+    if b = 0 then (if l then (if s = 0 then 1 else 3 / 2) else if s = 0 then 0 else 2) else 2
+  have key : Contract.Cut (mk3u Bool Set.univ w) ({(0 : Fin 3)} : Finset (Fin 3)) false true (fun _ => (1 : ℝ)) := by
+    refine ⟨fun s b hb => ?_, fun s b hb h => ?_, fun b hb => ?_, fun s b hb => ?_⟩
+    · rw [Finset.mem_singleton.1 hb]
+      show (1 : ℝ) ≤ w true s 0
+      fin_cases s <;> norm_num [w]
+    · rw [Finset.mem_singleton.1 hb] at h ⊢
+      show w true s 0 = 1
+      have h' : w false s 0 < w true s 0 := h
+      fin_cases s <;> first | (exfalso; norm_num [w] at h'; done) | norm_num [w]
+    · rw [Finset.mem_singleton.1 hb]
+      show ∑ s : Fin 3, (1 : ℝ) * w false s 0 ≤ ∑ s : Fin 3, (1 : ℝ) * w true s 0
+      norm_num [Fin.sum_univ_three, w]
+    · show w true s b = w false s b
+      have : b ≠ 0 := fun h => hb (Finset.mem_singleton.2 h)
+      simp only [w, if_neg this]
+  exact ⟨_, mk3u Bool Set.univ w, {(0 : Fin 3)}, false, true, fun _ => 1, (0 : Fin 3), (0 : Fin 3), key,
+    Finset.mem_singleton_self _, by show w false 0 0 < 1; norm_num [w]⟩
 
 open Joint in
 
@@ -283,16 +295,12 @@ theorem no_derogation_nonvacuous :
 
 open Joint in
 
-theorem ban_not_in_orderL_nonvacuous :
-    ∃ (W : World) (C : Contract W) (I : Institutions C)
-      (bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop) (permits kills : C.Law → Prop) (l : C.Law)
-      (b : W.Being) (z : W.Liberty),
-      ¬ C.free l b z ∧ I.lift l b z ∈ C.feasible ∧ Lineages.ProtectsNoOne C I.competent l (I.lift l b z) b ∧
-      ∃ l' ∈ C.feasible, l' ∈ C.PaternalismRules I.toLiberties bySurrender irreversible ∧ ¬ permits l' ∧ ¬ kills l' := by
-  refine ⟨_, V3.contractV, V3.instV, fun _ _ _ => False, fun _ _ _ => False, V4.permitsV, V5.killsV, V8.lNoLiberty,
-    (0, false), (), ?_, Set.mem_univ _, ⟨fun s c hc => ?_, fun s h => (h trivial).elim⟩, V3.lStar, Set.mem_univ _,
-    V5.paternalism_bites.2 _ V5.star_mem_orderL, V5.torture_bites.2 _ V5.star_mem_orderL,
-    V5.sacrifice_bites.2 _ V5.star_mem_orderL⟩
+theorem ban_fails_nonvacuous :
+    ∃ (W : World) (C : Contract W) (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law)
+      (l : C.Law) (b : W.Being) (z : W.Liberty),
+      ¬ C.free l b z ∧ lift l b z ∈ C.feasible ∧ Lineages.ProtectsNoOne C compt l (lift l b z) b := by
+  refine ⟨_, V3.contractV, V3.instV.competent, V3.instV.lift, V8.lNoLiberty,
+    (0, false), (), ?_, Set.mem_univ _, ⟨fun s c hc => ?_, fun s h => (h trivial).elim⟩⟩
   · show ¬ (V8.lNoLiberty.liberty = true ∨ (0, false) ≠ ((0, false) : ℕ × Bool))
     simp [V8.lNoLiberty, V3.lStar]
   · have h1 := (V8.operatesAs.1 s c)

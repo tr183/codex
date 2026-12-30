@@ -56,8 +56,6 @@ variable {W : World} {C : Contract W} {cap : W.Being → Prop}
 
 open HybridRisk
 
-def V120_4 (_ρ _Δ _D _r : ℝ) : Prop := True
-
 def V120_4_fix (ρ Δ D r : ℝ) : Prop := ρ * D ≤ ρ * Δ + r
 
 theorem V120_4_fix_iff (hcap : ∀ b, cap b) (b₀ : W.Being) {wL wC : C.State → W.Being → ℝ} {m ρ Δ D r : ℝ}
@@ -65,11 +63,17 @@ theorem V120_4_fix_iff (hcap : ∀ b, cap b) (b₀ : W.Being) {wL wC : C.State �
     V120_4_fix ρ Δ D r ↔ PrefersH C cap wL wC :=
   (RankFree.refusal_alike_iff hcap b₀ hC hL).symm
 
+def V120_4 (ρ Δ D r : ℝ) : Prop := V120_4_fix ρ Δ D r
+
+theorem V120_4_iff (hcap : ∀ b, cap b) (b₀ : W.Being) {wL wC : C.State → W.Being → ℝ} {m ρ Δ D r : ℝ}
+    (hC : ∀ a, ex C wC a = m) (hL : ∀ a, ex C wL a = m + ρ * (Δ - D) + r) :
+    V120_4 ρ Δ D r ↔ PrefersH C cap wL wC := V120_4_fix_iff hcap b₀ hC hL
+
 theorem V120_4_gap (hcap : ∀ b, cap b) (b₀ : W.Being) {wL wC : C.State → W.Being → ℝ} {m ρ Δ D r : ℝ}
     (hC : ∀ a, ex C wC a = m) (hL : ∀ a, ex C wL a = m + ρ * (Δ - D) + r) :
-    (V120_4 ρ Δ D r ↔ PrefersH C cap wL wC) ↔ V120_4_fix ρ Δ D r := by
-  rw [← V120_4_fix_iff hcap b₀ hC hL, V120_4]
-  exact ⟨fun h => h.1 trivial, fun h => ⟨fun _ => h, fun _ => trivial⟩⟩
+    ¬ PrefersH C cap wL wC ↔ ρ * Δ + r < ρ * D := by
+  rw [← V120_4_fix_iff hcap b₀ hC hL]
+  exact not_le
 
 end V120
 

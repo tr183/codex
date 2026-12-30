@@ -666,9 +666,9 @@ alias rent_in_trust := Contract.superior_of_trust
 
 alias tenancy_notice := Contract.Tenancy.not_justified
 
-alias discharge_required_rules := Insolvency.discharge_required_rules
+alias discharge_superior := Insolvency.discharge_superior
 
-alias ban_not_in_orderL := Lineages.ban_not_in_orderL
+alias ban_fails := Lineages.ban_fails
 
 alias contracts_G3 := ThreeActorsII.Contracts.models_G3
 

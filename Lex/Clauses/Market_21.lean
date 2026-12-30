@@ -212,18 +212,21 @@ def M128_3 (φ : ℝ → ℝ) (a b : ℝ) : Prop := Chooser φ → (φ a + φ b)
 theorem M128_3_iff (φ : ℝ → ℝ) (a b : ℝ) : M128_3 φ a b ↔ True :=
   iff_true_intro fun hφ => SecuritiesII.sure_ge_risky hφ a b
 
-def M128_4 (_π _g _d _e₁ _e₂ : ℝ) : Prop := True
-
 def M128_4_fix (π g d e₁ e₂ : ℝ) : Prop := (1 - π) * e₂ * d < π * (1 - e₁) * g
 
 theorem M128_4_fix_iff (π g d e₁ e₂ : ℝ) :
     M128_4_fix π g d e₁ e₂ ↔ 0 < SecuritiesII.approvalValue π g d e₁ e₂ :=
   SecuritiesII.approval_beats_ban_iff.symm
 
+def M128_4 (π g d e₁ e₂ : ℝ) : Prop := M128_4_fix π g d e₁ e₂
+
+theorem M128_4_iff (π g d e₁ e₂ : ℝ) : M128_4 π g d e₁ e₂ ↔ 0 < SecuritiesII.approvalValue π g d e₁ e₂ :=
+  M128_4_fix_iff π g d e₁ e₂
+
 theorem M128_4_gap (π g d e₁ e₂ : ℝ) :
-    (M128_4 π g d e₁ e₂ ↔ M128_4_fix π g d e₁ e₂) ↔ (1 - π) * e₂ * d < π * (1 - e₁) * g := by
-  unfold M128_4 M128_4_fix
-  exact ⟨fun hh => hh.1 trivial, fun hh => ⟨fun _ => hh, fun _ => trivial⟩⟩
+    ¬ 0 < SecuritiesII.approvalValue π g d e₁ e₂ ↔ π * (1 - e₁) * g ≤ (1 - π) * e₂ * d := by
+  rw [← M128_4_fix_iff]
+  exact not_lt
 
 def M129_1 (θ Rh Rs k : ℝ) : Prop := Finance.kStar θ Rh Rs ≤ k
 

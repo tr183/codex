@@ -172,19 +172,21 @@ section A136
 
 variable {G kM kY b : ℝ}
 
-def C136_2 (_G _kM _kY _b : ℝ) : Prop := True
-
 def C136_2_fix (G kM kY b : ℝ) : Prop := G ^ 2 * kM / (2 * kY * (kM + kY)) ≤ b ^ 2 / 2
 
 theorem C136_2_fix_iff (hM : 0 < kM) (hY : 0 < kY) :
     C136_2_fix G kM kY b ↔ G ^ 2 / (2 * kY) ≤ G ^ 2 / (2 * (kM + kY)) + b ^ 2 / 2 :=
   (ConstFamiliesII.ban_better_iff hM hY).symm
 
+def C136_2 (G kM kY b : ℝ) : Prop := C136_2_fix G kM kY b
+
+theorem C136_2_iff (hM : 0 < kM) (hY : 0 < kY) :
+    C136_2 G kM kY b ↔ G ^ 2 / (2 * kY) ≤ G ^ 2 / (2 * (kM + kY)) + b ^ 2 / 2 := C136_2_fix_iff hM hY
+
 theorem C136_2_gap (hM : 0 < kM) (hY : 0 < kY) :
-    (C136_2 G kM kY b ∧ ¬ G ^ 2 / (2 * kY) ≤ G ^ 2 / (2 * (kM + kY)) + b ^ 2 / 2) ↔
+    ¬ G ^ 2 / (2 * kY) ≤ G ^ 2 / (2 * (kM + kY)) + b ^ 2 / 2 ↔
       b ^ 2 / 2 < G ^ 2 * kM / (2 * kY * (kM + kY)) := by
   rw [ConstFamiliesII.ban_better_iff hM hY, not_le]
-  exact ⟨fun h => h.2, fun h => ⟨trivial, h⟩⟩
 
 end A136
 

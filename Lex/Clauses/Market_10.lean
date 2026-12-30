@@ -106,15 +106,18 @@ end M66
 
 section M135
 
-def M135_2 (_e₀ _e₁ _V _h : ℝ) : Prop := True
-
 def M135_2_fix (e₀ e₁ V h : ℝ) : Prop := h < (e₀ - e₁) * V
 
 theorem M135_2_fix_iff (e₀ e₁ V h : ℝ) : M135_2_fix e₀ e₁ V h ↔ e₁ * V + h < e₀ * V :=
   (Associations.expelHearing_iff e₀ e₁ V h).symm
 
-theorem M135_2_gap (e₀ e₁ V h : ℝ) : (M135_2 e₀ e₁ V h ∧ ¬ M135_2_fix e₀ e₁ V h) ↔ (e₀ - e₁) * V ≤ h := by
-  unfold M135_2 M135_2_fix; simp
+def M135_2 (e₀ e₁ V h : ℝ) : Prop := M135_2_fix e₀ e₁ V h
+
+theorem M135_2_iff (e₀ e₁ V h : ℝ) : M135_2 e₀ e₁ V h ↔ e₁ * V + h < e₀ * V := M135_2_fix_iff e₀ e₁ V h
+
+theorem M135_2_gap (e₀ e₁ V h : ℝ) : ¬ e₁ * V + h < e₀ * V ↔ (e₀ - e₁) * V ≤ h := by
+  rw [← M135_2_fix_iff]
+  exact not_lt
 
 def M135_3 (C : Contract W) (lN lE : C.Law) (R : Finset W.Being) (e : ℝ) (base loss : C.State → W.Being → ℝ) :
     Prop :=

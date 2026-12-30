@@ -179,24 +179,26 @@ def I82_5p (V s : ℝ) : Prop := Rectification.takingSurplus s V s = max (V - s)
 theorem I82_5p_iff (V s : ℝ) : I82_5p V s ↔ True :=
   iff_true_intro (Rectification.taking_exact_efficient V s).1
 
-def I82_5 (_q _H _c : ℝ) : Prop := True
-
 def I82_5_fix (q H c : ℝ) : Prop := c / H ≤ q
 
 theorem I82_5_fix_iff {w q H c : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hH : 0 < H) :
     I82_5_fix q H c ↔ ∀ φ : ℝ → ℝ, Chooser φ → VeilRanked.valFines φ w q H ≤ VeilRanked.valConf φ w c :=
   (ChoicesSettled.threshold_iff hq0 hq1 hH).symm
 
+def I82_5 (q H c : ℝ) : Prop := I82_5_fix q H c
+
+theorem I82_5_iff {w q H c : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hH : 0 < H) :
+    I82_5 q H c ↔ ∀ φ : ℝ → ℝ, Chooser φ → VeilRanked.valFines φ w q H ≤ VeilRanked.valConf φ w c :=
+  I82_5_fix_iff hq0 hq1 hH
+
 theorem I82_5_gap {H c : ℝ} (hH : 0 < H) :
-    (∀ q, 0 ≤ q → q ≤ 1 → (I82_5 q H c ↔ I82_5_fix q H c)) ↔ c ≤ 0 := by
+    (∀ q, 0 ≤ q → q ≤ 1 → I82_5_fix q H c) ↔ c ≤ 0 := by
+  unfold I82_5_fix
   constructor
   · intro h
-    have := ((h 0 le_rfl zero_le_one).1 trivial)
-    unfold I82_5_fix at this
+    have := h 0 le_rfl zero_le_one
     rwa [div_le_iff₀ hH, zero_mul] at this
   · intro hc q hq0 _
-    refine ⟨fun _ => ?_, fun _ => trivial⟩
-    unfold I82_5_fix
     exact (div_nonpos_of_nonpos_of_nonneg hc hH.le).trans hq0
 
 end I82

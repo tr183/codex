@@ -202,16 +202,60 @@ def I15_1 (ι : Type*) [Fintype ι] [Nonempty ι] : Prop :=
 theorem I15_1_iff : I15_1 ι ↔ True :=
   iff_true_intro fun _ _ hx hi => Health.one_defector hx hi
 
-def I15_2 (_v _L : ι → ℝ) : Prop := True
-
 def I15_2_fix (v L : ι → ℝ) : Prop := ∃ t : ι → ℝ, ∑ i, t i = 0 ∧ ∀ i, 0 ≤ v i - L i + t i
 
 theorem I15_2_fix_iff (v L : ι → ℝ) : I15_2_fix v L ↔ 0 ≤ ∑ i, (v i - L i) :=
   ⟨fun ⟨t, ht, h⟩ => Health.compensable_needs_surplus v L t ht h, Health.reporting_compensable v L⟩
 
-theorem I15_2_gap : ¬ ∀ v L : ι → ℝ, (I15_2 v L ↔ I15_2_fix v L) := by
+def I15_2 (lam : ℝ) (v L : ι → ℝ) : Prop := lam * ∑ i, max (L i - v i) 0 ≤ ∑ i, max (v i - L i) 0
+
+omit [Nonempty ι] in
+
+theorem I15_2_iff {lam : ℝ} (hlam : 1 ≤ lam) (v L : ι → ℝ) :
+    I15_2 lam v L ↔ ∃ a r : ι → ℝ, (∀ i, 0 ≤ a i) ∧ (∀ i, 0 ≤ r i) ∧ lam * ∑ i, r i ≤ ∑ i, a i ∧
+      ∀ i, 0 ≤ v i - L i + r i - a i := by
+  constructor
+  · intro h
+    refine ⟨fun i => max (v i - L i) 0, fun i => max (L i - v i) 0, fun _ => le_max_right _ _,
+      fun _ => le_max_right _ _, h, fun i => ?_⟩
+    dsimp only
+    rcases le_total (v i) (L i) with h' | h'
+    · rw [max_eq_left (by linarith : (0 : ℝ) ≤ L i - v i), max_eq_right (by linarith : v i - L i ≤ 0)]; linarith
+    · rw [max_eq_right (by linarith : L i - v i ≤ 0), max_eq_left (by linarith : (0 : ℝ) ≤ v i - L i)]; linarith
+  · rintro ⟨a, r, ha, hr, hf, hp⟩
+    have key : ∀ i, lam * max (L i - v i) 0 - max (v i - L i) 0 ≤ lam * r i - a i := by
+      intro i
+      have h1 := hp i
+      rcases le_total (v i) (L i) with h' | h'
+      · rw [max_eq_left (by linarith : (0 : ℝ) ≤ L i - v i), max_eq_right (by linarith : v i - L i ≤ 0)]
+        nlinarith [ha i, mul_nonneg (sub_nonneg.2 hlam) (ha i),
+          mul_le_mul_of_nonneg_left (by linarith : L i - v i + a i ≤ r i) (by linarith : (0 : ℝ) ≤ lam)]
+      · rw [max_eq_right (by linarith : L i - v i ≤ 0), max_eq_left (by linarith : (0 : ℝ) ≤ v i - L i)]
+        nlinarith [mul_nonneg (sub_nonneg.2 hlam) (hr i)]
+    have := sum_le_sum fun i (_ : i ∈ univ) => key i
+    rw [sum_sub_distrib, sum_sub_distrib, ← mul_sum, ← mul_sum] at this
+    unfold I15_2
+    linarith
+
+omit [Nonempty ι] in
+
+theorem I15_2_one (v L : ι → ℝ) : I15_2 1 v L ↔ 0 ≤ ∑ i, (v i - L i) := by
+  have e : ∑ i, max (v i - L i) 0 - ∑ i, max (L i - v i) 0 = ∑ i, (v i - L i) := by
+    rw [← sum_sub_distrib]
+    refine sum_congr rfl fun i _ => ?_
+    rcases le_total (v i) (L i) with h' | h'
+    · rw [max_eq_right (by linarith : v i - L i ≤ 0), max_eq_left (by linarith : (0 : ℝ) ≤ L i - v i)]; ring
+    · rw [max_eq_left (by linarith : (0 : ℝ) ≤ v i - L i), max_eq_right (by linarith : L i - v i ≤ 0)]; ring
+  unfold I15_2
+  constructor <;> intro h <;> linarith
+
+theorem I15_2_example : I15_2 2 ![(8 : ℝ), 4] ![(10 : ℝ), 0] ∧ ¬ I15_2 3 ![(8 : ℝ), 4] ![(10 : ℝ), 0] := by
+  unfold I15_2
+  constructor <;> norm_num [Fin.sum_univ_two]
+
+theorem I15_2_gap : ¬ ∀ v L : ι → ℝ, I15_2_fix v L := by
   intro h
-  have := (I15_2_fix_iff (fun _ => (0 : ℝ)) (fun _ => (1 : ℝ))).1 ((h _ _).1 trivial)
+  have := (I15_2_fix_iff (fun _ => (0 : ℝ)) (fun _ => (1 : ℝ))).1 (h _ _)
   have hpos : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
   simp only [zero_sub, sum_neg_distrib, sum_const, card_univ, nsmul_eq_mul, mul_one] at this
   linarith

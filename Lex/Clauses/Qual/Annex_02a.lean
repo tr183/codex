@@ -150,9 +150,27 @@ def E02_4_c4 : Prop :=
 def E02_4_c5 : Prop :=
   Lex.EqualRights.Worlds.Power.C.Justified Lex.EqualRights.Worlds.Power.Law.r0 ∧ (∀ (l : Lex.EqualRights.Worlds.Power.C.Law), Lex.EqualRights.Worlds.Power.C.Justified l ↔ l = Lex.EqualRights.Worlds.Power.Law.r0) ∧ ¬Lex.EqualRights.Worlds.Power.C.EqualRights Lex.EqualRights.Worlds.Power.Law.r0 ∧ Lex.EqualRights.Worlds.kindW 0 = Lex.Kind.human ∧ ¬Lex.EqualRights.Worlds.Power.C.holds Lex.EqualRights.Worlds.Power.Law.r0 0 0 ∧ Lex.EqualRights.Worlds.Power.C.holds Lex.EqualRights.Worlds.Power.Law.r0 1 0 ∧ Lex.EqualRights.Worlds.Power.C.EqualRightsAmong (fun b b' => ∀ (s : Lex.EqualRights.Worlds.Power.C.State) (d : Lex.Domain), Lex.EqualRights.Worlds.Power.C.power Lex.EqualRights.Worlds.Power.Law.r0 s d (Sum.inl b) = Lex.EqualRights.Worlds.Power.C.power Lex.EqualRights.Worlds.Power.Law.r0 s d (Sum.inl b')) Lex.EqualRights.Worlds.Power.Law.r0 ∧ ¬Lex.EqualRights.Interchangeable Lex.EqualRights.Worlds.Power.C 0 1
 
-def E02_4_c6 : Prop := type_of% @Lex.Bottlenecks.kind_rules_not_superior
+open scoped Classical in
 
-def E02_4_c7 : Prop := type_of% @Lex.Insurance.kindRating_not_justified
+def E02_4_c6 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W),
+    C.EqualBadChance →
+      ∀ (x y : W.Being),
+        W.actor x →
+          W.actor y →
+            ∀ (lx ly : C.Law) (g H : ℝ),
+              (∀ (s : C.State) (b : W.Being), C.welfare lx s b = if C.bad s x then g - H else g) →
+                (∀ (s : C.State) (b : W.Being), C.welfare ly s b = if C.bad s y then g - H else g) →
+                  ¬C.Superior lx ly
+
+def E02_4_c7 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (lT lB : C.Law) (a q : ℝ)
+    (ρ : Lex.Kind → ℝ),
+    (∀ (s : C.State), ∀ b ∈ G, C.welfare lT s b = a - ρ (W.kind b)) →
+      (∀ (s : C.State), ∀ b ∈ G, C.welfare lB s b = a - q) →
+        ∑ b ∈ G, C.chance b * q ≤ ∑ b ∈ G, C.chance b * ρ (W.kind b) →
+          (∀ (s : C.State), ∀ b ∉ G, C.welfare lT s b = C.welfare lB s b) →
+            ∀ b₀ ∈ G, q < ρ (W.kind b₀) → lB ∈ C.feasible → C.Superior lB lT ∧ ¬C.Justified lT
 
 def E02_4_c8 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l : C.Law) (b b' : W.Being), Lex.EqualRights.Interchangeable C b b' → C.expWelfare l b ≠ C.expWelfare l b' → ¬C.Justified l
@@ -173,7 +191,13 @@ def E02_5_c2 : Prop :=
 def E02_5_c3 : Prop :=
   ∀ (F : ℝ → ℝ) (ω g' πs : ℝ), F 0 = 0 → 0 < πs → F (ω * g') < πs → ∀ (t : ℕ), Lex.EqualityII.clPath F ω πs (fun x => 0) (F (ω * g')) t = 0
 
-def E02_5_c4 : Prop := type_of% @Lex.EqualityII.temporary_moves
+def E02_5_c4 : Prop :=
+  ∀ (F : ℝ → ℝ) (ω πs σ₀ b0 : ℝ),
+    b0 < πs →
+      πs ≤ F σ₀ →
+        πs ≤ F ω →
+          Lex.EqualityII.clPath F ω πs (fun t => if t = 0 then σ₀ else 0) b0 0 = F σ₀ ∧
+            ∀ (t : ℕ), Lex.EqualityII.clPath F ω πs (fun t => if t = 0 then σ₀ else 0) b0 (t + 1) = F ω
 
 def E02_5 : Prop :=
   E02_5_c1 ∧ E02_5_c2 ∧ E02_5_c3 ∧ E02_5_c4
@@ -201,11 +225,30 @@ theorem E02_6_holds : E02_6 := by
   unfold E02_6
   exact ⟨(by unfold E02_6_c1; exact @Lex.Migrate.EqualityIIW.permanentPreference_not_justified_W), (by unfold E02_6_c2; exact @Lex.EqualityII.preference_must_stay), (by unfold E02_6_c3; exact @Lex.EqualityII.patronization), (by unfold E02_6_c4; exact @Lex.EqualityII.patronization_strict)⟩
 
-def E02_7_c1 : Prop := type_of% @Lex.groupRule_best.{0,0}
+def E02_7_c1 : Prop :=
+  ∀ (ι κ : Type) [inst : DecidableEq κ] (I : Finset ι) (θ : ι → ℝ) (c : ℝ) (g : ι → κ) (D : κ → Bool),
+    (Lex.matchSurplus I θ c fun i => D (g i)) ≤
+      Lex.matchSurplus I θ c fun i => Decidable.decide (0 ≤ ∑ j ∈ I with g j = g i, (θ j - c))
 
-def E02_7_c2 : Prop := type_of% @Lex.EqualityII.temporary_moves
+def E02_7_c2 : Prop :=
+  ∀ (F : ℝ → ℝ) (ω πs σ₀ b0 : ℝ),
+    b0 < πs →
+      πs ≤ F σ₀ →
+        πs ≤ F ω →
+          Lex.EqualityII.clPath F ω πs (fun t => if t = 0 then σ₀ else 0) b0 0 = F σ₀ ∧
+            ∀ (t : ℕ), Lex.EqualityII.clPath F ω πs (fun t => if t = 0 then σ₀ else 0) b0 (t + 1) = F ω
 
-def E02_7_c3 : Prop := type_of% @Lex.Migrate.EqualityIIW.stuck_not_justified_W
+def E02_7_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (k0 : C.State → ℝ) (lN lM : C.Law)
+    (x0 Sbad Sgood K lam M : ℝ),
+    C.CostlyTransfers G lam →
+      0 ≤ lam →
+        lM ∈ C.feasible →
+          C.Surplus G k0 lN (x0 + Sbad) →
+            C.Surplus G k0 lM (x0 + Sgood - K) →
+              (∀ (s : C.State), ∀ b ∉ G, C.welfare lN s b ≤ C.welfare lM s b) →
+                (∀ (s : C.State), C.lossOf G lN lM s ≤ M) →
+                  Max.max (lam - 1) 0 * M < Sgood - K - Sbad → ¬C.Justified lN
 
 def E02_7 : Prop :=
   E02_7_c1 ∧ E02_7_c2 ∧ E02_7_c3
@@ -214,9 +257,31 @@ theorem E02_7_holds : E02_7 := by
   unfold E02_7
   exact ⟨(by unfold E02_7_c1; exact @Lex.groupRule_best), (by unfold E02_7_c2; exact @Lex.EqualityII.temporary_moves), (by unfold E02_7_c3; exact @Lex.Migrate.EqualityIIW.stuck_not_justified_W)⟩
 
-def E02_8_c1 : Prop := type_of% @Lex.Migrate.EqualityIIW.proxy_not_justified_W.{0}
+def E02_8_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (k0 : C.State → ℝ) (lZ lA : C.Law)
+    (ι : Type) (I : Finset ι) (θ : ι → ℝ) (c x0 lam M : ℝ) (d d' : ι → Bool),
+    C.CostlyTransfers G lam →
+      0 ≤ lam →
+        lA ∈ C.feasible →
+          C.Surplus G k0 lZ (x0 + Lex.matchSurplus I θ c d) →
+            C.Surplus G k0 lA (x0 + Lex.matchSurplus I θ c d') →
+              (∀ (s : C.State), ∀ b ∉ G, C.welfare lZ s b ≤ C.welfare lA s b) →
+                (∀ (s : C.State), C.lossOf G lZ lA s ≤ M) →
+                  Max.max (lam - 1) 0 * M < Lex.matchSurplus I θ c d' - Lex.matchSurplus I θ c d → ¬C.Justified lZ
 
-def E02_8_c2 : Prop := type_of% @Lex.Migrate.EqualityIIW.proxyByGroup_not_justified_W.{0}
+def E02_8_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (k0 : C.State → ℝ) (lZ lI : C.Law)
+    (ι : Type) (I : Finset ι) (θ : ι → ℝ) (c x0 lam M : ℝ) (d : ι → Bool),
+    C.CostlyTransfers G lam →
+      0 ≤ lam →
+        lI ∈ C.feasible →
+          C.Surplus G k0 lZ (x0 + Lex.matchSurplus I θ c d) →
+            C.Surplus G k0 lI (x0 + Lex.matchSurplus I θ c fun i => Decidable.decide (c ≤ θ i)) →
+              (∀ (s : C.State), ∀ b ∉ G, C.welfare lZ s b ≤ C.welfare lI s b) →
+                (∀ (s : C.State), C.lossOf G lZ lI s ≤ M) →
+                  Max.max (lam - 1) 0 * M <
+                      (Lex.matchSurplus I θ c fun i => Decidable.decide (c ≤ θ i)) - Lex.matchSurplus I θ c d →
+                    ¬C.Justified lZ
 
 def E02_8 : Prop :=
   E02_8_c1 ∧ E02_8_c2
@@ -257,9 +322,25 @@ theorem E02_10_holds : E02_10 := by
   unfold E02_10
   exact ⟨(by unfold E02_10_c1; exact @Lex.EqualityII.assignedRecord_not_justified), (by unfold E02_10_c2; exact @Lex.EqualityII.Models.r2_results)⟩
 
-def E02_11_c1 : Prop := type_of% @Lex.Migrate.EqualityIIW.proxyCategory_not_justified_W.{0,0}
+def E02_11_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (k0 : C.State → ℝ) (lP lK : C.Law)
+    (ι κ : Type) (I : Finset ι) (θ : ι → ℝ) (x0 lam M : ℝ) (g : ι → κ) (D : κ → Bool),
+    C.CostlyTransfers G lam →
+      0 ≤ lam →
+        lK ∈ C.feasible →
+          C.Surplus G k0 lP (x0 + Lex.matchSurplus I θ 0 fun i => D (g i)) →
+            C.Surplus G k0 lK (x0 + Lex.matchSurplus I θ 0 fun i => Decidable.decide (0 ≤ θ i)) →
+              (∀ (s : C.State), ∀ b ∉ G, C.welfare lP s b ≤ C.welfare lK s b) →
+                (∀ (s : C.State), C.lossOf G lP lK s ≤ M) →
+                  (Max.max (lam - 1) 0 * M <
+                      (Lex.matchSurplus I θ 0 fun i => Decidable.decide (0 ≤ θ i)) -
+                        Lex.matchSurplus I θ 0 fun i => D (g i)) →
+                    ¬C.Justified lP
 
-def E02_11_c2 : Prop := type_of% @Lex.groupRule_best.{0,0}
+def E02_11_c2 : Prop :=
+  ∀ (ι κ : Type) [inst : DecidableEq κ] (I : Finset ι) (θ : ι → ℝ) (c : ℝ) (g : ι → κ) (D : κ → Bool),
+    (Lex.matchSurplus I θ c fun i => D (g i)) ≤
+      Lex.matchSurplus I θ c fun i => Decidable.decide (0 ≤ ∑ j ∈ I with g j = g i, (θ j - c))
 
 def E02_11 : Prop :=
   E02_11_c1 ∧ E02_11_c2
@@ -277,7 +358,14 @@ def E02_12_c2 : Prop :=
 def E02_12_c3 : Prop :=
   ∀ (g k h : ℝ), (Lex.Freedom.Small.softM g k h).Superior Lex.Freedom.Small.Policy.soft Lex.Freedom.Small.Policy.ban ↔ k < g
 
-def E02_12_c4 : Prop := type_of% @Lex.Contract.selfMandate_breaks_rule
+def E02_12_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop)
+    (lift : C.Law → W.Being → W.Liberty → C.Law) (l : C.Law) (b : W.Being) (x : W.Liberty),
+    ¬C.free l b x →
+      lift l b x ∈ C.feasible →
+        (∀ (s : C.State), compt s b) →
+          (∀ (s : C.State) (c : W.Being), c ≠ b → C.welfare (lift l b x) s c = C.welfare l s c) →
+            ¬C.ExAnteFreedomStrict compt lift l
 
 def E02_12_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop) (l l' : C.Law) (b : W.Being) (t : ℝ), (∀ (s : C.State) (c : W.Being), t ≤ C.welfare l s c) → (∃ s c, (c ≠ b ∨ ¬compt s b) ∧ C.welfare l' s c < t) → ¬C.PrefersP (C.judged compt l l' b) (C.welfare l)
@@ -291,7 +379,19 @@ def E02_12_c7 : Prop :=
 def E02_12_c8 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (cap : W.Being → Prop), ∑ s ∈ C.states, C.prob s = 1 → ∀ (b : W.Being), cap b → ∀ (w w' : C.State → W.Being → ℝ), Lex.HybridRisk.OwnPair C b w w' → ∀ (w₀ : ℝ), (∀ (s : C.State), w' s b = w₀) → (∀ (s : C.State), Lex.HybridRisk.cmean C (Lex.APCommonFactor.kG C) w s b = Lex.HybridRisk.ex C w b) → w₀ ≤ Lex.HybridRisk.ex C w b → ∀ (s₀ : C.State), w s₀ b < w₀ → Lex.APCommonFactor.PrefersF C cap (Lex.APCommonFactor.kG C) w w' ∧ ¬C.PrefersP w w'
 
-def E02_12_c9 : Prop := type_of% @Lex.APCommonFactor.excusedG_of_valid
+def E02_12_c9 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (cap : W.Being → Prop),
+    ∑ s ∈ C.states, C.prob s = 1 →
+      ∀ (lC lL : C.Law) (b : W.Being),
+        cap b →
+          ∀ (D : Lex.HybridRisk.ValidChoice C lC lL b),
+            (∀ (s : C.State),
+                Lex.HybridRisk.cmean C (Lex.APCommonFactor.kG C) (C.welfare lL) s b =
+                  Lex.HybridRisk.ex C (C.welfare lL) b) →
+              (∀ (s : C.State),
+                  Lex.HybridRisk.cmean C (Lex.APCommonFactor.kG C) (C.welfare lC) s b =
+                    Lex.HybridRisk.ex C (C.welfare lC) b) →
+                Lex.APCommonFactor.ExcusedF C cap (Lex.APCommonFactor.kG C) lL lC
 
 def E02_12 : Prop :=
   E02_12_c1 ∧ E02_12_c2 ∧ E02_12_c3 ∧ E02_12_c4 ∧ E02_12_c5 ∧ E02_12_c6 ∧ E02_12_c7 ∧ E02_12_c8 ∧ E02_12_c9
@@ -300,9 +400,34 @@ theorem E02_12_holds : E02_12 := by
   unfold E02_12
   exact ⟨(by unfold E02_12_c1; exact @Lex.Freedom.exAnteFreedom_of_justified), (by unfold E02_12_c2; exact @Lex.Freedom.not_exAnteFreedom_of_selfRegarding), (by unfold E02_12_c3; exact @Lex.Freedom.Small.soft_superior_ban_iff), (by unfold E02_12_c4; exact @Lex.Contract.selfMandate_breaks_rule), (by unfold E02_12_c5; exact @Lex.Contract.stands_of_harm), (by unfold E02_12_c6; exact @Lex.RankedRules.SelfKnowledge.lift_verdict), (by unfold E02_12_c7; exact @Lex.APCommonFactor.prefersF_own_iff_indep), (by unfold E02_12_c8; exact @Lex.APCommonFactor.freeSolo_G), (by unfold E02_12_c9; exact @Lex.APCommonFactor.excusedG_of_valid)⟩
 
-def E02_13_c1 : Prop := type_of% @Lex.PersonalRights.forced_labour_rejected
+open scoped Classical in
 
-def E02_13_c2 : Prop := type_of% @Lex.PersonalRights.conscription_not_justified
+def E02_13_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G D V : Finset W.Being) (lC lP : C.Law) (w0 : ℝ)
+    (base : C.State → ℝ) (c : W.Being → ℝ),
+    (∀ b ∈ G, C.chance b = w0) →
+      D ⊆ G →
+        G.Nonempty →
+          (∀ (s : C.State), ∀ b ∈ G, C.welfare lC s b = base s - if b ∈ D then c b else 0) →
+            (∀ (s : C.State), ∀ b ∈ G, C.welfare lP s b = base s - (∑ v ∈ V, c v) / ↑G.card) →
+              ∑ v ∈ V, c v ≤ ∑ d ∈ D, c d →
+                (∀ (s : C.State), ∀ b ∉ G, C.welfare lC s b = C.welfare lP s b) →
+                  (∃ d ∈ D, (∑ v ∈ V, c v) / ↑G.card < c d) → C.Superior lP lC
+
+open scoped Classical in
+
+def E02_13_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G D V : Finset W.Being) (lC lP : C.Law) (w0 : ℝ)
+    (base : C.State → ℝ) (c : W.Being → ℝ),
+    lP ∈ C.feasible →
+      (∀ b ∈ G, C.chance b = w0) →
+        D ⊆ G →
+          G.Nonempty →
+            (∀ (s : C.State), ∀ b ∈ G, C.welfare lC s b = base s - if b ∈ D then c b else 0) →
+              (∀ (s : C.State), ∀ b ∈ G, C.welfare lP s b = base s - (∑ v ∈ V, c v) / ↑G.card) →
+                ∑ v ∈ V, c v ≤ ∑ d ∈ D, c d →
+                  (∀ (s : C.State), ∀ b ∉ G, C.welfare lC s b = C.welfare lP s b) →
+                    (∃ d ∈ D, (∑ v ∈ V, c v) / ↑G.card < c d) → ¬C.Justified lC
 
 def E02_13_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lD lP : C.Law) (w V c : W.Being → ℝ), Lex.International.SureLoss C lD lP w V c → (∃ b, LT.lt (α := ℝ) (∑ s ∈ C.states, C.prob s * C.welfare lD s b) (∑ s ∈ C.states, C.prob s * (w b - c b))) → lP ∈ C.feasible → ¬C.Justified lD
@@ -313,7 +438,10 @@ def E02_13_c4 : Prop :=
 def E02_13_c5 : Prop :=
   ∀ (π w c : ℝ), 0 ≤ π → π ≤ 1 → π * w - Max.max (w - c) 0 ≤ π * c
 
-def E02_13_c6 : Prop := type_of% @Lex.International.SureLoss.superior
+def E02_13_c6 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lD lP : C.Law) (w V c : W.Being → ℝ),
+    Lex.International.SureLoss C lD lP w V c →
+      (∃ b, ∑ s ∈ C.states, C.prob s * C.welfare lD s b < ∑ s ∈ C.states, C.prob s * (w b - c b)) → C.Superior lP lD
 
 def E02_13 : Prop :=
   E02_13_c1 ∧ E02_13_c2 ∧ E02_13_c3 ∧ E02_13_c4 ∧ E02_13_c5 ∧ E02_13_c6
@@ -322,9 +450,34 @@ theorem E02_13_holds : E02_13 := by
   unfold E02_13
   exact ⟨(by unfold E02_13_c1; exact @Lex.PersonalRights.forced_labour_rejected), (by unfold E02_13_c2; exact @Lex.PersonalRights.conscription_not_justified), (by unfold E02_13_c3; exact @Lex.Defence.draft_not_justified), (by unfold E02_13_c4; exact @Lex.Defence.oi_total), (by unfold E02_13_c5; exact @Lex.Defence.oi_each), (by unfold E02_13_c6; exact @Lex.International.SureLoss.superior)⟩
 
-def E02_14_c1 : Prop := type_of% @Lex.PersonalRights.forced_labour_rejected
+open scoped Classical in
 
-def E02_14_c2 : Prop := type_of% @Lex.PersonalRights.conscription_not_justified
+def E02_14_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G D V : Finset W.Being) (lC lP : C.Law) (w0 : ℝ)
+    (base : C.State → ℝ) (c : W.Being → ℝ),
+    (∀ b ∈ G, C.chance b = w0) →
+      D ⊆ G →
+        G.Nonempty →
+          (∀ (s : C.State), ∀ b ∈ G, C.welfare lC s b = base s - if b ∈ D then c b else 0) →
+            (∀ (s : C.State), ∀ b ∈ G, C.welfare lP s b = base s - (∑ v ∈ V, c v) / ↑G.card) →
+              ∑ v ∈ V, c v ≤ ∑ d ∈ D, c d →
+                (∀ (s : C.State), ∀ b ∉ G, C.welfare lC s b = C.welfare lP s b) →
+                  (∃ d ∈ D, (∑ v ∈ V, c v) / ↑G.card < c d) → C.Superior lP lC
+
+open scoped Classical in
+
+def E02_14_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G D V : Finset W.Being) (lC lP : C.Law) (w0 : ℝ)
+    (base : C.State → ℝ) (c : W.Being → ℝ),
+    lP ∈ C.feasible →
+      (∀ b ∈ G, C.chance b = w0) →
+        D ⊆ G →
+          G.Nonempty →
+            (∀ (s : C.State), ∀ b ∈ G, C.welfare lC s b = base s - if b ∈ D then c b else 0) →
+              (∀ (s : C.State), ∀ b ∈ G, C.welfare lP s b = base s - (∑ v ∈ V, c v) / ↑G.card) →
+                ∑ v ∈ V, c v ≤ ∑ d ∈ D, c d →
+                  (∀ (s : C.State), ∀ b ∉ G, C.welfare lC s b = C.welfare lP s b) →
+                    (∃ d ∈ D, (∑ v ∈ V, c v) / ↑G.card < c d) → ¬C.Justified lC
 
 def E02_14_c3 : Prop :=
   ∀ (ρ : ℝ), 0 < ρ → ρ < 1 / 2 → 1 - Lex.Majority.jury (1 - ρ) 1 < ρ
@@ -406,11 +559,43 @@ theorem E02_18_holds : E02_18 := by
   unfold E02_18
   exact ⟨(by unfold E02_18_c1; exact @Lex.PersonalRights.ban_fails_of_weighing), (by unfold E02_18_c2; exact @Lex.PersonalRights.selfRegarding_curtailment_fails), (by unfold E02_18_c3; exact @Lex.PersonalRights.selfRegarding_not_in_cascade), (by unfold E02_18_c4; exact @Lex.PersonalRights.soft_measure_passes)⟩
 
-def E02_20_c1 : Prop := type_of% @Lex.Population.liberty_to_create.{0}
+def E02_20_c1 : Prop :=
+  ∀ (ι : Type) (σ : ι → ℝ) (φ : ℝ → ℝ) [inst : DecidableEq ι] (P Q : Lex.Population.Prospect ι) (x j : ι),
+    x ∈ P.ex →
+      j ∉ P.ex →
+        Q.ex = Insert.insert j P.ex →
+          (∀ i ∈ P.ex, i ≠ x → Lex.Population.mean φ Q i = Lex.Population.mean φ P i) →
+            0 ≤ σ x →
+              0 ≤ σ j →
+                Lex.Population.mean φ P x ≤ Lex.Population.mean φ Q x →
+                  ∀ (z : ℝ), φ z ≤ Lex.Population.mean φ Q j → Lex.Population.cl σ φ z P ≤ Lex.Population.cl σ φ z Q
 
-def E02_20_c2 : Prop := type_of% @Lex.Population.cl_create_change.{0}
+def E02_20_c2 : Prop :=
+  ∀ (ι : Type) (σ : ι → ℝ) (φ : ℝ → ℝ) [inst : DecidableEq ι] (P Q : Lex.Population.Prospect ι) (x j : ι),
+    x ∈ P.ex →
+      j ∉ P.ex →
+        Q.ex = Insert.insert j P.ex →
+          (∀ i ∈ P.ex, i ≠ x → Lex.Population.mean φ Q i = Lex.Population.mean φ P i) →
+            ∀ (z : ℝ),
+              Lex.Population.cl σ φ z Q =
+                Lex.Population.cl σ φ z P + σ x * (Lex.Population.mean φ Q x - Lex.Population.mean φ P x) +
+                  σ j * (Lex.Population.mean φ Q j - φ z)
 
-def E02_20_c3 : Prop := type_of% @Lex.Population.support_allows_creation.{0}
+def E02_20_c3 : Prop :=
+  ∀ (ι : Type) (σ : ι → ℝ) (φ : ℝ → ℝ) [inst : DecidableEq ι],
+    Monotone φ →
+      ∀ (P Q : Lex.Population.Prospect ι) (x j : ι),
+        x ∈ P.ex →
+          j ∉ P.ex →
+            Q.ex = Insert.insert j P.ex →
+              (∀ i ∈ P.ex, i ≠ x → Lex.Population.mean φ Q i = Lex.Population.mean φ P i) →
+                0 ≤ σ x →
+                  0 ≤ σ j →
+                    ∀ (a g s w z : ℝ),
+                      Lex.Population.mean φ P x = φ a →
+                        Lex.Population.mean φ Q x = φ (a + g - s) →
+                          Lex.Population.mean φ Q j = φ (w + s) →
+                            s ≤ g → z ≤ w + s → Lex.Population.cl σ φ z P ≤ Lex.Population.cl σ φ z Q
 
 def E02_20 : Prop :=
   E02_20_c1 ∧ E02_20_c2 ∧ E02_20_c3
@@ -419,9 +604,32 @@ theorem E02_20_holds : E02_20 := by
   unfold E02_20
   exact ⟨(by unfold E02_20_c1; exact @Lex.Population.liberty_to_create), (by unfold E02_20_c2; exact @Lex.Population.cl_create_change), (by unfold E02_20_c3; exact @Lex.Population.support_allows_creation)⟩
 
-def E02_21_c1 : Prop := type_of% @Lex.Population.liberty_to_create.{0}
+def E02_21_c1 : Prop :=
+  ∀ (ι : Type) (σ : ι → ℝ) (φ : ℝ → ℝ) [inst : DecidableEq ι] (P Q : Lex.Population.Prospect ι) (x j : ι),
+    x ∈ P.ex →
+      j ∉ P.ex →
+        Q.ex = Insert.insert j P.ex →
+          (∀ i ∈ P.ex, i ≠ x → Lex.Population.mean φ Q i = Lex.Population.mean φ P i) →
+            0 ≤ σ x →
+              0 ≤ σ j →
+                Lex.Population.mean φ P x ≤ Lex.Population.mean φ Q x →
+                  ∀ (z : ℝ), φ z ≤ Lex.Population.mean φ Q j → Lex.Population.cl σ φ z P ≤ Lex.Population.cl σ φ z Q
 
-def E02_21_c2 : Prop := type_of% @Lex.Population.support_allows_creation.{0}
+def E02_21_c2 : Prop :=
+  ∀ (ι : Type) (σ : ι → ℝ) (φ : ℝ → ℝ) [inst : DecidableEq ι],
+    Monotone φ →
+      ∀ (P Q : Lex.Population.Prospect ι) (x j : ι),
+        x ∈ P.ex →
+          j ∉ P.ex →
+            Q.ex = Insert.insert j P.ex →
+              (∀ i ∈ P.ex, i ≠ x → Lex.Population.mean φ Q i = Lex.Population.mean φ P i) →
+                0 ≤ σ x →
+                  0 ≤ σ j →
+                    ∀ (a g s w z : ℝ),
+                      Lex.Population.mean φ P x = φ a →
+                        Lex.Population.mean φ Q x = φ (a + g - s) →
+                          Lex.Population.mean φ Q j = φ (w + s) →
+                            s ≤ g → z ≤ w + s → Lex.Population.cl σ φ z P ≤ Lex.Population.cl σ φ z Q
 
 def E02_21 : Prop :=
   E02_21_c1 ∧ E02_21_c2
@@ -430,9 +638,23 @@ theorem E02_21_holds : E02_21 := by
   unfold E02_21
   exact ⟨(by unfold E02_21_c1; exact @Lex.Population.liberty_to_create), (by unfold E02_21_c2; exact @Lex.Population.support_allows_creation)⟩
 
-def E02_22_c1 : Prop := type_of% @Lex.Population.liberty_to_create.{0}
+def E02_22_c1 : Prop :=
+  ∀ (ι : Type) (σ : ι → ℝ) (φ : ℝ → ℝ) [inst : DecidableEq ι] (P Q : Lex.Population.Prospect ι) (x j : ι),
+    x ∈ P.ex →
+      j ∉ P.ex →
+        Q.ex = Insert.insert j P.ex →
+          (∀ i ∈ P.ex, i ≠ x → Lex.Population.mean φ Q i = Lex.Population.mean φ P i) →
+            0 ≤ σ x →
+              0 ≤ σ j →
+                Lex.Population.mean φ P x ≤ Lex.Population.mean φ Q x →
+                  ∀ (z : ℝ), φ z ≤ Lex.Population.mean φ Q j → Lex.Population.cl σ φ z P ≤ Lex.Population.cl σ φ z Q
 
-def E02_22_c2 : Prop := type_of% @Lex.Population.ban_before_onset_rejected
+def E02_22_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lA lB : C.Law) (x : W.Being),
+    lA ∈ C.feasible →
+      (∀ (s : C.State), C.welfare lB s x ≤ C.welfare lA s x) →
+        (∃ s, C.welfare lB s x < C.welfare lA s x) →
+          (∀ (s : C.State) (b : W.Being), b ≠ x → C.welfare lB s b ≤ C.welfare lA s b) → ¬C.Justified lB
 
 def E02_22 : Prop :=
   E02_22_c1 ∧ E02_22_c2
@@ -441,7 +663,16 @@ theorem E02_22_holds : E02_22 := by
   unfold E02_22
   exact ⟨(by unfold E02_22_c1; exact @Lex.Population.liberty_to_create), (by unfold E02_22_c2; exact @Lex.Population.ban_before_onset_rejected)⟩
 
-def E02_23_c1 : Prop := type_of% @Lex.Population.liberty_to_create.{0}
+def E02_23_c1 : Prop :=
+  ∀ (ι : Type) (σ : ι → ℝ) (φ : ℝ → ℝ) [inst : DecidableEq ι] (P Q : Lex.Population.Prospect ι) (x j : ι),
+    x ∈ P.ex →
+      j ∉ P.ex →
+        Q.ex = Insert.insert j P.ex →
+          (∀ i ∈ P.ex, i ≠ x → Lex.Population.mean φ Q i = Lex.Population.mean φ P i) →
+            0 ≤ σ x →
+              0 ≤ σ j →
+                Lex.Population.mean φ P x ≤ Lex.Population.mean φ Q x →
+                  ∀ (z : ℝ), φ z ≤ Lex.Population.mean φ Q j → Lex.Population.cl σ φ z P ≤ Lex.Population.cl σ φ z Q
 
 def E02_23 : Prop :=
   E02_23_c1
@@ -450,7 +681,12 @@ theorem E02_23_holds : E02_23 := by
   unfold E02_23
   exact (by unfold E02_23_c1; exact @Lex.Population.liberty_to_create)
 
-def E02_24_c1 : Prop := type_of% @Lex.Population.ban_before_onset_rejected
+def E02_24_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lA lB : C.Law) (x : W.Being),
+    lA ∈ C.feasible →
+      (∀ (s : C.State), C.welfare lB s x ≤ C.welfare lA s x) →
+        (∃ s, C.welfare lB s x < C.welfare lA s x) →
+          (∀ (s : C.State) (b : W.Being), b ≠ x → C.welfare lB s b ≤ C.welfare lA s b) → ¬C.Justified lB
 
 def E02_24_c2 : Prop :=
   ∀ (K : Type) (X : Lex.Standing.Candidates K) (st : X.U → ℝ), X.ByCap st → ∃ I, IsUpperSet I ∧ ∀ (u : X.U), 0 < st u ↔ X.cap u ∈ I
@@ -474,7 +710,9 @@ def E02_25_c1 : Prop :=
 def E02_25_c2 : Prop :=
   ∀ (φ : ℝ → ℝ), Lex.Chooser φ → ∀ (a b c d : ℝ), 0 ≤ d → d ≤ c → a - c ≤ b - d → φ (a - c) + φ b ≤ φ a + φ (b - d)
 
-def E02_25_c3 : Prop := type_of% @Lex.Population.abortion_split
+def E02_25_c3 : Prop :=
+  (1 : ℝ) + (1 : ℝ) < (0 : ℝ) + (3 : ℝ) ∧
+    Min.min (0 : ℝ) (1 : ℝ) + Min.min (3 : ℝ) (1 : ℝ) < Min.min (1 : ℝ) (1 : ℝ) + Min.min (1 : ℝ) (1 : ℝ)
 
 def E02_25 : Prop :=
   E02_25_c1 ∧ E02_25_c2 ∧ E02_25_c3
@@ -508,16 +746,45 @@ def E02_27_c1 : Prop :=
 def E02_27_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lS lR : C.Law) (o : W.Being) (G : Finset W.Being) (A : ℝ) (hon : C.State → ℝ), C.Exception lS lR o G A hon → ∀ (lo hi : ℝ), C.Banded lS lR lo hi → lo < hi → ∀ (q e S D : ℝ), C.honestTotal o hon ≤ (C.mass - C.pBad o) * Lex.PersonalRights.useGain q e S D → 0 ≤ q → (1 - e) * S ≤ D → 0 < A → C.Superior lR lS
 
-def E02_27_c3 : Prop := type_of% @Lex.PersonalRights.Models.abuse_rule_superior
+def E02_27_c3 : Prop :=
+  (Lex.PersonalRights.Models.tM 4 (by norm_num)).Superior Bool.false Bool.true
 
-def E02_27_c4 : Prop := type_of% @Lex.PersonalRights.Models.bomb_model
+def E02_27_c4 : Prop :=
+  (Lex.PersonalRights.Models.tM 1
+          (by norm_num)).Superior
+      Bool.true Bool.false ∧
+    ¬(Lex.PersonalRights.Models.tM 1
+              (by norm_num)).Justified
+          Bool.false ∧
+      Lex.BadMinority
+          (Lex.PersonalRights.Models.tM 1
+            (by norm_num)) ∧
+        ¬Lex.PersonalRights.tortureBound (1 / 3) 0 6 3 1 <
+            (Lex.PersonalRights.Models.tM 1
+                    (by norm_num)).pBad
+                0 /
+              (Lex.PersonalRights.Models.tM 1
+                  (by norm_num)).mass
 
 def E02_27_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lT lF : C.Law), lF ∈ C.feasible → C.ParetoBetter lF lT → ¬C.Justified lT
 
-def E02_27_c6 : Prop := type_of% @Lex.Unverifiable.ut_of_nv
+def E02_27_c6 : Prop :=
+  ∀ (S : Set Lex.RulesAbove.PairModel),
+    (∀ M ∈ S,
+        (∃ (T : Lex.RankedRules.Torture M.C M.lP M.lB), T.Unreliable) ∨
+          ∃ (I : Lex.Unverifiable.CertInstance M), 1 - I.e ≤ I.breakEven) →
+      Lex.PremiseUT.UT S
 
-def E02_27_c7 : Prop := type_of% @Lex.Unverifiable.ban_derived_of_nv
+def E02_27_c7 : Prop :=
+  ∀ (S : Set Lex.RulesAbove.PairModel),
+    S.Nonempty →
+      (∀ M ∈ S,
+          (∃ (T : Lex.RankedRules.Torture M.C M.lP M.lB), T.Unreliable) ∨
+            ∃ (I : Lex.Unverifiable.CertInstance M), 1 - I.e ≤ I.breakEven) →
+        Lex.RulesAbove.PairModel.PermRejected S ∧
+          ¬Lex.RulesAbove.PairModel.BanRejected S ∧
+            (∀ M ∈ S, M.C.Superior M.lB M.lP) ∧ ∀ M ∈ S, Lex.RankedRules.Verdict M.C M.lB M.lP
 
 def E02_27_c8 : Prop :=
   ∀ (S : Set Lex.RulesAbove.PairModel), S.Nonempty → Lex.PremiseUT.UT S → Lex.RulesAbove.PairModel.PermRejected S ∧ ¬Lex.RulesAbove.PairModel.BanRejected S ∧ (∀ M ∈ S, M.C.Superior M.lB M.lP) ∧ ∀ M ∈ S, Lex.RankedRules.Verdict M.C M.lB M.lP
@@ -543,9 +810,19 @@ def E02_27_c14 : Prop :=
 def E02_27_c15 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lT lR : C.Law) (R : Lex.TortureSanction.Regime C lT lR), (∀ (s : C.State) (b : W.Being), R.extra s b = 0 ∧ R.heavier s b = 0) → (∃ s b, 0 < R.gain s b) → C.Superior lR lT
 
-def E02_27_c16 : Prop := type_of% @Lex.TortureSanction.certainty_over_severity
+def E02_27_c16 : Prop :=
+  ∀ (φ : ℝ → ℝ),
+    Lex.Chooser φ →
+      ∀ (pT pR wT wR y : ℝ),
+        0 ≤ pR →
+          0 < wT →
+            0 ≤ wR →
+              wR ≤ wT → pR * wR = pT * wT → pT * φ (y - wT) + (1 - pT) * φ y ≤ pR * φ (y - wR) + (1 - pR) * φ y
 
-def E02_27_c17 : Prop := type_of% @Lex.TortureSanction.residue_split
+def E02_27_c17 : Prop :=
+  (1 / 2 : ℝ) * (0 : ℝ) + (1 / 2 : ℝ) * (-3 : ℝ) > (1 / 2 : ℝ) * (-2 : ℝ) + (1 / 2 : ℝ) * (-3 / 2 : ℝ) ∧
+    (1 / 2 : ℝ) * Min.min (0 : ℝ) (-2 : ℝ) + (1 / 2 : ℝ) * Min.min (-3 : ℝ) (-2 : ℝ) <
+      (1 / 2 : ℝ) * Min.min (-2 : ℝ) (-2 : ℝ) + (1 / 2 : ℝ) * Min.min (-3 / 2 : ℝ) (-2 : ℝ)
 
 def E02_27_c18 : Prop :=
   ∀ (α : Type) (Ps : List (α → Prop)) (a b : α) (P Q : α → Prop), P ∈ Ps → Q ∈ Ps → P a → ¬P b → Q b → ¬Q a → Lex.MinCascade.undom Ps {a, b} = {a, b}
@@ -658,7 +935,10 @@ def E02_33_c1 : Prop :=
 def E02_33_c2 : Prop :=
   ∀ (m f : ℝ), 0 < m → 0 < Lex.Policing.abusePay m 0 f
 
-def E02_33_c3 : Prop := type_of% @Lex.Policing.Models.recording_model
+def E02_33_c3 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lN : C.Law) (lR : C.Law),
+      Lex.BadMinority C ∧ C.Banded lN lR (-1) 0 ∧ C.Superior lR lN ∧ ¬C.Justified lN ∧ C.Justified lR
 
 def E02_33 : Prop :=
   E02_33_c1 ∧ E02_33_c2 ∧ E02_33_c3
@@ -724,7 +1004,11 @@ def E02_37_c5 : Prop :=
 def E02_37_c6 : Prop :=
   Lex.Elections.Models.tlC.Superior Bool.false Bool.true ∧ ¬Lex.Elections.Models.tlC.Justified Bool.true ∧ 3 * Lex.Elections.tullockSpend 3 1 = 2 / 3
 
-def E02_37_c7 : Prop := type_of% @Lex.Administration.discretion_kept
+def E02_37_c7 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (lD lR : C.Law) (w0 Δ ρ : ℝ)
+    (o : W.Being),
+    (Lex.PublicDebt.Audit C G lD lR w0 Δ ρ fun x => C.bad x o) →
+      Δ * C.pBad o < C.mass * ρ → G.Nonempty → ¬C.Superior lR lD
 
 def E02_37 : Prop :=
   E02_37_c1 ∧ E02_37_c2 ∧ E02_37_c3 ∧ E02_37_c4 ∧ E02_37_c5 ∧ E02_37_c6 ∧ E02_37_c7
@@ -752,7 +1036,8 @@ theorem E02_38_holds : E02_38 := by
   unfold E02_38
   exact ⟨(by unfold E02_38_c1; exact @Lex.DueProcess.nulla_poena), (by unfold E02_38_c2; exact @Lex.DueProcess.deters_nothing), (by unfold E02_38_c3; exact @Lex.DueProcess.prosp_superior), (by unfold E02_38_c4; exact @Lex.Derived.nulla_poena)⟩
 
-def E02_39_c1 : Prop := type_of% @Lex.Proportionality.marginalDeterrence_iff.{0}
+def E02_39_c1 : Prop :=
+  ∀ (A : Type) (h L : A → ℝ), Lex.Proportionality.MarginalDeterrence h L ↔ Lex.Proportionality.IncreasingInHarm h L
 
 def E02_39_c2 : Prop :=
   ∀ (A : Type) (h L : A → ℝ) (a₀ : A) (S : ℝ), Lex.Proportionality.Uniform a₀ S L → ∀ (a a' : A), a ≠ a₀ → a' ≠ a₀ → h a < h a' → ¬Lex.Proportionality.MarginalDeterrence h L
@@ -760,7 +1045,14 @@ def E02_39_c2 : Prop :=
 def E02_39_c3 : Prop :=
   ∀ (A : Type) (h L g : A → ℝ) (a₀ : A) (S : ℝ), Lex.Proportionality.Uniform a₀ S L → (∀ (a a' : A), h a < h a' → g a < g a') → ∀ (a : A), (∀ (a' : A), Lex.Proportionality.net g L a' ≤ Lex.Proportionality.net g L a) → a ≠ a₀ → ∀ (a' : A), a' ≠ a₀ → h a' ≤ h a
 
-def E02_39_c4 : Prop := type_of% @Lex.Proportionality.Setting.uniform_not_justified3
+def E02_39_c4 : Prop :=
+  ∀ (n : ℕ) (P : Lex.Proportionality.Setting n),
+    StrictMono P.gain →
+      (2 : ℕ) ≤ n →
+        ∀ (L : Lex.Proportionality.Sched n) (S : ℝ),
+          (0 : ℝ) < S →
+            Lex.Proportionality.Uniform (0 : Fin (n + (1 : ℕ))) S (↑L : Fin (n + (1 : ℕ)) → ℝ) →
+              ¬P.contract3.Justified L
 
 def E02_39_c5 : Prop :=
   ∀ (n : ℕ) (P : Lex.Proportionality.Setting n) (L : Lex.Proportionality.Sched n), P.Deters ↑L → L ≠ P.least → ¬P.contract3.Justified L
@@ -771,7 +1063,13 @@ def E02_39_c6 : Prop :=
 def E02_39_c7 : Prop :=
   ∀ (n : ℕ) (P : Lex.Proportionality.Setting n), StrictMono P.gain → Lex.Proportionality.IncreasingInHarm P.harm ↑P.least
 
-def E02_39_c8 : Prop := type_of% @Lex.CounterConst.art42_least_not_increasing
+def E02_39_c8 : Prop :=
+  Lex.BadMinority Lex.CounterConst.flat.contract3 ∧
+    Lex.CounterConst.flat.contract3.Justified Lex.CounterConst.flat.least ∧
+      ¬Lex.Proportionality.IncreasingInHarm Lex.CounterConst.flat.harm ↑Lex.CounterConst.flat.least ∧
+        ∀ (L : Lex.Proportionality.Sched 2),
+          Lex.CounterConst.flat.contract3.Justified L →
+            Lex.CounterConst.flat.Deters ↑L → ¬Lex.Proportionality.IncreasingInHarm Lex.CounterConst.flat.harm ↑L
 
 def E02_39 : Prop :=
   E02_39_c1 ∧ E02_39_c2 ∧ E02_39_c3 ∧ E02_39_c4 ∧ E02_39_c5 ∧ E02_39_c6 ∧ E02_39_c7 ∧ E02_39_c8
@@ -789,7 +1087,13 @@ def E02_40_c2 : Prop :=
 def E02_40_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (k t : W.Being), Lex.Speech.InterestedCensor C l l' k t → Lex.Speech.DirectHarmOnly C l l' t ∅ → C.Superior l' l
 
-def E02_40_c4 : Prop := type_of% @Lex.Speech.speech_boundary
+def E02_40_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (k t : W.Being) (D : Set W.Being),
+    C.Justified l →
+      l' ∈ C.feasible →
+        Lex.Speech.InterestedCensor C l l' k t →
+          Lex.Speech.DirectHarmOnly C l l' t D →
+            ∃ c ∈ D, c ≠ t ∧ ∃ φ, Lex.Chooser φ ∧ C.expect φ l' c < C.expect φ l c
 
 def E02_40_c5 : Prop :=
   ∀ (Θ : Type) (X : Type) (V : Type) (inst : Fintype Θ) (inst_1 : Fintype X) (inst_2 : Fintype V) (inst_3 : DecidableEq X) (π : Θ → ℝ) (u : Bool → Θ → ℝ) (Pj : Θ → X × V → ℝ) (keep : X → V → Bool), Lex.Speech.value π u (Lex.Speech.garble Pj (Lex.Speech.det (Lex.Speech.censored keep))) ≤ Lex.Speech.value π u Pj
@@ -800,7 +1104,16 @@ def E02_40_c6 : Prop :=
 def E02_40_c7 : Prop :=
   ∀ (feas : Set Lex.Speech.Models.Regime), Lex.Speech.Models.Regime.court ∈ feas → ∀ (g H : ℝ), ¬(Lex.Speech.Models.regimeM feas g H).Justified Lex.Speech.Models.Regime.censor
 
-def E02_40_c8 : Prop := type_of% @Lex.Speech.not_weighedStrict_of_harmless
+def E02_40_c8 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop)
+    (lift : C.Law → W.Being → W.Liberty → C.Law) (l : C.Law) (b : W.Being) (x : W.Liberty) (k : W.Being)
+    (err : C.State → Prop) (v : ℝ),
+    ¬C.free l b x →
+      lift l b x ∈ C.feasible →
+        Lex.Speech.HolderCost C l (lift l b x) b k err v →
+          0 < v →
+            (∀ (c : W.Being), c ≠ b → C.expWelfare l c ≤ C.expWelfare (lift l b x) c) →
+              ¬C.WeighedFreedomStrict compt lift l
 
 def E02_40 : Prop :=
   E02_40_c1 ∧ E02_40_c2 ∧ E02_40_c3 ∧ E02_40_c4 ∧ E02_40_c5 ∧ E02_40_c6 ∧ E02_40_c7 ∧ E02_40_c8
@@ -862,9 +1175,15 @@ def E02_43_c2 : Prop :=
 def E02_43_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (l l' : C.Law) (R : Lex.Checks.Remedy C holder l l'), holder R.checking = holder R.acting → ¬C.Superior l' l
 
-def E02_43_c4 : Prop := type_of% @Lex.NationalSecurity.overclassifies.{0}
+def E02_43_c4 : Prop :=
+  ∀ (ι : Type) (I : Finset ι) (v d g : ι → ℝ),
+    (∀ (i : ι), 0 ≤ g i) → {i ∈ I | d i < v i} ⊆ {i ∈ I | d i < v i + g i}
 
-def E02_43_c5 : Prop := type_of% @Lex.NationalSecurity.overclassification_loses.{0}
+def E02_43_c5 : Prop :=
+  ∀ (ι : Type) (I : Finset ι) (v d g : ι → ℝ),
+    ∀ i₀ ∈ I,
+      v i₀ < d i₀ →
+        d i₀ < v i₀ + g i₀ → ∑ i ∈ I with d i < v i + g i, (v i - d i) < ∑ i ∈ I with 0 < v i - d i, (v i - d i)
 
 def E02_43 : Prop :=
   E02_43_c1 ∧ E02_43_c2 ∧ E02_43_c3 ∧ E02_43_c4 ∧ E02_43_c5
@@ -969,11 +1288,29 @@ def E02_50_c2 : Prop :=
 def E02_50_c3 : Prop :=
   ∀ (α : Type) (inst : DecidableEq α) (a b : α), a ≠ b → ¬Lex.WeightedVoting.WMaj (fun (x : Fin 2) => 1) (fun v => Lex.WeightedVoting.ballotAB a b v) b a ∧ Lex.WeightedVoting.WMaj (fun (x : Fin 3) => 1) (fun v => Lex.WeightedVoting.ballotAB a b (Lex.WeightedVoting.lin3 v)) b a ∧ ¬Lex.WeightedVoting.WMaj (Lex.WeightedVoting.tweight Lex.WeightedVoting.lin3 fun x => 1) (fun v => Lex.WeightedVoting.ballotAB a b (Lex.WeightedVoting.lin3 v)) b a
 
-def E02_50_c4 : Prop := type_of% @Lex.WeightedVoting.copies_wmaj.{0,0,0,0}
+def E02_50_c4 : Prop :=
+  ∀ (Λ : Type) [inst : DecidableEq Λ] (σ : Λ → ℝ) (ι₁ ι₂ : Type) [inst_1 : Fintype ι₁] [inst_2 : Fintype ι₂]
+    (ℓ₁ : ι₁ → Λ) (ℓ₂ : ι₂ → Λ) (α : Type),
+    Finset.image ℓ₁ Finset.univ = Finset.image ℓ₂ Finset.univ →
+      ∀ (P' : Λ → Lex.WeightedVoting.Pref α) (a b : α),
+        Lex.WeightedVoting.WMaj (Lex.WeightedVoting.tweight ℓ₁ σ) (fun v => P' (ℓ₁ v)) a b ↔
+          Lex.WeightedVoting.WMaj (Lex.WeightedVoting.tweight ℓ₂ σ) (fun v => P' (ℓ₂ v)) a b
 
-def E02_50_c5 : Prop := type_of% @Lex.WeightedVoting.copies_quota.{0,0,0,0}
+def E02_50_c5 : Prop :=
+  ∀ (Λ : Type) [inst : DecidableEq Λ] (σ : Λ → ℝ) (ι₁ ι₂ : Type) [inst_1 : Fintype ι₁] [inst_2 : Fintype ι₂]
+    (ℓ₁ : ι₁ → Λ) (ℓ₂ : ι₂ → Λ) (τ : Type),
+    Finset.image ℓ₁ Finset.univ = Finset.image ℓ₂ Finset.univ →
+      ∀ (fav' : τ → Λ → Prop) (θ : ℝ) (s : τ),
+        Lex.WeightedVoting.quotaRule (Lex.WeightedVoting.tweight ℓ₁ σ) Finset.univ (fun s v => fav' s (ℓ₁ v)) θ s ↔
+          Lex.WeightedVoting.quotaRule (Lex.WeightedVoting.tweight ℓ₂ σ) Finset.univ (fun s v => fav' s (ℓ₂ v)) θ s
 
-def E02_50_c6 : Prop := type_of% @Lex.Representation.no_capture_by_copying.{0}
+def E02_50_c6 : Prop :=
+  ∀ (ι : Type) [inst : Fintype ι] (k : ι → ℕ),
+    (∀ (i : ι), (0 : ℕ) < k i) →
+      ∀ (S : Finset ι),
+        (2 : ℕ) * S.card ≤ Fintype.card ι →
+          ¬∑ i : ι, ∑ _j ∈ Finset.range (k i), (1 : ℝ) / (↑(k i) : ℝ) <
+              (2 : ℝ) * ∑ i ∈ S, ∑ _j ∈ Finset.range (k i), (1 : ℝ) / (↑(k i) : ℝ)
 
 def E02_50 : Prop :=
   E02_50_c1 ∧ E02_50_c2 ∧ E02_50_c3 ∧ E02_50_c4 ∧ E02_50_c5 ∧ E02_50_c6
@@ -982,13 +1319,32 @@ theorem E02_50_holds : E02_50 := by
   unfold E02_50
   exact ⟨(by unfold E02_50_c1; exact @Lex.Representation.capture_one_copy_one_vote), (by unfold E02_50_c2; exact @Lex.Representation.Models.copies_capture_contrast), (by unfold E02_50_c3; exact @Lex.WeightedVoting.headcount_copying_changes), (by unfold E02_50_c4; exact @Lex.WeightedVoting.copies_wmaj), (by unfold E02_50_c5; exact @Lex.WeightedVoting.copies_quota), (by unfold E02_50_c6; exact @Lex.Representation.no_capture_by_copying)⟩
 
-def E02_51_c1 : Prop := type_of% @Lex.Majority.core_veil_majority
+open scoped Classical in
 
-def E02_51_c2 : Prop := type_of% @Lex.Majority.quota_not_neutral.{0}
+def E02_51_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (E : Finset W.Being) (g : Lex.Majority.Decision ↥E),
+    Lex.Majority.IsMajority (fun (b : ↥E) => C.chance ↑b) g →
+      ∀ (μ : Finset ↥E → ℝ),
+        (∀ (S : Finset ↥E), 0 ≤ μ S) →
+          ∀ (φ : ℝ → ℝ),
+            Lex.Chooser φ →
+              ∀ (f : Lex.Majority.Decision ↥E),
+                Lex.Majority.veilValue (fun (b : ↥E) => C.chance ↑b) μ φ f ≤
+                  Lex.Majority.veilValue (fun (b : ↥E) => C.chance ↑b) μ φ g
 
-def E02_51_c3 : Prop := type_of% @Lex.Majority.raeTaylor_odd.{0}
+def E02_51_c2 : Prop :=
+  ∀ (V : Type) [inst : Fintype V] (q : ℕ), ¬Lex.Majority.Neutral (V := V) (Lex.Majority.quota q)
 
-def E02_51_c4 : Prop := type_of% @Lex.Majority.lead_not_responsive.{0}
+def E02_51_c3 : Prop :=
+  ∀ (V : Type) [inst : Fintype V] [inst_1 : DecidableEq V] (m : ℕ),
+    Fintype.card V = 2 * m + 1 →
+      ∀ (i : V) (q : ℕ),
+        Lex.Majority.winChance i q ≤ Lex.Majority.winChance i (m + 1) ∧
+          (Lex.Majority.winChance i q = Lex.Majority.winChance i (m + 1) ↔ q = m + 1)
+
+def E02_51_c4 : Prop :=
+  ∀ (V : Type) [inst : Fintype V] (k : ℕ),
+    2 ≤ k → ∀ (v : V), ¬Lex.Majority.PositivelyResponsive (V := V) (Lex.Majority.lead k)
 
 def E02_51 : Prop :=
   E02_51_c1 ∧ E02_51_c2 ∧ E02_51_c3 ∧ E02_51_c4
@@ -997,16 +1353,41 @@ theorem E02_51_holds : E02_51 := by
   unfold E02_51
   exact ⟨(by unfold E02_51_c1; exact @Lex.Majority.core_veil_majority), (by unfold E02_51_c2; exact @Lex.Majority.quota_not_neutral), (by unfold E02_51_c3; exact @Lex.Majority.raeTaylor_odd), (by unfold E02_51_c4; exact @Lex.Majority.lead_not_responsive)⟩
 
-def E02_52_c1 : Prop := type_of% @Lex.Elections.stake_majority_best.{0}
+def E02_52_c1 : Prop :=
+  ∀ (V : Type) [inst : Fintype V] [inst_1 : DecidableEq V] (w : V → ℝ) (E : Finset V),
+    (∀ v ∉ E, w v = 0) →
+      ∀ (μ : Finset V → ℝ),
+        (∀ (S : Finset V), 0 ≤ μ S) →
+          ∀ (φ : ℝ → ℝ),
+            Monotone φ →
+              ∀ (f : Lex.Majority.Decision V),
+                Lex.Majority.veilValue w μ φ f ≤ Lex.Majority.veilValue w μ φ (Lex.Majority.majorityOn w E)
 
 def E02_52_c2 : Prop :=
   ∀ (V : Type) (inst : Fintype V) (inst_1 : DecidableEq V) (w : V → ℝ) (g f : Lex.Majority.Decision V), Lex.Majority.IsMajority w g → ∀ (μ : Finset V → ℝ), (∀ (S : Finset V), 0 ≤ μ S) → ∀ (φ : ℝ → ℝ), φ 0 < φ 1 → ∀ (S : Finset V), 0 < μ S → Ne (α := ℝ) (∑ v ∈ Sᶜ, w v) (∑ v ∈ S, w v) → f S ≠ g S → Lex.Majority.veilValue w μ φ f < Lex.Majority.veilValue w μ φ g
 
-def E02_52_c3 : Prop := type_of% @Lex.Elections.exclusion_worse
+def E02_52_c3 : Prop :=
+  ∀ (μ : Finset (Fin 3) → ℝ),
+    (∀ (S : Finset (Fin 3)), 0 ≤ μ S) →
+      0 < μ {1, 2} →
+        ∀ (φ : ℝ → ℝ),
+          φ 0 < φ 1 →
+            Lex.Majority.veilValue Lex.Elections.w3 μ φ (Lex.Majority.majorityOn Lex.Elections.w3 {0}) <
+              Lex.Majority.veilValue Lex.Elections.w3 μ φ (Lex.Majority.majorityOn Lex.Elections.w3 Finset.univ)
 
-def E02_52_c4 : Prop := type_of% @Lex.Elections.exclusion_flips
+def E02_52_c4 : Prop :=
+  Lex.Majority.majorityOn Lex.Elections.w3 {0} {1, 2} = Bool.false ∧
+    Lex.Majority.majorityOn Lex.Elections.w3 Finset.univ {1, 2} = Bool.true
 
-def E02_52_c5 : Prop := type_of% @Lex.Derived.elections_stake_majority.{0}
+def E02_52_c5 : Prop :=
+  ∀ (V : Type) [inst : Fintype V] [inst_1 : DecidableEq V] (w : V → ℝ) (E : Finset V),
+    (∀ v ∉ E, w v = 0) →
+      ∀ (μ : Finset V → ℝ),
+        (∀ (S : Finset V), 0 ≤ μ S) →
+          ∀ (φ : ℝ → ℝ),
+            Monotone φ →
+              ∀ (f : Lex.Majority.Decision V),
+                Lex.Majority.veilValue w μ φ f ≤ Lex.Majority.veilValue w μ φ (Lex.Majority.majorityOn w E)
 
 def E02_52 : Prop :=
   E02_52_c1 ∧ E02_52_c2 ∧ E02_52_c3 ∧ E02_52_c4 ∧ E02_52_c5
@@ -1018,9 +1399,24 @@ theorem E02_52_holds : E02_52 := by
 def E02_53_c1 : Prop :=
   Lex.Majority.majorityOn Lex.Elections.one4 {1, 2, 3} {0, 1} = Bool.false ∧ Lex.Majority.majorityOn Lex.Elections.w4 {0, 1, 2} {0, 1} = Bool.true
 
-def E02_53_c2 : Prop := type_of% @Lex.Elections.membership_worse
+def E02_53_c2 : Prop :=
+  ∀ (μ : Finset (Fin 4) → ℝ),
+    (∀ (S : Finset (Fin 4)), 0 ≤ μ S) →
+      0 < μ {0, 1} →
+        ∀ (φ : ℝ → ℝ),
+          φ 0 < φ 1 →
+            Lex.Majority.veilValue Lex.Elections.w4 μ φ (Lex.Majority.majorityOn Lex.Elections.one4 {1, 2, 3}) <
+              Lex.Majority.veilValue Lex.Elections.w4 μ φ (Lex.Majority.majorityOn Lex.Elections.w4 {0, 1, 2})
 
-def E02_53_c3 : Prop := type_of% @Lex.Elections.stake_majority_best.{0}
+def E02_53_c3 : Prop :=
+  ∀ (V : Type) [inst : Fintype V] [inst_1 : DecidableEq V] (w : V → ℝ) (E : Finset V),
+    (∀ v ∉ E, w v = 0) →
+      ∀ (μ : Finset V → ℝ),
+        (∀ (S : Finset V), 0 ≤ μ S) →
+          ∀ (φ : ℝ → ℝ),
+            Monotone φ →
+              ∀ (f : Lex.Majority.Decision V),
+                Lex.Majority.veilValue w μ φ f ≤ Lex.Majority.veilValue w μ φ (Lex.Majority.majorityOn w E)
 
 def E02_53 : Prop :=
   E02_53_c1 ∧ E02_53_c2 ∧ E02_53_c3
@@ -1038,7 +1434,14 @@ def E02_54_c2 : Prop :=
 def E02_54_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lAge lTest : C.Law) (X : Lex.Elections.Proxy C lAge lTest) (b : W.Being), C.expect id lAge b - C.expect id lTest b = C.mass * (X.c b - X.m b)
 
-def E02_54_c4 : Prop := type_of% @Lex.Elections.exclusion_worse
+def E02_54_c4 : Prop :=
+  ∀ (μ : Finset (Fin 3) → ℝ),
+    (∀ (S : Finset (Fin 3)), 0 ≤ μ S) →
+      0 < μ {1, 2} →
+        ∀ (φ : ℝ → ℝ),
+          φ 0 < φ 1 →
+            Lex.Majority.veilValue Lex.Elections.w3 μ φ (Lex.Majority.majorityOn Lex.Elections.w3 {0}) <
+              Lex.Majority.veilValue Lex.Elections.w3 μ φ (Lex.Majority.majorityOn Lex.Elections.w3 Finset.univ)
 
 def E02_54 : Prop :=
   E02_54_c1 ∧ E02_54_c2 ∧ E02_54_c3 ∧ E02_54_c4
@@ -1047,9 +1450,24 @@ theorem E02_54_holds : E02_54 := by
   unfold E02_54
   exact ⟨(by unfold E02_54_c1; exact @Lex.Elections.Proxy.age_not_justified), (by unfold E02_54_c2; exact @Lex.Elections.Proxy.test_not_justified), (by unfold E02_54_c3; exact @Lex.Elections.Proxy.expect_id_sub), (by unfold E02_54_c4; exact @Lex.Elections.exclusion_worse)⟩
 
-def E02_55_c1 : Prop := type_of% @Lex.Elections.stake_majority_best.{0}
+def E02_55_c1 : Prop :=
+  ∀ (V : Type) [inst : Fintype V] [inst_1 : DecidableEq V] (w : V → ℝ) (E : Finset V),
+    (∀ v ∉ E, w v = 0) →
+      ∀ (μ : Finset V → ℝ),
+        (∀ (S : Finset V), 0 ≤ μ S) →
+          ∀ (φ : ℝ → ℝ),
+            Monotone φ →
+              ∀ (f : Lex.Majority.Decision V),
+                Lex.Majority.veilValue w μ φ f ≤ Lex.Majority.veilValue w μ φ (Lex.Majority.majorityOn w E)
 
-def E02_55_c2 : Prop := type_of% @Lex.Elections.exclusion_worse
+def E02_55_c2 : Prop :=
+  ∀ (μ : Finset (Fin 3) → ℝ),
+    (∀ (S : Finset (Fin 3)), 0 ≤ μ S) →
+      0 < μ {1, 2} →
+        ∀ (φ : ℝ → ℝ),
+          φ 0 < φ 1 →
+            Lex.Majority.veilValue Lex.Elections.w3 μ φ (Lex.Majority.majorityOn Lex.Elections.w3 {0}) <
+              Lex.Majority.veilValue Lex.Elections.w3 μ φ (Lex.Majority.majorityOn Lex.Elections.w3 Finset.univ)
 
 def E02_55 : Prop :=
   E02_55_c1 ∧ E02_55_c2
@@ -1070,11 +1488,21 @@ def E02_56_c3 : Prop :=
 def E02_56_c4 : Prop :=
   ∀ (ι : Type) (α : Type) (β : Type) (inst : Fintype ι) (inst_1 : LinearOrder α) (inst_2 : LinearOrder β) (w : ι → ℝ), (∀ (i : ι), 0 ≤ w i) → ∀ (P : Lex.WeightedVoting.Profile ι (α × β)) (P1 : Lex.WeightedVoting.Profile ι α) (P2 : Lex.WeightedVoting.Profile ι β), (∀ (i : ι), Lex.Organs.Separable (P i) (P1 i) (P2 i)) → ∀ (pk1 : ι → α) (pk2 : ι → β), (∀ (i : ι), Lex.WeightedVoting.SinglePeaked (P1 i) (pk1 i)) → (∀ (i : ι), Lex.WeightedVoting.SinglePeaked (P2 i) (pk2 i)) → ∀ (m1 : α) (m2 : β), Lex.WeightedVoting.IsStrictWMedian w pk1 m1 → Lex.WeightedVoting.IsStrictWMedian w pk2 m2 → (∀ (x : α) (y : β), x ≠ m1 → Lex.WeightedVoting.WMaj w P (m1, y) (x, y)) ∧ ∀ (x : α) (y : β), y ≠ m2 → Lex.WeightedVoting.WMaj w P (x, m2) (x, y)
 
-def E02_56_c5 : Prop := type_of% @Lex.Organs.order_free.{0,0,0}
+def E02_56_c5 : Prop :=
+  ∀ (ι α β : Type) [inst : Fintype ι] (w : ι → ℝ) (P : Lex.WeightedVoting.Profile ι (α × β))
+    (P1 : Lex.WeightedVoting.Profile ι α) (P2 : Lex.WeightedVoting.Profile ι β),
+    (∀ (i : ι), Lex.Organs.Separable (P i) (P1 i) (P2 i)) →
+      ∀ (a : α) (b : β) (q : α × β),
+        Lex.Organs.vote1 w P a (Lex.Organs.vote2 w P b q) = Lex.Organs.vote2 w P b (Lex.Organs.vote1 w P a q)
 
-def E02_56_c6 : Prop := type_of% @Lex.Organs.no_core_endless.{0}
+def E02_56_c6 : Prop :=
+  ∀ (α : Type) (M : α → α → Prop),
+    (∀ (x : α), ∃ (y : α), M y x) → ∀ (x0 : α), ∃ (f : ℕ → α), f 0 = x0 ∧ ∀ (n : ℕ), M (f (n + 1)) (f n)
 
-def E02_56_c7 : Prop := type_of% @Lex.Organs.mckelvey_finite
+def E02_56_c7 : Prop :=
+  (∀ (x : Fin 4), ∃ y, Lex.Beats Lex.Organs.mcK y x) ∧
+    (∀ (i : Fin 3), Lex.Organs.mcK i 2 < Lex.Organs.mcK i 3) ∧
+      Lex.Beats Lex.Organs.mcK 1 3 ∧ Lex.Beats Lex.Organs.mcK 0 1 ∧ Lex.Beats Lex.Organs.mcK 2 0
 
 def E02_56 : Prop :=
   E02_56_c1 ∧ E02_56_c2 ∧ E02_56_c3 ∧ E02_56_c4 ∧ E02_56_c5 ∧ E02_56_c6 ∧ E02_56_c7
@@ -1092,7 +1520,14 @@ def E02_57_c2 : Prop :=
 def E02_57_c3 : Prop :=
   ∀ (f D : ℕ → ℝ) (q₀ q : ℕ), (∀ (m : ℕ), f q₀ ≤ f m) → StrictMono D → (∀ (m : ℕ), f q + D q ≤ f m + D m) → q ≤ q₀
 
-def E02_57_c4 : Prop := type_of% @Lex.WeightedSupermajority.WVote.threshold_rejected
+def E02_57_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (Q : Lex.WeightedSupermajority.WVote C),
+    Q.F₁ = Q.F₂ →
+      0 < Q.b →
+        Q.b < Q.a →
+          0 < Q.tot →
+            (∀ (θ : ℝ), Q.law θ ∈ C.feasible) →
+              ∀ (s : C.State), (Q.a + Q.b) * Q.fv s = Q.a * Q.tot → ¬C.Justified (Q.law (Q.a / (Q.a + Q.b)))
 
 def E02_57 : Prop :=
   E02_57_c1 ∧ E02_57_c2 ∧ E02_57_c3 ∧ E02_57_c4
@@ -1230,7 +1665,8 @@ def E02_64_c3 : Prop :=
 def E02_64_c4 : Prop :=
   ∀ (ι : Type) (S : Set ι) (V κ e : ι → ℝ) (L : ℝ) (α : ℝ), 0 < α → ∀ (x : ι), (∀ y ∈ S, α * (V y - κ y) - α * (e y * L) ≤ α * (V x - κ x) - α * (e x * L)) → ∀ y ∈ S, V y - κ y - e y * L ≤ V x - κ x - e x * L
 
-def E02_64_c5 : Prop := type_of% @Lex.Property.compensation_efficient_iff
+def E02_64_c5 : Prop :=
+  ∀ (k v : ℝ), (∀ (V : ℝ), k < V ↔ v < V) ↔ k = v
 
 def E02_64 : Prop :=
   E02_64_c1 ∧ E02_64_c2 ∧ E02_64_c3 ∧ E02_64_c4 ∧ E02_64_c5
@@ -1245,7 +1681,8 @@ def E02_65_c1 : Prop :=
 def E02_65_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (K : Type) (inst : DecidableEq K) (l : C.Law) (π : ℝ → ℝ), Monotone π → ∀ (ctrl : W.Being ⊕ W.Entity → K) (H : Finset (W.Being ⊕ W.Entity)) (given : C.State → K → ℝ), (∀ (s : C.State) (k : K), C.ctrlPower ctrl H l s Lex.Domain.political k ≤ π (given s k)) → ∀ (c κ : ℝ), (∀ (s : C.State) (k : K), given s k ≤ c) → π c ≤ κ → ∀ (s : C.State), ∀ h ∈ H, C.power l s Lex.Domain.political h ≤ κ
 
-def E02_65_c3 : Prop := type_of% @Lex.Elections.least_restrictive_cap
+def E02_65_c3 : Prop :=
+  ∀ (π : ℝ → ℝ), StrictMono π → ∀ (cStar κ : ℝ), π cStar = κ → ∀ (c : ℝ), π c ≤ κ ↔ c ≤ cStar
 
 def E02_65_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lCap lDisc : C.Law) (b : W.Being) (x : W.Liberty), C.Justified lDisc → (∀ (c : W.Being) (u : W.Liberty), C.free lCap c u → C.free lDisc c u) → C.free lDisc b x → ¬C.free lCap b x → ¬C.FreestJustified lCap
@@ -1253,7 +1690,9 @@ def E02_65_c4 : Prop :=
 def E02_65_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (K : Type) (inst : DecidableEq K) (ctrl : W.Being ⊕ W.Entity → K) (H : Finset (W.Being ⊕ W.Entity)) (l : C.Law) (s : C.State) (d : Lex.Domain) (κ : ℝ), (∀ (c : K), C.ctrlPower ctrl H l s d c ≤ κ) → ∀ h ∈ H, C.power l s d h ≤ κ
 
-def E02_65_c6 : Prop := type_of% @Lex.Concentration.CapLaws.justified_le_utilCap
+def E02_65_c6 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (E : Lex.Concentration.Exposure C) (K : Lex.Concentration.CapLaws E),
+    Lex.Concentration.ScaleAndHarm K → ∀ x ∈ K.grid, C.Justified (K.law x) → x ≤ K.utilCap
 
 def E02_65 : Prop :=
   E02_65_c1 ∧ E02_65_c2 ∧ E02_65_c3 ∧ E02_65_c4 ∧ E02_65_c5 ∧ E02_65_c6
@@ -1328,7 +1767,12 @@ def E02_69_c2 : Prop :=
 def E02_69_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (holder : C.Office → W.Being) (K : Lex.Control C) (l : C.Law), C.CheckedC holder K l → ∀ (a : C.Act), C.coercive a → ∀ (o₁ o₂ : C.Office), (∀ o ∈ C.needs l a, o = o₁ ∨ o = o₂) → ¬K.Same (holder o₁) (holder o₂)
 
-def E02_69_c4 : Prop := type_of% @Lex.Bodies.errs_of_recuse
+open scoped Classical in
+
+def E02_69_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (B : Lex.Bodies C) (o : C.Office) (b : W.Being)
+    (hq : B.quota o ≤ ((B.members o).erase b).card) (o' : C.Office) (s : C.State),
+    (B.recuse o b hq).Errs o' s → B.Errs o' s
 
 def E02_69 : Prop :=
   E02_69_c1 ∧ E02_69_c2 ∧ E02_69_c3 ∧ E02_69_c4

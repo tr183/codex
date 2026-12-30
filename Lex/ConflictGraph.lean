@@ -93,6 +93,11 @@ theorem valid_refines_components {P : Set (ι → α)} {blk : ι → κ} (hv : V
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
+theorem finest_exists [Fintype ι] {P : Set (ι → α)} (hP : P.Nonempty) :
+    Valid P (comp P) ∧ ∀ {β : Type*} (c : ι → β), Valid P c → ∀ i j, comp P i = comp P j → c i = c j :=
+  ⟨components_valid hP, fun _ hc i j h =>
+    valid_refines_components hc (show j ∈ comp P i from h ▸ Relation.EqvGen.refl j)⟩
+
 theorem valid_iff_adj [Fintype ι] {P : Set (ι → α)} (hP : P.Nonempty) (blk : ι → κ) :
     Valid P blk ↔ ∀ i j, Adj P i j → blk i = blk j := by
   refine ⟨fun hv i j h => valid_adj hv h, fun hadj x hx => ?_⟩

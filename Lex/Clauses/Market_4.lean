@@ -73,8 +73,6 @@ end M80
 
 section M119
 
-def M119_1 (_e₀ _e₁ _vOn _vOut _h : ℝ) : Prop := True
-
 def M119_1_fix (e₀ e₁ vOn vOut h : ℝ) : Prop := h < (e₀ - e₁) * Intermediaries.removalLoss vOn vOut
 
 theorem M119_1_fix_iff (e₀ e₁ vOn vOut h : ℝ) :
@@ -83,11 +81,19 @@ theorem M119_1_fix_iff (e₀ e₁ vOn vOut h : ℝ) :
         Courts.mathewsLoss e₀ (Intermediaries.removalLoss vOn vOut) 0 :=
   (Intermediaries.appeal_owed_iff e₀ e₁ vOn vOut h).symm
 
+def M119_1 (e₀ e₁ vOn vOut h : ℝ) : Prop := M119_1_fix e₀ e₁ vOn vOut h
+
+theorem M119_1_iff (e₀ e₁ vOn vOut h : ℝ) :
+    M119_1 e₀ e₁ vOn vOut h ↔
+      Courts.mathewsLoss e₁ (Intermediaries.removalLoss vOn vOut) h <
+        Courts.mathewsLoss e₀ (Intermediaries.removalLoss vOn vOut) 0 := M119_1_fix_iff e₀ e₁ vOn vOut h
+
 theorem M119_1_gap (e₀ e₁ vOn vOut h : ℝ) :
-    (M119_1 e₀ e₁ vOn vOut h ↔ M119_1_fix e₀ e₁ vOn vOut h) ↔
-      h < (e₀ - e₁) * Intermediaries.removalLoss vOn vOut := by
-  unfold M119_1 M119_1_fix
-  exact ⟨fun hh => hh.1 trivial, fun hh => ⟨fun _ => hh, fun _ => trivial⟩⟩
+    ¬ Courts.mathewsLoss e₁ (Intermediaries.removalLoss vOn vOut) h <
+        Courts.mathewsLoss e₀ (Intermediaries.removalLoss vOn vOut) 0 ↔
+      (e₀ - e₁) * Intermediaries.removalLoss vOn vOut ≤ h := by
+  rw [← M119_1_fix_iff]
+  exact not_lt
 
 end M119
 

@@ -92,8 +92,6 @@ end M113
 
 section M22
 
-def M22_2 (_p _p' _c _D : ℝ) : Prop := True
-
 def M22_2_fix (p p' c D : ℝ) : Prop := (1 - p') * c ≤ (p - p') * D
 
 theorem M22_2_fix_iff {p p' b D c : ℝ} (hp' : p' ≤ 1) (hD : 0 < D) (hc0 : 0 ≤ c) (hcD : c ≤ D) :
@@ -101,13 +99,66 @@ theorem M22_2_fix_iff {p p' b D c : ℝ} (hp' : p' ≤ 1) (hD : 0 < D) (hc0 : 0 
       ∀ φ, Chooser φ → Concentration.lv φ p b (b - D) ≤ Concentration.lv φ p' (b - c) (b - D) :=
   (NydMxiMarkets.guarantee_every_iff hp' hD hc0 hcD).symm
 
-theorem M22_2_gap (p p' c D : ℝ) : (M22_2 p p' c D ↔ M22_2_fix p p' c D) ↔ (1 - p') * c ≤ (p - p') * D := by
-  unfold M22_2 M22_2_fix
-  exact ⟨fun hh => hh.1 trivial, fun hh => ⟨fun _ => hh, fun _ => trivial⟩⟩
+def M22_2 (p p' c D' D : ℝ) : Prop := c ≤ D ∧ D' ≤ D ∧ (1 - p') * c + p' * D' ≤ p * D
 
-theorem M22_2_costless {p p' D : ℝ} (hp : p' ≤ p) (hD : 0 ≤ D) : M22_2 p p' 0 D ↔ M22_2_fix p p' 0 D := by
-  rw [M22_2_gap]
-  have : 0 ≤ (p - p') * D := mul_nonneg (by linarith) hD
+theorem chord_le {φ : ℝ → ℝ} (hφ : Chooser φ) {b D x : ℝ} (hD : 0 < D) (hx0 : 0 ≤ x) (hxD : x ≤ D) :
+    φ b - x / D * (φ b - φ (b - D)) ≤ φ (b - x) := by
+  have h0 : 0 ≤ 1 - x / D := by rw [sub_nonneg, div_le_one hD]; exact hxD
+  have h1 : 0 ≤ x / D := by positivity
+  have h := hφ.2.2 (Set.mem_univ b) (Set.mem_univ (b - D)) h0 h1 (by ring)
+  simp only [smul_eq_mul] at h
+  have e : (1 - x / D) * b + x / D * (b - D) = b - x := by field_simp; ring
+  rw [e] at h
+  linarith
+
+theorem M22_2_iff {p p' b c D' D : ℝ} (hp0 : 0 ≤ p') (hp1 : p' ≤ 1) (hD : 0 < D) (hc0 : 0 ≤ c) (hcD : c ≤ D)
+    (hD0 : 0 ≤ D') (hDD : D' ≤ D) :
+    M22_2 p p' c D' D ↔
+      ∀ φ, Chooser φ → Concentration.lv φ p b (b - D) ≤ Concentration.lv φ p' (b - c) (b - D') := by
+  constructor
+  · rintro ⟨-, -, h⟩ φ hφ
+    have h1 := mul_le_mul_of_nonneg_left (chord_le hφ (b := b) hD hc0 hcD) (sub_nonneg.2 hp1)
+    have h2 := mul_le_mul_of_nonneg_left (chord_le hφ (b := b) hD hD0 hDD) hp0
+    have h3 : φ (b - D) ≤ φ b := hφ.1 (by linarith)
+    have h4 : ((1 - p') * c + p' * D') / D ≤ p := by rwa [div_le_iff₀ hD]
+    have h5 := mul_le_mul_of_nonneg_right h4 (sub_nonneg.2 h3)
+    have e : ((1 - p') * c + p' * D') / D * (φ b - φ (b - D)) =
+        (1 - p') * (c / D * (φ b - φ (b - D))) + p' * (D' / D * (φ b - φ (b - D))) := by ring
+    unfold Concentration.lv
+    linarith
+  · intro h
+    refine ⟨hcD, hDD, ?_⟩
+    have := h id chooser_id
+    simp only [Concentration.lv, id] at this
+    linarith
+
+example (b : ℝ) (φ : ℝ → ℝ) (hφ : Chooser φ) :
+    Concentration.lv φ (1 / 5) b (b - 100) ≤ Concentration.lv φ (1 / 10) (b - 5) (b - 50) :=
+  (M22_2_iff (p := 1 / 5) (p' := 1 / 10) (b := b) (c := 5) (D' := 50) (D := 100) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1 (by unfold M22_2; norm_num) φ hφ
+
+theorem M22_2_same (p p' c D : ℝ) : M22_2 p p' c D D ↔ c ≤ D ∧ M22_2_fix p p' c D := by
+  unfold M22_2 M22_2_fix
+  constructor
+  · rintro ⟨h1, -, h2⟩; exact ⟨h1, by linarith⟩
+  · rintro ⟨h1, h2⟩; exact ⟨h1, le_rfl, by linarith⟩
+
+theorem M22_2_every_state : M22_2_fix (1 / 5) (1 / 10) 11 100 ∧ ¬ M22_2 (1 / 5) (1 / 10) 11 111 100 ∧
+    (1 - 1 / 10) * 11 + 1 / 10 * 111 = (21 : ℝ) ∧ 1 / 5 * 100 = (20 : ℝ) := by
+  unfold M22_2 M22_2_fix
+  norm_num
+
+theorem M22_2_gap {p p' b D c : ℝ} (hp' : p' ≤ 1) (hD : 0 < D) (hc0 : 0 ≤ c) (hcD : c ≤ D) :
+    ¬ (∀ φ, Chooser φ → Concentration.lv φ p b (b - D) ≤ Concentration.lv φ p' (b - c) (b - D)) ↔
+      (p - p') * D < (1 - p') * c := by
+  rw [← M22_2_fix_iff hp' hD hc0 hcD]
+  exact not_le
+
+theorem M22_2_costless {p p' D' D : ℝ} (hp0 : 0 ≤ p') (hp : p' ≤ p) (hD : 0 ≤ D) (hDD : D' ≤ D) :
+    M22_2 p p' 0 D' D := by
+  refine ⟨hD, hDD, ?_⟩
+  have h1 := mul_le_mul_of_nonneg_left hDD hp0
+  have h2 := mul_le_mul_of_nonneg_right hp hD
   linarith
 
 end M22

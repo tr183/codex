@@ -40,9 +40,17 @@ def E03_1_c1 : Prop :=
 def E03_1_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (b₀ : W.Being) (s₀ : C.State) (w L fee : ℝ), (∀ (s : C.State) (b : W.Being), w - L ≤ C.welfare l s b) → C.welfare l' s₀ b₀ = w - L - fee → 0 < fee → ¬C.Superior l' l
 
-def E03_1_c3 : Prop := type_of% @Lex.Courts.Transfer.superior
+def E03_1_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Transfer C l l'),
+    R.Progressive → R.levy ≤ R.relief → 0 < R.relief → C.Superior l' l
 
-def E03_1_c4 : Prop := type_of% @Lex.ThreeActors.Courts3.progressive_needed
+def E03_1_c4 : Prop :=
+  ∀ (τ : ℝ) (hτ0 : 0 < τ),
+    τ < 1 / 4 →
+      (Lex.ThreeActors.Courts3.CD τ (LT.lt.le hτ0) {0, 2}).Justified 0 ∧
+        ∀ (T : ℕ),
+          (Lex.ThreeActors.Courts3.CD τ (LT.lt.le hτ0) {0, 2}).value T id 0 <
+            (Lex.ThreeActors.Courts3.CD τ (LT.lt.le hτ0) {0, 2}).value T id 2
 
 def E03_1 : Prop :=
   E03_1_c1 ∧ E03_1_c2 ∧ E03_1_c3 ∧ E03_1_c4
@@ -91,7 +99,18 @@ theorem E03_2_holds : E03_2 := by
 def E03_3_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → ∀ (case : W.Being → ℝ), (∀ b ∈ R.parties, 0 ≤ case b) → ∀ (e₀ β : ℝ), 0 ≤ β → e₀ ≤ 1 → (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = (e₀ + β * (1 - e₀)) * case b ∧ Lex.Courts.mass C R.wrong' b = e₀ * case b) → R.burden < β * (1 - e₀) * R.stake case → C.Superior l' l
 
-def E03_3_c2 : Prop := type_of% @Lex.Courts.insulation_superior
+def E03_3_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'),
+    R.Progressive →
+      ∀ (case : W.Being → ℝ),
+        (∀ b ∈ R.parties, 0 ≤ case b) →
+          ∀ (e₀ β : ℝ),
+            0 ≤ β →
+              e₀ ≤ 1 →
+                (∀ b ∈ R.parties,
+                    Lex.Courts.mass C R.wrong b = (e₀ + β * (1 - e₀)) * case b ∧
+                      Lex.Courts.mass C R.wrong' b = e₀ * case b) →
+                  R.burden < β * (1 - e₀) * R.stake case → C.Superior l' l
 
 def E03_3_c3 : Prop :=
   ∀ (e₀ β d T : ℝ), e₀ + β * (1 - e₀) * (d / T) - e₀ = β * (1 - e₀) * d / T
@@ -112,7 +131,12 @@ def E03_4_c1 : Prop :=
 def E03_4_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → ∀ (case : W.Being → ℝ), (∀ b ∈ R.parties, 0 ≤ case b) → ∀ (e₀ β p : ℝ), 0 ≤ p → p ≤ 1 → 0 ≤ β → e₀ ≤ 1 → (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = (e₀ + p * β * (1 - e₀)) * case b ∧ Lex.Courts.mass C R.wrong' b = (e₀ + p ^ 2 * β * (1 - e₀)) * case b) → R.burden < p * (1 - p) * β * (1 - e₀) * R.stake case → C.Superior l' l
 
-def E03_4_c3 : Prop := type_of% @Lex.Adjudication.same_control_concur
+open scoped Classical in
+
+def E03_4_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (K : Lex.Control C),
+    Lex.Corporations.ControlTogether C K →
+      ∀ (a b : W.Being), K.Same a b → (∑ s ∈ C.states, C.prob s * if C.bad s a ∧ C.bad s b then 1 else 0) = C.pBad a
 
 def E03_4_c4 : Prop :=
   ∀ (p : ℝ), 0 ≤ p → p ≤ 1 → ∀ (N j : ℕ), Lex.Majority.tail p N (j + 1) ≤ Lex.Majority.tail p N j
@@ -152,7 +176,18 @@ def E03_6_c1 : Prop :=
 def E03_6_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → ∀ (case : W.Being → ℝ), (∀ b ∈ R.parties, 0 ≤ case b) → ∀ (e₀ β : ℝ), 0 ≤ β → e₀ ≤ 1 → (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = (e₀ + β * (1 - e₀)) * case b ∧ Lex.Courts.mass C R.wrong' b = e₀ * case b) → R.burden < β * (1 - e₀) * R.stake case → l' ∈ C.feasible → ¬C.Justified l
 
-def E03_6_c3 : Prop := type_of% @Lex.Courts.insulation_superior
+def E03_6_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'),
+    R.Progressive →
+      ∀ (case : W.Being → ℝ),
+        (∀ b ∈ R.parties, 0 ≤ case b) →
+          ∀ (e₀ β : ℝ),
+            0 ≤ β →
+              e₀ ≤ 1 →
+                (∀ b ∈ R.parties,
+                    Lex.Courts.mass C R.wrong b = (e₀ + β * (1 - e₀)) * case b ∧
+                      Lex.Courts.mass C R.wrong' b = e₀ * case b) →
+                  R.burden < β * (1 - e₀) * R.stake case → C.Superior l' l
 
 def E03_6 : Prop :=
   E03_6_c1 ∧ E03_6_c2 ∧ E03_6_c3
@@ -183,7 +218,17 @@ def E03_8_c2 : Prop :=
 def E03_8_c3 : Prop :=
   ∀ (ι : Type) (S : Finset ι) (EP EM w : ι → ℝ), (∀ i ∈ S, 0 ≤ w i) → LE.le (α := ℝ) (∑ i ∈ S, w i * Min.min (EP i) (EM i)) (∑ i ∈ S, w i * EP i) ∧ LE.le (α := ℝ) (∑ i ∈ S, w i * Min.min (EP i) (EM i)) (∑ i ∈ S, w i * EM i)
 
-def E03_8_c4 : Prop := type_of% @Lex.Adjudication.lay_superior
+def E03_8_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'),
+    R.Progressive →
+      ∀ (case : W.Being → ℝ),
+        (∀ b ∈ R.parties, 0 ≤ case b) →
+          ∀ (εP εM κ π β : ℝ),
+            εM - εP ≤ κ * (1 - π) * β →
+              (∀ b ∈ R.parties,
+                  Lex.Courts.mass C R.wrong b = (εP + κ * β) * case b ∧
+                    Lex.Courts.mass C R.wrong' b = (εM + κ * π * β) * case b) →
+                R.burden < (κ * (1 - π) * β - (εM - εP)) * R.stake case → C.Superior l' l
 
 def E03_8 : Prop :=
   E03_8_c1 ∧ E03_8_c2 ∧ E03_8_c3 ∧ E03_8_c4
@@ -204,7 +249,17 @@ def E03_9_c3 : Prop :=
 def E03_9_c4 : Prop :=
   ∀ (eG eS κG κS β r : ℝ), eS + κS * β * (1 - r) < eG + κG * β ↔ (κS * (1 - r) - κG) * β < eG - eS
 
-def E03_9_c5 : Prop := type_of% @Lex.Adjudication.lay_superior
+def E03_9_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'),
+    R.Progressive →
+      ∀ (case : W.Being → ℝ),
+        (∀ b ∈ R.parties, 0 ≤ case b) →
+          ∀ (εP εM κ π β : ℝ),
+            εM - εP ≤ κ * (1 - π) * β →
+              (∀ b ∈ R.parties,
+                  Lex.Courts.mass C R.wrong b = (εP + κ * β) * case b ∧
+                    Lex.Courts.mass C R.wrong' b = (εM + κ * π * β) * case b) →
+                R.burden < (κ * (1 - π) * β - (εM - εP)) * R.stake case → C.Superior l' l
 
 def E03_9 : Prop :=
   E03_9_c1 ∧ E03_9_c2 ∧ E03_9_c3 ∧ E03_9_c4 ∧ E03_9_c5
@@ -295,7 +350,18 @@ def E03_14_c3 : Prop :=
 def E03_14_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l : C.Law) (s : C.State) (j : W.Being), W.actor j → C.selfish s j → ∀ (wrong merits : C.Action) (b₀ μ d V : ℝ), C.payoffIf l s j wrong = b₀ + μ - d * V → C.payoffIf l s j merits = b₀ → μ < d * V → C.act l s j ≠ wrong
 
-def E03_14_c5 : Prop := type_of% @Lex.Courts.insulation_superior
+def E03_14_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'),
+    R.Progressive →
+      ∀ (case : W.Being → ℝ),
+        (∀ b ∈ R.parties, 0 ≤ case b) →
+          ∀ (e₀ β : ℝ),
+            0 ≤ β →
+              e₀ ≤ 1 →
+                (∀ b ∈ R.parties,
+                    Lex.Courts.mass C R.wrong b = (e₀ + β * (1 - e₀)) * case b ∧
+                      Lex.Courts.mass C R.wrong' b = e₀ * case b) →
+                  R.burden < β * (1 - e₀) * R.stake case → C.Superior l' l
 
 def E03_14 : Prop :=
   E03_14_c1 ∧ E03_14_c2 ∧ E03_14_c3 ∧ E03_14_c4 ∧ E03_14_c5
@@ -427,9 +493,12 @@ def E03_21_c1 : Prop :=
 def E03_21_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → ∀ (case : W.Being → ℝ), (∀ b ∈ R.parties, 0 ≤ case b) → ∀ (p r₀ rₐ : ℝ), 0 ≤ p → r₀ ≤ rₐ → (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = p * (1 - r₀) * case b ∧ Lex.Courts.mass C R.wrong' b = p * (1 - rₐ) * case b) → R.burden < p * (rₐ - r₀) * R.stake case → l' ∈ C.feasible → ¬C.Justified l
 
-def E03_21_c3 : Prop := type_of% @Lex.NationalSecurity.spread_prefers
+def E03_21_c3 : Prop :=
+  ∀ (φ : ℝ → ℝ),
+    Lex.Chooser φ → ∀ (θ : ℝ), 0 ≤ θ → θ ≤ 1 → ∀ (w L : ℝ), θ * φ (w - L) + (1 - θ) * φ w ≤ φ (w - θ * L)
 
-def E03_21_c4 : Prop := type_of% @Lex.NationalSecurity.compensated_invocation.{0}
+def E03_21_c4 : Prop :=
+  ∀ (ι : Type) (I A : Finset ι), A ⊆ I → ∀ (v L : ι → ℝ), ∑ i ∈ A, (v i - L i) ≤ ∑ i ∈ I with L i < v i, (v i - L i)
 
 def E03_21 : Prop :=
   E03_21_c1 ∧ E03_21_c2 ∧ E03_21_c3 ∧ E03_21_c4
@@ -695,7 +764,12 @@ def E03_37_c4 : Prop :=
 def E03_37_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (E : Type) (inst : DecidableEq E) (inst_1 : Fintype E) (T : Lex.DueProcess.Trial C E) (E' : Type) (inst_2 : DecidableEq E') (φ : ℝ → ℝ) (rF : Finset E) (g : E → E') (r' : Finset E'), (∀ᶠ (n : ℕ) in Filter.atTop, C.value n φ (T.law rF) < C.value n φ (T.law (Lex.Evidence.coarse g r'))) → (∃ e, 0 < T.net φ e ∧ e ∉ rF) ∨ ∃ e, T.net φ e < 0 ∧ e ∈ rF
 
-def E03_37_c6 : Prop := type_of% @Lex.Evidence.prejudice_exclusion_helps
+def E03_37_c6 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (E : Type) [inst : DecidableEq E] (T : Lex.DueProcess.Trial C E)
+    (φ : ℝ → ℝ) (rF D : Finset E),
+    D ⊆ rF →
+      D.Nonempty →
+        (∀ e ∈ D, T.net φ e < 0) → ∀ᶠ (n : ℕ) in Filter.atTop, C.value n φ (T.law rF) < C.value n φ (T.law (rF \ D))
 
 def E03_37 : Prop :=
   E03_37_c1 ∧ E03_37_c2 ∧ E03_37_c3 ∧ E03_37_c4 ∧ E03_37_c5 ∧ E03_37_c6
@@ -780,7 +854,9 @@ def E03_42_c1 : Prop :=
 def E03_42_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → R.Lowers → (C.Prefers l' l ↔ R.burden ≤ R.gain)
 
-def E03_42_c3 : Prop := type_of% @Lex.Courts.Transfer.superior
+def E03_42_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Transfer C l l'),
+    R.Progressive → R.levy ≤ R.relief → 0 < R.relief → C.Superior l' l
 
 def E03_42 : Prop :=
   E03_42_c1 ∧ E03_42_c2 ∧ E03_42_c3
@@ -801,7 +877,9 @@ def E03_43_c3 : Prop :=
 def E03_43_c4 : Prop :=
   ∀ (J Δ cp cd cs : ℝ), Lex.Litigation.privateGain J cp - Lex.Litigation.socialValue Δ cp cd cs = J + cd + cs - Δ
 
-def E03_43_c5 : Prop := type_of% @Lex.Courts.Transfer.superior
+def E03_43_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Transfer C l l'),
+    R.Progressive → R.levy ≤ R.relief → 0 < R.relief → C.Superior l' l
 
 def E03_43 : Prop :=
   E03_43_c1 ∧ E03_43_c2 ∧ E03_43_c3 ∧ E03_43_c4 ∧ E03_43_c5
@@ -829,9 +907,11 @@ theorem E03_44_holds : E03_44 := by
 def E03_45_c1 : Prop :=
   ∀ (qp qd x cp cd f α α' : ℝ), qd ≤ qp → 0 ≤ cp + cd → α ≤ α' → Lex.Litigation.perceivedSaving qp qd x cp cd α' f ≤ Lex.Litigation.perceivedSaving qp qd x cp cd α f
 
-def E03_45_c2 : Prop := type_of% @Lex.Litigation.english_more_trials
+def E03_45_c2 : Prop :=
+  ∀ (qp qd x cp cd : ℝ), qd ≤ qp → 0 ≤ cp + cd → (qp - qd) * (x + (cp + cd)) ≤ cp + cd → (qp - qd) * x ≤ cp + cd
 
-def E03_45_c3 : Prop := type_of% @Lex.Litigation.english_more_trials_strict
+def E03_45_c3 : Prop :=
+  ((1 : ℝ) - (0 : ℝ)) * (1 : ℝ) ≤ (3 / 2 : ℝ) ∧ ¬((1 : ℝ) - (0 : ℝ)) * ((1 : ℝ) + (3 / 2 : ℝ)) ≤ (3 / 2 : ℝ)
 
 def E03_45_c4 : Prop :=
   ∀ (π qL qH x X cp cd : ℝ), π ≤ 1 → qL ≤ qH → x ≤ X → π * (cp + cd) < (1 - π) * (qH - qL) * x → π * (cp + cd) < (1 - π) * (qH - qL) * X
@@ -849,9 +929,15 @@ def E03_46_c1 : Prop :=
 def E03_46_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (x y : W.Being) (k L : ℝ) (hide : C.State → Prop) (lN lD : C.Law), Lex.Litigation.Concealment C x y k L hide lN lD → x ≠ y → C.chance x = C.chance y → 0 ≤ k → k < L → (∃ s, hide s) → lD ∈ C.feasible → ¬C.Justified lN
 
-def E03_46_c3 : Prop := type_of% @Lex.Litigation.below_belief.{0}
+def E03_46_c3 : Prop :=
+  ∀ (τ : Type) (S : Finset τ) (π v : τ → ℝ),
+    (∀ t ∈ S, 0 ≤ π t) →
+      ∀ (r m b v₀ : ℝ),
+        0 < r → (r + ∑ t ∈ S, π t) * b = r * m + ∑ t ∈ S, π t * v t → (∀ t ∈ S, v₀ ≤ v t) → v₀ < m → v₀ < b
 
-def E03_46_c4 : Prop := type_of% @Lex.Litigation.unravel.{0}
+def E03_46_c4 : Prop :=
+  ∀ (τ : Type) (S : Finset τ) (π v : τ → ℝ),
+    (∀ t ∈ S, 0 < π t) → ∀ (b : ℝ), ∑ t ∈ S, π t * v t = b * ∑ t ∈ S, π t → (∀ t ∈ S, v t ≤ b) → ∀ t ∈ S, v t = b
 
 def E03_46 : Prop :=
   E03_46_c1 ∧ E03_46_c2 ∧ E03_46_c3 ∧ E03_46_c4
@@ -891,7 +977,8 @@ def E03_48_c3 : Prop :=
 def E03_48_c4 : Prop :=
   ∀ (n : ℕ) (q h c : ℝ), q * h ≤ c → (↑n * if c < q * h then q * h else 0) = 0
 
-def E03_48_c5 : Prop := type_of% @Lex.Litigation.approval_bound
+def E03_48_c5 : Prop :=
+  ∀ (φ R S δ : ℝ), φ ≤ 1 → R - δ ≤ S → (1 - φ) * R - (1 - φ) * S ≤ (1 - φ) * δ
 
 def E03_48 : Prop :=
   E03_48_c1 ∧ E03_48_c2 ∧ E03_48_c3 ∧ E03_48_c4 ∧ E03_48_c5
@@ -915,7 +1002,14 @@ def E03_49_c4 : Prop :=
 def E03_49_c5 : Prop :=
   ∀ (φ R K S : ℝ), 0 < φ → φ ≤ 1 → φ * R - K < φ * S → (1 - φ) * (R - S) ≤ (1 - φ) * (K / φ)
 
-def E03_49_c6 : Prop := type_of% @Lex.Profession.contingency_strict
+def E03_49_c6 : Prop :=
+  ∀ (q x c f : ℝ),
+    0 < q →
+      q < 1 →
+        0 < c →
+          c ≤ q * x →
+            f * (q * x) = c →
+              ∃ φ, Lex.Chooser φ ∧ q * φ (x - c) + (1 - q) * φ (-c) < q * φ ((1 - f) * x) + (1 - q) * φ 0
 
 def E03_49 : Prop :=
   E03_49_c1 ∧ E03_49_c2 ∧ E03_49_c3 ∧ E03_49_c4 ∧ E03_49_c5 ∧ E03_49_c6
@@ -949,11 +1043,15 @@ def E03_51_c1 : Prop :=
 def E03_51_c2 : Prop :=
   ∀ (p Hp Hd : ℝ) (grant : Bool), Lex.Remedies.lpErr p Hp Hd ≤ if grant = Bool.true then Lex.Remedies.errGrant p Hd else Lex.Remedies.errDeny p Hp
 
-def E03_51_c3 : Prop := type_of% @Lex.Remedies.reparable_deny
+def E03_51_c3 : Prop :=
+  ∀ (p Hd : ℝ), p < 1 → 0 < Hd → Lex.Remedies.errDeny p 0 < Lex.Remedies.errGrant p Hd
 
-def E03_51_c4 : Prop := type_of% @Lex.Remedies.likelihood_rule_errs
+def E03_51_c4 : Prop :=
+  (1 / 3 : ℝ) < (1 / 2 : ℝ) ∧ Lex.Remedies.errGrant (1 / 3 : ℝ) (1 : ℝ) < Lex.Remedies.errDeny (1 / 3 : ℝ) (3 : ℝ)
 
-def E03_51_c5 : Prop := type_of% @Lex.Remedies.likely_rule_errs
+def E03_51_c5 : Prop :=
+  (1 / 2 : ℝ) < (2 / 3 : ℝ) ∧
+    (0 : ℝ) < (1 : ℝ) ∧ Lex.Remedies.errDeny (2 / 3 : ℝ) (1 : ℝ) < Lex.Remedies.errGrant (2 / 3 : ℝ) (3 : ℝ)
 
 def E03_51_c6 : Prop :=
   ∀ (φ : ℝ → ℝ), Lex.Chooser φ → ∀ (p Hp Hd : ℝ), 0 ≤ p → p ≤ 1 → 0 ≤ Hd → Hd ≤ Hp → Lex.Remedies.errGrant p Hd ≤ Lex.Remedies.errDeny p Hp → p * φ (-Hp) + (1 - p) * φ 0 + φ 0 ≤ φ 0 + ((1 - p) * φ (-Hd) + p * φ 0)
@@ -1146,7 +1244,16 @@ theorem E03_61_holds : E03_61 := by
   unfold E03_61
   exact ⟨(by unfold E03_61_c1; exact @Lex.Profession.reserve_price), (by unfold E03_61_c2; exact @Lex.Administration.board_restricts)⟩
 
-def E03_62_c1 : Prop := type_of% @Lex.Administration.popular_standing_not_justified
+open scoped Classical in
+
+def E03_62_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lA lP : C.Law) (G : Finset W.Being) (x : W.Being) (κ : ℝ),
+    W.actor x →
+      0 < κ →
+        G.Nonempty →
+          lA ∈ C.feasible →
+            (∀ (s : C.State), ∀ b ∈ G, C.welfare lP s b = C.welfare lA s b - if C.bad s x then κ else 0) →
+              (∀ (s : C.State), ∀ b ∉ G, C.welfare lP s b ≤ C.welfare lA s b) → ¬C.Justified lP
 
 def E03_62_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l : C.Law) (s : C.State) (x : W.Being), W.actor x → C.selfish s x → ¬C.bad s x → ∀ (sue stay : C.Action) (a cf : ℝ), C.payoffIf l s x sue = a - cf + C.malice l s x → C.payoffIf l s x stay = a → 0 < cf → C.act l s x ≠ sue
@@ -1221,7 +1328,15 @@ def E03_66_c1 : Prop :=
 def E03_66_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lD lN : C.Law) (R : Lex.Courts.Reform C lD lN), R.Progressive → ∀ (case : W.Being → ℝ), (∀ b ∈ R.parties, 0 ≤ case b) → ∀ (pA eA pC eC : ℝ), (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = Lex.Courts.finalErr pA eA * case b ∧ Lex.Courts.mass C R.wrong' b = Lex.Courts.finalErr pC eC * case b) → Lex.Courts.finalErr pC eC ≤ Lex.Courts.finalErr pA eA → R.burden < (Lex.Courts.finalErr pA eA - Lex.Courts.finalErr pC eC) * R.stake case → C.Superior lN lD
 
-def E03_66_c3 : Prop := type_of% @Lex.Administration.Models.reform_models
+def E03_66_c3 : Prop :=
+  Lex.BadMinority
+      (Lex.ThreeActors.Courts3.CD (1 / 8)
+        (by norm_num)
+        Set.univ) ∧
+    (Lex.ThreeActors.Courts3.CD (1 / 8)
+          (by norm_num)
+          Set.univ).Superior
+      1 0
 
 def E03_66_c4 : Prop :=
   ∀ (p β e : ℝ), Lex.Courts.finalErr (p + (1 - p) * β) e = Lex.Courts.finalErr p (β + (1 - β) * e)
@@ -1258,7 +1373,8 @@ def E03_68_c1 : Prop :=
 def E03_68_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law) (R : Lex.Courts.Reform C l l'), R.Progressive → ∀ (case : W.Being → ℝ), (∀ b ∈ R.parties, 0 ≤ case b) → ∀ (p β e : ℝ), p < 1 → 0 < β → e < 1 → (∀ b ∈ R.parties, Lex.Courts.mass C R.wrong b = Lex.Courts.finalErr (p + (1 - p) * β) e * case b ∧ Lex.Courts.mass C R.wrong' b = Lex.Courts.finalErr p e * case b) → R.burden < (Lex.Courts.finalErr (p + (1 - p) * β) e - Lex.Courts.finalErr p e) * R.stake case → C.Superior l' l
 
-def E03_68_c3 : Prop := type_of% @Lex.Regulation.Models.separation_model
+def E03_68_c3 : Prop :=
+  (Lex.ThreeActors.Courts3.CD (1 / 8) (by norm_num) Set.univ).Superior 1 0
 
 def E03_68_c4 : Prop :=
   ∀ (p β eA eC : ℝ), p < 1 → 0 < β → eC ≤ eA → eA < 1 → Lex.Courts.finalErr p eC < Lex.Courts.finalErr (p + (1 - p) * β) eA

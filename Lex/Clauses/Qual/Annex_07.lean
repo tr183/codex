@@ -42,14 +42,41 @@ namespace Lex.Clauses.Qual.Annex
 def E07_1_c1 : Prop :=
   ∀ (Θ : Type) (v : Θ → ℝ → ℝ) (R : Lex.DoubleDistortion.Regime Θ) (bₑ : ℝ → ℝ) (θ : Θ) (y : ℝ), Lex.DoubleDistortion.util v R θ y = Lex.DoubleDistortion.util v { T := fun y => R.T y + R.b y - bₑ y, b := bₑ, y := R.y, g := R.g } θ y
 
-def E07_1_c2 : Prop := type_of% @Lex.DoubleDistortion.kaplow_shavell.{0}
+def E07_1_c2 : Prop :=
+  ∀ (Θ : Type) [inst : Fintype Θ] (v : Θ → ℝ → ℝ) (Y : Set ℝ) (w : Θ → ℝ) (E : ℝ)
+    (R : Lex.DoubleDistortion.Regime Θ) (bₑ : ℝ → ℝ),
+    0 < ∑ θ, w θ →
+      Lex.DoubleDistortion.SelfSelects v Y R →
+        Lex.DoubleDistortion.Budget w E R →
+          Lex.DoubleDistortion.burden w bₑ R.y < Lex.DoubleDistortion.burden w R.b R.y →
+            Lex.DoubleDistortion.SelfSelects v Y (Lex.DoubleDistortion.ksReplace w R bₑ) ∧
+              Lex.DoubleDistortion.Budget w E (Lex.DoubleDistortion.ksReplace w R bₑ) ∧
+                (Lex.DoubleDistortion.ksReplace w R bₑ).y = R.y ∧
+                  ∀ (θ : Θ),
+                    Lex.DoubleDistortion.util v R θ (R.y θ) <
+                      Lex.DoubleDistortion.util v (Lex.DoubleDistortion.ksReplace w R bₑ) θ
+                        ((Lex.DoubleDistortion.ksReplace w R bₑ).y θ)
 
-def E07_1_c3 : Prop := type_of% @Lex.DoubleDistortion.Justified.efficient_rule.{0}
+def E07_1_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (Θ : Type) [inst : Fintype Θ] (G : Finset W.Being) (ty : W.Being → Θ)
+    (v : Θ → ℝ → ℝ) (Y : Set ℝ) (w : Θ → ℝ) (E : ℝ) (Rules : Set (ℝ → ℝ)) [Nonempty C.State]
+    (P : Lex.DoubleDistortion.TaxRule C G ty v Y w E Rules),
+    G.Nonempty →
+      ∀ (l : C.Law),
+        C.Justified l →
+          Lex.DoubleDistortion.SelfSelects v Y (P.regime l) →
+            Lex.DoubleDistortion.Budget w E (P.regime l) →
+              ∀ bₑ ∈ Rules,
+                Lex.DoubleDistortion.burden w (P.regime l).b (P.regime l).y ≤
+                  Lex.DoubleDistortion.burden w bₑ (P.regime l).y
 
 def E07_1_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (Θ : Type) (inst : Fintype Θ) (G : Finset W.Being) (ty : W.Being → Θ) (v : Θ → ℝ → ℝ) (Y : Set ℝ) (w : Θ → ℝ) (E : ℝ) (Rules : Set (ℝ → ℝ)) (_inst : Nonempty C.State) (P : Lex.DoubleDistortion.TaxRule C G ty v Y w E Rules), G.Nonempty → ∀ (l : C.Law), Lex.DoubleDistortion.SelfSelects v Y (P.regime l) → Lex.DoubleDistortion.Budget w E (P.regime l) → ∀ (bₑ : ℝ → ℝ), bₑ ∈ Rules → Lex.DoubleDistortion.burden w bₑ (P.regime l).y < Lex.DoubleDistortion.burden w (P.regime l).b (P.regime l).y → ¬C.Justified l
 
-def E07_1_c5 : Prop := type_of% @Lex.DoubleDistortion.Models.exception_split
+def E07_1_c5 : Prop :=
+  (Lex.Worlds.Gen3.econS Bool Set.univ Lex.DoubleDistortion.Models.wX).Justified Bool.false ∧
+    (Lex.Worlds.Gen3.econS Bool Set.univ Lex.DoubleDistortion.Models.wX).Justified Bool.true ∧
+      Lex.BadMinority (Lex.Worlds.Gen3.econS Bool Set.univ Lex.DoubleDistortion.Models.wX)
 
 def E07_1 : Prop :=
   E07_1_c1 ∧ E07_1_c2 ∧ E07_1_c3 ∧ E07_1_c4 ∧ E07_1_c5
@@ -129,7 +156,11 @@ def E07_4_c11 : Prop :=
 def E07_4_c12 : Prop :=
   ∀ (x i : ℝ) (d : ℕ), 1 + i ≠ 0 → x * (1 + i) ^ d / (1 + i) ^ d = x
 
-def E07_4_c13 : Prop := type_of% @Lex.Contract.share_loss
+def E07_4_c13 : Prop :=
+  ∀ (φ : ℝ → ℝ),
+    Lex.Chooser φ →
+      ∀ (n : ℕ),
+        0 < n → ∀ (wL wG x : ℝ), 0 ≤ x → wL + x ≤ wG - x / ↑n → φ wL + ↑n * φ wG ≤ φ (wL + x) + ↑n * φ (wG - x / ↑n)
 
 def E07_4 : Prop :=
   E07_4_c1 ∧ E07_4_c2 ∧ E07_4_c3 ∧ E07_4_c4 ∧ E07_4_c5 ∧ E07_4_c6 ∧ E07_4_c7 ∧ E07_4_c8 ∧ E07_4_c9 ∧ E07_4_c10 ∧ E07_4_c11 ∧ E07_4_c12 ∧ E07_4_c13
@@ -197,7 +228,11 @@ theorem E07_6_holds : E07_6 := by
 def E07_7_c1 : Prop :=
   ∀ (vL vH h : ℝ → ℝ) (p E : ℝ) (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (ty : W.Being → Bool) (alloc : C.Law → Lex.Tax.SAlloc) (_inst : Nonempty C.State), Lex.TaxBases.TwoTypesX C G ty vL vH h p 0 E alloc → ∀ (xo : ℝ), 0 ≤ xo → (∀ (x : ℝ), x ≠ xo → h x - p * x < h xo - p * xo) → ∀ (l : C.Law), C.Justified l → Lex.Tax.SAdmissible vL vH h h (C.wt G ty Bool.false) (C.wt G ty Bool.true) p E (alloc l) → (alloc l).bL = xo ∧ (alloc l).bH = xo
 
-def E07_7_c2 : Prop := type_of% @Lex.MarketFailures.wedge_loss
+def E07_7_c2 : Prop :=
+  ∀ (f : ℝ → ℝ) (x xo q q₀ d : ℝ),
+    (∀ (x' : ℝ), f x' - q * x' ≤ f x - q * x) →
+      HasDerivAt f d x →
+        (∀ (x' : ℝ), x' ≠ xo → f x' - q₀ * x' < f xo - q₀ * xo) → q ≠ q₀ → f x - q₀ * x < f xo - q₀ * xo
 
 def E07_7_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (lam L : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → ∀ (f : ℝ → ℝ) (x xo q₀ : ℝ) (l l' : C.Law), l' ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), C.total G l s - (f x - q₀ * x) = C.total G l' s - (f xo - q₀ * xo)) → (∀ (s : C.State), C.lossOf G l l' s ≤ L) → Lex.Migrate.AxiomsW.CoverW lam L (f xo - q₀ * xo - (f x - q₀ * x)) → ¬C.Justified l
@@ -218,7 +253,8 @@ def E07_8_c1 : Prop :=
 def E07_8_c2 : Prop :=
   ∀ (ι : Type) (S U : Finset ι), S ⊆ U → ∀ (g : ι → ℝ), LE.le (α := ℝ) (∑ i ∈ S, g i) (∑ i ∈ U with 0 ≤ g i, g i)
 
-def E07_8_c3 : Prop := type_of% @Lex.TaxBases.threshold_form
+def E07_8_c3 : Prop :=
+  ∀ (μ t c v : ℝ), 0 < μ * t → (0 ≤ μ * t * v - c ↔ c / (μ * t) ≤ v)
 
 def E07_8_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (lam L : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → ∀ (f : ℝ → ℝ) (x xo q₀ : ℝ) (l l' : C.Law), l' ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), C.total G l s - (f x - q₀ * x) = C.total G l' s - (f xo - q₀ * xo)) → (∀ (s : C.State), C.lossOf G l l' s ≤ L) → Lex.Migrate.AxiomsW.CoverW lam L (f xo - q₀ * xo - (f x - q₀ * x)) → ¬C.Justified l
@@ -308,7 +344,22 @@ def E07_12_c2 : Prop :=
 def E07_12_c3 : Prop :=
   ∀ (a w r τ : ℝ), 0 < 1 + r → Lex.Tax.Uq a (a - (1 + r)) ((1 + r) * (w - (w - (a - (1 + r * (1 - τ)))) * r * τ / (1 + r) - (a - (1 + r)))) - Lex.Tax.Uq a (a - (1 + r * (1 - τ))) ((w - (a - (1 + r * (1 - τ)))) * (1 + r * (1 - τ))) = (r * τ) ^ 2 / 2
 
-def E07_12_c4 : Prop := type_of% @Lex.Tax.atkinson_stiglitz
+def E07_12_c4 : Prop :=
+  ∀ (vL vH h : ℝ → ℝ) (wL wH p E bs : ℝ),
+    0 < wL →
+      0 < wH →
+        0 ≤ bs →
+          (∀ (b : ℝ), b ≠ bs → h b - p * b < h bs - p * bs) →
+            ∀ (A : Lex.Tax.SAlloc),
+              Lex.Tax.SAdmissible vL vH h h wL wH p E A →
+                A.bL ≠ bs ∨ A.bH ≠ bs →
+                  ∃ A',
+                    Lex.Tax.SAdmissible vL vH h h wL wH p E A' ∧
+                      A'.bL = bs ∧
+                        A'.bH = bs ∧
+                          A'.yL = A.yL ∧
+                            A'.yH = A.yH ∧
+                              Lex.Tax.SUL vL h A < Lex.Tax.SUL vL h A' ∧ Lex.Tax.SUH vH h A < Lex.Tax.SUH vH h A'
 
 def E07_12_c5 : Prop :=
   ∀ (vL vH : ℝ → ℝ) (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (ty : W.Being → Bool) (h : ℝ → ℝ) (p E bs : ℝ) (alloc : C.Law → Lex.Tax.SAlloc), Lex.Tax.TwoTypesS C G ty vL vH h h p E alloc → 0 ≤ bs → (∀ (b : ℝ), b ≠ bs → h b - p * b < h bs - p * bs) → ∀ (l : C.Law), C.Justified l → Lex.Tax.SAdmissible vL vH h h (C.wt G ty Bool.false) (C.wt G ty Bool.true) p E (alloc l) → (alloc l).bL = bs ∧ (alloc l).bH = bs
@@ -329,9 +380,16 @@ def E07_13_c1 : Prop :=
 def E07_13_c2 : Prop :=
   ∀ (r τ d d' : ℝ), 0 < r * τ → d < d' → (1 - d') * r + d' * (r * (1 - τ)) < (1 - d) * r + d * (r * (1 - τ)) ∧ (1 - d) * (r * (1 - τ)) + d * (r * (1 - τ)) = r * (1 - τ)
 
-def E07_13_c3 : Prop := type_of% @Lex.TaxBases.cashflow_neutral
+def E07_13_c3 : Prop :=
+  ∀ (r τ : ℝ),
+    τ < 1 →
+      ∀ (I R I' R' : ℝ),
+        -(1 - τ) * I + (1 - τ) * R / (1 + r) = (1 - τ) * Lex.TaxBases.npv r I R ∧
+          ((1 - τ) * Lex.TaxBases.npv r I R ≤ (1 - τ) * Lex.TaxBases.npv r I' R' ↔
+            Lex.TaxBases.npv r I R ≤ Lex.TaxBases.npv r I' R')
 
-def E07_13_c4 : Prop := type_of% @Lex.TaxBases.ace_eq_cashflow
+def E07_13_c4 : Prop :=
+  ∀ (r τ I R : ℝ), 1 + r ≠ 0 → -I + (R - τ * (R - (1 + r) * I)) / (1 + r) = (1 - τ) * Lex.TaxBases.npv r I R
 
 def E07_13_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law), (∀ (s : C.State) (b : W.Being), C.welfare l' s b = C.welfare l s b) → ∀ (T : ℕ) (φ : ℝ → ℝ), C.value T φ l' = C.value T φ l
@@ -392,7 +450,15 @@ def E07_15_c8 : Prop :=
 def E07_15_c9 : Prop :=
   ∀ (R : ℝ), R ≠ 0 → ∀ (τ : ℝ) (P : ℕ → ℝ) (n : ℕ), ∑ t ∈ Finset.range n, τ * (P (t + 1) - R * P t) / R ^ (t + 1) = τ * (P n / R ^ n - P 0)
 
-def E07_15_c10 : Prop := type_of% @Lex.Migrate.TaxFinanceW.no_costly_structuring_reach
+def E07_15_c10 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lam : ℝ) [Nonempty C.State] (G : Finset W.Being),
+    C.CostlyTransfers G lam →
+      1 ≤ lam →
+        ∀ (l l' : C.Law) (S k M : ℝ),
+          l' ∈ C.feasible →
+            (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) →
+              (∀ (s : C.State), C.total G l s - (S - k) = C.total G l' s - S) →
+                (∀ (s : C.State), C.lossOf G l l' s ≤ M) → (lam - 1) * M < k → ¬C.Justified l
 
 def E07_15 : Prop :=
   E07_15_c1 ∧ E07_15_c2 ∧ E07_15_c3 ∧ E07_15_c4 ∧ E07_15_c5 ∧ E07_15_c6 ∧ E07_15_c7 ∧ E07_15_c8 ∧ E07_15_c9 ∧ E07_15_c10
@@ -423,7 +489,15 @@ theorem E07_16_holds : E07_16 := by
 def E07_17_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (inh : ℝ → C.Law) (e : ℝ) (A : W.Being → ℝ) (τ : ℝ), (∀ (τ : ℝ) (s : C.State), ∀ b ∈ G, C.welfare (inh τ) s b = e + (1 - τ) * A b + τ * HDiv.hDiv (α := ℝ) (∑ c ∈ G, C.chance c * A c) (∑ c ∈ G, C.chance c)) → (∀ (τ τ' : ℝ) (s : C.State), ∀ b ∉ G, C.welfare (inh τ) s b = C.welfare (inh τ') s b) → τ ≠ 1 → (∃ b ∈ G, A b ≠ HDiv.hDiv (α := ℝ) (∑ c ∈ G, C.chance c * A c) (∑ c ∈ G, C.chance c)) → C.Superior (inh 1) (inh τ)
 
-def E07_17_c2 : Prop := type_of% @Lex.Tax.Justified.inheritance_full
+def E07_17_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (inh : ℝ → C.Law) (e : ℝ)
+    (A : W.Being → ℝ) (τ : ℝ),
+    (∀ (τ : ℝ) (s : C.State),
+        ∀ b ∈ G,
+          C.welfare (inh τ) s b = e + (1 - τ) * A b + τ * ((∑ c ∈ G, C.chance c * A c) / ∑ c ∈ G, C.chance c)) →
+      (∀ (τ τ' : ℝ) (s : C.State), ∀ b ∉ G, C.welfare (inh τ) s b = C.welfare (inh τ') s b) →
+        (∃ b ∈ G, A b ≠ (∑ c ∈ G, C.chance c * A c) / ∑ c ∈ G, C.chance c) →
+          inh 1 ∈ C.feasible → C.Justified (inh τ) → τ = 1
 
 def E07_17_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lu le : C.Law), (∀ (s : C.State), ∀ b ∈ G, C.welfare le s b = Lex.MarketFailures.mean C G lu s) → (∀ (s : C.State), ∀ b ∉ G, C.welfare le s b = C.welfare lu s b) → (∃ s, ∃ b ∈ G, C.welfare lu s b ≠ Lex.MarketFailures.mean C G lu s) → C.Superior le lu
@@ -455,9 +529,33 @@ def E07_17_c11 : Prop :=
 def E07_17_c12 : Prop :=
   ∀ (φ : ℝ → ℝ), Lex.Chooser φ → ∀ (A k β σ σ' cg ch τ : ℝ), 0 < β → 0 < k → τ < -1 / β → cg + Lex.BequestJoint.giverW A k A k β σ' (-1 / β) ≤ ch + Lex.BequestJoint.heirW A k A k β σ' (-1 / β) → φ (cg + Lex.BequestJoint.giverW A k A k β σ τ) + φ (ch + Lex.BequestJoint.heirW A k A k β σ τ) ≤ φ (cg + Lex.BequestJoint.giverW A k A k β σ' (-1 / β)) + φ (ch + Lex.BequestJoint.heirW A k A k β σ' (-1 / β)) ∧ cg + Lex.BequestJoint.giverW A k A k β σ τ + (ch + Lex.BequestJoint.heirW A k A k β σ τ) < cg + Lex.BequestJoint.giverW A k A k β σ' (-1 / β) + (ch + Lex.BequestJoint.heirW A k A k β σ' (-1 / β))
 
-def E07_17_c13 : Prop := type_of% @Lex.BequestJoint.SplitModel.split
+def E07_17_c13 : Prop :=
+  (Lex.Worlds.Tab3.mk3 Bool Lex.BequestJoint.SplitModel.wS Lex.BequestJoint.SplitModel.wS_nonpos).Justified
+      Bool.false ∧
+    (Lex.Worlds.Tab3.mk3 Bool Lex.BequestJoint.SplitModel.wS Lex.BequestJoint.SplitModel.wS_nonpos).Justified
+        Bool.true ∧
+      Lex.BadMinority
+        (Lex.Worlds.Tab3.mk3 Bool Lex.BequestJoint.SplitModel.wS Lex.BequestJoint.SplitModel.wS_nonpos)
 
-def E07_17_c14 : Prop := type_of% @Lex.BequestFinite.total_lt_strat.{0}
+def E07_17_c14 : Prop :=
+  ∀ (ι : Type) [inst : Fintype ι] [Nonempty ι] (A k : ι → ℝ),
+    (∀ (i : ι), (0 : ℝ) ≤ k i) →
+      (∃ (i : ι), (0 : ℝ) < k i) →
+        ∀ (β : ℝ),
+          (0 : ℝ) < β →
+            (1 : ℝ) < (↑(Fintype.card ι) : ℝ) →
+              ∀ (σ σ' τ : ℝ),
+                τ ≠ Lex.BequestFinite.tauN β (↑(Fintype.card ι) : ℝ) →
+                  ∑ i : ι,
+                      (Lex.BequestFinite.heirS A (Lex.BequestFinite.eqGift k β τ) σ τ i +
+                        Lex.BequestFinite.giverS A k (Lex.BequestFinite.eqGift k β τ) β σ τ i) <
+                    ∑ i : ι,
+                      (Lex.BequestFinite.heirS A
+                          (Lex.BequestFinite.eqGift k β (Lex.BequestFinite.tauN β (↑(Fintype.card ι) : ℝ))) σ'
+                          (Lex.BequestFinite.tauN β (↑(Fintype.card ι) : ℝ)) i +
+                        Lex.BequestFinite.giverS A k
+                          (Lex.BequestFinite.eqGift k β (Lex.BequestFinite.tauN β (↑(Fintype.card ι) : ℝ))) β σ'
+                          (Lex.BequestFinite.tauN β (↑(Fintype.card ι) : ℝ)) i)
 
 def E07_17_c15 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (ι : Type) (inst : Fintype ι) (_inst : Nonempty C.State) (A k : ι → ℝ) (β : ℝ) (σ : ℝ → ℝ) (G : Finset W.Being) (inhL : ℝ → C.Law) (κ : C.State → ℝ) (lam L : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → inhL (Lex.BequestFinite.tauN β ↑(Fintype.card ι)) ∈ C.feasible → (∀ (τ τ' : ℝ) (s : C.State), ∀ b ∉ G, C.welfare (inhL τ) s b = C.welfare (inhL τ') s b) → (∀ (τ : ℝ) (s : C.State), C.total G (inhL τ) s = κ s + ∑ i : ι, (Lex.BequestFinite.heirS A (Lex.BequestFinite.eqGift k β τ) (σ τ) τ i + Lex.BequestFinite.giverS A k (Lex.BequestFinite.eqGift k β τ) β (σ τ) τ i)) → ∀ (τ : ℝ), (∀ (s : C.State), C.lossOf G (inhL τ) (inhL (Lex.BequestFinite.tauN β ↑(Fintype.card ι))) s ≤ L) → Lex.Migrate.AxiomsW.CoverW lam L (HSub.hSub (α := ℝ) (∑ i : ι, (Lex.BequestFinite.heirS A (Lex.BequestFinite.eqGift k β (Lex.BequestFinite.tauN β ↑(Fintype.card ι))) (σ (Lex.BequestFinite.tauN β ↑(Fintype.card ι))) (Lex.BequestFinite.tauN β ↑(Fintype.card ι)) i + Lex.BequestFinite.giverS A k (Lex.BequestFinite.eqGift k β (Lex.BequestFinite.tauN β ↑(Fintype.card ι))) β (σ (Lex.BequestFinite.tauN β ↑(Fintype.card ι))) (Lex.BequestFinite.tauN β ↑(Fintype.card ι)) i)) (∑ i : ι, (Lex.BequestFinite.heirS A (Lex.BequestFinite.eqGift k β τ) (σ τ) τ i + Lex.BequestFinite.giverS A k (Lex.BequestFinite.eqGift k β τ) β (σ τ) τ i))) → ¬C.Justified (inhL τ)
@@ -468,7 +566,24 @@ def E07_17_c16 : Prop :=
 def E07_17_c17 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (ι : Type) (_inst : Nonempty C.State) (G : Finset W.Being) (inhL : ℝ → C.Law) (pos : W.Being → Bool × ι) (base : W.Being → ℝ) (A k : ι → ℝ) (θ Ab kb β σ kmin : ℝ), (∀ (τ : ℝ) (s : C.State), ∀ b ∈ G, C.welfare (inhL τ) s b = base b + if (pos b).1 = Bool.true then Lex.BequestFinite.heirE θ (A (pos b).2) (k (pos b).2) Ab kb β σ τ else Lex.BequestFinite.giverE θ (A (pos b).2) (k (pos b).2) Ab kb β σ τ) → (∀ (τ τ' : ℝ) (s : C.State), ∀ b ∉ G, C.welfare (inhL τ) s b = C.welfare (inhL τ') s b) → 0 < θ → θ ≤ 1 → 0 < β → 0 ≤ kmin → (∀ (i : ι), kmin ≤ k i) → 0 < 2 * kb - (2 - θ) * kmin → G.Nonempty → inhL (Lex.BequestFinite.tauUS θ kmin kb) ∈ C.feasible → ∀ (τ : ℝ), Lex.BequestFinite.tauUS θ kmin kb < τ → τ ≤ 1 → ¬C.Justified (inhL τ)
 
-def E07_17_c18 : Prop := type_of% @Lex.BequestFinite.poorer_givers_strat
+def E07_17_c18 : Prop :=
+  ∀ (φ : ℝ → ℝ),
+    Lex.Chooser φ →
+      ∀ (N A k β σ σ' cg ch τ : ℝ),
+        0 < β →
+          0 < k →
+            1 < N →
+              τ < Lex.BequestFinite.tauN β N →
+                cg + Lex.BequestFinite.giverE (1 - 1 / N) A k A k β σ' (Lex.BequestFinite.tauN β N) ≤
+                    ch + Lex.BequestFinite.heirE (1 - 1 / N) A k A k β σ' (Lex.BequestFinite.tauN β N) →
+                  φ (cg + Lex.BequestFinite.giverE (1 - 1 / N) A k A k β σ τ) +
+                        φ (ch + Lex.BequestFinite.heirE (1 - 1 / N) A k A k β σ τ) ≤
+                      φ (cg + Lex.BequestFinite.giverE (1 - 1 / N) A k A k β σ' (Lex.BequestFinite.tauN β N)) +
+                        φ (ch + Lex.BequestFinite.heirE (1 - 1 / N) A k A k β σ' (Lex.BequestFinite.tauN β N)) ∧
+                    cg + Lex.BequestFinite.giverE (1 - 1 / N) A k A k β σ τ +
+                        (ch + Lex.BequestFinite.heirE (1 - 1 / N) A k A k β σ τ) <
+                      cg + Lex.BequestFinite.giverE (1 - 1 / N) A k A k β σ' (Lex.BequestFinite.tauN β N) +
+                        (ch + Lex.BequestFinite.heirE (1 - 1 / N) A k A k β σ' (Lex.BequestFinite.tauN β N))
 
 def E07_17 : Prop :=
   E07_17_c1 ∧ E07_17_c2 ∧ E07_17_c3 ∧ E07_17_c4 ∧ E07_17_c5 ∧ E07_17_c6 ∧ E07_17_c7 ∧ E07_17_c8 ∧ E07_17_c9 ∧ E07_17_c10 ∧ E07_17_c11 ∧ E07_17_c12 ∧ E07_17_c13 ∧ E07_17_c14 ∧ E07_17_c15 ∧ E07_17_c16 ∧ E07_17_c17 ∧ E07_17_c18
@@ -492,7 +607,15 @@ def E07_18_c4 : Prop :=
 def E07_18_c5 : Prop :=
   ∀ (τ τg : ℝ), τ ≠ 1 → ((1 - τ) * (1 - τg) = (1 - τ) * (1 - τ) ↔ τg = τ)
 
-def E07_18_c6 : Prop := type_of% @Lex.Tax.Justified.inheritance_full
+def E07_18_c6 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (inh : ℝ → C.Law) (e : ℝ)
+    (A : W.Being → ℝ) (τ : ℝ),
+    (∀ (τ : ℝ) (s : C.State),
+        ∀ b ∈ G,
+          C.welfare (inh τ) s b = e + (1 - τ) * A b + τ * ((∑ c ∈ G, C.chance c * A c) / ∑ c ∈ G, C.chance c)) →
+      (∀ (τ τ' : ℝ) (s : C.State), ∀ b ∉ G, C.welfare (inh τ) s b = C.welfare (inh τ') s b) →
+        (∃ b ∈ G, A b ≠ (∑ c ∈ G, C.chance c * A c) / ∑ c ∈ G, C.chance c) →
+          inh 1 ∈ C.feasible → C.Justified (inh τ) → τ = 1
 
 def E07_18 : Prop :=
   E07_18_c1 ∧ E07_18_c2 ∧ E07_18_c3 ∧ E07_18_c4 ∧ E07_18_c5 ∧ E07_18_c6
@@ -536,18 +659,49 @@ def E07_21_c2 : Prop :=
 def E07_21_c3 : Prop :=
   ∀ (J : Type) (inst : Fintype J) (κ β ν ε : ℝ), 0 ≤ κ → 1 < ν → 2 ≤ Fintype.card J → 0 < ε → κ * (ν - 1) / (ν * Lex.Tax.mfrac J * ε) < β → Lex.Tax.tNash J κ β ν < ε
 
-def E07_21_c4 : Prop := type_of% @Lex.Tax.kcap_const.{0}
+def E07_21_c4 : Prop :=
+  ∀ (J : Type) [inst : Fintype J] [Nonempty J] (κ β c : ℝ) (i : J), Lex.Tax.kcap κ β (fun x => c) i = κ
 
-def E07_21_c5 : Prop := type_of% @Lex.Tax.coordinated_beats_race.{0}
+def E07_21_c5 : Prop :=
+  ∀ (J : Type) [inst : Fintype J] [Nonempty J] (a κ β ν tC : ℝ),
+    0 < κ →
+      1 < ν →
+        Lex.Tax.tNash J κ β ν < tC →
+          ∀ (i : J), Lex.Tax.Wj a κ β ν (fun x => Lex.Tax.tNash J κ β ν) i < Lex.Tax.Wj a κ β ν (fun x => tC) i
 
-def E07_21_c6 : Prop := type_of% @Lex.Tax.race_not_justified.{0}
+def E07_21_c6 : Prop :=
+  ∀ (J : Type) [inst : Fintype J] (W : Lex.World) (C : Lex.Contract W) [Nonempty J] (home : W.Being → J)
+    (a κ β ν tC : ℝ) (lrace lco : C.Law),
+    (∀ (s : C.State) (b : W.Being),
+        C.welfare lrace s b = Lex.Tax.Wj a κ β ν (fun x => Lex.Tax.tNash J κ β ν) (home b)) →
+      (∀ (s : C.State) (b : W.Being), C.welfare lco s b = Lex.Tax.Wj a κ β ν (fun x => tC) (home b)) →
+        lco ∈ C.feasible →
+          0 < κ → 1 < ν → Lex.Tax.tNash J κ β ν < tC → ∀ (s₀ : C.State) (b₀ : W.Being), ¬C.Justified lrace
 
 def E07_21_c7 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (ι : Type) (inst : Fintype ι) (_inst : Nonempty ι) (E : Lex.International.Economy ι) (pol : W.Being → Option ι) (lN lT lU : C.Law) (a : ι → ℝ), Lex.International.Unenforced C E pol lN lU a → Lex.International.ClimateLaws C E pol lN lT → (∃ i, E.n i * E.β i < E.B) → (∃ b i, pol b = Option.some i) → Nonempty C.State → lT ∈ C.feasible → ¬C.Justified lU
 
-def E07_21_c8 : Prop := type_of% @Lex.TaxInternational.minimum_binds.{0}
+def E07_21_c8 : Prop :=
+  ∀ (J : Type) [inst : Fintype J] [inst_1 : DecidableEq J] (a κ β ν m : ℝ),
+    0 < β →
+      1 < ν →
+        2 ≤ Fintype.card J →
+          Lex.Tax.tNash J κ β ν ≤ m →
+            ∀ (i : J) (x : ℝ),
+              m ≤ x →
+                Lex.Tax.Wj a κ β ν (Function.update (fun x => m) i x) i ≤ Lex.Tax.Wj a κ β ν (fun x => m) i ∧
+                  (m < x →
+                    Lex.Tax.Wj a κ β ν (Function.update (fun x => m) i x) i < Lex.Tax.Wj a κ β ν (fun x => m) i)
 
-def E07_21_c9 : Prop := type_of% @Lex.TaxInternational.unenforced_minimum_unravels.{0}
+def E07_21_c9 : Prop :=
+  ∀ (J : Type) [inst : Fintype J] [inst_1 : DecidableEq J] (a κ β ν m : ℝ),
+    0 < β →
+      1 < ν →
+        2 ≤ Fintype.card J →
+          m ≠ Lex.Tax.tNash J κ β ν →
+            ∃ (i : J) (x : ℝ),
+              Lex.Tax.Wj a κ β ν (fun (x : J) => m) i <
+                Lex.Tax.Wj a κ β ν (Function.update (fun (x : J) => m) i x) i
 
 def E07_21_c10 : Prop :=
   ∀ (J : Type) (inst : Fintype J) (β : J → ℝ), 0 < ∑ i : J, β i → ∀ (κ : J → ℝ) (a : ℝ) (t : J → ℝ), Eq (α := ℝ) (∑ i : J, Lex.StatusLifts.kH β κ a t i) (∑ i : J, κ i)
@@ -567,7 +721,11 @@ def E07_21_c14 : Prop :=
 def E07_21_c15 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (J : Type) (inst : Fintype J) (_inst : Nonempty C.State) (G : Finset W.Being), C.BoundedTransfers G → ∀ (β κ ν : J → ℝ), 0 < ∑ i : J, β i → ∀ (a d : ℝ), 0 < d → ∀ (t : J → ℝ) (κ₀ : C.State → ℝ) (lloc lco : C.Law), (∀ (s : C.State), C.total G lloc s = κ₀ s + ∑ i : J, Lex.StatusLifts.VH β κ ν a t i) → (∀ (s : C.State), C.total G lco s = κ₀ s + ∑ i : J, Lex.StatusLifts.VH β κ ν a (fun j => t j + d) i) → (∀ (s : C.State), ∀ b ∉ G, C.welfare lloc s b ≤ C.welfare lco s b) → lco ∈ C.feasible → (∀ (i : J), 1 < ν i) → (∀ (i : J), 0 ≤ Lex.StatusLifts.kH β κ a t i) → (∃ i, 0 < Lex.StatusLifts.kH β κ a t i) → ¬C.Justified lloc
 
-def E07_21_c16 : Prop := type_of% @Lex.StatusLifts.owner_polity_loses
+def E07_21_c16 : Prop :=
+  ∀ (a d : ℝ),
+    0 < d →
+      Lex.StatusLifts.VH (fun x => 1) ![2, 0] (fun x => 3 / 2) a (fun x => d) 0 <
+        Lex.StatusLifts.VH (fun x => 1) ![2, 0] (fun x => 3 / 2) a (fun x => 0) 0
 
 def E07_21 : Prop :=
   E07_21_c1 ∧ E07_21_c2 ∧ E07_21_c3 ∧ E07_21_c4 ∧ E07_21_c5 ∧ E07_21_c6 ∧ E07_21_c7 ∧ E07_21_c8 ∧ E07_21_c9 ∧ E07_21_c10 ∧ E07_21_c11 ∧ E07_21_c12 ∧ E07_21_c13 ∧ E07_21_c14 ∧ E07_21_c15 ∧ E07_21_c16
@@ -588,9 +746,33 @@ def E07_22_c3 : Prop :=
 def E07_22_c4 : Prop :=
   ∀ (w τ v : ℝ), 0 < v → v ≤ 1 → τ * w ≠ 0 → Lex.SocialInsurance.laborSurplus w w - Lex.SocialInsurance.laborSurplus w ((1 - τ * (1 - v)) * w) < Lex.SocialInsurance.laborSurplus w w - Lex.SocialInsurance.laborSurplus w ((1 - τ) * w)
 
-def E07_22_c5 : Prop := type_of% @Lex.Migrate.SocialInsuranceW.unlinked_not_justified_W
+def E07_22_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (k0 : C.State → ℝ) (lX lC : C.Law)
+    (x0 w τ v lam M : ℝ),
+    C.CostlyTransfers G lam →
+      0 ≤ lam →
+        lC ∈ C.feasible →
+          C.Surplus G k0 lX (x0 + Lex.SocialInsurance.laborSurplus w ((1 - τ) * w)) →
+            C.Surplus G k0 lC (x0 + Lex.SocialInsurance.laborSurplus w ((1 - τ * (1 - v)) * w)) →
+              (∀ (s : C.State), ∀ b ∉ G, C.welfare lX s b ≤ C.welfare lC s b) →
+                (∀ (s : C.State), C.lossOf G lX lC s ≤ M) →
+                  Max.max (lam - 1) 0 * M <
+                      Lex.SocialInsurance.laborSurplus w ((1 - τ * (1 - v)) * w) -
+                        Lex.SocialInsurance.laborSurplus w ((1 - τ) * w) →
+                    ¬C.Justified lX
 
-def E07_22_c6 : Prop := type_of% @Lex.DoubleDistortion.Justified.efficient_rule.{0}
+def E07_22_c6 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (Θ : Type) [inst : Fintype Θ] (G : Finset W.Being) (ty : W.Being → Θ)
+    (v : Θ → ℝ → ℝ) (Y : Set ℝ) (w : Θ → ℝ) (E : ℝ) (Rules : Set (ℝ → ℝ)) [Nonempty C.State]
+    (P : Lex.DoubleDistortion.TaxRule C G ty v Y w E Rules),
+    G.Nonempty →
+      ∀ (l : C.Law),
+        C.Justified l →
+          Lex.DoubleDistortion.SelfSelects v Y (P.regime l) →
+            Lex.DoubleDistortion.Budget w E (P.regime l) →
+              ∀ bₑ ∈ Rules,
+                Lex.DoubleDistortion.burden w (P.regime l).b (P.regime l).y ≤
+                  Lex.DoubleDistortion.burden w bₑ (P.regime l).y
 
 def E07_22 : Prop :=
   E07_22_c1 ∧ E07_22_c2 ∧ E07_22_c3 ∧ E07_22_c4 ∧ E07_22_c5 ∧ E07_22_c6
@@ -605,7 +787,10 @@ def E07_23_c1 : Prop :=
 def E07_23_c2 : Prop :=
   ∀ (ι : Type) (U : Finset ι) (v : ι → ℝ) (mc : ℝ), (∃ i ∈ U, 0 ≤ v i ∧ v i < mc) → Lex.PublicDebt.useSurplus U v mc 0 < Lex.PublicDebt.useSurplus U v mc mc
 
-def E07_23_c3 : Prop := type_of% @Lex.PublicDebt.Models.charge_model
+def E07_23_c3 : Prop :=
+  (Lex.Insolvency.Models.mkT Lex.PublicDebt.Models.baseUC).Transfers Finset.univ ∧
+    ¬(Lex.Insolvency.Models.mkT Lex.PublicDebt.Models.baseUC).Justified (Bool.false, 0) ∧
+      Lex.BadMinority (Lex.Insolvency.Models.mkT Lex.PublicDebt.Models.baseUC)
 
 def E07_23 : Prop :=
   E07_23_c1 ∧ E07_23_c2 ∧ E07_23_c3
@@ -639,7 +824,10 @@ def E07_25_c3 : Prop :=
 def E07_25_c4 : Prop :=
   ∀ (α mS mR : ℝ), α ≤ 1 → mR ≤ mS → α * mS + (1 - α) * mR ≤ mS
 
-def E07_25_c5 : Prop := type_of% @Lex.TaxAdmin.audit_cost_needed
+def E07_25_c5 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lD : C.Law) (lR : C.Law),
+      Lex.BadMinority C ∧ C.Justified lD ∧ ∀ (T : ℕ), C.value T id lR < C.value T id lD
 
 def E07_25 : Prop :=
   E07_25_c1 ∧ E07_25_c2 ∧ E07_25_c3 ∧ E07_25_c4 ∧ E07_25_c5
@@ -682,9 +870,15 @@ def E07_27_c2 : Prop :=
 def E07_27_c3 : Prop :=
   ∀ (α p θ te : ℝ), Lex.TaxAdmin.amnestyCost α (p * (1 + θ)) p θ te = p * (1 + θ) * te
 
-def E07_27_c4 : Prop := type_of% @Lex.TaxAdmin.amnesty_bar_model
+def E07_27_c4 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lB : C.Law) (lA : C.Law),
+      Lex.BadMinority C ∧ C.Superior lB lA ∧ C.Justified lB ∧ ¬C.Justified lA
 
-def E07_27_c5 : Prop := type_of% @Lex.TaxAdmin.oneoff_amnesty_model
+def E07_27_c5 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lB : C.Law) (lA : C.Law),
+      Lex.BadMinority C ∧ C.Superior lA lB ∧ C.Justified lA ∧ ¬C.Justified lB
 
 def E07_27 : Prop :=
   E07_27_c1 ∧ E07_27_c2 ∧ E07_27_c3 ∧ E07_27_c4 ∧ E07_27_c5
@@ -718,7 +912,10 @@ def E07_29_c1 : Prop :=
 def E07_29_c2 : Prop :=
   ∀ (ι : Type) (R : Finset ι) (g x : ι → ℝ), (∀ r ∈ R, g r ≤ x r) → {r ∈ R | x r < g r} = ∅
 
-def E07_29_c3 : Prop := type_of% @Lex.TaxAdmin.secrecy_model
+def E07_29_c3 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lS : C.Law) (lP : C.Law),
+      Lex.BadMinority C ∧ C.Superior lS lP ∧ C.Justified lS ∧ ¬C.Justified lP
 
 def E07_29 : Prop :=
   E07_29_c1 ∧ E07_29_c2 ∧ E07_29_c3
@@ -755,7 +952,22 @@ def E07_31_c2 : Prop :=
 def E07_31_c3 : Prop :=
   ∀ (σ : Type) (inst : Fintype σ) (q : σ → ℝ) (R : ℝ), ∑ s : σ, q s * R = 1 → ∀ (τ : ℝ) (X : σ → ℝ), (Lex.TaxFinance.valueOf q fun s => τ * Lex.TaxFinance.excess R (Lex.TaxFinance.valueOf q X) X s) = 0
 
-def E07_31_c4 : Prop := type_of% @Lex.Tax.atkinson_stiglitz
+def E07_31_c4 : Prop :=
+  ∀ (vL vH h : ℝ → ℝ) (wL wH p E bs : ℝ),
+    0 < wL →
+      0 < wH →
+        0 ≤ bs →
+          (∀ (b : ℝ), b ≠ bs → h b - p * b < h bs - p * bs) →
+            ∀ (A : Lex.Tax.SAlloc),
+              Lex.Tax.SAdmissible vL vH h h wL wH p E A →
+                A.bL ≠ bs ∨ A.bH ≠ bs →
+                  ∃ A',
+                    Lex.Tax.SAdmissible vL vH h h wL wH p E A' ∧
+                      A'.bL = bs ∧
+                        A'.bH = bs ∧
+                          A'.yL = A.yL ∧
+                            A'.yH = A.yH ∧
+                              Lex.Tax.SUL vL h A < Lex.Tax.SUL vL h A' ∧ Lex.Tax.SUH vH h A < Lex.Tax.SUH vH h A'
 
 def E07_31 : Prop :=
   E07_31_c1 ∧ E07_31_c2 ∧ E07_31_c3 ∧ E07_31_c4
@@ -776,9 +988,21 @@ def E07_32_c3 : Prop :=
 def E07_32_c4 : Prop :=
   ∀ (S k sv : ℝ), 0 < k → k < sv → Lex.TaxFinance.structSurplus S k 0 = S ∧ Lex.TaxFinance.structSurplus S k sv < S
 
-def E07_32_c5 : Prop := type_of% @Lex.Migrate.TaxFinanceW.no_costly_structuring_reach
+def E07_32_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lam : ℝ) [Nonempty C.State] (G : Finset W.Being),
+    C.CostlyTransfers G lam →
+      1 ≤ lam →
+        ∀ (l l' : C.Law) (S k M : ℝ),
+          l' ∈ C.feasible →
+            (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) →
+              (∀ (s : C.State), C.total G l s - (S - k) = C.total G l' s - S) →
+                (∀ (s : C.State), C.lossOf G l l' s ≤ M) → (lam - 1) * M < k → ¬C.Justified l
 
-def E07_32_c6 : Prop := type_of% @Lex.MarketFailures.wedge_loss
+def E07_32_c6 : Prop :=
+  ∀ (f : ℝ → ℝ) (x xo q q₀ d : ℝ),
+    (∀ (x' : ℝ), f x' - q * x' ≤ f x - q * x) →
+      HasDerivAt f d x →
+        (∀ (x' : ℝ), x' ≠ xo → f x' - q₀ * x' < f xo - q₀ * xo) → q ≠ q₀ → f x - q₀ * x < f xo - q₀ * xo
 
 def E07_32_c7 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (lam L : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → ∀ (f : ℝ → ℝ) (x xo q₀ : ℝ) (l l' : C.Law), l' ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), C.total G l s - (f x - q₀ * x) = C.total G l' s - (f xo - q₀ * xo)) → (∀ (s : C.State), C.lossOf G l l' s ≤ L) → Lex.Migrate.AxiomsW.CoverW lam L (f xo - q₀ * xo - (f x - q₀ * x)) → ¬C.Justified l
@@ -802,7 +1026,15 @@ def E07_33_c3 : Prop :=
 def E07_33_c4 : Prop :=
   ∀ (σ : Type) (τ : ℝ), τ ≠ 1 → ∀ (a : ℝ) (e : σ → ℝ) (s : σ), (1 - τ) * (a / (1 - τ) * e s) = a * e s ∧ τ * (a / (1 - τ) * e s) = τ / (1 - τ) * a * e s
 
-def E07_33_c5 : Prop := type_of% @Lex.Migrate.TaxFinanceW.no_costly_structuring_reach
+def E07_33_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lam : ℝ) [Nonempty C.State] (G : Finset W.Being),
+    C.CostlyTransfers G lam →
+      1 ≤ lam →
+        ∀ (l l' : C.Law) (S k M : ℝ),
+          l' ∈ C.feasible →
+            (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) →
+              (∀ (s : C.State), C.total G l s - (S - k) = C.total G l' s - S) →
+                (∀ (s : C.State), C.lossOf G l l' s ≤ M) → (lam - 1) * M < k → ¬C.Justified l
 
 def E07_33 : Prop :=
   E07_33_c1 ∧ E07_33_c2 ∧ E07_33_c3 ∧ E07_33_c4 ∧ E07_33_c5
@@ -842,7 +1074,8 @@ def E07_35_c3 : Prop :=
 def E07_35_c4 : Prop :=
   ∀ (r τ d d' : ℝ), 0 < r * τ → d < d' → (1 - d') * r + d' * (r * (1 - τ)) < (1 - d) * r + d * (r * (1 - τ)) ∧ (1 - d) * (r * (1 - τ)) + d * (r * (1 - τ)) = r * (1 - τ)
 
-def E07_35_c5 : Prop := type_of% @Lex.TaxBases.ace_eq_cashflow
+def E07_35_c5 : Prop :=
+  ∀ (r τ I R : ℝ), 1 + r ≠ 0 → -I + (R - τ * (R - (1 + r) * I)) / (1 + r) = (1 - τ) * Lex.TaxBases.npv r I R
 
 def E07_35 : Prop :=
   E07_35_c1 ∧ E07_35_c2 ∧ E07_35_c3 ∧ E07_35_c4 ∧ E07_35_c5
@@ -863,7 +1096,15 @@ def E07_36_c3 : Prop :=
 def E07_36_c4 : Prop :=
   ∀ (σ : Type) (inst : Fintype σ) (q : σ → ℝ) (te : ℝ) (X : σ → ℝ), (Lex.TaxFinance.valueOf q fun s => te * X s) = te * Lex.TaxFinance.valueOf q X
 
-def E07_36_c5 : Prop := type_of% @Lex.Migrate.TaxFinanceW.no_costly_structuring_reach
+def E07_36_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lam : ℝ) [Nonempty C.State] (G : Finset W.Being),
+    C.CostlyTransfers G lam →
+      1 ≤ lam →
+        ∀ (l l' : C.Law) (S k M : ℝ),
+          l' ∈ C.feasible →
+            (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) →
+              (∀ (s : C.State), C.total G l s - (S - k) = C.total G l' s - S) →
+                (∀ (s : C.State), C.lossOf G l l' s ≤ M) → (lam - 1) * M < k → ¬C.Justified l
 
 def E07_36 : Prop :=
   E07_36_c1 ∧ E07_36_c2 ∧ E07_36_c3 ∧ E07_36_c4 ∧ E07_36_c5
@@ -900,7 +1141,13 @@ def E07_38_c4 : Prop :=
 def E07_38_c5 : Prop :=
   ∀ (I : Type) (J : Type) (c : ℝ), (Lex.TaxInternational.CEN fun (x : I) (x_1 : J) => c) ∧ (Lex.TaxInternational.CIN fun (x : I) (x_1 : J) => c) ∧ Lex.TaxInternational.CON fun (x : I) (x_1 : J) => c
 
-def E07_38_c6 : Prop := type_of% @Lex.TaxInternational.Models.transfers_needed
+def E07_38_c6 : Prop :=
+  (Lex.Worlds.Gen3.econS Bool Set.univ Lex.TaxInternational.Models.wN).Justified Bool.true ∧
+    (Lex.Worlds.Gen3.econS Bool Set.univ Lex.TaxInternational.Models.wN).Justified Bool.false ∧
+      (∀ (s : (Lex.Worlds.Gen3.econS Bool Set.univ Lex.TaxInternational.Models.wN).State),
+          (Lex.Worlds.Gen3.econS Bool Set.univ Lex.TaxInternational.Models.wN).total Finset.univ Bool.false s <
+            (Lex.Worlds.Gen3.econS Bool Set.univ Lex.TaxInternational.Models.wN).total Finset.univ Bool.true s) ∧
+        Lex.BadMinority (Lex.Worlds.Gen3.econS Bool Set.univ Lex.TaxInternational.Models.wN)
 
 def E07_38 : Prop :=
   E07_38_c1 ∧ E07_38_c2 ∧ E07_38_c3 ∧ E07_38_c4 ∧ E07_38_c5 ∧ E07_38_c6
@@ -924,7 +1171,21 @@ def E07_39_c4 : Prop :=
 def E07_39_c5 : Prop :=
   ∀ (a₁ a₂ s K : ℝ), Lex.TaxInternational.worldY a₁ a₂ K (a₁ - a₂) - Lex.TaxInternational.worldY a₁ a₂ K (a₁ - (1 - s) * a₂) = (s * a₂) ^ 2 / 2
 
-def E07_39_c6 : Prop := type_of% @Lex.Migrate.TaxInternationalW.national_rule_not_justified_W
+def E07_39_c6 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (l l' : C.Law)
+    (a₁ a₂ s K lam M : ℝ),
+    C.CostlyTransfers G lam →
+      0 ≤ lam →
+        l' ∈ C.feasible →
+          (∀ (st : C.State), ∀ b ∉ G, C.welfare l st b ≤ C.welfare l' st b) →
+            (∀ (st : C.State),
+                C.total G l st - Lex.TaxInternational.worldY a₁ a₂ K (a₁ - (1 - s) * a₂) =
+                  C.total G l' st - Lex.TaxInternational.worldY a₁ a₂ K (a₁ - a₂)) →
+              (∀ (st : C.State), C.lossOf G l l' st ≤ M) →
+                Max.max (lam - 1) 0 * M <
+                    Lex.TaxInternational.worldY a₁ a₂ K (a₁ - a₂) -
+                      Lex.TaxInternational.worldY a₁ a₂ K (a₁ - (1 - s) * a₂) →
+                  ¬C.Justified l
 
 def E07_39 : Prop :=
   E07_39_c1 ∧ E07_39_c2 ∧ E07_39_c3 ∧ E07_39_c4 ∧ E07_39_c5 ∧ E07_39_c6
@@ -999,7 +1260,19 @@ def E07_43_c1 : Prop :=
 def E07_43_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (l l' : C.Law) (g F x lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → l' ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), C.total G l s - Lex.TaxInternational.exitW g F x = C.total G l' s - Lex.TaxInternational.exitW g F F) → (∀ (s : C.State), C.lossOf G l l' s ≤ M) → Max.max (lam - 1) 0 * M < Lex.TaxInternational.exitW g F F - Lex.TaxInternational.exitW g F x → ¬C.Justified l
 
-def E07_43_c3 : Prop := type_of% @Lex.Polities.leave_fails_weighing
+open scoped Classical in
+
+def E07_43_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (L : Lex.Liberties C) (l : C.Law) (b : W.Being) (x : W.Liberty),
+    ¬C.free l b x →
+      L.lift l b x ∈ C.feasible →
+        (∀ (s : C.State), C.welfare l s b ≤ C.welfare (L.lift l b x) s b) →
+          ∀ (τ : ℝ),
+            (∀ (T : ℕ),
+                W.gen b ≤ T →
+                  ∑ c ∈ (W.upto T).erase b, C.chance c * (C.expWelfare l c - C.expWelfare (L.lift l b x) c) ≤
+                    C.chance b * τ) →
+              τ ≤ C.expWelfare (L.lift l b x) b - C.expWelfare l b → ¬C.WeighedFreedomStrict L.competent L.lift l
 
 def E07_43_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lB lK : C.Law) (b : W.Being), lK ∈ C.feasible → C.Unharmed lB lK b → (∀ (s : C.State), C.welfare lB s b ≤ C.welfare lK s b) → (∃ s, C.welfare lB s b < C.welfare lK s b) → ¬C.Justified lB
@@ -1011,9 +1284,16 @@ theorem E07_43_holds : E07_43 := by
   unfold E07_43
   exact ⟨(by unfold E07_43_c1; exact @Lex.TaxInternational.exit_charge_unique), (by unfold E07_43_c2; exact @Lex.Migrate.TaxInternationalW.exit_charge_not_justified_W), (by unfold E07_43_c3; exact @Lex.Polities.leave_fails_weighing), (by unfold E07_43_c4; exact @Lex.Polities.charge_beats_ban)⟩
 
-def E07_44_c1 : Prop := type_of% @Lex.International.value_by_polity.{0}
+def E07_44_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (ι : Type) [inst : DecidableEq ι] (pol : W.Being → ι) (T : ℕ) (φ : ℝ → ℝ)
+    (l : C.Law),
+    C.value T φ l = ∑ p ∈ Finset.image pol (W.upto T), ∑ b ∈ W.upto T with pol b = p, C.chance b * C.expect φ l b
 
-def E07_44_c2 : Prop := type_of% @Lex.International.justified_iff_of_welfare
+def E07_44_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law),
+    l ∈ C.feasible →
+      l' ∈ C.feasible →
+        (∀ (s : C.State) (b : W.Being), C.welfare l' s b = C.welfare l s b) → (C.Justified l ↔ C.Justified l')
 
 def E07_44 : Prop :=
   E07_44_c1 ∧ E07_44_c2

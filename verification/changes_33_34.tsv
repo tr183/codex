@@ -1,0 +1,141 @@
+# what	name	module	kind	reason
+annex	Lex.Clauses.Qual.Annex.E05_23_c4	Lex.Clauses.Qual.Annex_05	def	written out in full; it was given as the type of the theorem cited, and it says the same
+annex	Lex.Clauses.Qual.Annex.E05_26_c6	Lex.Clauses.Qual.Annex_05	def	written out in full; it was given as the type of the theorem cited, and it says the same
+annex	Lex.Clauses.Qual.Annex.E05_26_c7	Lex.Clauses.Qual.Annex_05	def	written out in full; it was given as the type of the theorem cited, and it says the same
+annex	Lex.Clauses.Qual.Annex.E06_80_c5	Lex.Clauses.Qual.Annex_06b	def	written out in full; it was given as the type of the theorem cited, and it says the same
+annex	Lex.Clauses.Qual.Annex.E07_21_c16	Lex.Clauses.Qual.Annex_07	def	written out in full; it was given as the type of the theorem cited, and it says the same
+annex	Lex.Clauses.Qual.Annex.E08_32_c5	Lex.Clauses.Qual.Annex_08	def	written out in full; it was given as the type of the theorem cited, and it says the same
+annex	Lex.Clauses.Qual.Annex.S05_3_c2	Lex.Clauses.Qual.Annex_S	def	written out in full; it was given as the type of the theorem cited, and it says the same
+annex	Lex.Clauses.Qual.Annex.S05_3_c3	Lex.Clauses.Qual.Annex_S	def	written out in full; it was given as the type of the theorem cited, and it says the same
+clause	Lex.Clauses.V120_4	Lex.Clauses.Civil	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Civil.V147_2c	Lex.Clauses.Civil_6	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Civil.V169_3	Lex.Clauses.Civil_7	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Civil.V171_3	Lex.Clauses.Civil_7	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Const.C18_3	Lex.Clauses.Const_1	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Const.C5_13	Lex.Clauses.Const_1	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Const.C8_4	Lex.Clauses.Const_1	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Const.C104_1	Lex.Clauses.Const_20	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Const.C115_3b	Lex.Clauses.Const_20	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Const.C136_2	Lex.Clauses.Const_21	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Const.C85_4	Lex.Clauses.Const_5	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Const.C94_2	Lex.Clauses.Const_5	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Const.C96_1	Lex.Clauses.Const_5	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Criminal.R7_6	Lex.Clauses.Criminal_1	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Criminal.R26_1	Lex.Clauses.Criminal_3	def	states the printed text of the article; it stated an earlier one
+clause	Lex.Clauses.Criminal.R34_1	Lex.Clauses.Criminal_4	def	states the printed text of the article; it stated an earlier one
+clause	Lex.Clauses.I82_5	Lex.Clauses.Intl_1	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.I3_6	Lex.Clauses.Intl_2	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.I63_1	Lex.Clauses.Intl_3	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Intl.I15_2	Lex.Clauses.Intl_4	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Market.M135_2	Lex.Clauses.Market_10	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Market.M22_2	Lex.Clauses.Market_20	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Market.M128_4	Lex.Clauses.Market_21	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Market.M107_3	Lex.Clauses.Market_3	def	states the printed text of the article; it stated an earlier one
+clause	Lex.Clauses.Market.M119_1	Lex.Clauses.Market_4	def	states the printed sentence with its condition; it was the constant True, which said nothing
+clause	Lex.Clauses.Market.M20_2	Lex.Clauses.Market_7	def	states the printed text of the article; it stated an earlier one
+clause	Lex.Clauses.Market.M85_1	Lex.Clauses.Market_7	def	states the printed text of the article; it stated an earlier one
+companion	Lex.Clauses.V120_4_gap	Lex.Clauses.Civil	theorem	a theorem about Lex.Clauses.V120_4, restated for the clause as it now reads
+companion	Lex.Clauses.Civil.V147_2c_gap	Lex.Clauses.Civil_6	theorem	a theorem about Lex.Clauses.Civil.V147_2c, restated for the clause as it now reads
+companion	Lex.Clauses.Civil.V169_3_gap	Lex.Clauses.Civil_7	theorem	a theorem about Lex.Clauses.Civil.V169_3, restated for the clause as it now reads
+companion	Lex.Clauses.Civil.V171_3_gap	Lex.Clauses.Civil_7	theorem	a theorem about Lex.Clauses.Civil.V171_3, restated for the clause as it now reads
+companion	Lex.Clauses.Const.C18_3_gap	Lex.Clauses.Const_1	theorem	a theorem about Lex.Clauses.Const.C18_3, restated for the clause as it now reads
+companion	Lex.Clauses.Const.C5_13_gap	Lex.Clauses.Const_1	theorem	a theorem about Lex.Clauses.Const.C5_13, restated for the clause as it now reads
+companion	Lex.Clauses.Const.C8_4_gap	Lex.Clauses.Const_1	theorem	a theorem about Lex.Clauses.Const.C8_4, restated for the clause as it now reads
+companion	Lex.Clauses.Const.C104_1_gap	Lex.Clauses.Const_20	theorem	a theorem about Lex.Clauses.Const.C104_1, restated for the clause as it now reads
+companion	Lex.Clauses.Const.C115_3b_gap	Lex.Clauses.Const_20	theorem	a theorem about Lex.Clauses.Const.C115_3b, restated for the clause as it now reads
+companion	Lex.Clauses.Const.C136_2_gap	Lex.Clauses.Const_21	theorem	a theorem about Lex.Clauses.Const.C136_2, restated for the clause as it now reads
+companion	Lex.Clauses.Const.C85_4_gap	Lex.Clauses.Const_5	theorem	a theorem about Lex.Clauses.Const.C85_4, restated for the clause as it now reads
+companion	Lex.Clauses.Const.C86_3_before_gap	Lex.Clauses.Const_5	theorem	speaks of the rule alone; the clause it named was the constant True and is gone
+companion	Lex.Clauses.Const.C94_2_iff	Lex.Clauses.Const_5	theorem	a theorem about Lex.Clauses.Const.C94_2, restated for the clause as it now reads
+companion	Lex.Clauses.Const.C96_1_iff	Lex.Clauses.Const_5	theorem	a theorem about Lex.Clauses.Const.C96_1, restated for the clause as it now reads
+companion	Lex.Clauses.Criminal.R7_6_iff	Lex.Clauses.Criminal_1	theorem	a theorem about Lex.Clauses.Criminal.R7_6, restated for the clause as it now reads
+companion	Lex.Clauses.Criminal.R26_1_iff	Lex.Clauses.Criminal_3	theorem	a theorem about Lex.Clauses.Criminal.R26_1, restated for the clause as it now reads
+companion	Lex.Clauses.Criminal.R34_1_iff	Lex.Clauses.Criminal_4	theorem	a theorem about Lex.Clauses.Criminal.R34_1, restated for the clause as it now reads
+companion	Lex.Clauses.I82_5_gap	Lex.Clauses.Intl_1	theorem	a theorem about Lex.Clauses.I82_5, restated for the clause as it now reads
+companion	Lex.Clauses.I3_6_gap	Lex.Clauses.Intl_2	theorem	a theorem about Lex.Clauses.I3_6, restated for the clause as it now reads
+companion	Lex.Clauses.I63_1_gap	Lex.Clauses.Intl_3	theorem	a theorem about Lex.Clauses.I63_1, restated for the clause as it now reads
+companion	Lex.Clauses.Intl.I15_2_gap	Lex.Clauses.Intl_4	theorem	a theorem about Lex.Clauses.Intl.I15_2, restated for the clause as it now reads
+companion	Lex.Clauses.Market.M135_2_gap	Lex.Clauses.Market_10	theorem	a theorem about Lex.Clauses.Market.M135_2, restated for the clause as it now reads
+companion	Lex.Clauses.Market.M22_2_costless	Lex.Clauses.Market_20	theorem	a theorem about Lex.Clauses.Market.M22_2, restated for the clause as it now reads
+companion	Lex.Clauses.Market.M22_2_gap	Lex.Clauses.Market_20	theorem	a theorem about Lex.Clauses.Market.M22_2, restated for the clause as it now reads
+companion	Lex.Clauses.Market.M128_4_gap	Lex.Clauses.Market_21	theorem	a theorem about Lex.Clauses.Market.M128_4, restated for the clause as it now reads
+companion	Lex.Clauses.Market.M107_3_gap	Lex.Clauses.Market_3	theorem	a theorem about Lex.Clauses.Market.M107_3, restated for the clause as it now reads
+companion	Lex.Clauses.Market.M107_3_iff	Lex.Clauses.Market_3	theorem	a theorem about Lex.Clauses.Market.M107_3, restated for the clause as it now reads
+companion	Lex.Clauses.Market.M119_1_gap	Lex.Clauses.Market_4	theorem	a theorem about Lex.Clauses.Market.M119_1, restated for the clause as it now reads
+companion	Lex.Clauses.Market.M20_2_gap	Lex.Clauses.Market_7	theorem	a theorem about Lex.Clauses.Market.M20_2, restated for the clause as it now reads
+companion	Lex.Clauses.Market.M20_2_iff	Lex.Clauses.Market_7	theorem	a theorem about Lex.Clauses.Market.M20_2, restated for the clause as it now reads
+companion	Lex.Clauses.Market.M85_1_gap	Lex.Clauses.Market_7	theorem	a theorem about Lex.Clauses.Market.M85_1, restated for the clause as it now reads
+generated	Lex.Clauses.V120_4.eq_1	Lex.Clauses.Civil	theorem	a part the compiler generated, no longer needed for Lex.Clauses.V120_4
+generated	Lex.Clauses.Civil.V147_2c.eq_1	Lex.Clauses.Civil_6	theorem	a part the compiler generated, no longer needed for Lex.Clauses.Civil.V147_2c
+generated	Lex.Clauses.Civil.V169_3.eq_1	Lex.Clauses.Civil_7	theorem	a part the compiler generated, no longer needed for Lex.Clauses.Civil.V169_3
+generated	Lex.Clauses.Civil.V171_3.eq_1	Lex.Clauses.Civil_7	theorem	a part the compiler generated, no longer needed for Lex.Clauses.Civil.V171_3
+generated	Lex.Clauses.Const.C5_13_gap._simp_1_1	Lex.Clauses.Const_1	theorem	a part the compiler generated, no longer needed for Lex.Clauses.Const.C5_13_gap
+generated	Lex.Clauses.Const.C85_4_gap.match_1_1	Lex.Clauses.Const_5	def	a part the compiler generated, no longer needed for Lex.Clauses.Const.C85_4_gap
+generated	Lex.Clauses.Criminal.R7_6.eq_1	Lex.Clauses.Criminal_1	theorem	a part the compiler generated, no longer needed for Lex.Clauses.Criminal.R7_6
+generated	Lex.WorldStructure.one._proof_1	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.one._proof_10	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.one._proof_17	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.one._proof_18	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.one._proof_2	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.one._proof_3	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.one._proof_4	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.one._proof_5	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.one._proof_6	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.one._proof_7	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.one._proof_8	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.one._proof_9	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.one
+generated	Lex.WorldStructure.paramsAt._proof_1	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_10	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_11	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_12	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_13	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_14	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_15	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_16	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_17	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_18	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_19	Lex.WorldStructure	theorem	a part the compiler generated, no longer needed for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_2	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_3	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_4	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_5	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_6	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_7	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_8	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+generated	Lex.WorldStructure.paramsAt._proof_9	Lex.WorldStructure	theorem	a part the compiler generated anew for Lex.WorldStructure.paramsAt
+part	Lex.Clauses.Qual.Annex.E05_23_c4._proof_1	Lex.Clauses.Qual.Annex_05	theorem	part of Lex.Clauses.Qual.Annex.E05_23_c4: written out in full; it was given as the type of the theorem cited, and it says the same
+part	Lex.WorldStructure.Params._sizeOf_1	Lex.WorldStructure	def	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.casesOn	Lex.WorldStructure	def	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.lam_lo	Lex.WorldStructure	theorem	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.mk	Lex.WorldStructure	ctor	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.mk._flat_ctor	Lex.WorldStructure	def	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.mk.inj	Lex.WorldStructure	theorem	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.mk.injEq	Lex.WorldStructure	theorem	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.mk.noConfusion	Lex.WorldStructure	def	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.mk.sizeOf_spec	Lex.WorldStructure	theorem	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.noConfusion	Lex.WorldStructure	def	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.noConfusionType	Lex.WorldStructure	def	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.rec	Lex.WorldStructure	rec	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+part	Lex.WorldStructure.Params.recOn	Lex.WorldStructure	def	part of Lex.WorldStructure.Params: the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+proof	Lex.Clauses.Market.M20_2_fix_iff	Lex.Clauses.Market_7	theorem	the same statement; another proof
+proof	Lex.Lineages.absence_period_mono	Lex.Lineages	theorem	the same statement; another proof
+proof	Lex.WorldHeadlines.x14_wedge_passes	Lex.WorldHeadlines	theorem	the same statement; another proof
+proof	Lex.WorldStructure.Params.lam_pos	Lex.WorldStructure	theorem	the same statement; another proof
+proof	Lex.WorldStructure.Params.one_lt_lam	Lex.WorldStructure	theorem	the same statement; another proof
+proof	Lex.WorldStructure.nonempty	Lex.WorldStructure	theorem	the same statement; another proof
+removed	Lex.Clauses.Const.C86_3_before	Lex.Clauses.Const_5	def	the constant True, which said nothing; see Lex.Clauses.Const.C86_3_before_gap
+removed	Lex.Clauses.Criminal.R28_4	Lex.Clauses.Criminal_4	def	it stated an earlier text of the article; see Lex.Clauses.Criminal.R28_4a
+removed	Lex.Clauses.Criminal.R28_4_iff	Lex.Clauses.Criminal_4	theorem	a theorem about that clause; see Lex.Clauses.Criminal.R28_4a_iff
+removed	Lex.Derived.ban_not_in_orderL	Lex.Derived	theorem	another name of Lex.Lineages.ban_not_in_orderL, which stands and speaks of a former order of decision, taken in steps; the list of results names in its place a theorem that does not; see Lex.Derived.ban_fails
+removed	Lex.Derived.discharge_required_rules	Lex.Derived	theorem	another name of Lex.Insolvency.discharge_required_rules, which stands and speaks of a former order of decision, taken in steps; the list of results names in its place a theorem that does not; see Lex.Derived.discharge_superior
+removed	Lex.SingletonsII.wide_same_desist	Lex.SingletonsII	theorem	said of one inequality that it is equivalent to itself; see Lex.SingletonsII.wide_no_new_desist
+removed	Lex.Witnesses.ban_not_in_orderL_nonvacuous	Lex.WitnessesD	theorem	the example of a theorem that the list of results no longer names; see Lex.Witnesses.ban_fails_nonvacuous
+removed	Lex.Witnesses.discharge_required_rules_nonvacuous	Lex.WitnessesD	theorem	the example of a theorem that the list of results no longer names; see Lex.Witnesses.discharge_superior_nonvacuous
+statement	Lex.Division.finest_unique	Lex.Division	theorem	the premises now say that each division is the finest valid one, as the name does; as they stood, they described the coarsest
+statement	Lex.WorldStructure.Params	Lex.WorldStructure	inductive	the cost of moving money may lie anywhere above 1, up to 4; the structure asked for at least 1.03 before, so it now takes in every world it took in and more
+statement	Lex.WorldStructure.Params.admitted	Lex.WorldStructure	theorem	it says that this cost lies above 1 and is at most 4, as the structure now asks; it said at least 1.03 before, which the wider structure no longer gives
+statement	Lex.WorldStructure.exists_at	Lex.WorldStructure	theorem	the cost of moving money may lie anywhere above 1, up to 4; the statement asked for at least 1.03 before, so it now covers every case it covered and more
+statement	Lex.WorldStructure.one	Lex.WorldStructure	def	the cost of moving money may lie anywhere above 1, up to 4; the statement asked for at least 1.03 before, so it now covers every case it covered and more
+statement	Lex.WorldStructure.one_has_nature	Lex.WorldStructure	theorem	the cost of moving money may lie anywhere above 1, up to 4; the statement asked for at least 1.03 before, so it now covers every case it covered and more
+statement	Lex.WorldStructure.one_nontrivial	Lex.WorldStructure	theorem	the cost of moving money may lie anywhere above 1, up to 4; the statement asked for at least 1.03 before, so it now covers every case it covered and more
+statement	Lex.WorldStructure.paramsAt	Lex.WorldStructure	def	the cost of moving money may lie anywhere above 1, up to 4; the statement asked for at least 1.03 before, so it now covers every case it covered and more

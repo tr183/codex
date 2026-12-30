@@ -511,19 +511,21 @@ def V147_2 (C : Contract W) : Prop :=
 theorem V147_2_iff (C : Contract W) : V147_2 C ↔ True :=
   iff_true_intro fun _ _ _ h hS => Insolvency.valuation_not_justified_of_sharesGain h hS
 
-def V147_2c (_w _k _p _e _H : ℝ) : Prop := True
-
 def V147_2c_fix (_w k p e H : ℝ) : Prop := k ≤ (p - e) * H
 
 theorem V147_2c_fix_iff (w k p e H : ℝ) :
     V147_2c_fix w k p e H ↔ RulesPresumptions.lot id w p H ≤ RulesPresumptions.inq id w k e H :=
   RulesPresumptions.util_inquiry_iff.symm
 
+def V147_2c (w k p e H : ℝ) : Prop := V147_2c_fix w k p e H
+
+theorem V147_2c_iff (w k p e H : ℝ) :
+    V147_2c w k p e H ↔ RulesPresumptions.lot id w p H ≤ RulesPresumptions.inq id w k e H := V147_2c_fix_iff w k p e H
+
 theorem V147_2c_gap (w k p e H : ℝ) :
-    (V147_2c w k p e H ↔ RulesPresumptions.lot id w p H ≤ RulesPresumptions.inq id w k e H) ↔
-      V147_2c_fix w k p e H := by
-  rw [← V147_2c_fix_iff, V147_2c]
-  exact ⟨fun h => h.1 trivial, fun h => ⟨fun _ => h, fun _ => trivial⟩⟩
+    ¬ RulesPresumptions.lot id w p H ≤ RulesPresumptions.inq id w k e H ↔ (p - e) * H < k := by
+  rw [← V147_2c_fix_iff]
+  exact not_le
 
 def V148_1 (C : Contract W) : Prop :=
   ∀ (G : Finset W.Being) (lN lF : C.Law) (Vs : ℝ), Contract.SharesSure C G lN lF →

@@ -1,5 +1,6 @@
 import Lex.Clauses.Criminal_2
 import Lex.Defences
+import Lex.ForceOnTheEvidence
 import Lex.RetreatRegion
 
 open Finset Filter
@@ -33,6 +34,12 @@ theorem R25_4a_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f w : ℝ}
     exact (mul_le_mul_iff_of_pos_right hM).symm
   rw [this]
   tauto
+
+def R25_4a_stand (c f F : ℝ) : Prop := f ≤ c ∨ F = 0
+
+theorem R25_4a_stand_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f w : ℝ}
+    (h : RetreatAt C lS lR att vic c f w w) (hc : 0 ≤ c) (hf : 0 ≤ f) :
+    R25_4a_stand c f (foughtMass C lS lR att vic c f w w) ↔ C.Prefers lS lR := (stand_prefers_iff h hc hf).symm
 
 def R25_4b_before (c f s : ℝ) : Prop := s * f < c ∧ c < f
 
@@ -74,6 +81,23 @@ theorem R25_4c_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD : 
     show f * (s * attackMass C lS lR att vic c f wA wD) = (s * f) * attackMass C lS lR att vic c f wA wD by ring]
   exact (mul_le_mul_iff_of_pos_right hM).symm
 
+def R25_4c_stand (c f δ : ℝ) : Prop := f + δ ≤ c
+
+theorem R25_4c_stand_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD : ℝ}
+    (h : RetreatAt C lS lR att vic c f wA wD) (hc : 0 ≤ c) (hf : 0 < f) (hw : wA ≤ wD)
+    (hF : 0 < foughtMass C lS lR att vic c f wA wD) : R25_4c_stand c f (wD - wA) ↔ C.Prefers lS lR := by
+  rw [(retreat_exact h hc hf.le).2.1, R25_4c_stand, GainCovers, max_eq_left (sub_nonneg.2 hw)]
+  have hFM := foughtMass_le (C := C) (lS := lS) (lR := lR) (att := att) (vic := vic) (c := c) (f := f) (wA := wA)
+    (wD := wD)
+  constructor
+  · intro h1
+    refine Or.inr ⟨by linarith, ?_⟩
+    calc _ ≤ attackMass C lS lR att vic c f wA wD * f := mul_le_mul_of_nonneg_right hFM hf.le
+      _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) (hF.le.trans hFM)
+  · rintro (h1 | h1)
+    · exact absurd h1 (mul_pos hF hf).ne'
+    · linarith [h1.1]
+
 def R25_4d (c f s Δ : ℝ) : Prop := c = 0 ∨ c ≤ s * (f - Δ)
 
 theorem R25_4d_iff {lS lR : C.Law} {att vic : C.State → W.Being} {c f wA wD : ℝ}
@@ -93,9 +117,21 @@ section R26_27
 
 variable {W : World} {C : Contract W}
 
-def R26_1 (d h μ : ℝ) : Prop := d / (d + h) ≤ μ
+def R26_1 (h A f u q : ℝ) : Prop := u * f < A ∧ h / (h + (A - u * f)) < q
 
-theorem R26_1_iff {d h μ : ℝ} (hd : 0 ≤ d) (hh : 0 < h) : R26_1 d h μ ↔ (1 - μ) * d ≤ μ * h :=
+theorem R26_1_iff {h A f u q : ℝ} (hh : 0 ≤ h) (h0 : 0 ≤ q) (h1 : q ≤ 1) :
+    R26_1 h A f u q ↔ 0 < ForceOnTheEvidence.worth A f h u q := by
+  by_cases hu : u * f < A
+  · rw [ForceOnTheEvidence.more_iff hh hu, R26_1, and_iff_right hu, Defences.handBelief]
+  · refine iff_of_false (fun h2 => hu h2.1) (not_lt.2 ?_)
+    have a := mul_le_mul_of_nonneg_left (not_lt.1 hu) h0
+    have b := mul_nonneg (sub_nonneg.2 h1) hh
+    unfold ForceOnTheEvidence.worth
+    linarith
+
+def R26_1_within (d h μ : ℝ) : Prop := d / (d + h) ≤ μ
+
+theorem R26_1_within_iff {d h μ : ℝ} (hd : 0 ≤ d) (hh : 0 < h) : R26_1_within d h μ ↔ (1 - μ) * d ≤ μ * h :=
   (Defences.warranted_iff hd hh).symm
 
 def R27_1 (lN c : C.Law) : Prop := c = lN

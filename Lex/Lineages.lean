@@ -280,14 +280,42 @@ theorem trust_prefers {b c : W.Being} (hbc : b ≠ c) (hch : C.chance b = C.chan
   · obtain ⟨h1, h2⟩ := hnot s hs
     exact Or.inl ⟨by rw [h1], by rw [h2]⟩
 
-theorem absence_period_mono {q : ℕ → ℝ} (hq : StrictAnti q) {κ H H' : ℝ} (hHH : H < H') {P P' : ℕ}
-    (hP : ∀ n : ℕ, q P * H + κ * P ≤ q n * H + κ * n)
-    (hP' : ∀ n : ℕ, q P' * H' + κ * P' ≤ q n * H' + κ * n) : P ≤ P' := by
+theorem absence_period_mono_cost {q c : ℕ → ℝ} (hq : StrictAnti q) {H H' : ℝ} (hHH : H < H') {P P' : ℕ}
+    (hP : ∀ n : ℕ, q P * H + c P ≤ q n * H + c n)
+    (hP' : ∀ n : ℕ, q P' * H' + c P' ≤ q n * H' + c n) : P ≤ P' := by
   by_contra hlt
   have h3 : q P < q P' := hq (not_le.1 hlt)
   have h1 := hP P'
   have h2 := hP' P
   nlinarith [mul_pos (sub_pos.2 h3) (sub_pos.2 hHH)]
+
+theorem absence_period_mono {q : ℕ → ℝ} (hq : StrictAnti q) {κ H H' : ℝ} (hHH : H < H') {P P' : ℕ}
+    (hP : ∀ n : ℕ, q P * H + κ * P ≤ q n * H + κ * n)
+    (hP' : ∀ n : ℕ, q P' * H' + κ * P' ≤ q n * H' + κ * n) : P ≤ P' :=
+  absence_period_mono_cost (c := fun n => κ * n) hq hHH hP hP'
+
+example : (0 : ℕ) ≤ 1 := by
+  refine absence_period_mono (q := fun n : ℕ => 1 / ((n : ℝ) + 1)) (κ := 1) (H := 1) (H' := 4) ?_ (by norm_num) ?_ ?_
+  · exact fun a b h => one_div_lt_one_div_of_lt (by positivity) (by have : (a : ℝ) < b := by exact_mod_cast h
+                                                                    linarith)
+  · intro n
+    have h1 : (0 : ℝ) < n + 1 := by positivity
+    have e : 1 / ((n : ℝ) + 1) * 1 + 1 * n - 1 = n ^ 2 / (n + 1) := by field_simp; ring
+    have : 0 ≤ (n : ℝ) ^ 2 / (n + 1) := by positivity
+    norm_num at e ⊢
+    linarith
+  · intro n
+    have h1 : (0 : ℝ) < n + 1 := by positivity
+    have e : 1 / ((n : ℝ) + 1) * 4 + 1 * n - 3 = ((n : ℝ) - 1) ^ 2 / (n + 1) := by field_simp; ring
+    have : 0 ≤ ((n : ℝ) - 1) ^ 2 / (n + 1) := by positivity
+    norm_num at e ⊢
+    linarith
+
+theorem absence_period_mono_chooser {q c : ℕ → ℝ} (hq : StrictAnti q) {φ : ℝ → ℝ} {v H H' : ℝ}
+    (hHH : φ (v - H') < φ (v - H)) {P P' : ℕ}
+    (hP : ∀ n : ℕ, q P * (φ v - φ (v - H)) + c P ≤ q n * (φ v - φ (v - H)) + c n)
+    (hP' : ∀ n : ℕ, q P' * (φ v - φ (v - H')) + c P' ≤ q n * (φ v - φ (v - H')) + c n) : P ≤ P' :=
+  absence_period_mono_cost hq (by linarith) hP hP'
 
 end Deletion
 

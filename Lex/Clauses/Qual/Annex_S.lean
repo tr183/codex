@@ -83,7 +83,8 @@ theorem S02_2_holds : S02_2 := by
 def S02_3_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (K : Type) (inst : DecidableEq K) (l : C.Law) (π : ℝ → ℝ), Monotone π → ∀ (ctrl : W.Being ⊕ W.Entity → K) (H : Finset (W.Being ⊕ W.Entity)) (given : C.State → K → ℝ), (∀ (s : C.State) (k : K), C.ctrlPower ctrl H l s Lex.Domain.political k ≤ π (given s k)) → ∀ (c κ : ℝ), (∀ (s : C.State) (k : K), given s k ≤ c) → π c ≤ κ → ∀ (s : C.State), ∀ h ∈ H, C.power l s Lex.Domain.political h ≤ κ
 
-def S02_3_c2 : Prop := type_of% @Lex.Elections.least_restrictive_cap
+def S02_3_c2 : Prop :=
+  ∀ (π : ℝ → ℝ), StrictMono π → ∀ (cStar κ : ℝ), π cStar = κ → ∀ (c : ℝ), π c ≤ κ ↔ c ≤ cStar
 
 def S02_3 : Prop :=
   S02_3_c1 ∧ S02_3_c2
@@ -169,7 +170,13 @@ theorem S02_9_holds : S02_9 := by
 def S02_10_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (k0 : C.State → ℝ) (lP lM : C.Law) (x0 Sp Sgood K lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → lM ∈ C.feasible → C.Surplus G k0 lP (x0 + Sp) → C.Surplus G k0 lM (x0 + Sgood - K) → (∀ (s : C.State), ∀ b ∉ G, C.welfare lP s b ≤ C.welfare lM s b) → (∀ (s : C.State), C.lossOf G lP lM s ≤ M) → Max.max (lam - 1) 0 * M < Sgood - K - Sp → ¬C.Justified lP
 
-def S02_10_c2 : Prop := type_of% @Lex.EqualityII.temporary_moves
+def S02_10_c2 : Prop :=
+  ∀ (F : ℝ → ℝ) (ω πs σ₀ b0 : ℝ),
+    b0 < πs →
+      πs ≤ F σ₀ →
+        πs ≤ F ω →
+          Lex.EqualityII.clPath F ω πs (fun t => if t = 0 then σ₀ else 0) b0 0 = F σ₀ ∧
+            ∀ (t : ℕ), Lex.EqualityII.clPath F ω πs (fun t => if t = 0 then σ₀ else 0) b0 (t + 1) = F ω
 
 def S02_10 : Prop :=
   S02_10_c1 ∧ S02_10_c2
@@ -194,7 +201,9 @@ theorem S02_11_holds : S02_11 := by
   unfold S02_11
   exact ⟨(by unfold S02_11_c1; exact @Lex.Defence.resistance_superior), (by unfold S02_11_c2; exact @Lex.Defence.reviewed_pays), (by unfold S02_11_c3; exact @Lex.Defence.Models.review_needed)⟩
 
-def S02_12_c1 : Prop := type_of% @Lex.Population.abortion_split
+def S02_12_c1 : Prop :=
+  (1 : ℝ) + (1 : ℝ) < (0 : ℝ) + (3 : ℝ) ∧
+    Min.min (0 : ℝ) (1 : ℝ) + Min.min (3 : ℝ) (1 : ℝ) < Min.min (1 : ℝ) (1 : ℝ) + Min.min (1 : ℝ) (1 : ℝ)
 
 def S02_12_c2 : Prop :=
   ∀ (φ : ℝ → ℝ), Lex.Chooser φ → ∀ (a b c d : ℝ), 0 ≤ c → c ≤ d → b - d ≤ a - c → φ a + φ (b - d) ≤ φ (a - c) + φ b
@@ -301,7 +310,8 @@ theorem S04_3_holds : S04_3 := by
 def S04_4_c1 : Prop :=
   ∀ (θ V V' P : ℝ), (1 - θ) * V ≤ P → θ * V < V' - P → V < V'
 
-def S04_4_c2 : Prop := type_of% @Lex.CorporationsIII.unfair_price_waste
+def S04_4_c2 : Prop :=
+  ∀ (θ V P : ℝ), P < (1 - θ) * V → ∃ V' < V, θ * V < V' - P
 
 def S04_4_c3 : Prop :=
   Lex.CorporationsIII.Models.cFO0.Regressive Bool.false Bool.true 5 ∧ Lex.CorporationsIII.Models.cFO0.Justified Bool.false ∧ Lex.CorporationsIII.Models.cFO0.Justified Bool.true ∧ Lex.BadMinority Lex.CorporationsIII.Models.cFO0
@@ -373,9 +383,43 @@ theorem S05_2_holds : S05_2 := by
 def S05_3_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lM lH : C.Law), (∀ (k : C.Law), k = lM ∨ k = lH) → lM ∈ C.feasible → C.Justified lM → ∀ (A : Finset W.Being), (∀ (s : C.State), ∀ b ∉ A, C.suffering lH s b = C.suffering lM s b) → (∀ (s : C.State) (b : W.Being), C.suffering lM s b ≤ C.suffering lH s b) → ∀ (s₀ : C.State) (x : W.Being), C.suffering lM s₀ x < C.suffering lH s₀ x → ∀ (I : Lex.Institutions C) (t : ℝ), ¬Lex.Step1Veiled.VeiledProtects C lH ∧ Lex.Step1Veiled.VeiledProtects C lM ∧ Lex.Step1Veiled.CascadeV C I t = {lM}
 
-def S05_3_c2 : Prop := type_of% @Lex.HumaneLots.hc_victims_graver
+def S05_3_c2 : Prop :=
+  ∀ (k n : ℕ) (s d g : ℝ) (hk : 0 < k) (hn : 0 < n) (hd : 0 < d) (hds : d < s) (hg : 0 ≤ g),
+    ∀ t ≤ 0,
+      t ≤ g - s →
+        (↑k * s < ↑n * d →
+            Lex.Step1Veiled.step6
+                (Lex.Suffering.contract (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec) Finset.univ
+                (Lex.Step1Veiled.CascadeV
+                  (Lex.Suffering.contract (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec)
+                  (Lex.StepOrder.instOf (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec) t) =
+              {Bool.true}) ∧
+          (↑n * d ≤ ↑k * s →
+            Lex.Step1Veiled.step6
+                (Lex.Suffering.contract (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec) Finset.univ
+                (Lex.Step1Veiled.CascadeV
+                  (Lex.Suffering.contract (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec)
+                  (Lex.StepOrder.instOf (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec) t) =
+              {Bool.false})
 
-def S05_3_c3 : Prop := type_of% @Lex.HumaneLots.hc_detainees_graver
+def S05_3_c3 : Prop :=
+  ∀ (k n : ℕ) (s d g : ℝ) (hk : 0 < k) (hn : 0 < n) (hs : 0 < s) (hsd : s < d) (hg : 0 ≤ g),
+    ∀ t ≤ 0,
+      t ≤ g - d →
+        (↑n * d < ↑k * s →
+            Lex.Step1Veiled.step6
+                (Lex.Suffering.contract (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec) Finset.univ
+                (Lex.Step1Veiled.CascadeV
+                  (Lex.Suffering.contract (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec)
+                  (Lex.StepOrder.instOf (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec) t) =
+              {Bool.true}) ∧
+          (↑k * s ≤ ↑n * d →
+            Lex.Step1Veiled.step6
+                (Lex.Suffering.contract (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec) Finset.univ
+                (Lex.Step1Veiled.CascadeV
+                  (Lex.Suffering.contract (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec)
+                  (Lex.StepOrder.instOf (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec) t) =
+              {Bool.false})
 
 def S05_3_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (L : C.Ledger) (lM lH : C.Law), C.act lM = C.act lH → (∀ (s : C.State) (b : W.Being), L.receipt lM s b = L.receipt lH s b) → ∀ (h v : ℝ), 0 < v → v < h → ∀ (tH tM : W.Being → ℝ), (∀ (b : W.Being), v * tM b = h * tH b) → ∀ (rel : C.State → W.Being → ℝ), (∀ (s : C.State) (b : W.Being), 0 ≤ rel s b) → (∀ (s : C.State) (b : W.Being), L.burden lM s b = v * Min.min (rel s b) (tM b)) → (∀ (s : C.State) (b : W.Being), L.burden lH s b = h * Min.min (rel s b) (tH b)) → (∃ s b, 0 < rel s b ∧ rel s b < tM b) → C.Superior lM lH
@@ -474,7 +518,14 @@ theorem S06_6_holds : S06_6 := by
   unfold S06_6
   exact ⟨(by unfold S06_6_c1; exact @Lex.EqualityII.separation_not_justified), (by unfold S06_6_c2; exact @Lex.EqualityII.Models.split_results)⟩
 
-def S07_2_c1 : Prop := type_of% @Lex.TaxAdmin.publication_split_model
+def S07_2_c1 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lS : C.Law) (lP : C.Law),
+      Lex.BadMinority C ∧
+        C.Justified lS ∧
+          C.Justified lP ∧
+            (∀ (T : ℕ), C.value T id lS < C.value T id lP) ∧
+              ∀ (T : ℕ), C.value T (fun (x : ℝ) => Min.min x 0) lP < C.value T (fun (x : ℝ) => Min.min x 0) lS
 
 def S07_2_c2 : Prop :=
   ∀ (G X : ℝ), 0 < G - X ↔ X < G
@@ -486,7 +537,10 @@ theorem S07_2_holds : S07_2 := by
   unfold S07_2
   exact ⟨(by unfold S07_2_c1; exact @Lex.TaxAdmin.publication_split_model), (by unfold S07_2_c2; exact @Lex.TaxAdmin.publication_test_iff)⟩
 
-def S07_3_c1 : Prop := type_of% @Lex.DoubleDistortion.Models.exception_split
+def S07_3_c1 : Prop :=
+  (Lex.Worlds.Gen3.econS Bool Set.univ Lex.DoubleDistortion.Models.wX).Justified Bool.false ∧
+    (Lex.Worlds.Gen3.econS Bool Set.univ Lex.DoubleDistortion.Models.wX).Justified Bool.true ∧
+      Lex.BadMinority (Lex.Worlds.Gen3.econS Bool Set.univ Lex.DoubleDistortion.Models.wX)
 
 def S07_3 : Prop :=
   S07_3_c1

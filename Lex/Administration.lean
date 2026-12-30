@@ -116,6 +116,14 @@ theorem compThr_id (χA χV wA wP wV c k h : ℝ) :
   congr 1
   ring
 
+theorem compThr_away :
+    compThr (fun x => min x 7) 1 1 10 10 7 4 2 8 = 0 ∧
+      DueProcess.measureThr (fun x => min x 7) 1 1 10 7 4 8 = 1 / 8 ∧
+      compThr id 1 1 10 10 7 4 2 8 = 1 / 2 ∧ DueProcess.measureThr id 1 1 10 7 4 8 = 1 / 2 := by
+  unfold compThr DueProcess.measureThr
+  simp only [id]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
+
 theorem compThr_min {χA χV wA wP wV c k h t : ℝ} (hk : 0 ≤ k) (hP : t ≤ wP - k) :
     compThr (fun x => min x t) χA χV wA wP wV c k h =
       DueProcess.measureThr (fun x => min x t) χA χV wA wV (c - k) h := by

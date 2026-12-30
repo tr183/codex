@@ -137,10 +137,6 @@ theorem C5_12_bare_iff {w H c : ℝ} (hH : 0 < H) :
 
 open RulesPresumptions in
 
-def C5_13 (_c _q _q' _H : ℝ) : Prop := True
-
-open RulesPresumptions in
-
 def C5_13_fix (c q q' H : ℝ) : Prop := q * (H - c) ≤ q' * H
 
 open RulesPresumptions in
@@ -151,12 +147,21 @@ theorem C5_13_fix_iff {w c q q' H : ℝ} (hc : 0 ≤ c) (hcH : c ≤ H) (hq : 0 
 
 open RulesPresumptions in
 
+def C5_13 (c q q' H : ℝ) : Prop := C5_13_fix c q q' H
+
+open RulesPresumptions in
+
+theorem C5_13_iff {w c q q' H : ℝ} (hc : 0 ≤ c) (hcH : c ≤ H) (hq : 0 ≤ q) (hq1 : q ≤ 1) (hq' : 0 ≤ q')
+    (hq'1 : q' ≤ 1) : C5_13 c q q' H ↔ ∀ φ, Chooser φ → inq φ w c q' H ≤ lot φ w q H :=
+  C5_13_fix_iff hc hcH hq hq1 hq' hq'1
+
+open RulesPresumptions in
+
 theorem C5_13_gap {w c q q' H : ℝ} (hc : 0 ≤ c) (hcH : c ≤ H) (hq : 0 ≤ q) (hq1 : q ≤ 1) (hq' : 0 ≤ q')
     (hq'1 : q' ≤ 1) :
-    (C5_13 c q q' H ∧ ¬ ∀ φ, Chooser φ → inq φ w c q' H ≤ lot φ w q H) ↔ q' * H < q * (H - c) := by
+    ¬ (∀ φ, Chooser φ → inq φ w c q' H ≤ lot φ w q H) ↔ q' * H < q * (H - c) := by
   rw [← C5_13_fix_iff hc hcH hq hq1 hq' hq'1]
-  unfold C5_13 C5_13_fix
-  simp [not_le]
+  exact not_le
 
 end A5
 
@@ -253,8 +258,6 @@ theorem C8_3_iff (P : Population) (hp : P.T.p < 1) :
     · exact absurd h (by linarith)
     · exact ⟨h1, h2⟩
 
-def C8_4 (_X _Y _k : ℝ) : Prop := True
-
 def C8_4_dominated (X Y k : ℝ) : Prop :=
   (∀ φ : ℝ → ℝ, Chooser φ → 2 * φ ((X + Y) / 2 - k) ≤ φ X + φ Y) ∧ 2 * ((X + Y) / 2 - k) < X + Y
 
@@ -280,10 +283,12 @@ theorem C8_4_fix_iff {X Y k : ℝ} (hXY : Y < X) : C8_4_fix X Y k ↔ ¬ C8_4_do
     have h2 := hφ.1 (hr.trans hXY.le)
     linarith
 
-theorem C8_4_gap {X Y k : ℝ} (hXY : Y < X) : (C8_4 X Y k ∧ C8_4_dominated X Y k) ↔ (X - Y) / 2 ≤ k := by
-  constructor
-  · rintro ⟨-, hd⟩; by_contra hk; push_neg at hk; exact (C8_4_fix_iff hXY).1 hk hd
-  · intro hk; refine ⟨trivial, ?_⟩; by_contra hd; exact absurd ((C8_4_fix_iff hXY).2 hd) (not_lt.2 hk)
+def C8_4 (X Y k : ℝ) : Prop := C8_4_fix X Y k
+
+theorem C8_4_iff {X Y k : ℝ} (hXY : Y < X) : C8_4 X Y k ↔ ¬ C8_4_dominated X Y k := C8_4_fix_iff hXY
+
+theorem C8_4_gap {X Y k : ℝ} (hXY : Y < X) : C8_4_dominated X Y k ↔ (X - Y) / 2 ≤ k :=
+  not_iff_not.1 ((C8_4_fix_iff hXY).symm.trans not_le.symm)
 
 end A8
 
@@ -327,17 +332,20 @@ section A18
 
 open VeilRanked
 
-def C18_3 (_a _c _u _z : ℝ) : Prop := True
-
 def C18_3_fix (_a c u z : ℝ) : Prop := u < z + c
 
 theorem C18_3_fix_iff {a c u z : ℝ} (hc : 0 ≤ c) (hz : z ≤ a - c) :
     C18_3_fix a c u z ↔ ¬ ∀ φ : ℝ → ℝ, Chooser φ → 0 ≤ mandateGap φ a c u z := by
   rw [mandate_iff hc hz, not_le]; rfl
 
+def C18_3 (a c u z : ℝ) : Prop := C18_3_fix a c u z
+
+theorem C18_3_iff {a c u z : ℝ} (hc : 0 ≤ c) (hz : z ≤ a - c) :
+    C18_3 a c u z ↔ ¬ ∀ φ : ℝ → ℝ, Chooser φ → 0 ≤ mandateGap φ a c u z := C18_3_fix_iff hc hz
+
 theorem C18_3_gap {a c u z : ℝ} (hc : 0 ≤ c) (hz : z ≤ a - c) :
-    (C18_3 a c u z ∧ ∀ φ : ℝ → ℝ, Chooser φ → 0 ≤ mandateGap φ a c u z) ↔ z + c ≤ u := by
-  rw [← mandate_iff hc hz]; exact ⟨fun h => h.2, fun h => ⟨trivial, h⟩⟩
+    (∀ φ : ℝ → ℝ, Chooser φ → 0 ≤ mandateGap φ a c u z) ↔ z + c ≤ u :=
+  mandate_iff hc hz
 
 end A18
 

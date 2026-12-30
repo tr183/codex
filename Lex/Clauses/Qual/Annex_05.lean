@@ -62,9 +62,22 @@ theorem E05_1_holds : E05_1 := by
 def E05_2_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (D : Lex.Disapproval C) (l : C.Law) (b : W.Being) (x : W.Liberty), (∀ (s : C.State), compt s b) → ¬C.free l b x → lift l b x ∈ C.feasible → D.Only l (lift l b x) b → Lex.Criminal.OfUse C lift l b x → ¬C.WeighedFreedomStrict compt lift l
 
-def E05_2_c2 : Prop := type_of% @Lex.SpecialPart.consensual_model
+def E05_2_c2 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (D : Lex.Disapproval C) (lO : C.Law) (lN : C.Law),
+      Lex.BadMinority C ∧
+        D.Only lO lN 0 ∧
+          ¬C.WeighedFreedomStrict (fun (x : C.State) (x_1 : (Lex.Worlds.pers 3 kd hna).Being) => True)
+                (fun (x : C.Law) (x_1 : (Lex.Worlds.pers 3 kd hna).Being)
+                    (x_2 : (Lex.Worlds.pers 3 kd hna).Liberty) =>
+                  lN)
+                lO ∧
+            C.Justified lN ∧ ¬C.Justified lO
 
-def E05_2_c3 : Prop := type_of% @Lex.SpecialPart.disapproval_needed
+def E05_2_c3 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lO : C.Law) (lN : C.Law),
+      Lex.BadMinority C ∧ (∀ (T : ℕ), C.value T id lN < C.value T id lO) ∧ C.Justified lO
 
 def E05_2_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (D : Lex.Disapproval C) (P : Finset W.Being) (l l' : C.Law), C.Harmless D P l l' → l' ∈ C.feasible → ¬C.Justified l
@@ -107,7 +120,13 @@ def E05_5_c2 : Prop :=
 def E05_5_c3 : Prop :=
   ∀ (σ ρ c H : ℝ), 0 < σ * (H - c) - ρ * c ↔ (σ + ρ) * c < σ * H
 
-def E05_5_c4 : Prop := type_of% @Lex.ThreeActors.Crim3.Becker3.prison_only_judgmentProof
+def E05_5_c4 : Prop :=
+  ∀ (P : Lex.Criminal.Becker) (kd : Fin (3 : ℕ) → Lex.Kind) (hna : ∀ (b : Fin (3 : ℕ)), kd b ≠ Lex.Kind.animal),
+    P.rep = (0 : ℝ) →
+      ∀ (L : P.San),
+        (Lex.ThreeActors.Crim3.Becker3.contract P kd hna).Justified L →
+          (0 : ℝ) < (↑L : ℝ × ℝ).2 →
+            (↑L : ℝ × ℝ).1 = P.wealth ∧ (↑L : ℝ × ℝ).1 + (↑L : ℝ × ℝ).2 = P.gain ∧ P.wealth < P.gain
 
 def E05_5_c5 : Prop :=
   ∀ (n : ℕ) (P : Lex.Proportionality.Setting n) (L : Lex.Proportionality.Sched n), P.Deters ↑L → L ≠ P.least → ¬P.contract3.Justified L
@@ -128,7 +147,12 @@ def E05_6_c2 : Prop :=
 def E05_6_c3 : Prop :=
   ∀ (X : Type) (u : X → ℝ) (e : ℝ) (x : X), (∀ (y : X), u y - e ≤ u x - e) ↔ ∀ (y : X), u y ≤ u x
 
-def E05_6_c4 : Prop := type_of% @Lex.Contract.Ledger.transfer_superior
+def E05_6_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (L : C.Ledger) (l l' : C.Law),
+    C.act l = C.act l' →
+      (∀ (s : C.State) (b : W.Being), L.burden l s b = L.burden l' s b) →
+        (∀ (s : C.State) (b : W.Being), L.receipt l' s b ≤ L.receipt l s b) →
+          (∃ s b, L.receipt l' s b < L.receipt l s b) → C.Superior l l'
 
 def E05_6 : Prop :=
   E05_6_c1 ∧ E05_6_c2 ∧ E05_6_c3 ∧ E05_6_c4
@@ -140,9 +164,16 @@ theorem E05_6_holds : E05_6 := by
 def E05_7_c1 : Prop :=
   ∀ (S Sa : ℝ), (StrictMono (β := ℝ) fun (ψ : ℝ) => Lex.CriminalGeneral.expSanction ψ S Sa) ↔ Sa < S
 
-def E05_7_c2 : Prop := type_of% @Lex.CriminalGeneral.stop_margin_iff
+def E05_7_c2 : Prop :=
+  ∀ (S Sa : ℝ),
+    (∃ g,
+        g Bool.false < g Bool.true ∧
+          Lex.Proportionality.net g (fun c => if c = Bool.true then S else Sa) Bool.true <
+            Lex.Proportionality.net g (fun c => if c = Bool.true then S else Sa) Bool.false) ↔
+      Sa < S
 
-def E05_7_c3 : Prop := type_of% @Lex.Proportionality.marginalDeterrence_iff.{0}
+def E05_7_c3 : Prop :=
+  ∀ (A : Type) (h L : A → ℝ), Lex.Proportionality.MarginalDeterrence h L ↔ Lex.Proportionality.IncreasingInHarm h L
 
 def E05_7 : Prop :=
   E05_7_c1 ∧ E05_7_c2 ∧ E05_7_c3
@@ -160,7 +191,15 @@ def E05_8_c2 : Prop :=
 def E05_8_c3 : Prop :=
   ∀ (p S Sa : ℝ), 0 < p * Sa → ∃ g', -(p * Sa) ≤ g' - p * S ∧ g' - p * S < 0
 
-def E05_8_c4 : Prop := type_of% @Lex.CriminalGeneral.sameStarts_needed
+def E05_8_c4 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (L : C.Ledger) (lN : C.Law) (lD : C.Law) (att :
+      C.State → Fin 3),
+      Lex.BadMinority C ∧
+        (∀ (s : C.State), L.out s (C.act lD s) (att s) = L.out s (C.act lN s) (att s)) ∧
+          (∀ (s : C.State), L.receipt lN s (att s) ≤ L.receipt lD s (att s)) ∧
+            (∃ (s : C.State) (b : Fin 3), b ≠ att s ∧ C.welfare lD s b < C.welfare lN s b) ∧
+              C.Justified lN ∧ ¬C.Justified lD
 
 def E05_8_c5 : Prop :=
   ∀ (x pSa : ℝ), 0 ≤ pSa → Max.max x (-pSa) ≤ Max.max x 0
@@ -207,9 +246,12 @@ theorem E05_10_holds : E05_10 := by
 def E05_11_c1 : Prop :=
   ∀ (eh L : Lex.CriminalGeneral.Role → ℝ), eh Lex.CriminalGeneral.Role.none < eh Lex.CriminalGeneral.Role.aider → eh Lex.CriminalGeneral.Role.aider < eh Lex.CriminalGeneral.Role.principal → (Lex.Proportionality.MarginalDeterrence eh L ↔ L Lex.CriminalGeneral.Role.none < L Lex.CriminalGeneral.Role.aider ∧ L Lex.CriminalGeneral.Role.aider < L Lex.CriminalGeneral.Role.principal)
 
-def E05_11_c2 : Prop := type_of% @Lex.CriminalGeneral.shared_needs_total.{0}
+def E05_11_c2 : Prop :=
+  ∀ (ι : Type) (I : Finset ι) (g θ : ι → ℝ) (p S : ℝ),
+    ∑ i ∈ I, θ i = 1 → (∀ i ∈ I, g i ≤ p * (θ i * S)) → ∑ i ∈ I, g i ≤ p * S
 
-def E05_11_c3 : Prop := type_of% @Lex.CriminalGeneral.own_sanction_deters.{0}
+def E05_11_c3 : Prop :=
+  ∀ (ι : Type) (g : ι → ℝ) (p : ℝ), 0 < p → ∀ (i : ι), g i ≤ p * (g i / p)
 
 def E05_11 : Prop :=
   E05_11_c1 ∧ E05_11_c2 ∧ E05_11_c3
@@ -236,7 +278,10 @@ def E05_12_c5 : Prop :=
 def E05_12_c6 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lL lM : C.Law) (o : W.Being) (G : Finset W.Being) (A : ℝ) (hon : C.State → ℝ), C.Exception lL lM o G A hon → lM ∈ C.feasible → ∀ (lo hi : ℝ), C.Banded lL lM lo hi → lo < hi → ∀ (v : ℝ), (∀ (s : C.State), ¬C.bad s o → hon s ≤ v) → 0 ≤ v → 0 < A → v / (v + A) < C.pBad o / C.mass → ¬C.Justified lL
 
-def E05_12_c7 : Prop := type_of% @Lex.ForceDefence.Models.deterred_lethal_model
+def E05_12_c7 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lL : C.Law) (lM : C.Law),
+      Lex.BadMinority C ∧ C.Superior lL lM ∧ ¬C.Justified lM ∧ C.Justified lL
 
 def E05_12 : Prop :=
   E05_12_c1 ∧ E05_12_c2 ∧ E05_12_c3 ∧ E05_12_c4 ∧ E05_12_c5 ∧ E05_12_c6 ∧ E05_12_c7
@@ -339,7 +384,9 @@ def E05_14_c24 : Prop :=
 def E05_14_c25 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lP lK : C.Law), lK ∈ C.feasible → (∀ (s : C.State) (b : W.Being), C.welfare lP s b ≤ C.welfare lK s b) → (∃ s b, C.welfare lP s b < C.welfare lK s b) → C.Superior lK lP ∧ ¬C.Justified lP
 
-def E05_14_c26 : Prop := type_of% @Lex.Defences.lives_for_lives
+def E05_14_c26 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lP lK : C.Law) (inn sav : C.State → W.Being),
+    C.PairShift lP lK inn sav → lK ∈ C.feasible → C.Superior lK lP ∧ ¬C.Justified lP
 
 def E05_14 : Prop :=
   E05_14_c1 ∧ E05_14_c2 ∧ E05_14_c3 ∧ E05_14_c4 ∧ E05_14_c5 ∧ E05_14_c6 ∧ E05_14_c7 ∧ E05_14_c8 ∧ E05_14_c9 ∧ E05_14_c10 ∧ E05_14_c11 ∧ E05_14_c12 ∧ E05_14_c13 ∧ E05_14_c14 ∧ E05_14_c15 ∧ E05_14_c16 ∧ E05_14_c17 ∧ E05_14_c18 ∧ E05_14_c19 ∧ E05_14_c20 ∧ E05_14_c21 ∧ E05_14_c22 ∧ E05_14_c23 ∧ E05_14_c24 ∧ E05_14_c25 ∧ E05_14_c26
@@ -351,7 +398,14 @@ theorem E05_14_holds : E05_14 := by
 def E05_15_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (l : C.Law) (b : W.Being) (z : W.Liberty), ¬C.free l b z → lift l b z ∈ C.feasible → Lex.Lineages.ProtectsNoOne C compt l (lift l b z) b → ¬C.WeighedFreedomStrict compt lift l ∧ ¬C.ExAnteFreedomStrict compt lift l
 
-def E05_15_c2 : Prop := type_of% @Lex.Lineages.ban_not_in_order
+def E05_15_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (I : Lex.Institutions C) (t : ℝ)
+    (bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop) (l : C.Law) (b : W.Being) (z : W.Liberty),
+    ¬C.free l b z →
+      I.lift l b z ∈ C.feasible →
+        Lex.Lineages.ProtectsNoOne C I.competent l (I.lift l b z) b →
+          (C.PaternalismRules I.toLiberties bySurrender irreversible ∩ C.feasible).Nonempty →
+            l ∉ C.Order I t bySurrender irreversible
 
 def E05_15_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (I : Lex.Institutions C) (t : ℝ) (permits : C.Law → Prop) (l : C.Law) (b : W.Being) (z : W.Liberty), ¬C.free l b z → I.lift l b z ∈ C.feasible → Lex.Lineages.ProtectsNoOne C I.competent l (I.lift l b z) b → (∃ l' ∈ C.stepSuffering {l | C.JustifiedRules (C.TRules permits) l}, C.WeighedFreedomStrict I.competent I.lift l') → l ∉ C.OrderL I t (C.TRules permits)
@@ -362,7 +416,20 @@ def E05_15_c4 : Prop :=
 def E05_15_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop) (l l' : C.Law) (b : W.Being) (s : C.State), ¬compt s b → C.judged compt l l' b s b = C.welfare l' s b
 
-def E05_15_c6 : Prop := type_of% @Lex.Defences.Models.no_soft_measures
+def E05_15_c6 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (L : Lex.Liberties C) (lB : C.Law) (b : Fin 3) (x : Unit),
+      Lex.BadMinority C ∧
+        ¬C.free lB b x ∧
+          ¬Lex.Lineages.ProtectsNoOne C L.competent lB (L.lift lB b x) b ∧
+            lB ∈
+              C.PaternalismRules L
+                (fun (x : C.Law) (x_1 : (Lex.Worlds.pers 3 kd hna).Being)
+                    (x_2 : (Lex.Worlds.pers 3 kd hna).Liberty) =>
+                  False)
+                fun (x : C.Law) (x_1 : (Lex.Worlds.pers 3 kd hna).Being)
+                  (x_2 : (Lex.Worlds.pers 3 kd hna).Liberty) =>
+                False
 
 def E05_15 : Prop :=
   E05_15_c1 ∧ E05_15_c2 ∧ E05_15_c3 ∧ E05_15_c4 ∧ E05_15_c5 ∧ E05_15_c6
@@ -377,7 +444,14 @@ def E05_16_c1 : Prop :=
 def E05_16_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lB lR : C.Law), lR ∈ C.feasible → ∀ (s : C.State) (b : W.Being), C.suffering lR s b < C.suffering lB s b → ¬C.consents lB s b → C.expWelfare lB b < C.expWelfare lR b → (∀ (b' : W.Being), C.expSuffering lR b' < C.expSuffering lB b) → ¬C.ProtectsExAnte lB
 
-def E05_16_c3 : Prop := type_of% @Lex.Lineages.ban_not_in_order
+def E05_16_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (I : Lex.Institutions C) (t : ℝ)
+    (bySurrender irreversible : C.Law → W.Being → W.Liberty → Prop) (l : C.Law) (b : W.Being) (z : W.Liberty),
+    ¬C.free l b z →
+      I.lift l b z ∈ C.feasible →
+        Lex.Lineages.ProtectsNoOne C I.competent l (I.lift l b z) b →
+          (C.PaternalismRules I.toLiberties bySurrender irreversible ∩ C.feasible).Nonempty →
+            l ∉ C.Order I t bySurrender irreversible
 
 def E05_16_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (I : Lex.Institutions C) (t : ℝ) (permits : C.Law → Prop) (l : C.Law) (b : W.Being) (z : W.Liberty), ¬C.free l b z → I.lift l b z ∈ C.feasible → Lex.Lineages.ProtectsNoOne C I.competent l (I.lift l b z) b → (∃ l' ∈ C.stepSuffering {l | C.JustifiedRules (C.TRules permits) l}, C.WeighedFreedomStrict I.competent I.lift l') → l ∉ C.OrderL I t (C.TRules permits)
@@ -385,9 +459,48 @@ def E05_16_c4 : Prop :=
 def E05_16_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop) (lift : C.Law → W.Being → W.Liberty → C.Law) (D : Lex.Disapproval C) (l : C.Law) (b : W.Being) (x : W.Liberty), (∀ (s : C.State), compt s b) → ¬C.free l b x → lift l b x ∈ C.feasible → D.Only l (lift l b x) b → Lex.Criminal.OfUse C lift l b x → ¬C.WeighedFreedomStrict compt lift l
 
-def E05_16_c6 : Prop := type_of% @Lex.Defences.Models.rules_override_veil
+def E05_16_c6 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (I : Lex.Institutions C) (lB : C.Law) (lR : C.Law) (b : Fin 3)
+      (x : Unit),
+      Lex.BadMinority C ∧
+        ¬C.free lB b x ∧
+          I.lift lB b x = lR ∧
+            C.Justified lB ∧
+              ¬C.Justified lR ∧
+                Lex.Lineages.ProtectsNoOne C I.competent lB lR b ∧
+                  (lB ∉
+                      C.PaternalismRules I.toLiberties
+                        (fun (x : C.Law) (x_1 : (Lex.Worlds.pers 3 kd hna).Being)
+                            (x_2 : (Lex.Worlds.pers 3 kd hna).Liberty) =>
+                          False)
+                        fun (x : C.Law) (x_1 : (Lex.Worlds.pers 3 kd hna).Being)
+                          (x_2 : (Lex.Worlds.pers 3 kd hna).Liberty) =>
+                        False) ∧
+                    ∀ (t : ℝ),
+                      (C.Order I t
+                          (fun (x : C.Law) (x_1 : (Lex.Worlds.pers 3 kd hna).Being)
+                              (x_2 : (Lex.Worlds.pers 3 kd hna).Liberty) =>
+                            False)
+                          fun (x : C.Law) (x_1 : (Lex.Worlds.pers 3 kd hna).Being)
+                            (x_2 : (Lex.Worlds.pers 3 kd hna).Liberty) =>
+                          False) =
+                        {lR}
 
-def E05_16_c7 : Prop := type_of% @Lex.Defences.Models.no_soft_measures
+def E05_16_c7 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (L : Lex.Liberties C) (lB : C.Law) (b : Fin 3) (x : Unit),
+      Lex.BadMinority C ∧
+        ¬C.free lB b x ∧
+          ¬Lex.Lineages.ProtectsNoOne C L.competent lB (L.lift lB b x) b ∧
+            lB ∈
+              C.PaternalismRules L
+                (fun (x : C.Law) (x_1 : (Lex.Worlds.pers 3 kd hna).Being)
+                    (x_2 : (Lex.Worlds.pers 3 kd hna).Liberty) =>
+                  False)
+                fun (x : C.Law) (x_1 : (Lex.Worlds.pers 3 kd hna).Being)
+                  (x_2 : (Lex.Worlds.pers 3 kd hna).Liberty) =>
+                False
 
 def E05_16 : Prop :=
   E05_16_c1 ∧ E05_16_c2 ∧ E05_16_c3 ∧ E05_16_c4 ∧ E05_16_c5 ∧ E05_16_c6 ∧ E05_16_c7
@@ -516,17 +629,51 @@ theorem E05_22_holds : E05_22 := by
   unfold E05_22
   exact ⟨(by unfold E05_22_c1; exact @Lex.Policing.manufactured_iff), (by unfold E05_22_c2; exact @Lex.Policing.ordinary_offer_manufactures_nothing), (by unfold E05_22_c3; exact @Lex.Policing.excess_inducement_manufactures), (by unfold E05_22_c4; exact @Lex.Policing.entrapment_defence_superior)⟩
 
-def E05_23_c1 : Prop := type_of% @Lex.ThreeActors.Crim3.Becker3.no_prison_of_solvent
+def E05_23_c1 : Prop :=
+  ∀ (P : Lex.Criminal.Becker) (kd : Fin (3 : ℕ) → Lex.Kind) (hna : ∀ (b : Fin (3 : ℕ)), kd b ≠ Lex.Kind.animal),
+    P.rep = (0 : ℝ) →
+      P.gain ≤ P.wealth →
+        ∀ (L : P.San), (Lex.ThreeActors.Crim3.Becker3.contract P kd hna).Justified L → (↑L : ℝ × ℝ).2 = (0 : ℝ)
 
-def E05_23_c2 : Prop := type_of% @Lex.ThreeActors.Crim3.Becker3.prison_only_judgmentProof
+def E05_23_c2 : Prop :=
+  ∀ (P : Lex.Criminal.Becker) (kd : Fin (3 : ℕ) → Lex.Kind) (hna : ∀ (b : Fin (3 : ℕ)), kd b ≠ Lex.Kind.animal),
+    P.rep = (0 : ℝ) →
+      ∀ (L : P.San),
+        (Lex.ThreeActors.Crim3.Becker3.contract P kd hna).Justified L →
+          (0 : ℝ) < (↑L : ℝ × ℝ).2 →
+            (↑L : ℝ × ℝ).1 = P.wealth ∧ (↑L : ℝ × ℝ).1 + (↑L : ℝ × ℝ).2 = P.gain ∧ P.wealth < P.gain
 
-def E05_23_c3 : Prop := type_of% @Lex.ThreeActors.Crim3.Becker3.not_justified_of_fine_room
+def E05_23_c3 : Prop :=
+  ∀ (P : Lex.Criminal.Becker) (kd : Fin (3 : ℕ) → Lex.Kind) (hna : ∀ (b : Fin (3 : ℕ)), kd b ≠ Lex.Kind.animal),
+    P.rep = (0 : ℝ) →
+      ∀ (L : P.San),
+        (0 : ℝ) < (↑L : ℝ × ℝ).2 →
+          (↑L : ℝ × ℝ).1 < P.wealth → ¬(Lex.ThreeActors.Crim3.Becker3.contract P kd hna).Justified L
 
-def E05_23_c4 : Prop := type_of% @Lex.ThreeActors.Crim3.Becker3.least_fine_not_justified
+def E05_23_c4 : Prop :=
+  ∀ (P : Lex.Criminal.Becker) (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    P.rep = 0 →
+      ∀ (hgw : P.gain < P.wealth),
+        2 * P.gain < P.harm →
+          ¬(Lex.ThreeActors.Crim3.Becker3.contract P kd hna).Justified
+              ⟨(P.gain, 0), ⟨P.gain_nonneg, ⟨LT.lt.le hgw, le_rfl⟩⟩⟩
 
-def E05_23_c5 : Prop := type_of% @Lex.ThreeActors.Crim3.Becker3.prefers_larger_fine
+def E05_23_c5 : Prop :=
+  ∀ (P : Lex.Criminal.Becker) (kd : Fin (3 : ℕ) → Lex.Kind) (hna : ∀ (b : Fin (3 : ℕ)), kd b ≠ Lex.Kind.animal),
+    P.rep = (0 : ℝ) →
+      ∀ (L L' : P.San),
+        (↑L : ℝ × ℝ).2 = (0 : ℝ) →
+          (↑L' : ℝ × ℝ).2 = (0 : ℝ) →
+            P.deters L →
+              (↑L : ℝ × ℝ).1 ≤ (↑L' : ℝ × ℝ).1 →
+                (2 : ℝ) * (↑L' : ℝ × ℝ).1 ≤ P.harm → (Lex.ThreeActors.Crim3.Becker3.contract P kd hna).Prefers L' L
 
-def E05_23_c6 : Prop := type_of% @Lex.ThreeActors.Crim3.incapacitation_needed
+def E05_23_c6 : Prop :=
+  ∀ (kd : Fin (3 : ℕ) → Lex.Kind) (hna : ∀ (b : Fin (3 : ℕ)), kd b ≠ Lex.Kind.animal),
+    ∃ (P : Lex.Criminal.Becker),
+      Lex.BadMinority (Lex.ThreeActors.Crim3.Becker3.contract P kd hna) ∧
+        P.gain ≤ P.wealth ∧
+          ∃ (L : P.San), (Lex.ThreeActors.Crim3.Becker3.contract P kd hna).Justified L ∧ (0 : ℝ) < (↑L : ℝ × ℝ).2
 
 def E05_23 : Prop :=
   E05_23_c1 ∧ E05_23_c2 ∧ E05_23_c3 ∧ E05_23_c4 ∧ E05_23_c5 ∧ E05_23_c6
@@ -594,9 +741,43 @@ def E05_26_c4 : Prop :=
 def E05_26_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lM lH : C.Law), (∀ (k : C.Law), k = lM ∨ k = lH) → lM ∈ C.feasible → C.Justified lM → ∀ (A : Finset W.Being), (∀ (s : C.State), ∀ b ∉ A, C.suffering lH s b = C.suffering lM s b) → (∀ (s : C.State) (b : W.Being), C.suffering lM s b ≤ C.suffering lH s b) → ∀ (s₀ : C.State) (x : W.Being), C.suffering lM s₀ x < C.suffering lH s₀ x → ∀ (I : Lex.Institutions C) (t : ℝ), ¬Lex.Step1Veiled.VeiledProtects C lH ∧ Lex.Step1Veiled.VeiledProtects C lM ∧ Lex.Step1Veiled.CascadeV C I t = {lM}
 
-def E05_26_c6 : Prop := type_of% @Lex.HumaneLots.hc_victims_graver
+def E05_26_c6 : Prop :=
+  ∀ (k n : ℕ) (s d g : ℝ) (hk : 0 < k) (hn : 0 < n) (hd : 0 < d) (hds : d < s) (hg : 0 ≤ g),
+    ∀ t ≤ 0,
+      t ≤ g - s →
+        (↑k * s < ↑n * d →
+            Lex.Step1Veiled.step6
+                (Lex.Suffering.contract (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec) Finset.univ
+                (Lex.Step1Veiled.CascadeV
+                  (Lex.Suffering.contract (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec)
+                  (Lex.StepOrder.instOf (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec) t) =
+              {Bool.true}) ∧
+          (↑n * d ≤ ↑k * s →
+            Lex.Step1Veiled.step6
+                (Lex.Suffering.contract (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec) Finset.univ
+                (Lex.Step1Veiled.CascadeV
+                  (Lex.Suffering.contract (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec)
+                  (Lex.StepOrder.instOf (Lex.HumaneLots.hcV k n s d g hk hn hd (LT.lt.le hds) hg).spec) t) =
+              {Bool.false})
 
-def E05_26_c7 : Prop := type_of% @Lex.HumaneLots.hc_detainees_graver
+def E05_26_c7 : Prop :=
+  ∀ (k n : ℕ) (s d g : ℝ) (hk : 0 < k) (hn : 0 < n) (hs : 0 < s) (hsd : s < d) (hg : 0 ≤ g),
+    ∀ t ≤ 0,
+      t ≤ g - d →
+        (↑n * d < ↑k * s →
+            Lex.Step1Veiled.step6
+                (Lex.Suffering.contract (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec) Finset.univ
+                (Lex.Step1Veiled.CascadeV
+                  (Lex.Suffering.contract (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec)
+                  (Lex.StepOrder.instOf (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec) t) =
+              {Bool.true}) ∧
+          (↑k * s ≤ ↑n * d →
+            Lex.Step1Veiled.step6
+                (Lex.Suffering.contract (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec) Finset.univ
+                (Lex.Step1Veiled.CascadeV
+                  (Lex.Suffering.contract (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec)
+                  (Lex.StepOrder.instOf (Lex.HumaneLots.hcD k n s d g hk hn hs (LT.lt.le hsd) hg).spec) t) =
+              {Bool.false})
 
 def E05_26_c8 : Prop :=
   ∀ (M : Lex.Step1Veiled.TGData), M.x = M.y → M.m < M.n → ∀ (t : ℝ), Lex.Step1Veiled.CascadeV (Lex.Suffering.contract M.spec) (Lex.StepOrder.instOf M.spec) t = {Bool.true}
@@ -661,7 +842,11 @@ def E05_29_c3 : Prop :=
 def E05_29_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (L : C.Ledger) (lR lI : C.Law) (E : Lex.Sanctions.ErrorSanction L lR lI), lR ∈ C.feasible → (∃ s b, E.wrong s b ∧ (0 < E.κ ∧ 0 < E.served s b ∨ E.served s b < E.D b)) → ¬C.Justified lI
 
-def E05_29_c5 : Prop := type_of% @Lex.Sanctions.equal_deterrence_needed
+def E05_29_c5 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lR : C.Law) (lI : C.Law),
+      Lex.BadMinority C ∧
+        (∀ (s : C.State), C.welfare lI s 2 < C.welfare lR s 2) ∧ C.act lR ≠ C.act lI ∧ C.Justified lI
 
 def E05_29 : Prop :=
   E05_29_c1 ∧ E05_29_c2 ∧ E05_29_c3 ∧ E05_29_c4 ∧ E05_29_c5
@@ -682,7 +867,14 @@ def E05_30_c3 : Prop :=
 def E05_30_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lT lR : C.Law) (R : Lex.TortureSanction.Regime C lT lR), (∀ (s : C.State) (b : W.Being), R.extra s b = 0 ∧ R.heavier s b = 0) → (∃ s b, 0 < R.gain s b) → C.Superior lR lT
 
-def E05_30_c5 : Prop := type_of% @Lex.TortureSanction.certainty_over_severity
+def E05_30_c5 : Prop :=
+  ∀ (φ : ℝ → ℝ),
+    Lex.Chooser φ →
+      ∀ (pT pR wT wR y : ℝ),
+        0 ≤ pR →
+          0 < wT →
+            0 ≤ wR →
+              wR ≤ wT → pR * wR = pT * wT → pT * φ (y - wT) + (1 - pT) * φ y ≤ pR * φ (y - wR) + (1 - pR) * φ y
 
 def E05_30 : Prop :=
   E05_30_c1 ∧ E05_30_c2 ∧ E05_30_c3 ∧ E05_30_c4 ∧ E05_30_c5
@@ -694,7 +886,11 @@ theorem E05_30_holds : E05_30 := by
 def E05_31_c1 : Prop :=
   ∀ (p s2 g : ℝ), 0 < p → (g ≤ p * s2 ↔ g / p ≤ s2)
 
-def E05_31_c2 : Prop := type_of% @Lex.Sanctions.escalation_model
+def E05_31_c2 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lE : C.Law) (lF : C.Law),
+      Lex.BadMinority C ∧
+        (∃ (s : C.State), C.welfare lE s 0 < C.welfare lF s 0) ∧ C.Superior lE lF ∧ C.Justified lE ∧ ¬C.Justified lF
 
 def E05_31_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (L : C.Ledger) (lS lL : C.Law), lS ∈ C.feasible → C.act lS = C.act lL → (∀ (s : C.State) (b : W.Being), L.receipt lS s b = L.receipt lL s b) → ∀ (conv : C.State → W.Being → Prop) (v t t' : ℝ), 0 < v → t < t' → (∀ (s : C.State) (b : W.Being), conv s b → L.burden lS s b = v * t) → (∀ (s : C.State) (b : W.Being), conv s b → L.burden lL s b = v * t') → (∀ (s : C.State) (b : W.Being), ¬conv s b → L.burden lL s b = L.burden lS s b) → (∃ s b, conv s b) → ¬C.Justified lL
@@ -734,9 +930,15 @@ def E05_34_c2 : Prop :=
 def E05_34_c3 : Prop :=
   ∀ (F : ℝ), ¬∃ b, F < b ∧ b < F
 
-def E05_34_c4 : Prop := type_of% @Lex.Sanctions.public_enforcement_model
+def E05_34_c4 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lPub : C.Law) (lPriv : C.Law),
+      Lex.BadMinority C ∧ C.Superior lPub lPriv ∧ C.Justified lPub ∧ ¬C.Justified lPriv
 
-def E05_34_c5 : Prop := type_of% @Lex.Sanctions.public_enforcement_needed
+def E05_34_c5 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lPub : C.Law) (lPriv : C.Law),
+      Lex.BadMinority C ∧ C.Justified lPriv ∧ ∀ (T : ℕ), C.value T id lPub < C.value T id lPriv
 
 def E05_34 : Prop :=
   E05_34_c1 ∧ E05_34_c2 ∧ E05_34_c3 ∧ E05_34_c4 ∧ E05_34_c5
@@ -757,7 +959,8 @@ def E05_35_c3 : Prop :=
 def E05_35_c4 : Prop :=
   ∃ e, e.consent ∧ Lex.SpecialPart.consentElement e ∧ ¬Lex.SpecialPart.forceElement e
 
-def E05_35_c5 : Prop := type_of% @Lex.SpecialPart.force_only_overreaches
+def E05_35_c5 : Prop :=
+  ∃ (e : Lex.SpecialPart.Encounter), e.forced ∧ e.Valid
 
 def E05_35 : Prop :=
   E05_35_c1 ∧ E05_35_c2 ∧ E05_35_c3 ∧ E05_35_c4 ∧ E05_35_c5
@@ -794,12 +997,18 @@ def E05_37_c2 : Prop :=
 def E05_37_c3 : Prop :=
   ∀ (q B So : ℝ), B - q * (So + B) ≤ 0 ↔ (1 - q) * B ≤ q * So
 
-def E05_37_c4 : Prop := type_of% @Lex.SpecialPart.harassment_model
+def E05_37_c4 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lA : C.Law) (lS : C.Law),
+      Lex.BadMinority C ∧ ¬C.ParetoBetter lA lS ∧ C.Superior lA lS ∧ C.Justified lA ∧ ¬C.Justified lS
 
 def E05_37_c5 : Prop :=
   ∀ (q B V c : ℝ), 0 ≤ q → B ≤ V → 0 ≤ c → q * (B - V) - c ≤ 0
 
-def E05_37_c6 : Prop := type_of% @Lex.SpecialPart.collusive_model
+def E05_37_c6 : Prop :=
+  ∀ (kd : Fin 3 → Lex.Kind) (hna : ∀ (b : Fin 3), kd b ≠ Lex.Kind.animal),
+    ∃ (C : Lex.Contract (Lex.Worlds.pers 3 kd hna)) (lA : C.Law) (lS : C.Law),
+      Lex.BadMinority C ∧ ¬C.ParetoBetter lS lA ∧ C.Superior lS lA ∧ C.Justified lS ∧ ¬C.Justified lA
 
 def E05_37_c7 : Prop :=
   ∀ (p S rL rB : ℝ), rL ≤ p * S → rB ≤ S → -(p * S) ≤ -rL ∧ -S ≤ -rB
@@ -858,7 +1067,8 @@ def E05_40_c1 : Prop :=
 def E05_40_c2 : Prop :=
   ∀ (v e : ℝ), Lex.CriminalGeneral.chill v 1 e = Min.min v e ∧ (Lex.CriminalGeneral.lawfulValue v 1 e = 0 ↔ v ≤ e)
 
-def E05_40_c3 : Prop := type_of% @Lex.Cyberspace.research_lowers_exposure
+def E05_40_c3 : Prop :=
+  ∀ (ρ a P N : ℝ), 0 < ρ → P < N → Lex.Cyberspace.exposure ρ a P P < ρ * N
 
 def E05_40 : Prop :=
   E05_40_c1 ∧ E05_40_c2 ∧ E05_40_c3

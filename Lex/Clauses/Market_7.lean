@@ -103,22 +103,32 @@ def M20_1 (C : Contract W) (lL lX : C.Law) (v : ℝ) : Prop :=
 theorem M20_1_iff (C : Contract W) (lL lX : C.Law) (v : ℝ) : M20_1 C lL lX v ↔ True :=
   iff_true_intro fun hL hX hc => Bottlenecks.ordinary_liability_superior hL hX hc
 
-def M20_2 (θ A m c pH : ℝ) : Prop := θ * A < m ∧ c ≤ pH
-
-theorem M20_2_iff (E : Concentration.Exposure C) {lL lX : C.Law} {v H c θ A m : ℝ}
-    (hL : E.Gives lL v (if m ≤ θ * A then v else v - H)) (hX : ∀ s b, C.welfare lX s b = v - c) (hc : 0 < c) :
-    M20_2 θ A m c (E.p * H) ↔ C.Prefers lX lL :=
-  (Bottlenecks.boundary E hL hX hc).symm
+def M20_2 (θ A m c pH c' Δb q A' h p₀ p₁ s k o : ℝ) : Prop :=
+  (θ * A < m ∧ c ≤ pH) ∨ (¬ CostBenefit.Deters c' Δb q A' h ∧ c' + o < (p₀ - p₁) * h + (p₀ - s) * k)
 
 def M20_2_fix (θ A m c pH : ℝ) : Prop := θ * A < m ∧ c ≤ pH
 
 theorem M20_2_fix_iff (E : Concentration.Exposure C) {lL lX : C.Law} {v H c θ A m : ℝ}
     (hL : E.Gives lL v (if m ≤ θ * A then v else v - H)) (hX : ∀ s b, C.welfare lX s b = v - c) (hc : 0 < c) :
     M20_2_fix θ A m c (E.p * H) ↔ C.Prefers lX lL :=
-  M20_2_iff E hL hX hc
+  (Bottlenecks.boundary E hL hX hc).symm
 
-theorem M20_2_gap (θ A m c pH : ℝ) : M20_2 θ A m c pH ↔ M20_2_fix θ A m c pH :=
-  Iff.rfl
+theorem M20_2_iff (E : Concentration.Exposure C) {lL lX : C.Law} {v H c θ A m c' Δb q A' h p₀ p₁ s k r e lag : ℝ}
+    (hL : E.Gives lL v (if m ≤ θ * A then v else v - H)) (hX : ∀ s b, C.welfare lX s b = v - c) (hc : 0 < c) :
+    M20_2 θ A m c (E.p * H) c' Δb q A' h p₀ p₁ s k (r + e + lag) ↔ C.Prefers lX lL ∨
+      (¬ CostBenefit.Deters c' Δb q A' h ∧
+        Health.costApprove c' p₁ h r e lag + s * k < CostBenefit.costLiab c' p₀ p₁ h k false) := by
+  unfold M20_2
+  refine or_congr (Bottlenecks.boundary E hL hX hc).symm (and_congr_right fun _ => ?_)
+  unfold Health.costApprove CostBenefit.costReg CostBenefit.costLiab
+  simp only [Bool.false_eq_true, if_false]
+  constructor <;> intro h <;> linarith
+
+theorem M20_2_gap (θ A m c pH c' Δb q A' h p₀ p₁ s k o : ℝ) :
+    (M20_2 θ A m c pH c' Δb q A' h p₀ p₁ s k o ∧ ¬ M20_2_fix θ A m c pH) ↔
+      ¬ (θ * A < m ∧ c ≤ pH) ∧ ¬ CostBenefit.Deters c' Δb q A' h ∧ c' + o < (p₀ - p₁) * h + (p₀ - s) * k := by
+  unfold M20_2 M20_2_fix
+  tauto
 
 end M20
 
@@ -126,7 +136,8 @@ section M85
 
 open CostBenefit
 
-def M85_1 (c Δb q A h : ℝ) : Prop := ¬ Deters c Δb q A h
+def M85_1 (c Δb q A h p₀ p₁ s k r e lag : ℝ) : Prop :=
+  ¬ Deters c Δb q A h ∧ c + (r + e + lag) < (p₀ - p₁) * h + (p₀ - s) * k
 
 def M85_1_fix (c Δb q A h p₀ p₁ k r e lag : ℝ) : Prop :=
   (¬ Deters c Δb q A h ∧ c + (r + e + lag) < (p₀ - p₁) * h + p₀ * k) ∨ (Deters c Δb q A h ∧ r + e + lag < p₁ * k)
@@ -136,11 +147,32 @@ theorem M85_1_fix_iff (c Δb q A h p₀ p₁ k r e lag : ℝ) :
       Health.costApprove c p₁ h r e lag < costLiab c p₀ p₁ h k (liabCare c Δb q A h) :=
   Health.approval_iff.symm
 
+theorem M85_1_suits_iff (c Δb q A h p₀ p₁ s k r e lag : ℝ) :
+    M85_1 c Δb q A h p₀ p₁ s k r e lag ∨ (Deters c Δb q A h ∧ r + e + lag < (p₁ - s) * k) ↔
+      Health.costApprove c p₁ h r e lag + s * k < costLiab c p₀ p₁ h k (liabCare c Δb q A h) := by
+  unfold M85_1 Health.costApprove costReg costLiab liabCare
+  by_cases hD : Deters c Δb q A h
+  · simp only [hD, not_true_eq_false, false_and, true_and, false_or, decide_true, if_true]
+    constructor <;> intro h <;> linarith
+  · simp only [hD, not_false_eq_true, false_and, true_and, or_false, decide_false, Bool.false_eq_true, if_false]
+    constructor <;> intro h <;> linarith
+
+theorem M85_1_iff {c Δb q A h : ℝ} (hD : ¬ Deters c Δb q A h) (p₀ p₁ s k r e lag : ℝ) :
+    M85_1 c Δb q A h p₀ p₁ s k r e lag ↔
+      Health.costApprove c p₁ h r e lag + s * k < costLiab c p₀ p₁ h k (liabCare c Δb q A h) := by
+  rw [← M85_1_suits_iff]
+  exact ⟨Or.inl, fun h => h.resolve_right fun h' => hD h'.1⟩
+
+theorem M85_1_suits_example : costLiab 1 (1 / 2) (1 / 4) 20 8 true = 8 ∧
+    Health.costApprove 1 (1 / 4) 20 1 0 0 + 0 * 8 = 7 ∧ Health.costApprove 1 (1 / 4) 20 1 0 0 + 1 / 4 * 8 = 9 := by
+  unfold Health.costApprove costReg costLiab
+  norm_num
+
 theorem M85_1_gap (c Δb q A h p₀ p₁ k r e lag : ℝ) :
-    (M85_1 c Δb q A h ↔ M85_1_fix c Δb q A h p₀ p₁ k r e lag) ↔
+    (¬ Deters c Δb q A h ↔ M85_1_fix c Δb q A h p₀ p₁ k r e lag) ↔
       ((¬ Deters c Δb q A h → c + (r + e + lag) < (p₀ - p₁) * h + p₀ * k) ∧
         (Deters c Δb q A h → p₁ * k ≤ r + e + lag)) := by
-  unfold M85_1 M85_1_fix
+  unfold M85_1_fix
   by_cases hD : Deters c Δb q A h <;> simp [hD]
 
 def M85_3 {Z : Type*} (f g : Z → ℝ) (zo zs : Z) : Prop :=

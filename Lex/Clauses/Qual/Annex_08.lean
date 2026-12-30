@@ -60,9 +60,16 @@ def E08_1_c1 : Prop :=
 def E08_1_c2 : Prop :=
   ∀ (φ : ℝ → ℝ), Lex.Chooser φ → φ 0 + φ 0 + φ 3 ≤ φ 2 + φ 2 + φ 0
 
-def E08_1_c3 : Prop := type_of% @Lex.International.value_by_polity.{0}
+def E08_1_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (ι : Type) [inst : DecidableEq ι] (pol : W.Being → ι) (T : ℕ) (φ : ℝ → ℝ)
+    (l : C.Law),
+    C.value T φ l = ∑ p ∈ Finset.image pol (W.upto T), ∑ b ∈ W.upto T with pol b = p, C.chance b * C.expect φ l b
 
-def E08_1_c4 : Prop := type_of% @Lex.International.justified_iff_of_welfare
+def E08_1_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law),
+    l ∈ C.feasible →
+      l' ∈ C.feasible →
+        (∀ (s : C.State) (b : W.Being), C.welfare l' s b = C.welfare l s b) → (C.Justified l ↔ C.Justified l')
 
 def E08_1 : Prop :=
   E08_1_c1 ∧ E08_1_c2 ∧ E08_1_c3 ∧ E08_1_c4
@@ -77,7 +84,11 @@ def E08_3_c1 : Prop :=
 def E08_3_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (j : C.Level) (t : C.Task) (b : W.Being), b ∈ C.affected t → b ∉ C.scope j → ¬C.able j t
 
-def E08_3_c3 : Prop := type_of% @Lex.International.justified_iff_of_welfare
+def E08_3_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law),
+    l ∈ C.feasible →
+      l' ∈ C.feasible →
+        (∀ (s : C.State) (b : W.Being), C.welfare l' s b = C.welfare l s b) → (C.Justified l ↔ C.Justified l')
 
 def E08_3_c4 : Prop :=
   ∀ (L : Type) (feas : Set L) (w : L → Fin 4 → Fin 4 → ℝ) (fr : L → Fin 4 → Unit → Prop), ¬(Lex.Polities.Models.mk L feas w fr).able 0 0 ∧ (Lex.Polities.Models.mk L feas w fr).able 2 0 ∧ (Lex.Polities.Models.mk L feas w fr).able 3 1 ∧ (Lex.Polities.Models.mk L feas w fr).able 4 2 ∧ (Lex.Polities.Models.mk L feas w fr).smaller 4 1
@@ -89,7 +100,21 @@ theorem E08_3_holds : E08_3 := by
   unfold E08_3
   exact ⟨(by unfold E08_3_c1; exact @Lex.Polities.recognition_no_weight), (by unfold E08_3_c2; exact @Lex.Polities.not_able_of_unreached), (by unfold E08_3_c3; exact @Lex.International.justified_iff_of_welfare), (by unfold E08_3_c4; exact @Lex.Polities.Models.levels_model)⟩
 
-def E08_4_c1 : Prop := type_of% @Lex.Migrate.PolitiesW.secession_by_part_rejected_W
+open scoped Classical in
+
+def E08_4_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (S R : Finset W.Being) (lam : ℝ),
+    S.Nonempty →
+      C.CostlyTransfers (S ∪ R) lam →
+        0 ≤ lam →
+          ∀ (lU lX : C.Law),
+            lU ∈ C.feasible →
+              (∀ b ∈ S, C.expWelfare lU b < C.expWelfare lX b) →
+                (∀ (s : C.State), ∀ b ∉ S ∪ R, C.welfare lX s b ≤ C.welfare lU s b) →
+                  (∀ (s : C.State),
+                      Max.max (lam - 1) 0 * C.lossOf (S ∪ R) lX lU s <
+                        C.total (S ∪ R) lU s - C.total (S ∪ R) lX s) →
+                    0 < C.margin S lX lU ∧ ¬C.Justified lX
 
 def E08_4_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lam : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → ∀ (l l' : C.Law), l' ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), Max.max (lam - 1) 0 * C.lossOf G l l' s ≤ C.total G l' s - C.total G l s) → (∃ s, Max.max (lam - 1) 0 * C.lossOf G l l' s < C.total G l' s - C.total G l s) → ¬C.Justified l
@@ -121,7 +146,21 @@ def E08_4 : Prop :=
 
 def E08_4_gap : Prop := NotDerived "the welfare rejection holds only below λ* = the remainder's total loss over the part's total gain"
 
-def E08_5_c1 : Prop := type_of% @Lex.Migrate.PolitiesW.veto_by_remainder_rejected_W
+open scoped Classical in
+
+def E08_5_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (S R : Finset W.Being) (lam : ℝ),
+    R.Nonempty →
+      C.CostlyTransfers (S ∪ R) lam →
+        0 ≤ lam →
+          ∀ (lU lX : C.Law),
+            lX ∈ C.feasible →
+              (∀ b ∈ R, C.expWelfare lX b < C.expWelfare lU b) →
+                (∀ (s : C.State), ∀ b ∉ S ∪ R, C.welfare lU s b ≤ C.welfare lX s b) →
+                  (∀ (s : C.State),
+                      Max.max (lam - 1) 0 * C.lossOf (S ∪ R) lU lX s <
+                        C.total (S ∪ R) lX s - C.total (S ∪ R) lU s) →
+                    0 < C.margin R lU lX ∧ ¬C.Justified lU
 
 def E08_5_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lam : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → ∀ (l l' : C.Law), l' ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), Max.max (lam - 1) 0 * C.lossOf G l l' s ≤ C.total G l' s - C.total G l s) → (∃ s, Max.max (lam - 1) 0 * C.lossOf G l l' s < C.total G l' s - C.total G l s) → ¬C.Justified l
@@ -147,9 +186,24 @@ def E08_5_gap : Prop := NotDerived "the welfare rejection holds only below λ* =
 def E08_6_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (w0 : ℝ), (∀ b ∈ G, C.chance b = w0) → ∀ (l lE : C.Law) (m : C.State → ℝ), lE ∈ C.feasible → (∀ (s : C.State), ∀ b ∈ G, C.welfare lE s b = m s) → (∀ (s : C.State), ∑ b ∈ G, C.welfare l s b ≤ ↑G.card * m s) → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b = C.welfare lE s b) → (∃ s, ∃ b ∈ G, C.welfare l s b < m s) → C.Superior lE l ∧ ¬C.Justified l
 
-def E08_6_c2 : Prop := type_of% @Lex.Elections.membership_worse
+def E08_6_c2 : Prop :=
+  ∀ (μ : Finset (Fin 4) → ℝ),
+    (∀ (S : Finset (Fin 4)), 0 ≤ μ S) →
+      0 < μ {0, 1} →
+        ∀ (φ : ℝ → ℝ),
+          φ 0 < φ 1 →
+            Lex.Majority.veilValue Lex.Elections.w4 μ φ (Lex.Majority.majorityOn Lex.Elections.one4 {1, 2, 3}) <
+              Lex.Majority.veilValue Lex.Elections.w4 μ φ (Lex.Majority.majorityOn Lex.Elections.w4 {0, 1, 2})
 
-def E08_6_c3 : Prop := type_of% @Lex.Elections.stake_majority_best.{0}
+def E08_6_c3 : Prop :=
+  ∀ (V : Type) [inst : Fintype V] [inst_1 : DecidableEq V] (w : V → ℝ) (E : Finset V),
+    (∀ v ∉ E, w v = 0) →
+      ∀ (μ : Finset V → ℝ),
+        (∀ (S : Finset V), 0 ≤ μ S) →
+          ∀ (φ : ℝ → ℝ),
+            Monotone φ →
+              ∀ (f : Lex.Majority.Decision V),
+                Lex.Majority.veilValue w μ φ f ≤ Lex.Majority.veilValue w μ φ (Lex.Majority.majorityOn w E)
 
 def E08_6_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (terr : C.Level → Set Lex.Place), Lex.International.Territorial C terr → ∀ (t : C.Task) (j : C.Level) (E : Finset W.Being) (b : W.Being), b ∈ C.electorate t j E ↔ b ∈ E ∧ b ∈ C.affected t ∧ W.place b ∈ terr j ∧ W.party b
@@ -215,7 +269,19 @@ theorem E08_9_holds : E08_9 := by
   unfold E08_9
   exact ⟨(by unfold E08_9_c1; exact @Lex.Polities.dual_ban_rejected), (by unfold E08_9_c2; exact @Lex.International.ban_fails_freedom_step), (by unfold E08_9_c3; exact @Lex.Polities.Models.m0_results), (by unfold E08_9_c4; exact @Lex.Polities.Models.m1_results)⟩
 
-def E08_10_c1 : Prop := type_of% @Lex.Polities.leave_fails_weighing
+open scoped Classical in
+
+def E08_10_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (L : Lex.Liberties C) (l : C.Law) (b : W.Being) (x : W.Liberty),
+    ¬C.free l b x →
+      L.lift l b x ∈ C.feasible →
+        (∀ (s : C.State), C.welfare l s b ≤ C.welfare (L.lift l b x) s b) →
+          ∀ (τ : ℝ),
+            (∀ (T : ℕ),
+                W.gen b ≤ T →
+                  ∑ c ∈ (W.upto T).erase b, C.chance c * (C.expWelfare l c - C.expWelfare (L.lift l b x) c) ≤
+                    C.chance b * τ) →
+              τ ≤ C.expWelfare (L.lift l b x) b - C.expWelfare l b → ¬C.WeighedFreedomStrict L.competent L.lift l
 
 def E08_10_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (L : Lex.Liberties C) (l : C.Law) (b : W.Being) (x : W.Liberty), ¬C.free l b x → L.lift l b x ∈ C.feasible → C.Unharmed l (L.lift l b x) b → (∀ (s : C.State), ¬L.competent s b → C.welfare l s b ≤ C.welfare (L.lift l b x) s b) → ¬C.WeighedFreedomStrict L.competent L.lift l
@@ -254,11 +320,15 @@ def E08_11_c5 : Prop :=
 def E08_11_c6 : Prop :=
   ∀ (b c : ℝ) (k : ℕ) (N : ℝ), ↑k * b < c → N * b - c < (N - ↑k) * b
 
-def E08_11_c7 : Prop := type_of% @Lex.GlobalGoods.large_gain_small_coalition
+def E08_11_c7 : Prop :=
+  ∀ (b c m N : ℝ) (k : ℕ), 0 < b → ↑k * b < c → m * b ≤ N * b - c → ↑k < N - m
 
-def E08_11_c8 : Prop := type_of% @Lex.GlobalGoods.summation_treaty.{0}
+def E08_11_c8 : Prop :=
+  ∀ (κ : Type) [inst : Fintype κ] (E : Lex.International.Economy κ) (i : κ) (R x : ℝ),
+    E.charged i R x ≤ E.charged i R (E.aE i)
 
-def E08_11_c9 : Prop := type_of% @Lex.Treaties.depth_limit
+def E08_11_c9 : Prop :=
+  ∀ (κ β δ d : ℝ), 0 < κ → δ < 1 → 0 < d → ((1 - δ) * (κ * d ^ 2) ≤ δ * (β * d) ↔ d ≤ δ * β / ((1 - δ) * κ))
 
 def E08_11 : Prop :=
   E08_11_c1 ∧ E08_11_c2 ∧ E08_11_c3 ∧ E08_11_c4 ∧ E08_11_c5 ∧ E08_11_c6 ∧ E08_11_c7 ∧ E08_11_c8 ∧ E08_11_c9
@@ -279,9 +349,16 @@ def E08_12_c3 : Prop :=
 def E08_12_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lR lC : C.Law) (SF : C.State → ℝ), Lex.International.TradeLaws C G lR lC SF → G.Nonempty → Nonempty C.State → lC ∈ C.feasible → ¬C.Justified lR
 
-def E08_12_c5 : Prop := type_of% @Lex.GlobalGoods.stable_iff
+def E08_12_c5 : Prop :=
+  ∀ (b c : ℝ),
+    b < c →
+      ∀ (k : ℕ),
+        c ≤ ↑(k + 1) * b ∧ Lex.GlobalGoods.outsiderPay b c k ≤ Lex.GlobalGoods.memberPay b c (k + 1) ↔
+          ↑k * b < c ∧ c ≤ (↑k + 1) * b
 
-def E08_12_c6 : Prop := type_of% @Lex.GlobalGoods.summation_treaty.{0}
+def E08_12_c6 : Prop :=
+  ∀ (κ : Type) [inst : Fintype κ] (E : Lex.International.Economy κ) (i : κ) (R x : ℝ),
+    E.charged i R x ≤ E.charged i R (E.aE i)
 
 def E08_12 : Prop :=
   E08_12_c1 ∧ E08_12_c2 ∧ E08_12_c3 ∧ E08_12_c4 ∧ E08_12_c5 ∧ E08_12_c6
@@ -391,9 +468,25 @@ theorem E08_14_holds : E08_14 := by
 def E08_15_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (lT lF : C.Law) (κ : C.State → ℝ) (a t lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → lF ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare lT s b ≤ C.welfare lF s b) → (∀ (s : C.State), C.total G lT s = κ s + Lex.TradeII.worldSurplus a t) → (∀ (s : C.State), C.total G lF s = κ s + Lex.TradeII.worldSurplus a 0) → (∀ (s : C.State), C.lossOf G lT lF s ≤ M) → Max.max (lam - 1) 0 * M < Lex.TradeII.worldSurplus a 0 - Lex.TradeII.worldSurplus a t → ¬C.Justified lT
 
-def E08_15_c2 : Prop := type_of% @Lex.AIGovernance.export_rule_not_justified
+open scoped Classical in
 
-def E08_15_c3 : Prop := type_of% @Lex.Bottlenecks.capability_rule_superior
+def E08_15_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (x : W.Being),
+    W.actor x →
+      ∀ (lK lCap : C.Law) (g H c : ℝ),
+        (∀ (s : C.State) (b : W.Being), C.welfare lK s b = if C.bad s x then g - H else g) →
+          (∀ (s : C.State) (b : W.Being), C.welfare lCap s b = g - c) →
+            c * C.mass < C.pBad x * H → lCap ∈ C.feasible → ¬C.Justified lK
+
+open scoped Classical in
+
+def E08_15_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (x : W.Being),
+    W.actor x →
+      ∀ (lK lCap : C.Law) (g H c : ℝ),
+        (∀ (s : C.State) (b : W.Being), C.welfare lK s b = if C.bad s x then g - H else g) →
+          (∀ (s : C.State) (b : W.Being), C.welfare lCap s b = g - c) →
+            c * C.mass < C.pBad x * H → C.Superior lCap lK
 
 def E08_15 : Prop :=
   E08_15_c1 ∧ E08_15_c2 ∧ E08_15_c3
@@ -509,16 +602,51 @@ theorem E08_20_holds : E08_20 := by
   unfold E08_20
   exact ⟨(by unfold E08_20_c1; exact @Lex.Majority.panelErr_eq), (by unfold E08_20_c2; exact @Lex.Majority.lot_panel_lt), (by unfold E08_20_c3; exact @Lex.TradeII.lot_beats_party), (by unfold E08_20_c4; exact @Lex.Majority.lot_panel_of_badMinority), (by unfold E08_20_c5; exact @Lex.TradeII.standing_tribunal_superior), (by unfold E08_20_c6; exact @Lex.Treaties.tribunal_superior)⟩
 
-def E08_21_c1 : Prop := type_of% @Lex.AIGovernance.export_mirror
+open scoped Classical in
 
-def E08_21_c2 : Prop := type_of% @Lex.AIGovernance.export_capability_superior
+def E08_21_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W),
+    C.EqualBadChance →
+      ∀ (x y : W.Being),
+        W.actor x →
+          W.actor y →
+            ∀ (lx ly : C.Law) (g H : ℝ),
+              (∀ (s : C.State) (b : W.Being), C.welfare lx s b = if C.bad s x then g - H else g) →
+                (∀ (s : C.State) (b : W.Being), C.welfare ly s b = if C.bad s y then g - H else g) →
+                  ∀ (T : ℕ) (φ : ℝ → ℝ), C.value T φ lx = C.value T φ ly
 
-def E08_21_c3 : Prop := type_of% @Lex.AIGovernance.export_rule_not_justified
+open scoped Classical in
+
+def E08_21_c2 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (x : W.Being),
+    W.actor x →
+      ∀ (lK lCap : C.Law) (g H c : ℝ),
+        (∀ (s : C.State) (b : W.Being), C.welfare lK s b = if C.bad s x then g - H else g) →
+          (∀ (s : C.State) (b : W.Being), C.welfare lCap s b = g - c) →
+            c * C.mass < C.pBad x * H → C.Superior lCap lK
+
+open scoped Classical in
+
+def E08_21_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (x : W.Being),
+    W.actor x →
+      ∀ (lK lCap : C.Law) (g H c : ℝ),
+        (∀ (s : C.State) (b : W.Being), C.welfare lK s b = if C.bad s x then g - H else g) →
+          (∀ (s : C.State) (b : W.Being), C.welfare lCap s b = g - c) →
+            c * C.mass < C.pBad x * H → lCap ∈ C.feasible → ¬C.Justified lK
 
 def E08_21_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lFree lX : C.Law) (v : ℝ), (∀ (s : C.State) (b : W.Being), C.welfare lFree s b = v) → (∀ (s : C.State) (b : W.Being), C.welfare lX s b ≤ v) → (∃ s b, C.welfare lX s b < v) → lFree ∈ C.feasible → ¬C.Justified lX
 
-def E08_21_c5 : Prop := type_of% @Lex.Bottlenecks.capability_rule_superior
+open scoped Classical in
+
+def E08_21_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (x : W.Being),
+    W.actor x →
+      ∀ (lK lCap : C.Law) (g H c : ℝ),
+        (∀ (s : C.State) (b : W.Being), C.welfare lK s b = if C.bad s x then g - H else g) →
+          (∀ (s : C.State) (b : W.Being), C.welfare lCap s b = g - c) →
+            c * C.mass < C.pBad x * H → C.Superior lCap lK
 
 def E08_21 : Prop :=
   E08_21_c1 ∧ E08_21_c2 ∧ E08_21_c3 ∧ E08_21_c4 ∧ E08_21_c5
@@ -638,16 +766,25 @@ theorem E08_27_holds : E08_27 := by
 def E08_28_c1 : Prop :=
   ∀ (ι : Type) (inst : Fintype ι) (inst_1 : Nonempty ι) (x : ι → ℝ) (i : ι), (∀ (j : ι), 0 ≤ x j) → x i = 0 → Lex.Aggregate.weakest x = 0
 
-def E08_28_c2 : Prop := type_of% @Lex.Health.defects.{0}
+def E08_28_c2 : Prop :=
+  ∀ (ι : Type) [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : DecidableEq ι] (v L : ι → ℝ) (i : ι),
+    v i < L i →
+      (v i * Lex.Aggregate.weakest fun (x : ι) => 1) - L i * 1 <
+        v i * Lex.Aggregate.weakest (Function.update (fun (x : ι) => 1) i 0) - L i * 0
 
-def E08_28_c3 : Prop := type_of% @Lex.Health.reporting_compensable.{0}
+def E08_28_c3 : Prop :=
+  ∀ (ι : Type) [inst : Fintype ι] [Nonempty ι] (v L : ι → ℝ),
+    0 ≤ ∑ i : ι, (v i - L i) → ∃ (t : ι → ℝ), ∑ i : ι, t i = 0 ∧ ∀ (i : ι), 0 ≤ v i - L i + t i
 
 def E08_28_c4 : Prop :=
   ∀ (ι : Type) (inst : Fintype ι) (v L t : ι → ℝ), ∑ i : ι, t i = 0 → (∀ (i : ι), 0 ≤ v i - L i + t i) → 0 ≤ ∑ i : ι, (v i - L i)
 
-def E08_28_c5 : Prop := type_of% @Lex.Health.bestShot_one_suffices.{0}
+def E08_28_c5 : Prop :=
+  ∀ (ι : Type) [inst : Fintype ι] [inst_1 : Nonempty ι] (x : ι → ℝ) (i : ι),
+    (∀ (j : ι), x j ≤ x i) → Lex.Aggregate.bestShot x = x i
 
-def E08_28_c6 : Prop := type_of% @Lex.threshold_optimal.{0}
+def E08_28_c6 : Prop :=
+  ∀ (ι : Type) (U S : Finset ι), S ⊆ U → ∀ (f : ι → ℝ), ∑ i ∈ S, f i ≤ ∑ i ∈ U with 0 ≤ f i, f i
 
 def E08_28 : Prop :=
   E08_28_c1 ∧ E08_28_c2 ∧ E08_28_c3 ∧ E08_28_c4 ∧ E08_28_c5 ∧ E08_28_c6
@@ -678,13 +815,49 @@ def E08_30_c1 : Prop :=
 def E08_30_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (L : Lex.Liberties C) (l : C.Law) (b : W.Being) (x : W.Liberty), ¬C.free l b x → L.lift l b x ∈ C.feasible → (∀ (s : C.State) (c : W.Being), c ≠ b → C.welfare l s c ≤ C.welfare (L.lift l b x) s c) → (∀ (s : C.State), ¬L.competent s b → C.welfare l s b ≤ C.welfare (L.lift l b x) s b) → (∃ s, C.welfare l s b < C.welfare (L.lift l b x) s b) → ¬C.ExAnteFreedom L.competent L.lift l
 
-def E08_30_c3 : Prop := type_of% @Lex.International.migration_persons
+open scoped Classical in
 
-def E08_30_c4 : Prop := type_of% @Lex.International.mover_risk_same
+def E08_30_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (b : W.Being) (T : ℕ) (gain : ℝ) (loss : W.Being → ℝ),
+    (∀ c ∈ (W.upto T).erase b, C.chance c = C.chance b) →
+      (C.chance b * gain ≤ ∑ c ∈ (W.upto T).erase b, C.chance c * loss c ↔ gain ≤ ∑ c ∈ (W.upto T).erase b, loss c)
 
-def E08_30_c5 : Prop := type_of% @Lex.International.migration_passes_strict_iff
+open scoped Classical in
 
-def E08_30_c6 : Prop := type_of% @Lex.International.cascade_movement_strict
+def E08_30_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W),
+    C.EqualBadChance →
+      ∀ (m r : W.Being),
+        W.actor m →
+          W.actor r →
+            ∀ (A B : ℝ),
+              (∑ s ∈ C.states, C.prob s * if C.bad s m then A else B) =
+                ∑ s ∈ C.states, C.prob s * if C.bad s r then A else B
+
+open scoped Classical in
+
+def E08_30_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop) (l l' : C.Law) (b : W.Being),
+    (∀ (s : C.State), C.welfare l s b ≤ C.welfare l' s b) →
+      ∀ (T : ℕ),
+        W.gen b ≤ T →
+          (C.valueP T id (C.judged compt l l' b) < C.value T id l ↔
+            C.chance b * (C.expWelfare l' b - C.expWelfare l b) <
+              ∑ c ∈ (W.upto T).erase b, C.chance c * (C.expWelfare l c - C.expWelfare l' c))
+
+open scoped Classical in
+
+def E08_30_c6 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (I : Lex.Institutions C) (t : ℝ),
+    (∃ l' ∈ C.cascadeSuffering, C.WeighedFreedomStrict I.competent I.lift l') →
+      ∀ l ∈ C.Cascade I t,
+        ∀ (b : W.Being) (x : W.Liberty),
+          ¬C.free l b x →
+            I.lift l b x ∈ C.feasible →
+              (∀ (s : C.State), C.welfare l s b ≤ C.welfare (I.lift l b x) s b) →
+                ∀ᶠ (T : ℕ) in Filter.atTop,
+                  C.chance b * (C.expWelfare (I.lift l b x) b - C.expWelfare l b) <
+                    ∑ c ∈ (W.upto T).erase b, C.chance c * (C.expWelfare l c - C.expWelfare (I.lift l b x) c)
 
 def E08_30 : Prop :=
   E08_30_c1 ∧ E08_30_c2 ∧ E08_30_c3 ∧ E08_30_c4 ∧ E08_30_c5 ∧ E08_30_c6
@@ -699,7 +872,16 @@ def E08_31_c1 : Prop :=
 def E08_31_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (move : C.Law → C.Task → C.Level → C.Law) (can : C.Level → C.Task → Prop) (l : C.Law), C.Justified l → Lex.Subsidiarity.Reassign C move can → Lex.Subsidiarity.DevolutionC C move can → Lex.Subsidiarity.UnableC C move can → C.SubsidiaryCapable move can l
 
-def E08_31_c3 : Prop := type_of% @Lex.International.migration_passes_strict_iff
+open scoped Classical in
+
+def E08_31_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop) (l l' : C.Law) (b : W.Being),
+    (∀ (s : C.State), C.welfare l s b ≤ C.welfare l' s b) →
+      ∀ (T : ℕ),
+        W.gen b ≤ T →
+          (C.valueP T id (C.judged compt l l' b) < C.value T id l ↔
+            C.chance b * (C.expWelfare l' b - C.expWelfare l b) <
+              ∑ c ∈ (W.upto T).erase b, C.chance c * (C.expWelfare l c - C.expWelfare l' c))
 
 def E08_31 : Prop :=
   E08_31_c1 ∧ E08_31_c2 ∧ E08_31_c3
@@ -720,7 +902,9 @@ def E08_32_c3 : Prop :=
 def E08_32_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (ι : Type) (G : Finset W.Being) (k0 : C.State → ℝ) (lQ lC : C.Law) (N S : Finset ι) (v e : ι → ℝ) (lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → lC ∈ C.feasible → C.Surplus G k0 lQ (Lex.Immigration.admitSurplus S v e) → C.Surplus G k0 lC (Lex.Immigration.chargeSurplus N v e) → (∀ (s : C.State), ∀ b ∉ G, C.welfare lQ s b ≤ C.welfare lC s b) → (∀ (s : C.State), C.lossOf G lQ lC s ≤ M) → Max.max (lam - 1) 0 * M < Lex.Immigration.chargeSurplus N v e - Lex.Immigration.admitSurplus S v e → ¬C.Justified lQ
 
-def E08_32_c5 : Prop := type_of% @Lex.Immigration.Models.charge_example
+def E08_32_c5 : Prop :=
+  (Lex.Immigration.chargeSurplus Finset.univ ![3, 1, 2] fun x => 2) = 1 ∧
+    (Lex.Immigration.admitSurplus {1, 2} ![3, 1, 2] fun x => 2) = -1
 
 def E08_32 : Prop :=
   E08_32_c1 ∧ E08_32_c2 ∧ E08_32_c3 ∧ E08_32_c4 ∧ E08_32_c5
@@ -738,7 +922,13 @@ def E08_33_c2 : Prop :=
 def E08_33_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (lq : C.Law) (base : W.Being → ℝ) (V : ℝ) (c : ℝ → ℝ) (win : C.State → W.Being) (t : C.State → ℝ) (e : C.State → W.Being → ℝ), Lex.Space.Race C G lq base V c win t e → ∀ (la : C.Law), la ∈ C.feasible → (∀ (s : C.State), ∀ b ∈ G, base b < C.welfare la s b) → (∀ (s : C.State), ∀ b ∉ G, C.welfare lq s b ≤ C.welfare la s b) → ¬C.Justified lq
 
-def E08_33_c4 : Prop := type_of% @Lex.Space.Race.not_justified
+def E08_33_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (lr : C.Law) (base : W.Being → ℝ)
+    (V : ℝ) (c : ℝ → ℝ) (win : C.State → W.Being) (t : C.State → ℝ) (e : C.State → W.Being → ℝ),
+    Lex.Space.Race C G lr base V c win t e →
+      ∀ la ∈ C.feasible,
+        (∀ (s : C.State), ∀ b ∈ G, base b < C.welfare la s b) →
+          (∀ (s : C.State), ∀ b ∉ G, C.welfare lr s b ≤ C.welfare la s b) → ¬C.Justified lr
 
 def E08_33 : Prop :=
   E08_33_c1 ∧ E08_33_c2 ∧ E08_33_c3 ∧ E08_33_c4
@@ -750,9 +940,15 @@ theorem E08_33_holds : E08_33 := by
 def E08_34_c1 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (ι : Type) (G : Finset W.Being) (k0 : C.State → ℝ) (lF lC : C.Law) (N : Finset ι) (v e : ι → ℝ) (lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → lC ∈ C.feasible → C.Surplus G k0 lF (Lex.Immigration.admitSurplus N v e) → C.Surplus G k0 lC (Lex.Immigration.chargeSurplus N v e) → (∀ (s : C.State), ∀ b ∉ G, C.welfare lF s b ≤ C.welfare lC s b) → (∀ (s : C.State), C.lossOf G lF lC s ≤ M) → Max.max (lam - 1) 0 * M < Lex.Immigration.chargeSurplus N v e - Lex.Immigration.admitSurplus N v e → ¬C.Justified lF
 
-def E08_34_c2 : Prop := type_of% @Lex.Immigration.admit_lt_charge_of_admitted.{0}
+def E08_34_c2 : Prop :=
+  ∀ (ι : Type) (N S : Finset ι),
+    S ⊆ N →
+      ∀ (v e : ι → ℝ), ∀ i ∈ S, v i < e i → Lex.Immigration.admitSurplus S v e < Lex.Immigration.chargeSurplus N v e
 
-def E08_34_c3 : Prop := type_of% @Lex.Immigration.charge_free.{0}
+def E08_34_c3 : Prop :=
+  ∀ (ι : Type) (N : Finset ι) (v e : ι → ℝ),
+    (∀ i ∈ N, e i ≤ 0) →
+      (∀ i ∈ N, 0 ≤ v i) → Lex.Immigration.chargeSurplus N v e = Lex.Immigration.admitSurplus N v e
 
 def E08_34 : Prop :=
   E08_34_c1 ∧ E08_34_c2 ∧ E08_34_c3
@@ -805,7 +1001,17 @@ def E08_37_c2 : Prop :=
 def E08_37_c3 : Prop :=
   ∀ (δ ρ H g : ℝ), 0 < Lex.Immigration.removalValue δ ρ H g ↔ g < δ * ρ * H
 
-def E08_37_c4 : Prop := type_of% @Lex.International.mover_risk_same
+open scoped Classical in
+
+def E08_37_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W),
+    C.EqualBadChance →
+      ∀ (m r : W.Being),
+        W.actor m →
+          W.actor r →
+            ∀ (A B : ℝ),
+              (∑ s ∈ C.states, C.prob s * if C.bad s m then A else B) =
+                ∑ s ∈ C.states, C.prob s * if C.bad s r then A else B
 
 def E08_37 : Prop :=
   E08_37_c1 ∧ E08_37_c2 ∧ E08_37_c3 ∧ E08_37_c4
@@ -845,7 +1051,17 @@ def E08_39_c2 : Prop :=
 def E08_39_c3 : Prop :=
   ∀ (θ t : ℝ), (∀ (π : ℝ), t < π → θ < π) ↔ θ ≤ t
 
-def E08_39_c4 : Prop := type_of% @Lex.International.mover_risk_same
+open scoped Classical in
+
+def E08_39_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W),
+    C.EqualBadChance →
+      ∀ (m r : W.Being),
+        W.actor m →
+          W.actor r →
+            ∀ (A B : ℝ),
+              (∑ s ∈ C.states, C.prob s * if C.bad s m then A else B) =
+                ∑ s ∈ C.states, C.prob s * if C.bad s r then A else B
 
 def E08_39 : Prop :=
   E08_39_c1 ∧ E08_39_c2 ∧ E08_39_c3 ∧ E08_39_c4
@@ -994,21 +1210,37 @@ theorem E08_47_holds : E08_47 := by
   unfold E08_47
   exact ⟨(by unfold E08_47_c1; exact @Lex.Peace.preventive_war_not_justified), (by unfold E08_47_c2; exact @Lex.Peace.remote_threshold), (by unfold E08_47_c3; exact @Lex.Peace.anticipatory_iff), (by unfold E08_47_c4; exact @Lex.Peace.pretext_claim)⟩
 
-def E08_48_c1 : Prop := type_of% @Lex.Peace.volunteers_less_credible.{0}
+def E08_48_c1 : Prop :=
+  ∀ (ι : Type) [DecidableEq ι] (S : Finset ι) (π : ι → ℝ),
+    (∀ i ∈ S, 0 ≤ π i) → (∀ i ∈ S, π i ≤ 1) → ∀ j ∈ S, ∏ i ∈ S, π i ≤ π j
 
 def E08_48_c2 : Prop :=
   ∀ (ι : Type) (_inst : DecidableEq ι) (S : Finset ι) (π : ι → ℝ), (∀ i ∈ S, 0 ≤ π i) → (∀ i ∈ S, π i ≤ 1) → ∀ (j : ι), j ∈ S → ∀ (g k : ℝ), 0 < g + k → π j < g / (g + k) → 0 < Lex.International.attackGain (∏ i ∈ S, π i) g k
 
-def E08_48_c3 : Prop := type_of% @Lex.Peace.pooled_more_credible
+def E08_48_c3 : Prop :=
+  ∀ (p : ℝ), 0 < p → p < 1 / 2 → 1 - p < 1 - Lex.Majority.maj3 p
 
-def E08_48_c4 : Prop := type_of% @Lex.Peace.pooled_security_superior
+def E08_48_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lN lS : C.Law) (w V c : W.Being → ℝ),
+    Lex.International.Security C lN lS w V c →
+      (∃ b, ∑ s ∈ C.states, C.prob s * C.welfare lN s b < ∑ s ∈ C.states, C.prob s * (w b - c b)) → C.Superior lS lN
 
 def E08_48_c5 : Prop :=
   ∀ (ι : Type) (_inst : DecidableEq ι) (S : Finset ι) (π : ι → ℝ), (∀ i ∈ S, 0 ≤ π i) → (∀ i ∈ S, π i ≤ 1) → ∀ (j : ι), j ∈ S → ∀ (k : ℝ), k ≤ 1 → k * ∏ i ∈ S, π i ≤ π j
 
-def E08_48_c6 : Prop := type_of% @Lex.Defence.national_vetoes_undeter.{0}
+def E08_48_c6 : Prop :=
+  ∀ (ι : Type) [DecidableEq ι] (S : Finset ι) (π : ι → ℝ),
+    (∀ i ∈ S, 0 ≤ π i) →
+      (∀ i ∈ S, π i ≤ 1) →
+        ∀ j ∈ S,
+          ∀ (k g k' : ℝ),
+            k ≤ 1 → 0 < g + k' → π j < g / (g + k') → 0 < Lex.International.attackGain (k * ∏ i ∈ S, π i) g k'
 
-def E08_48_c7 : Prop := type_of% @Lex.Defence.accession_more_credible.{0}
+def E08_48_c7 : Prop :=
+  ∀ (ι : Type) (S : Finset ι) (π : ι → ℝ),
+    (∀ i ∈ S, 0 ≤ π i) →
+      (∀ i ∈ S, π i ≤ 1) →
+        ∀ (p : ℝ), 0 < p → p < 1 / 2 → (1 - Lex.Majority.maj3 p) * ∏ i ∈ S, π i ≤ 1 - Lex.Majority.maj3 p
 
 def E08_48 : Prop :=
   E08_48_c1 ∧ E08_48_c2 ∧ E08_48_c3 ∧ E08_48_c4 ∧ E08_48_c5 ∧ E08_48_c6 ∧ E08_48_c7
@@ -1029,7 +1261,10 @@ def E08_49_c3 : Prop :=
 def E08_49_c4 : Prop :=
   ∀ (p g k : ℝ), 0 < g + k → (Lex.International.attackGain (1 - Lex.Majority.maj3 p) g k ≤ 0 ↔ g / (g + k) ≤ 1 - Lex.Majority.maj3 p)
 
-def E08_49_c5 : Prop := type_of% @Lex.Peace.pooled_security_superior
+def E08_49_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (lN lS : C.Law) (w V c : W.Being → ℝ),
+    Lex.International.Security C lN lS w V c →
+      (∃ b, ∑ s ∈ C.states, C.prob s * C.welfare lN s b < ∑ s ∈ C.states, C.prob s * (w b - c b)) → C.Superior lS lN
 
 def E08_49 : Prop :=
   E08_49_c1 ∧ E08_49_c2 ∧ E08_49_c3 ∧ E08_49_c4 ∧ E08_49_c5
@@ -1116,7 +1351,13 @@ def E08_53_c2 : Prop :=
 def E08_53_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (lr : C.Law) (base : W.Being → ℝ) (V : ℝ) (c : ℝ → ℝ) (win : C.State → W.Being) (t : C.State → ℝ) (e : C.State → W.Being → ℝ), Lex.Space.Race C G lr base V c win t e → ∀ (s : C.State), ∀ b ∈ G, C.welfare lr s b ≤ base b
 
-def E08_53_c4 : Prop := type_of% @Lex.Space.Race.not_justified
+def E08_53_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (lr : C.Law) (base : W.Being → ℝ)
+    (V : ℝ) (c : ℝ → ℝ) (win : C.State → W.Being) (t : C.State → ℝ) (e : C.State → W.Being → ℝ),
+    Lex.Space.Race C G lr base V c win t e →
+      ∀ la ∈ C.feasible,
+        (∀ (s : C.State), ∀ b ∈ G, base b < C.welfare la s b) →
+          (∀ (s : C.State), ∀ b ∉ G, C.welfare lr s b ≤ C.welfare la s b) → ¬C.Justified lr
 
 def E08_53_c5 : Prop :=
   (Lex.Worlds.Space4.spaceC Bool Set.univ Lex.Space.Models.wSole fun x x_1 => 2).Justified Bool.false ∧ (Lex.Worlds.Space4.spaceC Bool Set.univ Lex.Space.Models.wSole fun x x_1 => 2).Justified Bool.true
@@ -1128,7 +1369,13 @@ theorem E08_53_holds : E08_53 := by
   unfold E08_53
   exact ⟨(by unfold E08_53_c1; exact @Lex.Space.race_dissipates), (by unfold E08_53_c2; exact @Lex.Space.exists_preempt), (by unfold E08_53_c3; exact @Lex.Space.Race.welfare_le), (by unfold E08_53_c4; exact @Lex.Space.Race.not_justified), (by unfold E08_53_c5; exact @Lex.Space.Models.race_needed)⟩
 
-def E08_54_c1 : Prop := type_of% @Lex.Space.Race.not_justified
+def E08_54_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) [Nonempty C.State] (G : Finset W.Being) (lr : C.Law) (base : W.Being → ℝ)
+    (V : ℝ) (c : ℝ → ℝ) (win : C.State → W.Being) (t : C.State → ℝ) (e : C.State → W.Being → ℝ),
+    Lex.Space.Race C G lr base V c win t e →
+      ∀ la ∈ C.feasible,
+        (∀ (s : C.State), ∀ b ∈ G, base b < C.welfare la s b) →
+          (∀ (s : C.State), ∀ b ∉ G, C.welfare lr s b ≤ C.welfare la s b) → ¬C.Justified lr
 
 def E08_54_c2 : Prop :=
   ∀ (v b m : ℝ), Lex.Space.vickrey v b m ≤ Lex.Space.vickrey v v m
@@ -1289,7 +1536,10 @@ def E08_65_c1 : Prop :=
 def E08_65_c2 : Prop :=
   ∀ (D : Set ℝ) (c : ℝ → ℝ) (β β' x y : ℝ), β < β' → x ∈ D → y ∈ D → (∀ z ∈ D, β * z - c z ≤ β * x - c x) → (∀ z ∈ D, β' * z - c z ≤ β' * y - c y) → x ≤ y
 
-def E08_65_c3 : Prop := type_of% @Lex.ConflictOfLaws.loci_actus_rejected
+def E08_65_c3 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (x y : W.Being) (g h : ℝ) (lA lT : C.Law),
+    Lex.ConflictOfLaws.LossyShift C x y g h lA lT →
+      x ≠ y → C.chance x = C.chance y → 0 ≤ g → g < h → W.actor x → lT ∈ C.feasible → ¬C.Justified lA
 
 def E08_65 : Prop :=
   E08_65_c1 ∧ E08_65_c2 ∧ E08_65_c3
@@ -1398,11 +1648,23 @@ def E08_73_c2 : Prop :=
 def E08_73_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (l : C.Law) (b : W.Being) (T : ℕ) (φ : ℝ → ℝ), 0 < C.chance b ∧ C.value T φ l = ∑ c ∈ W.upto T, C.chance c * C.expect φ l c
 
-def E08_73_c4 : Prop := type_of% @Lex.International.value_by_polity.{0}
+def E08_73_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (ι : Type) [inst : DecidableEq ι] (pol : W.Being → ι) (T : ℕ) (φ : ℝ → ℝ)
+    (l : C.Law),
+    C.value T φ l = ∑ p ∈ Finset.image pol (W.upto T), ∑ b ∈ W.upto T with pol b = p, C.chance b * C.expect φ l b
 
-def E08_73_c5 : Prop := type_of% @Lex.International.justified_iff_of_welfare
+def E08_73_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law),
+    l ∈ C.feasible →
+      l' ∈ C.feasible →
+        (∀ (s : C.State) (b : W.Being), C.welfare l' s b = C.welfare l s b) → (C.Justified l ↔ C.Justified l')
 
-def E08_73_c6 : Prop := type_of% @Lex.International.migration_persons
+open scoped Classical in
+
+def E08_73_c6 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (b : W.Being) (T : ℕ) (gain : ℝ) (loss : W.Being → ℝ),
+    (∀ c ∈ (W.upto T).erase b, C.chance c = C.chance b) →
+      (C.chance b * gain ≤ ∑ c ∈ (W.upto T).erase b, C.chance c * loss c ↔ gain ≤ ∑ c ∈ (W.upto T).erase b, loss c)
 
 def E08_73 : Prop :=
   E08_73_c1 ∧ E08_73_c2 ∧ E08_73_c3 ∧ E08_73_c4 ∧ E08_73_c5 ∧ E08_73_c6
@@ -1458,7 +1720,21 @@ theorem E08_75_holds : E08_75 := by
   unfold E08_75
   exact ⟨(by unfold E08_75_c1; exact @Lex.HumanRights.Complaint.welfare_le), (by unfold E08_75_c2; exact @Lex.HumanRights.Complaint.prefers), (by unfold E08_75_c3; exact @Lex.HumanRights.Complaint.superior), (by unfold E08_75_c4; exact @Lex.HumanRights.Complaint.stateOnly_not_justified), (by unfold E08_75_c5; exact @Lex.HumanRights.exhaust_le_direct_iff)⟩
 
-def E08_76_c1 : Prop := type_of% @Lex.HumanRights.same_harm_same_claim
+open scoped Classical in
+
+def E08_76_c1 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (compt : C.State → W.Being → Prop) (l l₁ l₂ : C.Law) (b₁ b₂ : W.Being)
+    (T : ℕ),
+    (∀ (s : C.State), C.welfare l s b₁ ≤ C.welfare l₁ s b₁) →
+      (∀ (s : C.State), C.welfare l s b₂ ≤ C.welfare l₂ s b₂) →
+        W.gen b₁ ≤ T →
+          W.gen b₂ ≤ T →
+            C.chance b₁ = C.chance b₂ →
+              C.expWelfare l₁ b₁ - C.expWelfare l b₁ = C.expWelfare l₂ b₂ - C.expWelfare l b₂ →
+                ∑ c ∈ (W.upto T).erase b₁, C.chance c * (C.expWelfare l c - C.expWelfare l₁ c) =
+                    ∑ c ∈ (W.upto T).erase b₂, C.chance c * (C.expWelfare l c - C.expWelfare l₂ c) →
+                  (C.valueP T id (C.judged compt l l₁ b₁) < C.value T id l ↔
+                    C.valueP T id (C.judged compt l l₂ b₂) < C.value T id l)
 
 def E08_76_c2 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (L : Lex.Liberties C) (l : C.Law) (b : W.Being) (x : W.Liberty) (H : ℝ), ¬C.free l b x → L.lift l b x ∈ C.feasible → Lex.HumanRights.Refuge C l (L.lift l b x) b H → ¬C.WeighedFreedomStrict L.competent L.lift l
@@ -1466,9 +1742,28 @@ def E08_76_c2 : Prop :=
 def E08_76_c3 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (I : Lex.Institutions C) (t : ℝ), (∃ l' ∈ C.cascadeSuffering, C.WeighedFreedomStrict I.competent I.lift l') → ∀ (l : C.Law) (b : W.Being) (x : W.Liberty) (H : ℝ), ¬C.free l b x → I.lift l b x ∈ C.feasible → Lex.HumanRights.Refuge C l (I.lift l b x) b H → l ∉ C.Cascade I t
 
-def E08_76_c4 : Prop := type_of% @Lex.Migrate.HumanRightsW.return_rejected_with_sharing_W
+open scoped Classical in
 
-def E08_76_c5 : Prop := type_of% @Lex.International.justified_iff_of_welfare
+def E08_76_c4 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (G : Finset W.Being) (l l' : C.Law) (b : W.Being) (H : C.State → ℝ)
+    (lam : ℝ),
+    C.CostlyTransfers G lam →
+      0 ≤ lam →
+        l' ∈ C.feasible →
+          b ∈ G →
+            (∀ (s : C.State), ∀ c ∉ G, C.welfare l s c ≤ C.welfare l' s c) →
+              (∀ (s : C.State), H s ≤ C.welfare l' s b - C.welfare l s b) →
+                (∀ (s : C.State),
+                    (lam - 1) * C.lossOf G l l' s + ∑ c ∈ G.erase b, (C.welfare l s c - C.welfare l' s c) ≤ H s) →
+                  (∃ s,
+                      (lam - 1) * C.lossOf G l l' s + ∑ c ∈ G.erase b, (C.welfare l s c - C.welfare l' s c) < H s) →
+                    ¬C.Justified l
+
+def E08_76_c5 : Prop :=
+  ∀ (W : Lex.World) (C : Lex.Contract W) (l l' : C.Law),
+    l ∈ C.feasible →
+      l' ∈ C.feasible →
+        (∀ (s : C.State) (b : W.Being), C.welfare l' s b = C.welfare l s b) → (C.Justified l ↔ C.Justified l')
 
 def E08_76 : Prop :=
   E08_76_c1 ∧ E08_76_c2 ∧ E08_76_c3 ∧ E08_76_c4 ∧ E08_76_c5
@@ -1492,7 +1787,9 @@ def E08_77_c4 : Prop :=
 def E08_77_c5 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (_inst : Nonempty C.State) (G : Finset W.Being) (l l' : C.Law) (κ0 : C.State → ℝ) (cFixed cMarket lam M : ℝ), C.CostlyTransfers G lam → 0 ≤ lam → l' ∈ C.feasible → (∀ (s : C.State), ∀ b ∉ G, C.welfare l s b ≤ C.welfare l' s b) → (∀ (s : C.State), C.total G l s = κ0 s - cFixed) → (∀ (s : C.State), C.total G l' s = κ0 s - cMarket) → (∀ (s : C.State), C.lossOf G l l' s ≤ M) → Max.max (lam - 1) 0 * M < cFixed - cMarket → ¬C.Justified l
 
-def E08_77_c6 : Prop := type_of% @Lex.International.le_of_argmax
+def E08_77_c6 : Prop :=
+  ∀ (D : Set ℝ) (c : ℝ → ℝ) (β β' x y : ℝ),
+    β < β' → x ∈ D → y ∈ D → (∀ z ∈ D, β * z - c z ≤ β * x - c x) → (∀ z ∈ D, β' * z - c z ≤ β' * y - c y) → x ≤ y
 
 def E08_77 : Prop :=
   E08_77_c1 ∧ E08_77_c2 ∧ E08_77_c3 ∧ E08_77_c4 ∧ E08_77_c5 ∧ E08_77_c6
@@ -1564,9 +1861,11 @@ def E08_81_c3 : Prop :=
 def E08_81_c4 : Prop :=
   ∀ (W : Lex.World) (C : Lex.Contract W) (lI lN : C.Law) (o : W.Being) (G : Finset W.Being) (A : ℝ) (hon : C.State → ℝ), C.Exception lI lN o G A hon → ∀ (lo hi : ℝ), C.Banded lI lN lo hi → lo < hi → (∀ (s : C.State), ¬C.bad s o → hon s ≤ 0) → 0 < A → C.Superior lN lI
 
-def E08_81_c5 : Prop := type_of% @Lex.WarLaw.warrant_keeps_travel
+def E08_81_c5 : Prop :=
+  ∀ (p N H : ℝ), 0 ≤ p → p ≤ 1 → 0 ≤ N + H → p * (N + H) ≤ N → p ^ 2 * (N + H) ≤ N
 
-def E08_81_c6 : Prop := type_of% @Lex.WarLaw.warrant_strictly_widens
+def E08_81_c6 : Prop :=
+  ∃ (p : ℝ) (N : ℝ) (H : ℝ), 0 ≤ p ∧ p ≤ 1 ∧ N < p * (N + H) ∧ p ^ 2 * (N + H) ≤ N
 
 def E08_81 : Prop :=
   E08_81_c1 ∧ E08_81_c2 ∧ E08_81_c3 ∧ E08_81_c4 ∧ E08_81_c5 ∧ E08_81_c6
@@ -1631,7 +1930,11 @@ def E08_84_c4 : Prop :=
 def E08_84_c5 : Prop :=
   ∀ (a c s s' : ℝ), 0 < s → s < 1 → 0 < c → s < s' → a - c / s < a - c ∧ a - c / s < a - c / s'
 
-def E08_84_c6 : Prop := type_of% @Lex.IPII.harmonize_pareto
+def E08_84_c6 : Prop :=
+  ∀ (a c s X : ℝ),
+    0 < s →
+      Lex.IPII.polityWelfare a c s X X ≤ Lex.IPII.polityWelfare a c s (a - c) (a - c) ∧
+        (X ≠ a - c → Lex.IPII.polityWelfare a c s X X < Lex.IPII.polityWelfare a c s (a - c) (a - c))
 
 def E08_84_c7 : Prop :=
   (Lex.IPII.Models.mkM Lex.IPII.Models.wNH).Justified Bool.false ∧ ∀ (T : ℕ), (Lex.IPII.Models.mkM Lex.IPII.Models.wNH).value T id Bool.false < (Lex.IPII.Models.mkM Lex.IPII.Models.wNH).value T id Bool.true
@@ -1646,7 +1949,11 @@ theorem E08_84_holds : E08_84 := by
 def E08_85_c1 : Prop :=
   ∀ (ι : Type) (O : Type) (inst : Fintype ι) (wk : ι → Lex.IP.Work), (∀ (i : ι), (wk i).UniqueOpt) → ∀ (o : ι → O) (κ : O → ℝ), (∀ (p : O), 0 ≤ κ p) → ∀ (i j : ι), o i = o j → (wk i).least ≠ (wk j).least → (Lex.IP.Work.ruleTotal wk fun i => κ (o i)) < Lex.IP.Work.ruleTotal wk fun i => (wk i).least
 
-def E08_85_c2 : Prop := type_of% @Lex.IPII.harmonize_pareto
+def E08_85_c2 : Prop :=
+  ∀ (a c s X : ℝ),
+    0 < s →
+      Lex.IPII.polityWelfare a c s X X ≤ Lex.IPII.polityWelfare a c s (a - c) (a - c) ∧
+        (X ≠ a - c → Lex.IPII.polityWelfare a c s X X < Lex.IPII.polityWelfare a c s (a - c) (a - c))
 
 def E08_85 : Prop :=
   E08_85_c1 ∧ E08_85_c2

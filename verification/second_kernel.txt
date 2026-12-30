@@ -1,0 +1,89 @@
+THE SECOND KERNEL'S REPLAYS
+
+An independently implemented checker, nanoda 0.4.33 (a Lean 4 type checker in Rust), read the whole environment of the
+development, Mathlib and Lean's core library included, and checked every declaration from scratch. It did so in December 2026
+for releases 19 and 21 to 33. After every module had passed
+the check of verification/VERIFY.md it read this release, 34, too. It has not read release 20.
+
+Release  Day          Modules  Declarations checked  Result     Commit of the development
+19       15 December      723               802,382  no errors  75c9abf80d854c90171cd09b24ba653aa80f653c
+21       17 December      842               810,637  no errors  dbd8193dd3d08d0dec4f0566271c360fa9a76883
+22       17 December      850               811,134  no errors  60a3fe0346a6c64c067ed9e013794ec267982204
+23       17 December      851               811,188  no errors  43f49aa8a246116c0de4e0aa6d35ac983effe134
+24       18 December      884               812,689  no errors  b88155b7b3b13034848a6fa3aa570c2a92e01851
+none*    18 December      892               813,335  no errors  4144ec01cbf2cb451076774417f7c8eb7593f5c0
+25       18 December      893               813,356  no errors  fe88d6a84c5ad6f208fb60c8733dc179674e4ad8
+26       18 December      895               813,515  no errors  9e159608895af06f245309dd792a781ced59dce3
+27       20 December      896               813,525  no errors  9ef7ba5609f905c815c5cd89fa212b80d4579406
+28       21 December      950               814,055  no errors  34c560c1c73c596f360ddcb191ef4b1ac75d7e15
+29       21 December      952               814,402  no errors  4ce077953c7507354b05a9f3176927c12f56fca5
+30       21 December      956               814,624  no errors  0b67ee6c3405f5cac5ccdbd08503b42eb65e38b5
+31       21 December      962               814,874  no errors  c6d748f3dee995e386c0092dacea08da7fdaecc7
+32, 33   22 December    1,016               818,708  no errors  606e928d4e5a065f4031db362e0b655aa3c2d106
+34       30 December    1,451               847,215  no errors  4155ca5c6544e33743ec98750729817d655b93aa
+Releases 32 and 33 have the same Lean text. * a state between releases 24 and 25.
+
+In this repository the files stand with their comments removed and some modules under other names; the checker read the
+compiled files of the development.
+
+Of the 1,451 modules of the
+present release, 424 are, comments aside, word for word modules of release 32, together with everything of Lex they import, under
+the same versions of Lean and Mathlib.
+
+Axioms met: propext, Quot.sound, Classical.choice. sorryAx is declared in Lean's core and used by nothing.
+Checker: github.com/ammkrn/nanoda_lib, commit 7aa17cf6, binary sha256
+  7f9e00a1f8bfb0b19c8c3d8ff3aaf459685de5db416480ec607d58078bbb4912
+Exporter: Lean 4.36.0's own (3.1.0, format 3.1.0), with a main program that writes every constant of the modules.
+Exports: commit, lines, bytes, sha256
+  75c9abf80  126,477,435  7,161,481,420
+    fa02888acf52a8429f3a62527ca03031ea2036249e9dbe4eaa53751e29bbfaae
+  dbd8193dd  129,093,799  7,311,622,228
+    a0958708fb226740197160d08e52196b6ce6bfcf69d4ae20e72ef15582b131da
+  60a3fe034  129,353,514  7,326,003,316
+    33a3544d2bb0166a18366d30a1ac95169c3f8562ad58499cf2852f182340fb01
+  43f49aa8a  129,360,206  7,326,377,544
+    37e94965efaa8c2d9f31fedfc40cd4d4265104cffcd07b813baf1fa3c378426c
+  b88155b7b  130,033,179  7,364,623,042
+    6436c57aec196d63ab2605e9747e700721b80a219d9da94c406e3ef046acfe20
+  4144ec01c  130,279,897  7,378,517,558
+    f95cd3cc80b0ab9b084cbe447f65c9f55e068409b5e13c9e6358fdbdac615306
+  fe88d6a84  130,300,056  7,379,639,506
+    7633c85351fc01ef8123e0320e1d5058c93b99861f5141ff8d35d1d6890bec1f
+  9e1596088  130,349,055  7,382,429,814
+    94cec42c4e812e2f27fc63dbe4c4ab3543fdfae30ea1fa96d5d96dec886561b0
+  9ef7ba560  130,372,800  7,383,743,024
+    9767f75628dd75c0129c2ea9a368efcc5fa3f44b412b42b5cb096ddd5ec6bd06
+  34c560c1c  130,552,727  7,394,000,829
+    15fe687d3a1c4144e3debf99a1a807da30076e2ff43c906ba8ddb576439a2d50
+  4ce077953  130,631,658  7,398,696,902
+    e02672bd6e5900d58fdd76d3ee56d1bcf680fc78be7ada1bfffd5a16f19a4913
+  0b67ee6c3  130,695,530  7,402,450,634
+    efdd24006d022d7fcc869553a7c8c729133cf56cbe6dd252dd40cde57cb401bb
+  c6d748f3d  130,802,914  7,408,578,672
+    8d2252eec87592a483f3f864c81fc2f789cbf30adcf38225054945b86394084b
+  606e928d4  132,450,751  7,503,931,837
+    cfa5eb98e02774375bdf9876540b3ccd687186733834a9b381bdd58d82ba76c7
+  4155ca5c6  140,436,826  7,967,329,052
+    c12fad8857cef34c29b06b4afabe9f313330338df262c412132c1833bc69181d
+Controls: a planted sorry, a planted axiom, two hand-broken exports and an export with one proof exchanged were rejected.
+
+Not replayed: compiled code only, that Lean makes for an inductive type or for a recursive definition; the type and the
+definition themselves were checked. Commit, names left out, distinct names of the modules:
+  75c9abf80  120 of 63,331
+  dbd8193dd  177 of 71,641
+  60a3fe034  178 of 72,139
+  43f49aa8a  178 of 72,193
+  b88155b7b  179 of 73,693
+  4144ec01c  181 of 74,341
+  fe88d6a84  181 of 74,362
+  9e1596088  181 of 74,521
+  9ef7ba560  181 of 74,531
+  34c560c1c  182 of 75,062
+  4ce077953  182 of 75,409
+  0b67ee6c3  182 of 75,631
+  c6d748f3d  182 of 75,881
+  606e928d4  192 of 79,725
+  4155ca5c6  220 of 95,480
+Where two modules hold a copy of one theorem, the copy that Lean keeps on import was checked (for 606e928d4, 179 second copies).
+What is still trusted: the exporter, the checker with its extensions for natural numbers and strings, the three axioms.
+The names above are those of the development before its modules were renamed for publication; the proofs are the same.

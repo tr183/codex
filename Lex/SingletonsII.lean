@@ -27,7 +27,24 @@ end Heirs
 
 section Abandon
 
-theorem wide_same_desist (g' pS : ℝ) : (g' - pS < 0) ↔ (g' - pS < 0) := Iff.rfl
+theorem wide_no_new_desist {ψ g p S Sa : ℝ} (hψ : ψ ≤ 1) (hp : 0 ≤ p) (hSa : 0 ≤ Sa)
+    (h : CriminalGeneral.tryValue ψ g p S 0 < 0) : CriminalGeneral.tryValue ψ g p S Sa < 0 := by
+  unfold CriminalGeneral.tryValue at h ⊢
+  nlinarith [mul_nonneg (sub_nonneg.2 hψ) (mul_nonneg hp hSa)]
+
+theorem wide_threshold {ψ p S Sa : ℝ} (hψ0 : 0 < ψ) (hψ : ψ ≤ 1) (hp : 0 ≤ p) (hSa : 0 ≤ Sa) :
+    (∀ g x, CriminalGeneral.tryValue ψ g p S x < 0 ↔ g < p * (ψ * S + (1 - ψ) * x) / ψ) ∧
+      p * (ψ * S + (1 - ψ) * 0) / ψ ≤ p * (ψ * S + (1 - ψ) * Sa) / ψ := by
+  refine ⟨fun g x => ?_, div_le_div_of_nonneg_right ?_ hψ0.le⟩
+  · rw [lt_div_iff₀ hψ0]
+    unfold CriminalGeneral.tryValue
+    constructor <;> intro h <;> nlinarith
+  · have := mul_nonneg hp (mul_nonneg (sub_nonneg.2 hψ) hSa)
+    nlinarith
+
+example : CriminalGeneral.tryValue (1 / 2) 3 (1 / 2) 8 4 < 0 :=
+  wide_no_new_desist (by norm_num) (by norm_num) (by norm_num)
+    (by unfold CriminalGeneral.tryValue; norm_num)
 
 theorem wide_some_more_try {ψ p S Sa : ℝ} (hψ0 : 0 < ψ) (hψ : ψ < 1) (hp : 0 < p) (hSa : 0 < Sa) :
     ∃ g, CriminalGeneral.tryValue ψ g p S Sa ≤ 0 ∧ 0 < CriminalGeneral.tryValue ψ g p S 0 := by

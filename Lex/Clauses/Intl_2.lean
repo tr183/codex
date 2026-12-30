@@ -114,8 +114,6 @@ def I3_5 (J : Type) [Fintype J] [Nonempty J] : Prop :=
 theorem I3_5_iff (J : Type) [Fintype J] [Nonempty J] : I3_5 J ↔ True :=
   iff_true_intro fun _ _ _ _ _ hκ hν ht i => Tax.coordinated_beats_race hκ hν ht i
 
-def I3_6 (_lam _a _t : ℝ) : Prop := True
-
 def I3_6_fix (lam a t : ℝ) : Prop :=
   (lam - 1) * (TradeII.homeSurplus a t - TradeII.homeSurplus a 0) < t ^ 2 / 4
 
@@ -124,19 +122,53 @@ theorem I3_6_fix_iff (lam a t : ℝ) :
       TradeII.worldSurplus a 0 - TradeII.worldSurplus a t := by
   rw [TradeII.world_loss a t]; unfold I3_6_fix; constructor <;> intro h <;> linarith
 
-theorem I3_6_gap {lam a : ℝ} (ha : 0 < a) : (I3_6 lam a (a / 3) ↔ I3_6_fix lam a (a / 3)) ↔ lam < 5 / 3 := by
+def I3_6 (lam G L : ℝ) : Prop := lam * L < G
+
+theorem I3_6_iff (lam a t : ℝ) :
+    I3_6 lam (TradeII.foreignSurplus a 0 - TradeII.foreignSurplus a t)
+      (TradeII.homeSurplus a t - TradeII.homeSurplus a 0) ↔
+      (lam - 1) * (TradeII.homeSurplus a t - TradeII.homeSurplus a 0) <
+        TradeII.worldSurplus a 0 - TradeII.worldSurplus a t := by
+  rw [← I3_6_fix_iff]
+  have h := TradeII.loss_exceeds_gain a t
+  unfold I3_6 I3_6_fix
+  constructor <;> intro h' <;> nlinarith
+
+theorem I3_6_apart {lam a t : ℝ} (ht : 0 < t) (hta : t < a) :
+    I3_6 lam ((TradeII.imports a 0 ^ 2 / 2 - TradeII.imports a t ^ 2 / 2) +
+        (TradeII.foreignSurplus a 0 - TradeII.foreignSurplus a t)) (t * TradeII.imports a t) ↔
+      lam < (2 * a - t) / (2 * (a - t)) := by
+  have h2 : (0 : ℝ) < 2 * (a - t) := by linarith
+  rw [lt_div_iff₀ h2]
+  unfold I3_6 TradeII.imports TradeII.foreignSurplus
+  have e1 : lam * (t * ((a - t) / 2)) = t / 4 * (lam * (2 * (a - t))) := by ring
+  have e2 : ((a - 0) / 2) ^ 2 / 2 - ((a - t) / 2) ^ 2 / 2 + ((a - 0) ^ 2 / 8 - (a - t) ^ 2 / 8) =
+      t / 4 * (2 * a - t) := by ring
+  rw [e1, e2]
+  exact mul_lt_mul_iff_of_pos_left (by linarith)
+
+theorem I3_6_apart_optimal {lam a : ℝ} (ha : 0 < a) :
+    I3_6 lam ((TradeII.imports a 0 ^ 2 / 2 - TradeII.imports a (a / 3) ^ 2 / 2) +
+        (TradeII.foreignSurplus a 0 - TradeII.foreignSurplus a (a / 3))) (a / 3 * TradeII.imports a (a / 3)) ↔
+      lam < 5 / 4 := by
+  rw [I3_6_apart (by linarith) (by linarith)]
+  have : (2 * a - a / 3) / (2 * (a - a / 3)) = 5 / 4 := by
+    rw [div_eq_div_iff (by linarith) (by norm_num)]; ring
+  rw [this]
+
+example : (6 / 5 : ℝ) < (2 * 3 - 1) / (2 * (3 - 1)) ∧ ¬ (3 / 2 : ℝ) < (2 * 3 - 1) / (2 * (3 - 1)) := by norm_num
+
+theorem I3_6_gap {lam a : ℝ} (ha : 0 < a) : I3_6_fix lam a (a / 3) ↔ lam < 5 / 3 := by
   have e : TradeII.homeSurplus a (a / 3) - TradeII.homeSurplus a 0 = a ^ 2 / 24 := by
     unfold TradeII.homeSurplus; ring
-  unfold I3_6 I3_6_fix
+  unfold I3_6_fix
   rw [e]
   have ha2 : 0 < a ^ 2 := by positivity
   constructor
   · intro h
-    have h' := h.1 trivial
     by_contra hc
     nlinarith [mul_nonneg (sub_nonneg.2 (not_lt.1 hc)) ha2.le]
   · intro h
-    refine ⟨fun _ => ?_, fun _ => trivial⟩
     nlinarith [mul_pos (sub_pos.2 h) ha2]
 
 def I3_7 (C : Contract W) [Nonempty C.State] : Prop :=

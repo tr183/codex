@@ -78,7 +78,7 @@ end M10
 
 section M107
 
-def M107_3 (σq π f : ℝ) : Prop := σq ≤ π * f
+def M107_3 (σq π f : ℝ) : Prop := σq < π * f
 
 def M107_3_fix (σq π f : ℝ) : Prop := σq ≤ π * f
 
@@ -86,11 +86,12 @@ theorem M107_3_fix_iff (σq π f : ℝ) : M107_3_fix σq π f ↔ ¬ (0 < σq - 
   rw [Utilities.quality_cut_iff, not_lt]
   rfl
 
-theorem M107_3_iff (σq π f : ℝ) : M107_3 σq π f ↔ ¬ (0 < σq - π * f) :=
-  M107_3_fix_iff σq π f
+theorem M107_3_iff (σq π f : ℝ) : M107_3 σq π f ↔ σq - π * f < 0 := sub_neg.symm
 
-theorem M107_3_gap (σq π f : ℝ) : M107_3 σq π f ↔ M107_3_fix σq π f :=
-  Iff.rfl
+theorem M107_3_gap (σq π f : ℝ) : (M107_3_fix σq π f ∧ ¬ M107_3 σq π f) ↔ σq = π * f := by
+  unfold M107_3_fix M107_3
+  rw [not_lt]
+  exact ⟨fun h => le_antisymm h.1 h.2, fun h => ⟨h.le, h.ge⟩⟩
 
 end M107
 

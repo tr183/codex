@@ -86,8 +86,10 @@ theorem x8_band_exact {θ A k β σ τ τ' : ℝ} (hk : 0 < k) (hlo : -w.p.lam �
   TaxSchedules.band_exact hk w.p.one_le_lam hlo hhi
 
 theorem x14_wedge_passes {A t : ℝ} (ht : 0 < t) (hA : t < A) (h : 6 * A / 7 < t) :
-    LambdaRatios.Passes w.p.lam (A ^ 2 / 2 - (A - t) ^ 2 / 2) (t * (A - t)) :=
-  (LambdaRatios.wedge_holds_iff ht hA).2 h _ w.p.admitted
+    LambdaRatios.Passes w.p.lam (A ^ 2 / 2 - (A - t) ^ 2 / 2) (t * (A - t)) := by
+  have h4 := (LambdaRatios.wedge_holds_iff ht hA).2 h 4 ⟨by norm_num, le_rfl⟩
+  unfold LambdaRatios.Passes at h4 ⊢
+  exact (mul_le_mul_of_nonneg_right w.p.lam_hi (mul_pos ht (sub_pos.2 hA)).le).trans_lt h4
 
 theorem x14_wedge_not_justified [Nonempty w.C.State] {G : Finset w.W.Being} {f : ℝ → ℝ} {x xo q q₀ d : ℝ}
     (hx : ∀ x', f x' - q * x' ≤ f x - q * x) (hd : HasDerivAt f d x)
